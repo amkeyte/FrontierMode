@@ -42,6 +42,8 @@ public final class FrontierLine {
         void damageItem(ItemStack stack, int amount, Player player, InteractionHand hand);
 
         ItemStack enchantedBook(Level level, ResourceLocation enchantment, int enchantLevel);
+
+        void awardAdvancement(Player player, ResourceLocation advancement, String criterion);
     }
 
     private static volatile Source source;
@@ -95,6 +97,14 @@ public final class FrontierLine {
     /** An enchanted book holding {@code enchantment} at {@code enchantLevel}. The id must name an enchantment. */
     public static ItemStack enchantedBook(Level level, ResourceLocation enchantment, int enchantLevel) {
         return required().enchantedBook(level, enchantment, enchantLevel);
+    }
+
+    /**
+     * Grants the server's player one criterion of the advancement {@code advancement} names. Nothing for a client's
+     * player, or when no advancement has that id.
+     */
+    public static void awardAdvancement(Player player, ResourceLocation advancement, String criterion) {
+        required().awardAdvancement(player, advancement, criterion);
     }
 
     private static Source required() {

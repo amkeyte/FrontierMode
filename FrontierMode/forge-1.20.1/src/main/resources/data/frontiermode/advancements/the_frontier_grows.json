@@ -1,0 +1,20 @@
+{
+  "parent": "frontiermode:something_isnt_right",
+  "display": {
+    "icon": {
+      "item": "minecraft:map"
+    },
+    "title": {
+      "translate": "advancements.frontiermode.the_frontier_grows.title"
+    },
+    "description": {
+      "translate": "advancements.frontiermode.the_frontier_grows.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "granted": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

@@ -290,6 +290,12 @@ public final class FrontierKeys {
     public static final IngressKey DIORITE_INGRESS =
             new IngressKey("frontiermode:diorite");
 
+    // The advancements ingress, which installs the consumers of the Keeper's KeeperHit and KeeperDefeated and
+    // translates no loader event.
+
+    public static final IngressKey ADVANCEMENTS_INGRESS =
+            new IngressKey("frontiermode:advancements");
+
     // The siting ingress, which carries WorldSpawnChoosing and its one consumer, the starting-site search.
 
     public static final IngressKey SITING_INGRESS =

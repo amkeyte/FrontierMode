@@ -1,0 +1,22 @@
+{
+  "display": {
+    "icon": {
+      "item": "minecraft:amethyst_cluster"
+    },
+    "title": {
+      "translate": "advancements.frontiermode.root.title"
+    },
+    "description": {
+      "translate": "advancements.frontiermode.root.description"
+    },
+    "frame": "task",
+    "background": "minecraft:textures/block/diorite.png",
+    "show_toast": false,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "granted": {
+      "trigger": "minecraft:tick"
+    }
+  }
+}

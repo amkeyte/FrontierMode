@@ -212,7 +212,7 @@ public final class KeeperKind implements BossKind {
     @Override
     public DefeatOutcome onDefeat(Level level, UUID bossId, BlockPos where, Optional<Mob> body,
                                   Optional<Player> credited) {
-        Satchel.require().eventBus().post(new KeeperDefeated(level, bossId, credited));
+        Satchel.require().eventBus().post(new KeeperDefeated(level, bossId, credited, body));
 
         Optional<BossFixture> bossesOpt = BossAPI.bosses(level);
         Optional<KeeperRecord> keeperOpt = KeeperAPI.keepers(level).flatMap(keepers -> keepers.get(bossId));

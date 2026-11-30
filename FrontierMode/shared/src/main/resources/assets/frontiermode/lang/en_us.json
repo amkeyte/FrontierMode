@@ -24,5 +24,11 @@
   "subtitles.frontiermode.boss_tell_2": "Distant presence",
   "subtitles.frontiermode.boss_tell_3": "Distant presence",
   "subtitles.frontiermode.boss_tell_4": "Distant presence",
-  "subtitles.frontiermode.boss_tell_5": "Distant presence"
+  "subtitles.frontiermode.boss_tell_5": "Distant presence",
+  "advancements.frontiermode.root.title": "The Frontier",
+  "advancements.frontiermode.root.description": "The world is small. For now.",
+  "advancements.frontiermode.something_isnt_right.title": "Something Isn't Right",
+  "advancements.frontiermode.something_isnt_right.description": "Strike something that isn't ordinary.",
+  "advancements.frontiermode.the_frontier_grows.title": "The Frontier Grows",
+  "advancements.frontiermode.the_frontier_grows.description": "Defeat your first Amethyst Keeper."
 }

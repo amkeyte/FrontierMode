@@ -1,0 +1,21 @@
+{
+  "parent": "frontiermode:root",
+  "display": {
+    "icon": {
+      "id": "minecraft:amethyst_shard",
+      "count": 1
+    },
+    "title": {
+      "translate": "advancements.frontiermode.something_isnt_right.title"
+    },
+    "description": {
+      "translate": "advancements.frontiermode.something_isnt_right.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "granted": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

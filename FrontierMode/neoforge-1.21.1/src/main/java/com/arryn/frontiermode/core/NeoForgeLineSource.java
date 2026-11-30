@@ -3,12 +3,14 @@ package com.arryn.frontiermode.core;
 import com.arryn.frontiermode.core.server.FrontierServerLine;
 import com.arryn.frontiermode.core.server.MobSpawns;
 import com.arryn.satchel.common.platform.PlatformBound;
+import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -108,5 +110,16 @@ public final class NeoForgeLineSource implements FrontierLine.Source, FrontierSe
         Holder<Enchantment> holder = level.registryAccess().registryOrThrow(Registries.ENCHANTMENT)
                 .getHolderOrThrow(ResourceKey.create(Registries.ENCHANTMENT, enchantment));
         return EnchantedBookItem.createForEnchantment(new EnchantmentInstance(holder, enchantLevel));
+    }
+
+    @Override
+    public void awardAdvancement(Player player, ResourceLocation advancement, String criterion) {
+        if (!(player instanceof ServerPlayer serverPlayer)) {
+            return;
+        }
+        AdvancementHolder found = serverPlayer.server.getAdvancements().get(advancement);
+        if (found != null) {
+            serverPlayer.getAdvancements().award(found, criterion);
+        }
     }
 }

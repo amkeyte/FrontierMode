@@ -1,6 +1,7 @@
 package com.arryn.frontiermode;
 
 import com.arryn.frontiermode.admin.AdminIngress;
+import com.arryn.frontiermode.advancements.AdvancementsIngress;
 import com.arryn.frontiermode.border.BorderIngress;
 import com.arryn.frontiermode.boss.BossIngress;
 import com.arryn.frontiermode.bosstell.BossTellIngress;
@@ -85,6 +86,7 @@ public final class FrontierMode {
         Satchel.registerIngress(JigPolicies.SideApplicability.SERVER, () -> DioriteIngress.build());
         Satchel.registerIngress(JigPolicies.SideApplicability.SERVER, () -> FeralIngress.build());
         Satchel.registerIngress(JigPolicies.SideApplicability.SERVER, () -> AdminIngress.build());
+        Satchel.registerIngress(JigPolicies.SideApplicability.SERVER, () -> AdvancementsIngress.build());
         Satchel.registerIngress(JigPolicies.SideApplicability.SERVER, () -> SpawnIngress.build());
     }
 

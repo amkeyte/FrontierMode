@@ -3,11 +3,13 @@ package com.arryn.frontiermode.core;
 import com.arryn.frontiermode.core.server.FrontierServerLine;
 import com.arryn.frontiermode.core.server.MobSpawns;
 import com.arryn.satchel.common.platform.PlatformBound;
+import net.minecraft.advancements.Advancement;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
@@ -99,5 +101,16 @@ public final class ForgeLineSource implements FrontierLine.Source, FrontierServe
             throw new IllegalArgumentException("No enchantment is registered as " + enchantment);
         }
         return EnchantedBookItem.createForEnchantment(new EnchantmentInstance(found, enchantLevel));
+    }
+
+    @Override
+    public void awardAdvancement(Player player, ResourceLocation advancement, String criterion) {
+        if (!(player instanceof ServerPlayer serverPlayer)) {
+            return;
+        }
+        Advancement found = serverPlayer.server.getAdvancements().getAdvancement(advancement);
+        if (found != null) {
+            serverPlayer.getAdvancements().award(found, criterion);
+        }
     }
 }
