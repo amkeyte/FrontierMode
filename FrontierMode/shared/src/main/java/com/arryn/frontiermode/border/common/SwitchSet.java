@@ -1,4 +1,4 @@
-package com.arryn.frontiermode.border.server.player;
+package com.arryn.frontiermode.border.common;
 
 /**
  * What setting the Frontier Sickness switch did (wiki/frontiermode/architecture/module-graph.md § Operation outcomes).

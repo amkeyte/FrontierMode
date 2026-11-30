@@ -1,4 +1,4 @@
-package com.arryn.frontiermode.border.common.player;
+package com.arryn.frontiermode.border.common;
 
 import java.util.OptionalInt;
 import java.util.UUID;
@@ -31,7 +31,7 @@ import java.util.UUID;
  * {@code FrontierSicknessLogic} -- carried forward from the previous tick's snapshot, not
  * re-derived from {@code frontierDistance} alone each time.
  */
-record BorderPlayerEval(
+public record BorderPlayerEval(
         UUID nearestBorderId,
         int distanceToNearest,
         boolean insideNearest,

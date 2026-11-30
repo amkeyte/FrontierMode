@@ -1,9 +1,9 @@
 package com.arryn.frontiermode.border;
 
 import com.arryn.frontiermode.FrontierKeys;
-import com.arryn.frontiermode.border.common.player.BorderPlayerBundle;
-import com.arryn.frontiermode.border.common.player.BorderPlayerStatusFixture;
-import com.arryn.frontiermode.border.common.player.WildsTellFixture;
+import com.arryn.frontiermode.border.common.bundle.BorderPlayerBundle;
+import com.arryn.frontiermode.border.common.fixture.BorderPlayerStatusFixture;
+import com.arryn.frontiermode.border.common.fixture.WildsTellFixture;
 import com.arryn.frontiermode.border.server.player.BorderPlayerTick;
 import com.arryn.satchel.common.jig.config.JigBundles;
 import com.arryn.satchel.common.jig.config.JigPolicies;

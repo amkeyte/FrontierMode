@@ -2,7 +2,7 @@ package com.arryn.frontiermode.border.server.player;
 
 import com.arryn.frontiermode.border.BorderAPI;
 import com.arryn.frontiermode.border.common.FrontierSicknessLogic;
-import com.arryn.frontiermode.border.server.rules.PlayerRules;
+import com.arryn.frontiermode.border.common.BorderConstants;
 import com.arryn.frontiermode.core.server.MobSpawns;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -47,7 +47,7 @@ public final class SickWildlife {
         }
 
         double multiplier = FrontierSicknessLogic.wildlifeDensityMultiplier(
-                frontierDistance, PlayerRules.WILDLIFE_DENSITY_FALLOFF_DISTANCE, PlayerRules.WILDLIFE_DENSITY_MAX_MULTIPLIER);
+                frontierDistance, BorderConstants.WILDLIFE_DENSITY_FALLOFF_DISTANCE, BorderConstants.WILDLIFE_DENSITY_MAX_MULTIPLIER);
         double extraSpawnChance = multiplier - 1.0;
         double roll = RNG.nextDouble();
 

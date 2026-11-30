@@ -1,9 +1,8 @@
-package com.arryn.frontiermode.border.common.player;
+package com.arryn.frontiermode.border.common.fixture;
 
 import com.arryn.frontiermode.border.BorderAPI;
-import com.arryn.frontiermode.border.common.fixture.Border;
-import com.arryn.frontiermode.border.common.fixture.BordersCrudFacet;
-import com.arryn.frontiermode.border.server.rules.PlayerRules;
+import com.arryn.frontiermode.border.common.BorderConstants;
+import com.arryn.frontiermode.border.common.bundle.BorderPlayerBundle;
 import com.arryn.frontiermode.effects.EffectsMod;
 import com.arryn.frontiermode.effects.server.EffectsAPI;
 import com.arryn.satchel.Satchel;
@@ -71,7 +70,7 @@ public final class WildsTellFixture extends SatchelFixture {
         Satchel.requireServer();
 
         tickCounter++;
-        if (tickCounter < PlayerRules.WILDLIFE_TELL_INTERVAL_TICKS) {
+        if (tickCounter < BorderConstants.WILDLIFE_TELL_INTERVAL_TICKS) {
             return;
         }
         tickCounter = 0;
@@ -88,7 +87,7 @@ public final class WildsTellFixture extends SatchelFixture {
             return;
         }
 
-        AABB searchArea = new AABB(player.blockPosition()).inflate(PlayerRules.WILDLIFE_TELL_RADIUS);
+        AABB searchArea = new AABB(player.blockPosition()).inflate(BorderConstants.WILDLIFE_TELL_RADIUS);
         List<Animal> nearby = level.getEntitiesOfClass(Animal.class, searchArea);
 
         for (Animal animal : nearby) {
@@ -108,14 +107,14 @@ public final class WildsTellFixture extends SatchelFixture {
             // Two independent rolls, same shape BossTellFixture.runTellsForPlayers uses --
             // particle is targeted (only this player sees their own local tell), sound is an
             // area broadcast (anyone nearby hears the wildlife, not just this one player).
-            if (RNG.nextDouble() < PlayerRules.WILDLIFE_TELL_PARTICLE_CHANCE) {
+            if (RNG.nextDouble() < BorderConstants.WILDLIFE_TELL_PARTICLE_CHANCE) {
                 // The Wilds' tell is poison green, clear of the boss family's amethyst purple.
                 EffectsAPI.sendParticleToPlayer(
                         player, EffectsMod.POISON_DUST,
                         pos.x, pos.y + animal.getBbHeight() * 0.5, pos.z,
                         6, 0.2, 0.2, 0.2, 0.01);
             }
-            if (RNG.nextDouble() < PlayerRules.WILDLIFE_TELL_SOUND_CHANCE) {
+            if (RNG.nextDouble() < BorderConstants.WILDLIFE_TELL_SOUND_CHANCE) {
                 // No cue of its own: the generic hurt sound reads as "ouch". Which sound, and how
                 // often, is for playtest.
                 EffectsAPI.broadcastSound(

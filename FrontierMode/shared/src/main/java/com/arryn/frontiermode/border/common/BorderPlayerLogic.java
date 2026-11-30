@@ -1,10 +1,9 @@
-package com.arryn.frontiermode.border.common.player;
+package com.arryn.frontiermode.border.common;
 
 import com.arryn.frontiermode.border.BorderAPI;
-import com.arryn.frontiermode.border.common.BorderRules;
-import com.arryn.frontiermode.border.common.FrontierSicknessLogic;
 import com.arryn.frontiermode.border.common.fixture.Border;
-import com.arryn.frontiermode.border.server.rules.PlayerRules;
+import com.arryn.frontiermode.border.common.fixture.BorderPlayerStatus;
+import com.arryn.frontiermode.border.common.fixture.BorderPlayerStatusFixture;
 import net.minecraft.core.BlockPos;
 
 import java.util.Comparator;
@@ -20,7 +19,7 @@ import java.util.OptionalInt;
  * - produces no authoritative objects
  * - returns pure evaluation results only
  */
-final class BorderPlayerLogic {
+public final class BorderPlayerLogic {
 
     /**
      * {@code previous} is this player's last
@@ -45,7 +44,7 @@ final class BorderPlayerLogic {
             // whatever it previously was, exactly as it would if frontierDistance had genuinely
             // dropped to 0 -- this isn't a special case for severity, just this branch also being
             // a (degenerate) frontierDistance=0 tick.
-            double decayed = FrontierSicknessLogic.climbSeverity(previousSeverity, 0.0, PlayerRules.SICKNESS_CLIMB_RATE);
+            double decayed = FrontierSicknessLogic.climbSeverity(previousSeverity, 0.0, BorderConstants.SICKNESS_CLIMB_RATE);
             return new BorderPlayerEval(
                     null,
                     Integer.MAX_VALUE,
@@ -69,8 +68,8 @@ final class BorderPlayerLogic {
                 .min()
                 .orElse(0);
 
-        double target = FrontierSicknessLogic.severityTarget(frontierDistance, PlayerRules.SICKNESS_TARGET_SCALE);
-        double sicknessSeverity = FrontierSicknessLogic.climbSeverity(previousSeverity, target, PlayerRules.SICKNESS_CLIMB_RATE);
+        double target = FrontierSicknessLogic.severityTarget(frontierDistance, BorderConstants.SICKNESS_TARGET_SCALE);
+        double sicknessSeverity = FrontierSicknessLogic.climbSeverity(previousSeverity, target, BorderConstants.SICKNESS_CLIMB_RATE);
 
         // Borders are concentric per layer (BorderRules' own class doc), so a player deep
         // inside a fully-grown border stack is inside every layer at once. Picking whichever

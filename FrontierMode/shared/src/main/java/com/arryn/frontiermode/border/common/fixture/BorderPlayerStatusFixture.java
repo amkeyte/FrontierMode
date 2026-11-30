@@ -1,6 +1,7 @@
-package com.arryn.frontiermode.border.common.player;
+package com.arryn.frontiermode.border.common.fixture;
 
-import com.arryn.frontiermode.border.common.fixture.Border;
+import com.arryn.frontiermode.border.common.BorderPlayerEval;
+import com.arryn.frontiermode.border.common.BorderPlayerLogic;
 import com.arryn.satchel.common.fixture.SatchelFixture;
 import net.minecraft.core.BlockPos;
 
@@ -102,7 +103,7 @@ public final class BorderPlayerStatusFixture extends SatchelFixture {
      * {@code sicknessSeverity}'s target-and-catch-up
      * climb carries forward from {@code current} tick to tick (see {@link #compute}'s own doc) --
      * death and respawn never reset it on their own, so a player who died deep in the Wilds
-     * kept decaying down from whatever severity they died at, at {@code PlayerRules
+     * kept decaying down from whatever severity they died at, at {@code BorderConstants
      * .SICKNESS_CLIMB_RATE}'s own slow per-tick rate, regardless of their new (possibly safe)
      * respawn position -- re-triggering {@code FrontierSickness.applySicknessEffects} on every
      * refresh interval until it organically decayed below tier 1, which can take well over ten

@@ -1,8 +1,8 @@
 package com.arryn.frontiermode.border.server.player;
 
 import com.arryn.frontiermode.FrontierRegisters;
-import com.arryn.frontiermode.border.common.player.BorderPlayerStatus;
-import com.arryn.frontiermode.border.server.rules.PlayerRules;
+import com.arryn.frontiermode.border.common.fixture.BorderPlayerStatus;
+import com.arryn.frontiermode.border.common.BorderConstants;
 import com.arryn.frontiermode.effects.server.EffectsAPI;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
@@ -24,7 +24,7 @@ public final class FrontierSickness {
     /**
      * Entry Cue (an edge-triggered bass-drop tone, sent to {@code player} only) and the climbing debuff (tiered
      * vanilla {@link MobEffectInstance}s, refreshed on a short cadence and otherwise left to run out once no
-     * longer refreshed; see {@link PlayerRules} for why that satisfies "each active effect runs down and clears
+     * longer refreshed; see {@link BorderConstants} for why that satisfies "each active effect runs down and clears
      * independently" without any decay timer here).
      */
     public static void onTick(ServerPlayer player, BorderPlayerStatus previous, BorderPlayerStatus next) {
@@ -42,14 +42,14 @@ public final class FrontierSickness {
     }
 
     private static void applySicknessEffects(ServerPlayer player, double severity) {
-        if (severity < PlayerRules.SICKNESS_TIER_1_WEAKNESS) {
+        if (severity < BorderConstants.SICKNESS_TIER_1_WEAKNESS) {
             // Below every tier: nothing to (re)apply. Whatever was granted runs down on its own duration.
             return;
         }
 
         // Cadence-gated: the tick runs every tick, but the effects only need refreshing every
-        // PlayerRules.SICKNESS_EFFECT_REFRESH_INTERVAL_TICKS.
-        if (player.tickCount % PlayerRules.SICKNESS_EFFECT_REFRESH_INTERVAL_TICKS != 0) {
+        // BorderConstants.SICKNESS_EFFECT_REFRESH_INTERVAL_TICKS.
+        if (player.tickCount % BorderConstants.SICKNESS_EFFECT_REFRESH_INTERVAL_TICKS != 0) {
             return;
         }
 
@@ -59,22 +59,22 @@ public final class FrontierSickness {
             return;
         }
 
-        int duration = PlayerRules.SICKNESS_EFFECT_BASE_DURATION_TICKS
-                + player.getRandom().nextInt(PlayerRules.SICKNESS_EFFECT_JITTER_TICKS + 1);
+        int duration = BorderConstants.SICKNESS_EFFECT_BASE_DURATION_TICKS
+                + player.getRandom().nextInt(BorderConstants.SICKNESS_EFFECT_JITTER_TICKS + 1);
 
         // Additive tiers: a higher tier keeps every lower tier's effects too. Weakness is the earliest tell and
         // nausea the last. Amplifier 0 throughout; whether severity should scale
         // the amplifier is a playtest question.
         player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, duration, 0, false, true));
 
-        if (severity >= PlayerRules.SICKNESS_TIER_2_FATIGUE) {
+        if (severity >= BorderConstants.SICKNESS_TIER_2_FATIGUE) {
             player.addEffect(new MobEffectInstance(MobEffects.DIG_SLOWDOWN, duration, 0, false, true));
         }
-        if (severity >= PlayerRules.SICKNESS_TIER_3_HUNGER_SLOWNESS) {
+        if (severity >= BorderConstants.SICKNESS_TIER_3_HUNGER_SLOWNESS) {
             player.addEffect(new MobEffectInstance(MobEffects.HUNGER, duration, 0, false, true));
             player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, duration, 0, false, true));
         }
-        if (severity >= PlayerRules.SICKNESS_TIER_4_BLINDNESS_DAMAGE_NAUSEA) {
+        if (severity >= BorderConstants.SICKNESS_TIER_4_BLINDNESS_DAMAGE_NAUSEA) {
             player.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, duration, 0, false, true));
             player.addEffect(new MobEffectInstance(MobEffects.HARM, 1, 0, false, true));
             player.addEffect(new MobEffectInstance(MobEffects.CONFUSION, duration, 0, false, true));

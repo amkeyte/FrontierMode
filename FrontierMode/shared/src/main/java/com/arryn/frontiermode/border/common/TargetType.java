@@ -1,4 +1,4 @@
-package com.arryn.frontiermode.border.common.navigator;
+package com.arryn.frontiermode.border.common;
 
 /**
  * The {@link TargetRef} variants dispatched through {@link TargetResolverRegistry} -- one entry

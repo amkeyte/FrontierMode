@@ -1,4 +1,4 @@
-package com.arryn.frontiermode.border.common.player;
+package com.arryn.frontiermode.border.common.fixture;
 
 import java.util.OptionalInt;
 import java.util.UUID;

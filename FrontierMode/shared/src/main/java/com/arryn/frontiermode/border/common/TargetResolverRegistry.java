@@ -1,4 +1,4 @@
-package com.arryn.frontiermode.border.common.navigator;
+package com.arryn.frontiermode.border.common;
 
 import java.util.Map;
 import java.util.Objects;

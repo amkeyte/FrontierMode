@@ -1,6 +1,7 @@
 package com.arryn.frontiermode.border.server.player;
 
 import com.arryn.frontiermode.FrontierKeys;
+import com.arryn.frontiermode.border.common.SwitchSet;
 import com.arryn.satchel.Satchel;
 import com.arryn.satchel.common.jig.guts.ScopeInfo;
 import com.arryn.satchel.common.jig.level.LevelScope;

@@ -1,7 +1,7 @@
 package com.arryn.frontiermode.keeper;
 
-import com.arryn.frontiermode.border.common.navigator.TargetResolverRegistry;
-import com.arryn.frontiermode.border.common.navigator.TargetType;
+import com.arryn.frontiermode.border.common.TargetResolverRegistry;
+import com.arryn.frontiermode.border.common.TargetType;
 import com.arryn.frontiermode.boss.BossAPI;
 import com.arryn.frontiermode.boss.BossPositionListeners;
 import com.arryn.frontiermode.boss.common.BossKinds;

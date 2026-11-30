@@ -1,4 +1,4 @@
-package com.arryn.frontiermode.border.common.navigator;
+package com.arryn.frontiermode.border.common;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;

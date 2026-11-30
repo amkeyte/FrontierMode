@@ -6,7 +6,7 @@ import com.arryn.satchel.common.util.out.OUT;
 /**
  * Tunables for Feral. Feral's stat growth is not here: the {@code feral} rung's
  * growth factors are {@code DifficultyRules} Tunables. The numbers are baselines, not
- * tuned against play, as in every other rules class in this codebase (e.g. {@code PlayerRules},
+ * tuned against play, as in every other rules class in this codebase (e.g. {@code BorderConstants},
  * {@code SentinelRules}).
  *
  * <p>Every number here but one is {@link Tunable}-backed: an accessor
@@ -55,7 +55,7 @@ public final class FeralRules {
 
     // ------------------------------------------------------------------
     // Cosmetic tell -- particles and hurt sounds on already-spawned Feral mobs, mirroring Sick
-    // Wildlife's own tell (PlayerRules.WILDLIFE_TELL_*). Purely cosmetic: it never touches health or
+    // Wildlife's own tell (BorderConstants.WILDLIFE_TELL_*). Purely cosmetic: it never touches health or
     // combat, and only marks a Feral mob as afflicted the way a sick animal is marked.
     // ------------------------------------------------------------------
 
