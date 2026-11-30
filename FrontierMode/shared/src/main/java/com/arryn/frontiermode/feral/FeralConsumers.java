@@ -1,14 +1,17 @@
 package com.arryn.frontiermode.feral;
 
 import com.arryn.frontiermode.core.InfoRequest;
+import com.arryn.frontiermode.difficulty.server.DifficultyAPI;
 import com.arryn.satchel.common.ingress.GlobalConsumers;
 import com.arryn.satchel.common.util.out.OUT;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.level.Level;
 
 /**
  * The feral module's global consumers (feral.md § How Feral hooks the game), written once for both lines: one for each of
- * the five events ({@link HostileJoining}, {@link WildsPlacementCheck}, {@link WildsPositionCheck}, {@link FeralDrops},
- * {@link FeralExperience}), and the consumer of the Info report's {@link InfoRequest}, which adds the Feral record a mob
+ * the six events ({@link HostileJoining}, {@link WildsPlacementCheck}, {@link WildsPositionCheck}, {@link FeralDrops},
+ * {@link FeralExperience}, {@link FeralTakingDamage}), and the consumer of the Info report's {@link InfoRequest}, which
+ * adds the Feral record a mob
  * carries. Each line's {@code FeralIngress} installs these.
  */
 public final class FeralConsumers {
@@ -24,6 +27,7 @@ public final class FeralConsumers {
         declared.listenForAll(WildsPositionCheck.class, FeralSpawnGateHandlers::onPositionCheck);
         declared.listenForAll(FeralDrops.class, FeralLootHandlers::onFeralDrops);
         declared.listenForAll(FeralExperience.class, FeralLootHandlers::onFeralExperience);
+        declared.listenForAll(FeralTakingDamage.class, FeralArmor::onFeralTakingDamage);
         declared.listenForAll(InfoRequest.class, FeralConsumers::onInfo);
         return declared;
     }
@@ -34,15 +38,29 @@ public final class FeralConsumers {
 
         for (Object subject : request.subjects()) {
             if (subject instanceof Mob mob) {
-                request.add(subject, "feral", () -> feralLine(mob));
+                request.add(subject, "feral", () -> feralLine(request.level(), mob));
             }
         }
     }
 
-    /** The distance the mob was tagged at and whether it is a pack member, or null for a mob with no record. */
-    private static String feralLine(Mob mob) {
+    /**
+     * The distance the mob was tagged at, whether it is a pack member, its layer and its armor reading, or null for a
+     * mob with no record.
+     */
+    private static String feralLine(Level level, Mob mob) {
         return FeralData.read(mob)
-                .map(facts -> "  Feral: distance " + facts.distance() + (facts.pack() ? ", pack member" : ""))
+                .map(facts -> "  Feral: distance " + facts.distance() + (facts.pack() ? ", pack member" : "")
+                        + ", layer " + (facts.layer().isPresent() ? String.valueOf(facts.layer().getAsInt()) : "none")
+                        + ", " + armorText(level, mob))
                 .orElse(null);
+    }
+
+    // The same words as the boss and Sentinel lines: "armor 0.62 x1.38", "(inert)" while armor adjustment is off, or
+    // "armor none".
+    private static String armorText(Level level, Mob mob) {
+        return FeralData.readArmorReading(mob)
+                .map(reading -> String.format("armor %.2f x%.2f%s", reading.capability(), reading.multiplier(),
+                        DifficultyAPI.armorAdjustmentOn(level) ? "" : " (inert)"))
+                .orElse("armor none");
     }
 }

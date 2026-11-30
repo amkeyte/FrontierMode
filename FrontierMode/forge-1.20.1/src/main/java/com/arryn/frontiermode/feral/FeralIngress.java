@@ -4,11 +4,13 @@ import com.arryn.frontiermode.FrontierKeys;
 import com.arryn.satchel.common.ingress.IngressConfig;
 import com.arryn.satchel.common.ingress.ModuleSignal;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
+import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import net.minecraftforge.event.entity.living.LivingDropsEvent;
 import net.minecraftforge.event.entity.living.LivingExperienceDropEvent;
 import net.minecraftforge.event.entity.living.MobSpawnEvent;
@@ -18,9 +20,10 @@ import java.util.Optional;
 
 /**
  * {@code forge-1.20.1}'s ingress for the feral module (feral.md § How Feral hooks the game): Forge's join,
- * placement-check, position-check, drops and experience events translated to {@link HostileJoining},
- * {@link WildsPlacementCheck}, {@link WildsPositionCheck}, {@link FeralDrops} and {@link FeralExperience}, with
- * {@link FeralConsumers} installed. Each resolver bounces every firing the module has no business with, by the test its
+ * placement-check, position-check, drops, experience and damage events translated to {@link HostileJoining},
+ * {@link WildsPlacementCheck}, {@link WildsPositionCheck}, {@link FeralDrops}, {@link FeralExperience} and
+ * {@link FeralTakingDamage}, with {@link FeralConsumers} installed. Each resolver bounces every firing the module has
+ * no business with, by the test its
  * interface holds, so the hot loader events cost a type test and not an event. The mod entry registers {@link #build()}
  * through a lambda, so this class loads when the server side boots.
  */
@@ -41,6 +44,8 @@ public final class FeralIngress {
         ingress.translate(LivingDropsEvent.class, FeralDrops.class, FeralIngress::feralDrops, ForgeFeralDrops::new);
         ingress.translate(LivingExperienceDropEvent.class, FeralExperience.class, FeralIngress::feralExperience,
                 ForgeFeralExperience::new);
+        ingress.translate(LivingDamageEvent.class, FeralTakingDamage.class, FeralIngress::damagedFeral,
+                ForgeFeralTakingDamage::new);
         return ingress;
     }
 
@@ -67,6 +72,39 @@ public final class FeralIngress {
     private static Optional<Mob> feralExperience(LivingExperienceDropEvent event) {
         return event.getEntity() instanceof Mob mob && FeralExperience.passes(mob)
                 ? Optional.of(mob) : Optional.empty();
+    }
+
+    private static Optional<Mob> damagedFeral(LivingDamageEvent event) {
+        return event.getEntity() instanceof Mob mob && FeralTakingDamage.passes(mob)
+                ? Optional.of(mob) : Optional.empty();
+    }
+
+    /** {@link FeralTakingDamage} over Forge's damage event, at normal priority. */
+    static final class ForgeFeralTakingDamage extends ModuleSignal<LivingDamageEvent, Mob> implements FeralTakingDamage {
+
+        ForgeFeralTakingDamage(LivingDamageEvent forgeEvent, Mob mob) {
+            super(forgeEvent, mob);
+        }
+
+        @Override
+        public Level level() {
+            return mob().level();
+        }
+
+        @Override
+        public DamageSource source() {
+            return nativeEvent().getSource();
+        }
+
+        @Override
+        public float amount() {
+            return nativeEvent().getAmount();
+        }
+
+        @Override
+        public void setAmount(float amount) {
+            nativeEvent().setAmount(amount);
+        }
     }
 
     /** {@link HostileJoining} over Forge's entity-join event. */

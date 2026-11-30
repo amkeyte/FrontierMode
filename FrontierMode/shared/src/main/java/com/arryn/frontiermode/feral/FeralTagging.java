@@ -79,7 +79,9 @@ public final class FeralTagging {
             if (frontierDistance <= 0) {
                 return Adoption.LEAVE_OUT;
             }
-            wrote = FeralData.writeIfAbsent(mob, frontierDistance, false) == WriteOutcome.WRITTEN;
+            // The layer is the path tip's position, the same n the feral rung reads below.
+            wrote = FeralData.writeIfAbsent(mob, frontierDistance, false,
+                    DifficultyAPI.pathTipPosition(level.getServer())) == WriteOutcome.WRITTEN;
         }
         String rung = switch (DifficultyAPI.applyFeralRung(mob)) {
             case APPLIED -> "applied";

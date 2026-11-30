@@ -3,6 +3,7 @@ package com.arryn.frontiermode.feral.server;
 import com.arryn.frontiermode.border.BorderAPI;
 import com.arryn.frontiermode.core.FrontierIds;
 import com.arryn.frontiermode.core.server.MobSpawns;
+import com.arryn.frontiermode.difficulty.server.DifficultyAPI;
 import com.arryn.frontiermode.feral.FeralData;
 import com.arryn.frontiermode.feral.FeralTagging;
 import com.arryn.frontiermode.feral.common.FeralRules;
@@ -113,7 +114,8 @@ final class FeralPackSpawner {
         // the join queues it in presence as a pack member from its first tick. A spawn that fails
         // takes the record with the mob.
         Optional<Mob> spawned = MobSpawns.spawn(level, EntityType.ZOMBIE, ground, MobSpawns.Setup.DISPATCHED,
-                mob -> FeralData.writeIfAbsent(mob, frontierDistance, true));
+                mob -> FeralData.writeIfAbsent(mob, frontierDistance, true,
+                        DifficultyAPI.pathTipPosition(level.getServer())));
         if (spawned.isEmpty()) {
             return;
         }

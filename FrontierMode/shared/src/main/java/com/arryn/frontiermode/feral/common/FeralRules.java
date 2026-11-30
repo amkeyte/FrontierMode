@@ -79,6 +79,21 @@ public final class FeralRules {
     }
 
     // ------------------------------------------------------------------
+    // Feral answer armor -- each mob's own reading at its first hit (feral.md § Feral answer armor). Gentler than
+    // the Keeper's: Feral come in numbers and fight close.
+    // ------------------------------------------------------------------
+
+    /** How hard a Feral counters armor that beats its layer: this to the power of the lead; 1 turns it off. */
+    public static float feralArmorCounter() {
+        return new Tunable("feralArmorCounter", 1f, 20f, 2f).floatValue();
+    }
+
+    /** Blocks from the Feral within which a player counts as in the fight, with whoever hits. */
+    public static int feralArmorRange() {
+        return new Tunable("feralArmorRange", 8, 512, 32).intValue();
+    }
+
+    // ------------------------------------------------------------------
     // Re-entry kill -- a Feral mob that wanders back inside the Frontier must not survive.
     // The sweep is level-wide, not bound to a player's radius like the cosmetic tell, because the
     // guarantee has to hold everywhere a Feral mob might wander back to.
