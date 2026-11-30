@@ -8,8 +8,8 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 /**
- * Registering an item does not put it in any creative tab. Dust, shard and tree sap go under Ingredients, the
- * Striker under Tools and Utilities beside flint and steel (diorite-tools.md § Module shape).
+ * Registering an item does not put it in any creative tab. Dust, shard, tree sap and the Wick go under
+ * Ingredients, the Striker under Tools and Utilities beside flint and steel (diorite-tools.md § Module shape).
  */
 @PlatformBound(reason = "registration")
 @Mod.EventBusSubscriber(modid = FrontierIds.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD)
@@ -24,6 +24,7 @@ public final class DioriteCreativeTabs {
             event.accept(DioriteRegisters.DIORITE_DUST);
             event.accept(DioriteRegisters.DIORITE_SHARD);
             event.accept(DioriteRegisters.TREE_SAP);
+            event.accept(DioriteRegisters.DIORITE_WICK);
         } else if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
             event.accept(DioriteRegisters.DIORITE_STRIKER);
             event.accept(DioriteRegisters.EDGE_STONE);

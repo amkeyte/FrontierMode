@@ -8,8 +8,8 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 
 /**
- * Registering an item does not put it in any creative tab. Dust, shard and tree sap go under Ingredients, the
- * Striker under Tools and Utilities beside flint and steel (diorite-tools.md § Module shape).
+ * Registering an item does not put it in any creative tab. Dust, shard, tree sap and the Wick go under
+ * Ingredients, the Striker under Tools and Utilities beside flint and steel (diorite-tools.md § Module shape).
  */
 @PlatformBound(reason = "registration")
 @EventBusSubscriber(modid = FrontierIds.MOD_ID, bus = EventBusSubscriber.Bus.MOD)
@@ -24,6 +24,7 @@ public final class DioriteCreativeTabs {
             event.accept(DioriteRegisters.DIORITE_DUST.get());
             event.accept(DioriteRegisters.DIORITE_SHARD.get());
             event.accept(DioriteRegisters.TREE_SAP.get());
+            event.accept(DioriteRegisters.DIORITE_WICK.get());
         } else if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
             event.accept(DioriteRegisters.DIORITE_STRIKER.get());
             event.accept(DioriteRegisters.EDGE_STONE.get());

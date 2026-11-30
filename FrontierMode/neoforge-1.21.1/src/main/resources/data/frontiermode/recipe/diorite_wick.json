@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    { "item": "minecraft:string" },
+    { "item": "frontiermode:diorite_dust" }
+  ],
+  "result": {
+    "id": "frontiermode:diorite_wick",
+    "count": 1
+  }
+}

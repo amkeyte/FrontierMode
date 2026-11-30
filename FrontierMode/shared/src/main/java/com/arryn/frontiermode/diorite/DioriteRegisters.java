@@ -37,6 +37,10 @@ public final class DioriteRegisters {
     public static final Supplier<Item> TREE_SAP =
             FrontierRegistrar.item("tree_sap", () -> new Item(new Item.Properties()));
 
+    /** A coil of cord worked with diorite dust, only an ingredient; shapeless from string and diorite dust. */
+    public static final Supplier<Item> DIORITE_WICK =
+            FrontierRegistrar.item("diorite_wick", () -> new Item(new Item.Properties()));
+
     /** Reads how dangerous a patch of claimed ground is: 64 durability, like flint and steel. */
     public static final Supplier<Item> DIORITE_STRIKER =
             FrontierRegistrar.item("diorite_striker", () -> new DioriteStrikerItem(new Item.Properties().durability(64)));
