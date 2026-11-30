@@ -3,12 +3,17 @@ package com.arryn.frontiermode.diorite.common;
 import com.arryn.satchel.common.tunable.Tunable;
 
 /**
- * The Diorite Striker's and the Edge Stone's tuning (diorite-tools.md): safe-baseline numbers, Tunable-backed and
- * constructed at each read.
+ * The Diorite Striker's, the Edge Stone's and tree sap's tuning (diorite-tools.md): safe-baseline numbers,
+ * Tunable-backed and constructed at each read.
  */
 public final class DioriteRules {
 
     private DioriteRules() {
+    }
+
+    /** The chance that stripping a block with an axe pops one tree sap. */
+    public static float treeSapChance() {
+        return new Tunable("treeSapChance", 0f, 1f, 0.1f).floatValue();
     }
 
     /** Size of each spark's dust particle. */

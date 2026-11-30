@@ -14,6 +14,7 @@ import com.arryn.frontiermode.core.FrontierLine;
 import com.arryn.frontiermode.core.FrontierRegistrar;
 import com.arryn.frontiermode.core.server.FrontierServerLine;
 import com.arryn.frontiermode.difficulty.DifficultyIngress;
+import com.arryn.frontiermode.diorite.DioriteIngress;
 import com.arryn.frontiermode.feral.FeralIngress;
 import com.arryn.frontiermode.keeper.KeeperIngress;
 import com.arryn.frontiermode.sentinel.SentinelIngress;
@@ -81,6 +82,7 @@ public final class FrontierMode {
         Satchel.registerIngress(JigPolicies.SideApplicability.SERVER, () -> SentinelIngress.build());
         Satchel.registerIngress(JigPolicies.SideApplicability.SERVER, () -> BossTellIngress.build());
         Satchel.registerIngress(JigPolicies.SideApplicability.SERVER, () -> StructureIngress.build());
+        Satchel.registerIngress(JigPolicies.SideApplicability.SERVER, () -> DioriteIngress.build());
         Satchel.registerIngress(JigPolicies.SideApplicability.SERVER, () -> FeralIngress.build());
         Satchel.registerIngress(JigPolicies.SideApplicability.SERVER, () -> AdminIngress.build());
         Satchel.registerIngress(JigPolicies.SideApplicability.SERVER, () -> SpawnIngress.build());

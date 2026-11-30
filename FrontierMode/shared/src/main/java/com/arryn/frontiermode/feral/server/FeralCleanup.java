@@ -1,6 +1,7 @@
 package com.arryn.frontiermode.feral.server;
 
 import com.arryn.frontiermode.border.BorderAPI;
+import com.arryn.frontiermode.diorite.DioriteRegisters;
 import com.arryn.frontiermode.feral.common.FeralRules;
 import com.arryn.satchel.common.util.out.OUT;
 import com.arryn.satchel.common.util.schedule.TickDelay;
@@ -10,6 +11,8 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.Slime;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.level.Level;
 
@@ -40,8 +43,9 @@ final class FeralCleanup {
      *
      * <ol>
      *   <li><b>Re-entered the Frontier:</b> it is killed, not silently discarded -- a real death, so it
-     *       reads as "the Frontier killed it". It drops nothing: a Feral mob never does
-     *       (the drops and XP handlers cancel them). A Slime's split children are discarded.
+     *       reads as "the Frontier killed it". The death drops nothing: a Feral mob never does
+     *       (the drops and XP handlers cancel them). The sweep itself may then leave one tree sap. A Slime's split
+     *       children are discarded.
      *   <li><b>Still in the Wilds, but too far from every player:</b> a pack member goes by
      *       {@link #despawnIfBeyondPackRadius}, an ambient mob by {@link #despawnIfBeyondAmbientRadius}.
      * </ol>
@@ -148,6 +152,7 @@ final class FeralCleanup {
         boolean splits = monster instanceof Slime;
 
         monster.kill();
+        maybeLeaveSap(level, monster);
 
         if (!splits) {
             return;
@@ -156,6 +161,19 @@ final class FeralCleanup {
             if (child.getType() == monster.getType()) {
                 child.discard();
             }
+        }
+    }
+
+    // The sweep's own drop, not loot (feral.md § Re-entry kill): after its kill, and only its kill, a dead Feral may
+    // leave one tree sap. /kill deals the same damage, so the roll is here and not in the drop handler. Another mod
+    // may have cancelled the death. The loader's drop capture has closed by now, so the sap lands directly.
+    private static void maybeLeaveSap(Level level, Mob monster) {
+        if (!monster.isDeadOrDying() || !level.getGameRules().getBoolean(GameRules.RULE_DOMOBLOOT)) {
+            return;
+        }
+        if (level.getRandom().nextDouble() < FeralRules.feralSapChance()) {
+            OUT.debug("[Feral] a Feral the sweep killed left tree sap at " + monster.blockPosition());
+            monster.spawnAtLocation(new ItemStack(DioriteRegisters.TREE_SAP.get()));
         }
     }
 

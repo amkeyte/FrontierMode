@@ -84,6 +84,11 @@ public final class FeralRules {
     // guarantee has to hold everywhere a Feral mob might wander back to.
     // ------------------------------------------------------------------
 
+    /** The chance that a Feral the re-entry sweep kills leaves one tree sap. */
+    public static float feralSapChance() {
+        return new Tunable("feralSapChance", 0f, 1f, 0.03f).floatValue();
+    }
+
     /**
      * How often (ticks) each level is swept for Feral mobs that re-entered the Frontier, and for the
      * ambient and pack despawn rules ({@code FeralCleanup.sweep}). A sprinting player loads fresh chunks

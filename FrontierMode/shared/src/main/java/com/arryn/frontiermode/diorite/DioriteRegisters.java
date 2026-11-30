@@ -33,6 +33,10 @@ public final class DioriteRegisters {
     public static final Supplier<Item> DIORITE_SHARD =
             FrontierRegistrar.item("diorite_shard", () -> new Item(new Item.Properties()));
 
+    /** The Edge Stone's binder, only an ingredient. It has no tooltip: nothing in the mod says where it comes from. */
+    public static final Supplier<Item> TREE_SAP =
+            FrontierRegistrar.item("tree_sap", () -> new Item(new Item.Properties()));
+
     /** Reads how dangerous a patch of claimed ground is: 64 durability, like flint and steel. */
     public static final Supplier<Item> DIORITE_STRIKER =
             FrontierRegistrar.item("diorite_striker", () -> new DioriteStrikerItem(new Item.Properties().durability(64)));

@@ -285,6 +285,11 @@ public final class FrontierKeys {
     public static final IngressKey DIFFICULTY_INGRESS =
             new IngressKey("frontiermode:difficulty");
 
+    // The diorite ingress, which carries BlockStripped and its one consumer.
+
+    public static final IngressKey DIORITE_INGRESS =
+            new IngressKey("frontiermode:diorite");
+
     // The siting ingress, which carries WorldSpawnChoosing and its one consumer, the starting-site search.
 
     public static final IngressKey SITING_INGRESS =
