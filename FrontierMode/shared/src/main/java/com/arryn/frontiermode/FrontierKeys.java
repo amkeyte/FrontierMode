@@ -28,7 +28,7 @@ import com.arryn.satchel.common.jig.player.PlayerJig;
 
 public final class FrontierKeys {
 
-    // RM_FRO_003 (Barbara): the Border module's own jig -- BordersFixture in BordersBundle on
+    // The Border module's own jig -- BordersFixture in BordersBundle on
     // BORDERS_JIG, a LevelJig. See BorderJig.build() for the schema wiring and
     // wiki/frontiermode/architecture/border.md for the design.
 
@@ -50,7 +50,7 @@ public final class FrontierKeys {
                     LevelJig.class
             );
 
-    // RM_FRO_027 ("Janet"): BorderCurve intensity-curve fixture -- another sibling fixture inside
+    // BorderCurve intensity-curve fixture -- another sibling fixture inside
     // BORDERS_BUNDLE. See BorderJig.build() for the schema wiring and
     // wiki/frontiermode/architecture/border-curve.md for the design this backs.
 
@@ -60,7 +60,7 @@ public final class FrontierKeys {
                     BorderCurveFixture.class
             );
 
-    // RM_FRO_028 ("Diane"): BorderPregen terrain pregeneration fixture -- a fourth sibling
+    // BorderPregen terrain pregeneration fixture -- a fourth sibling
     // fixture inside BORDERS_BUNDLE. See BorderJig.build() for the schema wiring and
     // wiki/frontiermode/architecture/border-pregeneration.md for the design this backs.
 
@@ -70,7 +70,7 @@ public final class FrontierKeys {
                     BorderPregenFixture.class
             );
 
-    // RM_FRO_006 (Sandra): per-player border evaluation, PlayerJig-scoped (see BorderPlayerJig.build()
+    // Per-player border evaluation, PlayerJig-scoped (see BorderPlayerJig.build()
     // for the schema/config wiring these three keys back).
 
     public static final BundleKey<BorderPlayerBundle> BORDER_PLAYER_BUNDLE =
@@ -91,7 +91,7 @@ public final class FrontierKeys {
                     PlayerJig.class
             );
 
-    // RM_FRO_037 ("Brenda," Frontier Sickness epoch 1): WildsTellFixture -- Sick Wildlife's
+    // WildsTellFixture -- Sick Wildlife's
     // cosmetic tell, a sibling fixture inside BORDER_PLAYER_BUNDLE alongside
     // BorderPlayerStatusFixture. See BorderPlayerJig.build() for the schema wiring and
     // wiki/frontiermode/design/wilds.md#sensory-design for the design.
@@ -102,7 +102,7 @@ public final class FrontierKeys {
                     WildsTellFixture.class
             );
 
-    // RM_FRO_018 (Shirley): Boss entity/spawn system. Two independent jigs -- BOSS_JIG is LevelJig-scoped (one
+    // Boss entity/spawn system. Two independent jigs -- BOSS_JIG is LevelJig-scoped (one
     // record collection per level, persisted and networked), BOSS_MOB_JIG is MobJig-scoped (the mob-side abilities
     // of each currently-present boss entity, with no bundle). See BossModule.init() for the wiring, and
     // wiki/frontiermode/architecture/boss.md for the design these keys back.
@@ -131,7 +131,7 @@ public final class FrontierKeys {
                     MobJig.class
             );
 
-    // RM_FRO_030 (Janice): the Tell module's own jig. TELL_JIG is a SERVER-only
+    // The Tell module's own jig. TELL_JIG is a SERVER-only
     // LevelJig holding BossTellFixture in TellBundle. See TellJigConfig for the wiring and
     // wiki/frontiermode/architecture/discovery-systems.md#environmental-tells for the design.
 
@@ -153,7 +153,7 @@ public final class FrontierKeys {
                     LevelJig.class
             );
 
-    // RM_FRO_060 ("Carole"): the Keeper's own records -- KeeperFixture in KeeperBundle on KEEPER_JIG, a
+    // The Keeper's own records -- KeeperFixture in KeeperBundle on KEEPER_JIG, a
     // LevelJig of its own beside BOSS_JIG. See KeeperModule.init() for the registration and
     // wiki/frontiermode/architecture/keeper.md#the-keeper-record for the design.
 
@@ -176,7 +176,7 @@ public final class FrontierKeys {
             );
 
 
-    // RM_FRO_066 ("Evelyn"): the Sentinel module's jig -- SentinelFixture (the synced record of the Sentinels present) in
+    // The Sentinel module's jig -- SentinelFixture (the synced record of the Sentinels present) in
     // SentinelBundle on SENTINEL_JIG, BOTH, networked and not persisted, with SentinelPresence on the server and the
     // client Trinket. Its own jig so Sentinel churn never resends the boss records. See SentinelModule.init() for the
     // registration and wiki/frontiermode/architecture/sentinels.md#sentinelfixture-the-synced-record for the design.
@@ -200,19 +200,20 @@ public final class FrontierKeys {
             );
 
 
-    // FRO_254: names the bosstell ingress, which carries CompassPickup and its one consumer. Wired in
-    // BossTellIngress.build(), registered from BossTellModule.init().
+    // Every ingress below is built by its own <Name>Ingress.build() in each line folder, and each line's mod entry
+    // registers it (registerIngresses()).
+
+    // The bosstell ingress, which carries CompassPickup and its one consumer.
 
     public static final IngressKey BOSSTELL_INGRESS =
             new IngressKey("frontiermode:bosstell");
 
-    // FRO_255: names the structure ingress, which carries CairnCapBroken and its one consumer. Wired in
-    // StructureIngress.build(), registered from StructureModule.init().
+    // The structure ingress, which carries CairnCapBroken and its one consumer.
 
     public static final IngressKey STRUCTURE_INGRESS =
             new IngressKey("frontiermode:structure");
 
-    // FRO_120 (Cairn, RM_FRO_039 "Helen"): StructureModule's own third home -- not BossBundle,
+    // StructureModule's own bundle, fixture and jig (the Cairn) -- not BossBundle,
     // not BossTellModule's bundle. See StructureModule.init()
     // for the schema/config wiring and wiki/frontiermode/architecture/cairn.md for the design.
 
@@ -234,66 +235,57 @@ public final class FrontierKeys {
                     LevelJig.class
             );
 
-    // FRO_253: names the spawn coordination ingress, which carries MobSpawnFinalizing and its one
-    // consumer. Wired in SpawnIngress.build(), registered from SpawnCoordinator.init().
+    // The spawn coordination ingress, which carries MobSpawnFinalizing and its one consumer.
 
     public static final IngressKey SPAWN_COORDINATION =
             new IngressKey("frontiermode:spawn_coordination");
 
-    // FRO_256: names the admin ingress, which carries the five admin module events. Wired in
-    // AdminIngress.build(), registered from AdminToolsModule.init().
+    // The admin ingress, which carries the five admin module events.
 
     public static final IngressKey ADMIN_INGRESS =
             new IngressKey("frontiermode:admin");
 
-    // FRO_256: the Info report's one-consumer ingresses, one per module that adds a line to it. Each is
-    // wired in the module's own <Module>Ingress.build(), registered from the module's init().
+    // The Info report's ingresses, one per module that adds a line to it.
 
     public static final IngressKey BOSS_INGRESS =
             new IngressKey("frontiermode:boss");
 
-    // RM_FRO_064 ("Charlotte"): names the Keeper's ingress, which carries the consumer of Border's
-    // BorderChangeRequest and the two module events the Keeper's mob abilities hear. Wired in
-    // KeeperIngress.build(), registered from KeeperModule.init().
+    // The Keeper's ingress, which carries the consumer of Border's BorderChangeRequest and the two module events
+    // the Keeper's mob abilities hear.
 
     public static final IngressKey KEEPER_INGRESS =
             new IngressKey("frontiermode:keeper");
 
-    // RM_FRO_066 ("Evelyn"): names the Sentinel module's ingress, which carries its consumers of the Keeper's
-    // KeeperCreated, KeeperHit and KeeperDefeated and of the Info report's InfoRequest. Wired in
-    // SentinelIngress.build(), registered from SentinelModule.init().
+    // The Sentinel module's ingress, which carries its consumers of the Keeper's KeeperCreated, KeeperHit and
+    // KeeperDefeated and of the Info report's InfoRequest.
 
     public static final IngressKey SENTINEL_INGRESS =
             new IngressKey("frontiermode:sentinel");
 
-    // RM_FRO_062 ("Joanne"): names core's ingress, which carries HitboxResize and its one consumer. Wired in
-    // CoreIngress.build(), registered from CoreModule.init().
+    // Core's ingress, which carries HitboxResize and its one consumer.
 
     public static final IngressKey CORE_INGRESS =
             new IngressKey("frontiermode:core");
 
-    // FRO_260: names the Border ingress, which carries the Info report's InfoRequest consumer and Forge's
-    // player respawn, translated into SicknessRespawn. Wired in BorderIngress.build(), registered from
-    // BorderModule.init().
+    // The Border ingress, which carries the Info report's InfoRequest consumer and the loader's player respawn,
+    // translated into SicknessRespawn.
 
     public static final IngressKey BORDER_INGRESS =
             new IngressKey("frontiermode:border");
 
-    // FRO_259: the feral ingress also carries HostileJoining, WildsPlacementCheck, WildsPositionCheck,
-    // FeralDrops and FeralExperience with their consumers. Wired in FeralIngress.build(), registered from
-    // FeralModule.init(); the player tick is FeralPlayerTick, a Trinket on the player host, so no jig.
+    // The feral ingress also carries HostileJoining, WildsPlacementCheck, WildsPositionCheck, FeralDrops and
+    // FeralExperience with their consumers. The player tick is FeralPlayerTick, a Trinket on the player host, so no
+    // jig.
 
     public static final IngressKey FERAL_INGRESS =
             new IngressKey("frontiermode:feral");
 
-    // FRO_258: the difficulty ingress also carries MobJoining, LadderHit and WolfTaming with their
-    // consumers. Wired in DifficultyIngress.build(), registered from DifficultyModule.init().
+    // The difficulty ingress also carries MobJoining, LadderHit and WolfTaming with their consumers.
 
     public static final IngressKey DIFFICULTY_INGRESS =
             new IngressKey("frontiermode:difficulty");
 
-    // FRO_257: names the siting ingress, which carries WorldSpawnChoosing and its one consumer, the
-    // starting-site search. Wired in SitingIngress.build(), registered from SitingModule.init().
+    // The siting ingress, which carries WorldSpawnChoosing and its one consumer, the starting-site search.
 
     public static final IngressKey SITING_INGRESS =
             new IngressKey("frontiermode:siting");

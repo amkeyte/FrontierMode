@@ -26,6 +26,10 @@ import java.util.UUID;
  * dimension change, a respawn), so the bound is a few ticks and not the timer's 100.
  *
  * <p>
+ * No client code creates the canary's bundle: this probe and the canary only {@code ask} for it. So it also
+ * confirms that the client engine makes a synced bundle when its parcel arrives (SAT_200).
+ *
+ * <p>
  * It assumes SatchelHealth runs on both sides of the connection. A dropped world-identity token cannot
  * be seen here: without the token the client has no level scope, so no Trinket to tick.
  *
@@ -93,7 +97,7 @@ final class ClientSyncHealthCheck {
                 // dimension are each seen.
                 OUT.info("[SatchelHealth] Client sync probe: the canary fixture's parcel arrived and was applied "
                         + waited + " tick(s) after the client's level scope for " + info.level().dimension().location()
-                        + " began ticking");
+                        + " began ticking, to a bundle no client code asked for");
                 return;
             }
 
@@ -101,9 +105,10 @@ final class ClientSyncHealthCheck {
                 done = true;
                 SatchelHealth.violation("[SatchelHealth] VIOLATION: Client sync the canary fixture was still not ready "
                         + PARCEL_WITHIN_TICKS + " ticks after " + info.debugName() + " began ticking, so the server's "
-                        + "arrival push did not reach it: the parcel was not sent, was dropped before the inbox, or "
-                        + "failed to apply (the packet handlers and the client engine log a failure and carry on); "
-                        + "the timed resend, 100 ticks, would have covered it");
+                        + "arrival push did not reach it: the parcel was not sent, was dropped before the inbox, "
+                        + "did not make the client's bundle (" + (fixture.isPresent() ? "the bundle exists" : "there is no bundle")
+                        + "), or failed to apply (the packet handlers and the client engine log a failure and carry on); "
+                        + "the timed resend, 100 ticks, would have covered a parcel not sent");
             }
         }
 

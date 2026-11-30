@@ -3,7 +3,7 @@ package com.arryn.frontiermode.border.common;
 /**
  * Central location for numeric constants related to border gameplay.
  * <p>
- * Placeholder values for now — fill out as design matures.
+ * Fixed bounds. The border's other numbers are in {@link BorderRules}.
  */
 public final class BorderConstants {
 

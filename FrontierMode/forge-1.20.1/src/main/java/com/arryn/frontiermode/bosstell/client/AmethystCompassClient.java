@@ -30,8 +30,8 @@ import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
  * compass. Vanilla's own compass points at world spawn as that fallback (only landing on the
  * "spin randomly" branch, via {@code isValidCompassTargetPos} rejecting a null target, in a
  * non-natural dimension like the Nether). An un-attuned Amethyst Compass has no real target at
- * all -- project owner's call: it should spin randomly everywhere, the same way a vanilla
- * compass already does in the Nether, not point at spawn in the Overworld. Once actually
+ * all, so it spins randomly everywhere, the same way a vanilla
+ * compass already does in the Nether, and does not point at spawn in the Overworld. Once actually
  * attuned, {@code AmethystCompassItem.refreshTarget}/{@code relock} write the same real
  * {@code LodestonePos}/{@code LodestoneDimension} NBT keys vanilla's own compass reads, so the
  * lodestone branch below is unchanged.

@@ -92,10 +92,10 @@ final class FeralPackSpawner {
     }
 
     /**
-     * Force-spawns one hostile ahead of {@code player} with {@code DISPATCHED} setup, the same real Forge
+     * Force-spawns one hostile ahead of {@code player} with {@code DISPATCHED} setup, the same real
      * finalize-spawn dispatch {@code FeralCommandHandler.spawnTestHostiles} uses (unlike {@code /summon}), so
      * every other module's turn on a spawn still applies, and {@link FeralTagging#onHostileJoining} still
-     * queues it in presence. A Zombie, a deliberately simple placeholder. Its position is a column in the
+     * queues it in presence. Always a Zombie, to keep it simple. Its position is a column in the
      * cone ahead of the player ({@link #choosePackSpot}), skipped if it resolves inside a border;
      * {@link #applyPackSpeedBoost} gives it the speed to keep pace with a sprinting player.
      */

@@ -116,8 +116,8 @@ public final class WildsTellFixture extends SatchelFixture {
                         6, 0.2, 0.2, 0.2, 0.01);
             }
             if (RNG.nextDouble() < PlayerRules.WILDLIFE_TELL_SOUND_CHANCE) {
-                // Placeholder sound -- generic hurt reads as "ouch" without a dedicated cue;
-                // real tuning is playtest territory, same as every other placeholder here.
+                // No cue of its own: the generic hurt sound reads as "ouch". Which sound, and how
+                // often, is for playtest.
                 EffectsAPI.broadcastSound(
                         level, pos.x, pos.y, pos.z,
                         SoundEvents.GENERIC_HURT, SoundSource.AMBIENT,

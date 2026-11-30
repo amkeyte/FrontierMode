@@ -72,12 +72,12 @@ public final class BossTellFixture extends SatchelFixture {
     private static final RandomSource RNG = RandomSource.create();
 
     // round-robin ambient tell sounds,
-    // per-boss (not one shared global rotation across every boss -- project owner's explicit
-    // call), so two different bosses can be on different tracks at once. All 5 slots are now real
-    // project-owner-supplied clips (FrontierRegisters.BOSS_TELL_1..5) -- 1 was converted here via
+    // per-boss (not one shared global rotation across every boss),
+    // so two different bosses can be on different tracks at once. All 5 slots are real
+    // supplied clips (FrontierRegisters.BOSS_TELL_1..5) -- 1 was converted here via
     // ffmpeg from a stereo source; 2-5 arrived as ready-to-use mono OGG Vorbis and were copied in
     // byte-for-byte with no re-encoding (bitrate/sample rate deliberately left unstandardized
-    // across the 5, per project owner -- Minecraft's sound engine doesn't care).
+    // across the 5: Minecraft's sound engine doesn't care).
     //
     // Lazily initialized rather than an eager static final field: mixing a mod-registered
     // RegistryObject into a field evaluated at class-load time risks the same class of bug
@@ -111,7 +111,7 @@ public final class BossTellFixture extends SatchelFixture {
     private final Map<UUID, Long> lastTellSoundTick = new HashMap<>();
 
     // sound only fires within this fraction of the border radius from the boss. Playtest
-    // tuning knob, not a mechanic -- safe baseline, adjust by ear.
+    // tuning knob, not a mechanic -- adjust by ear.
     private static final double SOUND_MAX_NORMALIZED_DISTANCE = 0.3;
     // Inner radius (blocks) excluded around the player, so puffs never spawn on top of them.
     private static final int PARTICLE_INNER_SPREAD = 2;
@@ -196,7 +196,7 @@ public final class BossTellFixture extends SatchelFixture {
 
     /**
      * cadence for the tell-pass -- how many server ticks between each per-player intensity
-     * evaluation and particle/sound roll. Safe baseline: 20 ticks (~1 second). Tuning is playtest territory.
+     * evaluation and particle/sound roll. Default 20 ticks (~1 second). Tuning is playtest territory.
      */
     private static int tellTickInterval() {
         return new Tunable("tellTickInterval", 1, 200, 20).intValue();
@@ -229,7 +229,7 @@ public final class BossTellFixture extends SatchelFixture {
      * player near the same boss rolling independently -- before the previous one finished,
      * stacking overlapping playback instead of a clean one-at-a-time rotation. This cooldown is
      * evaluated first: only once it's elapsed for a given boss does the probability roll even get
-     * a chance to fire again for that boss. Safe baseline: 600 ticks (30 seconds), sized to the
+     * a chance to fire again for that boss. Default 600 ticks (30 seconds), sized to the
      * clip length (round-robin, 4x ~30s clips) -- revisit per clip if the sounds aren't all the
      * same length.
      */

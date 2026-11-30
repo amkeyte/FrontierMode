@@ -23,7 +23,7 @@ public final class FrontierSicknessLogic {
 
     /**
      * The severity target for a given raw Frontier-distance -- uncapped, per that page's own "no
-     * designed ceiling" requirement. Placeholder baseline: linear in distance, scaled by
+     * designed ceiling" requirement. Linear in distance, scaled by
      * {@code targetScale} (see {@code PlayerRules.frontierSicknessTargetScale()}).
      */
     public static double severityTarget(int frontierDistance, double targetScale) {

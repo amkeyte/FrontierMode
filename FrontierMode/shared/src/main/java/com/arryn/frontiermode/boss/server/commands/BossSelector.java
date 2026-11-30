@@ -120,7 +120,7 @@ public final class BossSelector {
      * {@code BossModule.onLivingDeath}/{@code BossAPI.forceDefeat} runs, and the record stays in
      * the fixture rather than being removed). "Active" is the conjunction of both: filtering
      * only {@code materialized()} would let a defeated-but-still-recorded boss win nearest --
-     * the project owner's "usually the path tip" framing describes the common case
+     * "usually the path tip" describes the common case
      * this produces (the frontier path's own tip is ordinarily the one boss still alive), not a
      * literal path lookup this selector needs to perform itself.
      */

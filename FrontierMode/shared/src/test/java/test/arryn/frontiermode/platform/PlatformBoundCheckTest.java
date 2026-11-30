@@ -7,6 +7,7 @@ import test.arryn.satchel.platform.PlatformBoundScanner.Offender;
 import test.arryn.satchel.platform.PlatformBoundScanner.Result;
 import test.arryn.satchel.platform.PlatformBoundScanner.Root;
 import test.arryn.satchel.platform.PlatformBoundScanner.Rule;
+import test.arryn.satchel.platform.PlatformBoundScanner.UsageOffender;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -17,14 +18,15 @@ import java.util.stream.Collectors;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Platform-Bound Code, The check, both rules, on FrontierMode's two source roots: {@code shared}, which every line
+ * Platform-Bound Code, The check, all three rules, on FrontierMode's two source roots: {@code shared}, which every line
  * compiles, and the line folder this test runs in. The first rule: a class with a direct loader listener carries
  * {@code @PlatformBound} with a reason. The second: what a file may import. In {@code shared} (the module form of the
  * rule) a loader class is never allowed, a marker excuses nothing, and a Minecraft class of one side is named only
  * in a {@code server} or {@code client} package. In the line folder a platform import is on Satchel's authorized
  * list, or its file carries {@code @PlatformBound} with a reason, or a class in it extends or implements a Satchel
- * type. The scanner and the list are Satchel's own, pulled in at build time by {@code syncPlatformCheck}
- * (build.gradle), so there is no copy to drift.
+ * type. The third: no file builds a {@code ResourceLocation} with its constructor; an id is built through
+ * {@code FrontierIds}. The scanner and the list are Satchel's own, pulled in at build time by
+ * {@code syncPlatformCheck} (build.gradle), so there is no copy to drift.
  *
  * <p>
  * There is no baseline: an offender fails here.
@@ -71,6 +73,21 @@ class PlatformBoundCheckTest {
                 + "loader class is on the authorized list or its file carries @PlatformBound with a reason:\n"
                 + result.offenders().stream().map(o -> o.baselineLine() + "    # line " + o.line())
                         .collect(Collectors.joining("\n")));
+    }
+
+    @Test
+    void no_class_builds_a_resource_location_with_its_constructor() {
+        Roots roots = roots();
+
+        List<UsageOffender> offenders = new ArrayList<>(
+                PlatformBoundScanner.scanResourceLocationConstructors(roots.shared()));
+        for (Path line : roots.lines()) {
+            offenders.addAll(PlatformBoundScanner.scanResourceLocationConstructors(line));
+        }
+
+        assertTrue(offenders.isEmpty(), () -> "These build a ResourceLocation with its constructor. Build the id "
+                + "through FrontierIds.of (Platform-Bound Code, The check):\n"
+                + offenders.stream().map(Object::toString).collect(Collectors.joining("\n")));
     }
 
     /** The tree's source roots: {@code shared}, and every line folder beside it. */

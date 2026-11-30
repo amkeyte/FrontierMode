@@ -45,7 +45,7 @@ public final class SentinelRules {
         // border (the LINEAR ramp is correct but imperceptibly thin across the whole disc), and a
         // FLAT/uniform one gives no gradient to notice, so it doesn't act as a tell. Same LINEAR
         // formula, same direction (climbs toward the boss), but a real, noticeable ramp concentrated
-        // in a smaller ring around the boss. Safe baseline; playtest territory, same as
+        // in a smaller ring around the boss. Set by playtest, the same as
         // sentinelPlacementCoefficient above. [0,1] bound -- a fraction of radius.
         return new Tunable("sentinelPlacementRadiusFraction", 0f, 1f, 0.5f).floatValue();
     }

@@ -125,9 +125,13 @@ final class CanaryHealthCheck {
 
         @Override
         public void onAttach(ScopeInfo info) {
-            // Trinkets attach before the module's Loaded handler creates bundles, so ask() would be
-            // empty here; getOrCreate makes the bundle now. On a client it then waits for its parcel.
-            info.getOrCreate(CANARY_BUNDLE);
+            // The server writes the canary into the bundle. Trinkets attach before the module's Loaded handler
+            // creates bundles, so ask() would be empty here; getOrCreate makes the bundle now. A client asks for
+            // nothing, here or anywhere: its bundle is made when the server's parcel arrives (SAT_200), which
+            // ClientSyncHealthCheck's SyncProbe checks.
+            if (ScopeInfoImpl.of(info).jigInfo().side() == LogicalSide.SERVER) {
+                info.getOrCreate(CANARY_BUNDLE);
+            }
         }
 
         /** Until the synced value has arrived, the mirror has nothing to act on. */

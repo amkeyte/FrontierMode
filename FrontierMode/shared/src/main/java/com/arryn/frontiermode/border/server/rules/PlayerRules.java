@@ -16,7 +16,7 @@ public final class PlayerRules {
     // Frontier Sickness severity -- see FrontierSicknessLogic.severityTarget/climbSeverity.
     // ------------------------------------------------------------------
 
-    /** Severity target = frontierDistance * this. Placeholder: roughly 1 severity per block. */
+    /** Severity target = frontierDistance * this. 1.0 is roughly 1 severity per block. */
     public static final double SICKNESS_TARGET_SCALE = 1.0;
 
     /**

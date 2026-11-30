@@ -55,7 +55,7 @@ public final class BossIngress {
 
     /**
      * The boss's scope for a hit about to land. It also carries the boss's health to the {@code Post} that follows,
-     * which does not have it (PORT_011): the resolver runs on every firing, whether or not anything listens to
+     * which does not have it: the resolver runs on every firing, whether or not anything listens to
      * {@link BossTakingDamage}, so the health is carried for a boss with credit and no armor answer too.
      */
     private static Optional<ScopeInfo> resolveDamagingBoss(LivingDamageEvent.Pre event) {
@@ -141,8 +141,8 @@ public final class BossIngress {
         }
 
         /**
-         * The event fires after the health changed, so the health before the hit is the one {@code Pre} carried
-         * (PORT_011): the smaller of that and the damage that reached the health.
+         * The event fires after the health changed, so the health before the hit is the one {@code Pre}
+         * carried: the smaller of that and the damage that reached the health.
          */
         @Override
         public float healthRemoved() {

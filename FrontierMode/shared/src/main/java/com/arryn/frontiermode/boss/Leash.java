@@ -38,7 +38,7 @@ public final class Leash implements Ticking {
 
     /**
      * How far, in blocks, a present boss may be from its recorded position before it is teleported back
-     * (border-pregeneration.md § Movement). Safe baseline 40.
+     * (border-pregeneration.md § Movement). Default 40.
      */
     public static int standardRadius() {
         return new Tunable("bossLeashRadius", 8, 512, 40).intValue();

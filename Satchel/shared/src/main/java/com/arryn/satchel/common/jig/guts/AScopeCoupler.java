@@ -148,6 +148,28 @@ public abstract class AScopeCoupler implements ScopeCoupler {
         return bundle;
     }
 
+    @Override
+    public final <B extends SatchelBundle> Optional<B> createIfAllowed(
+            ScopeInfoImpl info,
+            BundleKey<B> key
+    ) {
+        Objects.requireNonNull(info, "info");
+        Objects.requireNonNull(key, "key");
+        requireConfig();
+
+        requireReady(info, key);
+
+        // A refusal answers empty and does not throw: AccessDenied logs an ERROR as it is built, and the
+        // caller asks again every pulse for as long as the parcel waits.
+        if (beforeCreate(info, key) == AccessDecision.DENY) return Optional.empty();
+
+        B bundle = engine().create(info, key);
+
+        if (afterCreate(info, key, bundle) == AccessDecision.DENY) return Optional.empty();
+
+        return Optional.of(bundle);
+    }
+
     // ---------------------------------------------------------------------
     // Lifecycle forwarding
     // ---------------------------------------------------------------------

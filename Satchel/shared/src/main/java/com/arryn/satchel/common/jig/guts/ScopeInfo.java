@@ -77,7 +77,8 @@ public interface ScopeInfo {
      * loads, before the module's own {@code Loaded} handler creates its bundles, so {@link #ask} is
      * empty in {@code onAttach}; this creates the bundle there instead, and the module's later
      * {@code getOrCreate} finds it. On the server the bundle hydrates from saved data in the call; on
-     * the client it is created and waits for its parcel as it always does.
+     * the client it is created and waits for its parcel. A client needs no call to receive a synced
+     * bundle: the client engine creates it when its parcel arrives.
      *
      * @throws SatchelException.AccessFailed if the scope is not ready under its coupler. A jig with
      *         {@code IMMEDIATE} readiness (every jig kind's default) is ready at attach; one with

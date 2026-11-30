@@ -89,7 +89,7 @@ public final class FeralPlayerTick implements Ticking {
                     6, 0.2, 0.2, 0.2, 0.01);
         }
         if (random.nextDouble() < FeralRules.tellSoundChance()) {
-            // Placeholder sound -- same GENERIC_HURT placeholder WildsTellFixture uses.
+            // The same generic hurt sound WildsTellFixture uses.
             EffectsAPI.broadcastSound(
                     level, pos.x, pos.y, pos.z,
                     SoundEvents.GENERIC_HURT, SoundSource.HOSTILE,

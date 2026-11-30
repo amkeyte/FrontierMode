@@ -14,7 +14,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
  */
 public final class SitingRules {
 
-    // flatnessScore()'s own safe baseline: candidate height compared against four points this far
+    // flatnessScore() compares the candidate's height against four points this far
     // out in each cardinal direction. A tuning number, not an architecture decision.
     private static final int FLATNESS_SAMPLE_DISTANCE = 4;
 
@@ -35,7 +35,7 @@ public final class SitingRules {
 
     /** 0 (steepest) to 1 (flat) for a column's immediate footprint. A baseline, not tuned against play. */
     public static double flatnessScore(Level level, BlockPos candidate) {
-        // Safe baseline: compares candidate's own resolved height against its four cardinal
+        // Compares candidate's own resolved height against its four cardinal
         // neighbors, FLATNESS_SAMPLE_DISTANCE blocks over -- a flat plateau scores near 1.0, a
         // sharp cliff edge scores near 0.0. Not a locked algorithm.
         int centerY = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, candidate).getY();

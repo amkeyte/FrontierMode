@@ -32,7 +32,7 @@ public final class ParcelInbox {
 
     /**
      * Whether a parcel for {@code bundleId} is queued under {@code scopeId}. A peek: nothing is removed. The client
-     * engine's unclaimed-parcel sweep asks it, to find a parcel whose bundle no one on this side has created.
+     * engine asks it before each drain, to create the bundle a waiting parcel is for (SAT_200).
      */
     public static synchronized boolean holds(UUID scopeId, UUID bundleId) {
         Map<UUID, S2cBundleParcel> parcels = INBOX.get(scopeId);

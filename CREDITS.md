@@ -1,14 +1,10 @@
 # Credits
 
-Everything in FrontierMode and Satchel that someone else made, and the things this project is built on.
 The [README](README.md) links here.
 
 FrontierMode's and Satchel's own code and original art are under the [MIT License](LICENSE). The
 third-party files below, including art adapted from Minecraft's own textures, are **not** covered by
 that license; each keeps its own terms, as listed.
-
-> Sound files from Freesound carry per-file licenses (CC0, CC BY, CC BY-NC, ...). A non-commercial
-> (NC) license is not compatible with this project's MIT release, so an NC file must not ship.
 
 ## Sounds
 
@@ -45,10 +41,10 @@ Adapted by Arryn from Minecraft's own assets:
 |---|---|---|
 | [Minecraft](https://www.minecraft.net) (Mojang Studios) | The game these mods extend | [Minecraft EULA](https://www.minecraft.net/eula) |
 | [Minecraft Forge](https://minecraftforge.net) | Mod loader and API (47.4.10) | LGPL 2.1 |
+| [NeoForge](https://neoforged.net) | Mod loader and API (21.1.267) | LGPL 2.1 |
 | Mojang official mappings | Class and method names used when compiling | Mojang's mappings license (text at the head of the mappings file) |
-| [Gradle](https://gradle.org) and ForgeGradle | Build | see each project |
+| [Gradle](https://gradle.org), ForgeGradle and ModDevGradle | Build | see each project |
 
 ## Made with
 
-Audacity (sound editing), Inkscape and GIMP (art), ffmpeg (audio conversion). Not required by any
-license; credited for thanks.
+Thanks: Audacity (sound editing), Inkscape and GIMP (art), ffmpeg (audio conversion). 

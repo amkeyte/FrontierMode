@@ -42,7 +42,7 @@ import java.util.Set;
  *
  * <p>No glow: vanilla's outline draws only from a server-synced entity flag that client code can't
  * set ({@code Entity#setGlowingTag} on the client writes the flag's own current value back), so the
- * marker replaces it. See FRO_202.
+ * marker replaces it.
  *
  * <p>The command is registered on the client command dispatcher: the loader's client and server command graphs are
  * separate, so this runs locally regardless of the server's own {@code /admin} tree, and only for an operator

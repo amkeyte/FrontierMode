@@ -167,7 +167,7 @@ public final class BorderCommands {
                                         ctx, IntegerArgumentType.getInteger(ctx, "count")))
                         )
                 )
-                // Project owner request: "/border debug sickness <true|false>" --
+                // "/border debug sickness <true|false>"
                 // toggles whether Frontier Sickness's own debuff (FrontierSickness.onTick)
                 // applies at all. Same simple global-flag shape as Boss's own "/boss debug glow".
                 .then(Commands.literal("sickness")

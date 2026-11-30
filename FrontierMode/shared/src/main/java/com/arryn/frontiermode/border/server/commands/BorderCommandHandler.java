@@ -167,7 +167,7 @@ public final class BorderCommandHandler {
     }
 
     // ------------------------------------------------------------------
-    // DEBUG SICKNESS -- project owner request. Global debug state (not per-player),
+    // DEBUG SICKNESS. Global debug state (not per-player),
     // same "/boss debug glow" shape -- no retroactive-apply concern here though: unlike glow (a
     // synced entity flag set once), sickness is re-evaluated every refresh interval already, so
     // toggling the switch just changes what the very next refresh does.

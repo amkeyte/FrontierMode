@@ -13,7 +13,7 @@ import org.jetbrains.annotations.NotNull;
  * generic combat hook from Forge, same reasoning as {@code IntuitionEnchantment}'s own doc).
  * {@code EnchantmentCategory.WEAPON} (vanilla's own category) rather than a new one restricted
  * to a single item -- unlike the Amethyst Compass's enchants, this is meant to work on whatever
- * weapon carries it, per the project owner's own "kill anything" framing, not just one admin
+ * weapon carries it, because the point is to kill anything with it, not just with one admin
  * item.
  *
  * <p>Treasure-only, not discoverable, not tradeable and {@code VERY_RARE} -- never offered at an

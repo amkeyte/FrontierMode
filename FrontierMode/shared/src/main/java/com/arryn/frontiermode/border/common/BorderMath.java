@@ -123,7 +123,7 @@ public final class BorderMath {
      * (much smaller, fixed-30-block) offset, generalized to an arbitrary radius and a real
      * uniform-area distribution rather than a fixed-length hop.
      *
-     * <p>Y is intentionally left as {@code center}'s own Y (a placeholder -- see {@link Border}'s
+     * <p>Y is intentionally left as {@code center}'s own Y (it carries no meaning -- see {@link Border}'s
      * XZ-only geometry contract). Callers needing a real ground position (the Boss
      * materialization step) resolve Y separately, only once the target chunk is confirmed loaded
      * -- picking a position and resolving its ground height are two different steps for exactly

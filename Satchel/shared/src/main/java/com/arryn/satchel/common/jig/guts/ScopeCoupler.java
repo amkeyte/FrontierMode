@@ -64,6 +64,17 @@ public interface ScopeCoupler extends IJigConfigurable {
             BundleKey<B> key
     );
 
+    /**
+     * Creates the bundle if the create hooks allow it, and answers empty, throwing nothing, if they do not. The client
+     * engine calls it for a bundle it does not hold whose parcel has arrived (SAT_200), so a gate can hold the bundle
+     * back and the engine asks again on a later pulse. The access hooks do not run, since nothing is handed to a
+     * reader.
+     */
+    <B extends SatchelBundle> Optional<B> createIfAllowed(
+            ScopeInfoImpl info,
+            BundleKey<B> key
+    );
+
 
     /**
      * Coupler-level readiness check/latch -- meant to inspect external state (a player's

@@ -19,7 +19,7 @@ import java.util.OptionalInt;
  * <p>
  * Returned values are treated as proposals and may be rejected or modified by the authoritative facet.
  * <p>
- * The numbers are an intentionally simple safe baseline:
+ * The numbers are intentionally simple:
  * - The initial border is centered at the level spawn position.
  * - Radius is a function of path position alone, growing in waves -- see
  * {@link BorderRules#radiusForPathPosition}.

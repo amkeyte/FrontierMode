@@ -18,12 +18,12 @@ import net.minecraft.commands.CommandSourceStack;
  * and isn't a Border-core concept (see that page's own reasoning).
  *
  * <p>Item and entity-type registration lives in {@link BossTellRegisters}, not on the mod's own
- * {@code FrontierRegisters} -- project owner's call, per special-compass.md's "Registration" section: this item
+ * {@code FrontierRegisters} (special-compass.md, "Registration"): this item
  * belongs to the module, not the mod's general cross-cutting infrastructure. The enchantment ids are there too, and
  * each line registers the enchantments in its own form.
  *
- * <p>The module is a root: the ingress and the Trinket
- * ({@link BossTellIngress}, {@code CompassRefresh}) and command registration. It registers no jig.
+ * <p>The module is a root: its jig ({@code TellJigConfig}), its Trinket ({@code CompassRefresh}) and command
+ * registration. Each line's mod entry registers its ingress ({@code BossTellIngress}).
  */
 public final class BossTellModule {
 
