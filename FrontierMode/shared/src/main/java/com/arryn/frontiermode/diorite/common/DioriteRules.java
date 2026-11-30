@@ -21,12 +21,17 @@ public final class DioriteRules {
         return new Tunable("strikerCircleRadius", 0.05f, 2f, 0.35f).floatValue();
     }
 
-    /** Sparks fired by a strike that has a color but no count (the Relevant Border is off the path). */
-    public static int strikerColorOnlySparks() {
-        return new Tunable("strikerColorOnlySparks", 1, 10, 3).intValue();
+    /** The fewest sparks a colored strike throws; the count is picked at random each strike and carries no reading. */
+    public static int strikerSparksMin() {
+        return new Tunable("strikerSparksMin", 1, 10, 3).intValue();
     }
 
-    /** Ticks between one spark and the next, so each can be counted; 0 fires them all together. */
+    /** The most sparks a colored strike throws. */
+    public static int strikerSparksMax() {
+        return new Tunable("strikerSparksMax", 1, 10, 5).intValue();
+    }
+
+    /** Ticks between one spark and the next, so the ring is watched round the dial; 0 fires them all together. */
     public static int strikerSparkDelayTicks() {
         return new Tunable("strikerSparkDelayTicks", 0, 20, 1).intValue();
     }

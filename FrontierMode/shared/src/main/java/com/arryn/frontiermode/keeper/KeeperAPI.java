@@ -85,7 +85,15 @@ public final class KeeperAPI {
      * past 20.
      */
     public static double expectedCapability(KeeperRecord record) {
-        return KeeperBodies.expectedCapability(pathPositionOf(record));
+        return expectedCapability(pathPositionOf(record));
+    }
+
+    /**
+     * The same expectation by a number (keeper.md § KeeperAPI): a Keeper's path position, or a layer's number for
+     * ground, which is how the Diorite Striker reads it. 0 below 1, and rising past 20.
+     */
+    public static double expectedCapability(int position) {
+        return position < 1 ? 0.0 : KeeperBodies.expectedCapability(position);
     }
 
     /**

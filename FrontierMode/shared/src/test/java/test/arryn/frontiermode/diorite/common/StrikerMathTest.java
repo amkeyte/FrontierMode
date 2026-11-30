@@ -7,27 +7,31 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** diorite-tools.md § What a strike reads: heat is Difficulty against the tip's; color runs blue-yellow-red. */
+/** diorite-tools.md § What a strike reads: heat is the share of the player's armor the ground expects. */
 class StrikerMathTest {
 
     @Test
-    void every_strike_is_blue_while_the_tip_is_level_one() {
-        assertEquals(0.0, StrikerMath.heat(1, 1));
-        assertEquals(0.0, StrikerMath.heat(5, 1));
-        assertEquals(0.0, StrikerMath.heat(1, 0));
+    void ground_that_expects_nothing_is_blue_in_any_armor() {
+        assertEquals(0.0, StrikerMath.heat(0.0, 0.0));
+        assertEquals(0.0, StrikerMath.heat(0.0, 0.8));
     }
 
     @Test
-    void heat_runs_from_the_first_layer_to_the_tip() {
-        assertEquals(0.0, StrikerMath.heat(1, 11));
-        assertEquals(0.5, StrikerMath.heat(6, 11), 1e-9);
-        assertEquals(1.0, StrikerMath.heat(11, 11));
+    void ground_that_expects_something_is_red_in_no_armor() {
+        assertEquals(1.0, StrikerMath.heat(0.01, 0.0));
+        assertEquals(1.0, StrikerMath.heat(1.0, 0.0));
     }
 
     @Test
-    void heat_is_clamped() {
-        assertEquals(1.0, StrikerMath.heat(30, 11));
-        assertEquals(0.0, StrikerMath.heat(0, 11));
+    void heat_is_the_share_of_the_armor_the_ground_expects() {
+        assertEquals(0.5, StrikerMath.heat(0.22, 0.44), 1e-9);
+        assertEquals(1.0, StrikerMath.heat(0.44, 0.44), 1e-9);
+    }
+
+    @Test
+    void ground_expecting_more_than_the_player_has_clamps_to_red() {
+        assertEquals(1.0, StrikerMath.heat(0.8, 0.2));
+        assertEquals(1.0, StrikerMath.heat(1.0, 0.99));
     }
 
     @Test
@@ -53,7 +57,7 @@ class StrikerMathTest {
     }
 
     @Test
-    void ground_a_fifth_of_the_way_to_the_tip_is_not_grey() {
+    void ground_at_a_fifth_of_the_scale_is_not_grey() {
         float[] rgb = StrikerMath.color(0.2);
         float spread = Math.max(rgb[0], Math.max(rgb[1], rgb[2])) - Math.min(rgb[0], Math.min(rgb[1], rgb[2]));
         assertTrue(spread >= 0.4F, "channels too close: " + java.util.Arrays.toString(rgb));

@@ -1,10 +1,6 @@
 package com.arryn.frontiermode.diorite.server;
 
-import com.arryn.frontiermode.border.BorderAPI;
-import com.arryn.frontiermode.border.common.fixture.Border;
-import com.arryn.frontiermode.border.common.fixture.BordersPathFacet;
 import com.arryn.frontiermode.diorite.common.DioriteRules;
-import com.arryn.frontiermode.diorite.common.StrikerMath;
 import com.arryn.frontiermode.effects.server.EffectsAPI;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -16,7 +12,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.Level;
 import org.joml.Vector3f;
 import java.util.Objects;
-import java.util.Optional;
 
 /**
  * The Diorite Striker's sparks: the work that reaches the server's tick queue ({@code MinecraftServer.tell}),
@@ -27,34 +22,28 @@ public final class StrikerSparks {
     private StrikerSparks() {
     }
 
-    /** The Wilds: a few grey smoke particles and a fizzle, no color and no count. */
+    /** The Wilds: a few grey smoke particles and a fizzle, no color. */
     public static void sputter(Level level, double x, double y, double z) {
         EffectsAPI.broadcastParticle(level, ParticleTypes.SMOKE, x, y, z, 6, 0.1, 0.1, 0.1, 0.02);
         EffectsAPI.broadcastSound(level, x, y, z, SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 0.6F, 1.0F);
     }
 
     /**
-     * {@code count} separate colored sparks in a circle, each one countable (diorite-tools.md § The
-     * sparks): one single-particle broadcast apiece, on a circle of {@code strikerCircleRadius} in the
-     * plane of the struck face, evenly spaced -- one, two opposite, five a pentagon -- firing clockwise
-     * as seen from outside, the whole ring turned to a random angle each strike so it doesn't land in
-     * the same places every time. An off-path Relevant Border gives color only, a few sparks on the
-     * same circle.
+     * Separate sparks of one color in a circle (diorite-tools.md § The sparks): a random count each strike, from
+     * {@code strikerSparksMin} to {@code strikerSparksMax}, carrying no reading; one single-particle broadcast
+     * apiece, on a circle of {@code strikerCircleRadius} in the plane of the struck face, evenly spaced, firing
+     * clockwise as seen from outside, the whole ring turned to a random angle each strike so it doesn't land in the
+     * same places every time. It only draws: {@code color} is RGB, 0-1, worked out by the caller.
      */
-    public static void spark(Level level, Border relevant, Direction face,
-                             double x, double y, double z) {
-        Optional<BordersPathFacet> path = BorderAPI.PATH(level);
+    public static void spark(Level level, float[] color, Direction face, double x, double y, double z) {
+        // Whichever Tunable is lower is the floor, so a crossed pair still gives a range.
+        int one = DioriteRules.strikerSparksMin();
+        int other = DioriteRules.strikerSparksMax();
+        int fewest = Math.min(one, other);
+        int count = fewest + level.getRandom().nextInt(Math.max(one, other) - fewest + 1);
 
-        int difficulty = BorderAPI.layerToDifficulty(relevant.layer());
-        int tipDifficulty = path.flatMap(BordersPathFacet::tip)
-                .map(tip -> BorderAPI.layerToDifficulty(tip.layer()))
-                .orElse(1);
-        float[] rgb = StrikerMath.color(StrikerMath.heat(difficulty, tipDifficulty));
-
-        int pathIndex = path.map(p -> p.indexOf(relevant.id())).orElse(-1);
-        int count = pathIndex >= 0 ? BorderAPI.waveStep(pathIndex + 1) : DioriteRules.strikerColorOnlySparks();
-
-        DustParticleOptions dust = new DustParticleOptions(new Vector3f(rgb[0], rgb[1], rgb[2]), DioriteRules.strikerSparkSize());
+        DustParticleOptions dust = new DustParticleOptions(new Vector3f(color[0], color[1], color[2]),
+                DioriteRules.strikerSparkSize());
         // The face's own axes: the normal, "top" (world up on a wall, north on a floor or ceiling) and the
         // viewer's right as seen from outside the face (top x normal).
         double nx = face.getStepX();
@@ -70,8 +59,8 @@ public final class StrikerSparks {
         int delay = DioriteRules.strikerSparkDelayTicks();
         // spark is server work, reached after useOn's client check, so the server is there.
         MinecraftServer server = Objects.requireNonNull(level.getServer(), "server");
-        // The sparks stay evenly spaced, so the count still reads, but the whole ring starts at a random
-        // angle each strike, so they don't land in the same places every time. They fire clockwise.
+        // The sparks stay evenly spaced, but the whole ring starts at a random angle each strike, so they
+        // don't land in the same places every time. They fire clockwise.
         double phase = level.getRandom().nextDouble() * 2.0 * Math.PI;
         for (int i = 0; i < count; i++) {
             double angle = phase + 2.0 * Math.PI * i / count;
@@ -90,7 +79,7 @@ public final class StrikerSparks {
             Runnable fire = () -> {
                 // Count 0 makes the offsets a velocity.
                 EffectsAPI.broadcastParticle(level, dust, px, py, pz, 0, vx, vy, vz, 1.0);
-                // A click per spark, so the count can be heard as well as seen.
+                // A click per spark, so the shower is heard and watched round the dial.
                 EffectsAPI.broadcastSound(level, px, py, pz, SoundEvents.FLINTANDSTEEL_USE, SoundSource.PLAYERS,
                         0.6F, level.getRandom().nextFloat() * 0.4F + 0.8F);
             };

@@ -4,7 +4,10 @@ import com.arryn.frontiermode.border.BorderAPI;
 import com.arryn.frontiermode.border.common.fixture.Border;
 import com.arryn.frontiermode.core.FrontierLine;
 import com.arryn.frontiermode.diorite.common.DioriteRules;
+import com.arryn.frontiermode.diorite.common.StrikerMath;
 import com.arryn.frontiermode.diorite.server.StrikerSparks;
+import com.arryn.frontiermode.difficulty.server.DifficultyAPI;
+import com.arryn.frontiermode.keeper.KeeperAPI;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
@@ -19,8 +22,8 @@ import net.minecraft.world.level.Level;
 /**
  * The Diorite Striker (diorite-tools.md § The Diorite Striker): shaped like flint and steel, it lights
  * nothing. Struck against natural stone it reads the ground and shows the result to everyone nearby
- * as sparks -- color is the Relevant Border's Difficulty against the path tip's, the count is the wave
- * step of its path position. In the Wilds a grey sputter; off the Overworld, a small explosion.
+ * as sparks. The color is what the Relevant Border's layer expects of armor, set against the striking player's own;
+ * the sparks carry no reading. In the Wilds a grey sputter; off the Overworld, a small explosion.
  *
  * <p>Used on anything but natural stone it does nothing and costs nothing. The reading is the
  * server's: {@code useOn} returns success on both sides so the player's arm swings.
@@ -62,9 +65,17 @@ public final class DioriteStrikerItem extends Item {
         if (relevant == null) {
             StrikerSparks.sputter(level, x, y, z);
         } else {
-            StrikerSparks.spark(level, relevant, face, x, y, z);
+            StrikerSparks.spark(level, reading(relevant, player), face, x, y, z);
         }
         FrontierLine.damageItem(stack, 1, player, context.getHand());
         return InteractionResult.sidedSuccess(false);
+    }
+
+    // The color of a strike on ground whose Relevant Border is this one, for this player: what the layer expects
+    // (the keeper-capability row read by the layer's number) against the player's armor.
+    private static float[] reading(Border relevant, Player player) {
+        double expected = KeeperAPI.expectedCapability(relevant.layer());
+        double capability = DifficultyAPI.armorCapability(player);
+        return StrikerMath.color(StrikerMath.heat(expected, capability));
     }
 }

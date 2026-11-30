@@ -2,8 +2,8 @@ package com.arryn.frontiermode.diorite.common;
 
 /**
  * The Diorite Striker's color arithmetic (diorite-tools.md § What a strike reads), free of Minecraft
- * types so plain JUnit can test it. The color is Difficulty against the path tip's, blended blue
- * through yellow to red -- in hue, never in RGB: blue and yellow are near-complements, so a straight RGB
+ * types so plain JUnit can test it. The color is what the ground expects of armor against the striking player's own,
+ * blended blue through yellow to red -- in hue, never in RGB: blue and yellow are near-complements, so a straight RGB
  * mix passes through grey (about 0.6, 0.65, 0.6), the Wilds' own sputter color. Each stop is held as
  * hue, saturation and value; the blend moves all three linearly, hue the short way round (blue about
  * 225 degrees to yellow about 53 by way of cyan and green, then yellow to red at 0), so every blend point
@@ -20,15 +20,19 @@ public final class StrikerMath {
     }
 
     /**
-     * Where a patch of ground sits between blue (0) and red (1): {@code clamp((d - 1) / (dTip - 1), 0, 1)}.
-     * While the tip's Difficulty is 1 or less every strike is blue. Relative by design: a pocket that
-     * strikes red early strikes blue once the frontier has moved on.
+     * Where a patch of ground sits between blue (0) and red (1) for one player: the share of the player's armor the
+     * ground expects, {@code clamp(expected / capability, 0, 1)}, both on Difficulty's armor scale. Ground that
+     * expects nothing is blue; otherwise a player in no armor reads 1. It is the player's own scale, so a spot cools
+     * as they gear up.
      */
-    public static double heat(int difficulty, int tipDifficulty) {
-        if (tipDifficulty <= 1) {
+    public static double heat(double expected, double capability) {
+        if (expected <= 0.0) {
             return 0.0;
         }
-        return Math.max(0.0, Math.min(1.0, (difficulty - 1.0) / (tipDifficulty - 1.0)));
+        if (capability <= 0.0) {
+            return 1.0;
+        }
+        return Math.min(1.0, expected / capability);
     }
 
     /** The spark color (RGB, 0-1) for {@code heat}: blue at 0, yellow at 0.5, red at 1, blended in hue. */
