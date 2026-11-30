@@ -1,6 +1,10 @@
 package com.arryn.frontiermode.admin.common;
 
 import com.arryn.frontiermode.admin.client.AdminView;
+import com.arryn.frontiermode.border.BorderAPI;
+import com.arryn.frontiermode.border.common.fixture.Border;
+import com.arryn.frontiermode.border.common.fixture.BordersCrudFacet;
+import com.arryn.frontiermode.border.common.fixture.BordersInfoFacet;
 import com.arryn.satchel.Satchel;
 import com.arryn.satchel.common.jig.guts.ScopeInfo;
 import com.arryn.satchel.common.jig.host.HostJigs;
@@ -10,8 +14,10 @@ import com.arryn.satchel.common.util.out.OUT;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
 
 import java.util.Collections;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -24,6 +30,11 @@ import java.util.WeakHashMap;
  * respawn keeps it. Each client tick, while the view is on, it rebuilds the map of marked mobs; turning the view off
  * is noticed on the next tick, which puts back the name tags it touched and clears the map. A player who no longer
  * has permission level 2 has it turned off the same way.
+ *
+ * <p>It also holds the border rings' cache, the Borders of the player's current level, which the ring draw class in
+ * each line folder ({@code AdminViewRings}) reads through {@link AdminView}. While the view is on it is read from
+ * Border's published facets once they are ready, and again when the player's level changes, when the facet's
+ * revision changes, or while it is empty. Turning the view off clears it.
  *
  * <p>Its own class names only common types, and calls {@link AdminViewClient}'s static methods from its
  * method bodies: a contribution names its class at mod init on every side, and a dedicated server must never
@@ -41,6 +52,11 @@ public final class DebugViewTick implements Ticking {
 
     // This tick's marked mobs and their roles, weakly held; rebuilt every tick while on.
     private final Map<Mob, Role> marked = new WeakHashMap<>();
+
+    // The rings' cache: the level it was read from, the Border revision it was read at, and that level's Borders.
+    private Level ringLevel;
+    private long ringRevision;
+    private List<Border> rings = List.of();
 
     /**
      * The debug view of {@code player}'s scope; empty while Satchel or the player's scope isn't ready ("standby,
@@ -69,6 +85,11 @@ public final class DebugViewTick implements Ticking {
         return Collections.unmodifiableMap(marked);
     }
 
+    /** The Borders of {@code level} to draw rings for; empty while the view is off or none are read for it. */
+    public List<Border> rings(Level level) {
+        return on && level == ringLevel ? rings : List.of();
+    }
+
     @Override
     public void onAttach(ScopeInfo info) {
         OUT.debug("[Admin] DebugViewTick attached to " + info.debugName());
@@ -77,6 +98,7 @@ public final class DebugViewTick implements Ticking {
     @Override
     public void onTickAfter(ScopeInfo info) {
         if (!on) {
+            clearRings();
             if (!touched.isEmpty() || !marked.isEmpty()) {
                 for (Entity entity : touched) {
                     entity.setCustomNameVisible(false);
@@ -93,9 +115,37 @@ public final class DebugViewTick implements Ticking {
             OUT.debug("[Admin] onTickAfter(): view turned off, the player no longer has permission level 2");
             return;
         }
+        readRings(player.level());
         AdminView.mark(player.level(), marked, touched);
         if (++ticksOn % 100 == 1) {
             OUT.debug("[Admin] DebugViewTick: " + marked.size() + " mob(s) marked on " + player.level().getClass().getSimpleName());
         }
+    }
+
+    // Reads the cache again when the level or the Border revision has changed, or while it is empty. A level whose
+    // facets are not ready yet shows no rings, never another level's.
+    private void readRings(Level level) {
+        if (level != ringLevel) {
+            clearRings();
+        }
+        Optional<BordersInfoFacet> ready = BorderAPI.INFO(level).filter(BordersInfoFacet::isReady);
+        if (ready.isEmpty()) {
+            return;
+        }
+        long revision = ready.get().revision();
+        if (level == ringLevel && revision == ringRevision && !rings.isEmpty()) {
+            return;
+        }
+        BorderAPI.CRUD(level).map(BordersCrudFacet::all).ifPresent(borders -> {
+            rings = List.copyOf(borders);
+            ringLevel = level;
+            ringRevision = revision;
+        });
+    }
+
+    private void clearRings() {
+        ringLevel = null;
+        ringRevision = 0;
+        rings = List.of();
     }
 }

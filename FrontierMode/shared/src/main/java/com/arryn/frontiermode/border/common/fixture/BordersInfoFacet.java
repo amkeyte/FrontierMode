@@ -42,7 +42,7 @@ public final class BordersInfoFacet {
 
     /**
      * exposes {@code SatchelFixture.isReady()} without leaking the fixture itself --
-     * {@code RenderContext.standby()} needs this specifically (a fixture can be resolved via
+     * a reader that caches the borders needs this specifically (a fixture can be resolved via
      * {@code BorderAPI}'s facet resolvers -- scope known, world-identity token bound -- while
      * still mid-hydration, a narrower and later readiness state than what those resolvers already
      * gate on).

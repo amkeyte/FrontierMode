@@ -1,7 +1,6 @@
 package com.arryn.frontiermode.border;
 
 import com.arryn.frontiermode.FrontierKeys;
-import com.arryn.frontiermode.border.client.render.level.RenderContext;
 import com.arryn.frontiermode.border.common.bundle.BordersBundle;
 import com.arryn.frontiermode.border.common.fixture.BorderCurveFixture;
 import com.arryn.frontiermode.border.common.fixture.BorderPregenFixture;
@@ -64,7 +63,7 @@ final class BorderJig {
         // the matching persistence policy (the config validator rejects a capability with no persistent policy
         // at foundation boot), and BordersBundle.required(). Networking is declared in two, both required: the
         // second capability flag and BordersBundle.required(). Without it the client's bundle never receives a
-        // parcel, and the ring never draws.
+        // parcel, and the client holds no Borders.
         config.policies().capabilities(new JigPolicies.Capabilities(true, true, false));
         config.policies().persistence(
                 new JigPolicies.Persistence(
@@ -76,10 +75,8 @@ final class BorderJig {
         // the persistence flush and the client sync only ever run from the execution pulse.
         config.execution()
                 .lifecycle(JigPolicies.Lifecycle.defaults().withTick(true).withExecutionPulse(true));
-        // The factory runs once per side, and a Trinket exists on both, each acting on its own side only:
-        // RenderContext on the client and SicknessSwitch on the server. Neither names a type that exists on
-        // one side only. This jig carries no event handlers.
-        config.trinkets().declare(RenderContext.class, RenderContext::new);
+        // The factory runs once per side, and a Trinket exists on both, acting on its own side only: SicknessSwitch
+        // on the server. It names no type that exists on one side only. This jig carries no event handlers.
         config.trinkets().declare(SicknessSwitch.class, SicknessSwitch::new);
         return config;
     }

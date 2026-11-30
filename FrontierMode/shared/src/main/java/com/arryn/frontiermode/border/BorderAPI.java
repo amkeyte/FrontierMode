@@ -111,12 +111,11 @@ public final class BorderAPI {
     }
 
     // Edge-triggered "not ready" logging for resolveFixture() below -- same shape
-    // BossInfoFacet.lastReportedMismatch already uses. RenderContext's own lazy-
-    // resolve-and-cache accessors (crud()/path()/info()) call straight back into this method
-    // every single render frame for as long as it keeps returning empty, so logging every
-    // attempt at DEBUG level would spam dozens of identical lines per second during the
-    // pre-ready window on world join. Tracks whether the last attempt for this level was
-    // "not ready" so this only logs on the true -> false -> true transition, not every retry.
+    // BossInfoFacet.lastReportedMismatch already uses. A caller on a render or tick loop asks
+    // again for as long as this keeps returning empty, so logging every attempt at DEBUG level
+    // would spam identical lines through the pre-ready window on world join. Tracks whether the last
+    // attempt for this level was "not ready", so this only logs on the true -> false -> true
+    // transition, not every retry.
     // One message covers every not-ready cause (Satchel not ready, scope not yet known, scope
     // not ready): the dedup is what matters, not the reason text.
     private static final Map<Level, Boolean> LAST_ATTEMPT_NOT_READY = new ConcurrentHashMap<>();
@@ -285,7 +284,7 @@ public final class BorderAPI {
      * resolvable yet -- same shape this method always had, just resolved via {@link #RULES}
      * instead of the raw fixture. Not-ready is only ever a routine, expected state for callers
      * reachable from a render/tick loop before something else is confirmed ready ({@link
-     * BordersFixture}'s own doc, {@code RenderContext} being the real example) -- this method's
+     * BordersFixture}'s own doc) -- this method's
      * actual callers ({@code BorderSelector}'s {@code @containing}/{@code @coord} selectors) run
      * from ordinary server-side command dispatch, where the Border facet is expected to already
      * be resolvable by the time a player can even type a command. A not-ready call from there
@@ -635,7 +634,7 @@ public final class BorderAPI {
     // a resolver method returning Optional<Facet> the way those four are.
     //
     // BorderMath itself stays public (see its own doc) -- it's used directly by several border.*
-    // sub-packages internally (client rendering, fixtures, player logic, rules), and it can't be
+    // sub-packages internally (fixtures, player logic, rules), and it can't be
     // made package-private to just BorderAPI's own package the way PATH/CRUD/RULES/INFO's
     // backing fixture is, since BorderAPI and BorderMath don't share a package. MATH is the
     // sanctioned path for everything outside border.common -- enforced by doc-comment discipline

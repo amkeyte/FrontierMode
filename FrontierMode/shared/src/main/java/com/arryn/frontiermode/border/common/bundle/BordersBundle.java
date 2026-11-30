@@ -31,7 +31,7 @@ public final class BordersBundle extends SatchelBundle {
      * capabilities/persistence policy declared there), so this bundle declares the matching
      * requirement itself; the engine now gates promotion on this, not on the jig-level policy
      * alone. NETWORKING added: without it the client-side bundle never receives a
-     * parcel and stays stuck CREATED, so cachedBorders is always empty and rings never render.
+     * parcel and stays stuck CREATED, so the client holds no Borders.
      */
     @Override
     public int required() {

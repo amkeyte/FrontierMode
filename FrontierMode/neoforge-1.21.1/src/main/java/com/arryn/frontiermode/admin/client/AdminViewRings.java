@@ -1,7 +1,8 @@
-package com.arryn.frontiermode.border.client.render.level;
+package com.arryn.frontiermode.admin.client;
 
-import com.arryn.frontiermode.border.client.ClientBorderAPI;
+import com.arryn.frontiermode.admin.common.RingColorPalette;
 import com.arryn.frontiermode.border.common.fixture.Border;
+import com.arryn.satchel.common.platform.PlatformBound;
 import com.mojang.blaze3d.vertex.*;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
@@ -10,35 +11,37 @@ import net.minecraft.client.renderer.RenderType;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
-public final class WorldBordersRenderer {
+import java.util.List;
+
+/**
+ * The debug view's border rings: a flat band at each Border's radius, colored by its layer, at the height of its
+ * center. Draws the cache {@link AdminView#rings()} reads, which is empty while the view is off. Called from
+ * {@code Rendering}'s {@code RenderLevelStageEvent} subscriber, beside {@code AdminViewMarkers}.
+ */
+@PlatformBound(reason = "render")
+public final class AdminViewRings {
 
     private static final int SEGMENTS = 128;
 
     /** Total radial thickness = 0.3m */
     private static final float RING_HALF_THICKNESS = 0.15f;
 
+    private AdminViewRings() {
+    }
+
     // ---------------------------------------------------------------------
     // Public entry point
     // ---------------------------------------------------------------------
 
-    public void render(PoseStack poseStack) {
-        // Whether the rings draw is the debug view's call, held on ClientBorderAPI (admin-tools.md, Debug view).
-        if (!ClientBorderAPI.ringsVisible()) return;
-
-        // The client-only reads are here, not in RenderContext, which a dedicated server constructs too.
-        // The level is null after a disconnect, while Minecraft's fields are already cleared.
+    public static void render(PoseStack poseStack) {
+        List<Border> borders = AdminView.rings();
+        if (borders.isEmpty()) {
+            return;
+        }
         Minecraft mc = Minecraft.getInstance();
-        if (mc.level == null) return;
-
-        RenderContext ctx = RenderContext.getInstance(mc.level)
-                .filter(rc -> !rc.standby())
-                .orElse(null);
-
-        if (ctx == null) return;
 
         var camera = mc.gameRenderer.getMainCamera();
         var camPos = camera.getPosition();
-        var borders = ctx.borders();
         var buffers = mc.renderBuffers().bufferSource();
 
         poseStack.pushPose();
@@ -60,7 +63,7 @@ public final class WorldBordersRenderer {
     // Rendering
     // ---------------------------------------------------------------------
 
-    private void renderOne(
+    private static void renderOne(
             Border border,
             PoseStack poseStack,
             MultiBufferSource buffers,

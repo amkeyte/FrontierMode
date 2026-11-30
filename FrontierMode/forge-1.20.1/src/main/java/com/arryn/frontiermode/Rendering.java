@@ -1,8 +1,7 @@
 package com.arryn.frontiermode;
 
 import com.arryn.frontiermode.admin.client.AdminViewMarkers;
-import com.arryn.frontiermode.border.client.render.level.WorldBordersRenderer;
-
+import com.arryn.frontiermode.admin.client.AdminViewRings;
 import com.arryn.frontiermode.core.FrontierIds;
 import com.arryn.satchel.common.platform.PlatformBound;
 import net.minecraftforge.api.distmarker.Dist;
@@ -14,7 +13,7 @@ import net.minecraftforge.fml.common.Mod;
  * Client-side rendering and visual tick hooks.
  * <p>
  * This class is responsible only for visual affordances:
- *  - border rendering
+ *  - the debug view's border rings and markers
  *  - particle effects
  * <p>
  * No authority, no level mutation.
@@ -29,20 +28,6 @@ public final class Rendering {
     private Rendering() {
     }
 
-    // Built on first use, not in a static initializer: WorldBordersRenderer names client-only types
-    // (MultiBufferSource), and a dedicated server must never load it. onRenderLevel runs only on the client
-    // (RenderLevelStageEvent does not fire on a dedicated server, and this class's own
-    // @Mod.EventBusSubscriber(value = Dist.CLIENT) keeps Forge from registering it there), so this lazy field
-    // keeps WorldBordersRenderer off the server.
-    private static WorldBordersRenderer bordersRenderer;
-
-    private static WorldBordersRenderer bordersRenderer() {
-        if (bordersRenderer == null) {
-            bordersRenderer = new WorldBordersRenderer();
-        }
-        return bordersRenderer;
-    }
-
     /* --------------------------------------------------------------------- */
     /* Render pass                                                            */
     /* --------------------------------------------------------------------- */
@@ -52,9 +37,9 @@ public final class Rendering {
         // No side check: this method is reached only through Forge's Dist-gated @SubscribeEvent dispatch, and
         // RenderLevelStageEvent never fires on a dedicated server.
 
-        // Render border rings
+        // The debug view's border rings; draws nothing while the view is off.
         if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS) {
-            bordersRenderer().render(event.getPoseStack());
+            AdminViewRings.render(event.getPoseStack());
             // The debug view's markers; draws nothing while the view is off.
             AdminViewMarkers.render(event.getPoseStack(), event.getCamera(), event.getPartialTick());
         }

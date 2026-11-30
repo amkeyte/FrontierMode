@@ -1,4 +1,4 @@
-package com.arryn.frontiermode.border.client.render.level;
+package com.arryn.frontiermode.admin.common;
 
 import org.joml.Vector3f;
 import java.util.ArrayList;

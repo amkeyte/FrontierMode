@@ -3,6 +3,7 @@ package com.arryn.frontiermode.admin.client;
 import com.arryn.frontiermode.admin.common.DebugViewTick;
 import com.arryn.frontiermode.admin.common.Role;
 import com.arryn.frontiermode.border.BorderAPI;
+import com.arryn.frontiermode.border.common.fixture.Border;
 import com.arryn.frontiermode.boss.BossMarkers;
 import com.arryn.frontiermode.sentinel.SentinelMarkers;
 import com.arryn.satchel.common.platform.PlatformBound;
@@ -20,6 +21,7 @@ import net.minecraft.world.entity.monster.Slime;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -27,7 +29,8 @@ import java.util.Set;
 /**
  * The debug view: one toggle, like F3, that shows everything a playtester wants to see -- a coloured
  * marker above bosses, sentinels and Ferals ({@code AdminViewMarkers}, a draw class in each line folder), the name tag on
- * bosses, and the border rings.
+ * bosses, and the border rings ({@code AdminViewRings}, a draw class in each line folder, over the cache
+ * {@code DebugViewTick} holds).
  * Entirely client-side and per player: nothing is sent, the server never sets the flags, and normal
  * play always shows none of it. {@code /admin debug view <true|false>}, operators only, default off, not persisted.
  * Each line's {@code AdminViewClient} registers the command from its client-command listener.
@@ -88,15 +91,6 @@ public final class AdminView {
         );
     }
 
-    /**
-     * Whether the view is on for the local player: what the border rings follow, through the supplier
-     * {@code AdminViewStartup} registers once at startup. False while Satchel or the player's scope isn't ready.
-     */
-    public static boolean viewOn() {
-        Player player = Minecraft.getInstance().player;
-        return player != null && DebugViewTick.of(player).map(DebugViewTick::isOn).orElse(false);
-    }
-
     /** The mobs to mark this frame and their roles; empty while the view is off or the player's scope isn't ready. */
     public static Map<Mob, Role> marked() {
         Player player = Minecraft.getInstance().player;
@@ -104,6 +98,15 @@ public final class AdminView {
             return Map.of();
         }
         return DebugViewTick.of(player).map(DebugViewTick::marked).orElse(Map.of());
+    }
+
+    /** The Borders to draw rings for, in the local player's level; empty while the view is off or not ready. */
+    public static List<Border> rings() {
+        Player player = Minecraft.getInstance().player;
+        if (player == null) {
+            return List.of();
+        }
+        return DebugViewTick.of(player).map(view -> view.rings(player.level())).orElse(List.of());
     }
 
     /**
@@ -146,7 +149,7 @@ public final class AdminView {
      * Feral by position: the client holds no Feral record (MobData is server-only). Every real hostile past the
      * Frontier is Feral, so a {@code MONSTER}-category mob other than a Slime, standing where
      * {@code BorderAPI.frontierDistanceAt} is positive (the client computes it from the Borders fixture it
-     * already holds for the rings), is marked. Exact except at the edges; the Inspect Stick shows the record.
+     * holds from the bundle's first parcel), is marked. Exact except at the edges; the Inspect Stick shows the record.
      */
     private static boolean isFeral(Mob mob) {
         return mob.getType().getCategory() == MobCategory.MONSTER

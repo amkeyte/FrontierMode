@@ -102,9 +102,9 @@ public final class BossRoster implements Ticking {
 
     /**
      * Creates the Boss bundle at attach, the pattern {@code ScopeInfo.getOrCreate} documents for a Trinket that needs
-     * its bundle then. On a client nothing else creates it: the engine applies a parcel only to a
-     * bundle it holds, and {@link #isReady} waits for that parcel, so without this call the roster never ticks. On the
-     * server the scope's own {@code getOrCreate} finds the bundle already there.
+     * its bundle then. The call is for the server: {@link #isReady} only asks for the bundle, and nothing else is shown
+     * to create it there before the roster's first tick on a fresh world. A client needs no call, since the client
+     * engine creates a bundle when its parcel arrives; there, as wherever the bundle exists, the call only finds it.
      */
     @Override
     public void onAttach(ScopeInfo info) {
