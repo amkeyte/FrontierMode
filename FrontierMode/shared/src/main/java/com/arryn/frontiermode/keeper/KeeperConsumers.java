@@ -1,6 +1,6 @@
 package com.arryn.frontiermode.keeper;
 
-import com.arryn.frontiermode.border.server.BorderChangeRequest;
+import com.arryn.frontiermode.border.BorderChangeRequest;
 import com.arryn.frontiermode.boss.Boss;
 import com.arryn.frontiermode.boss.BossAPI;
 import com.arryn.frontiermode.boss.common.fixture.BossRecord;

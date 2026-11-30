@@ -1,4 +1,4 @@
-package com.arryn.frontiermode.border.server.player;
+package com.arryn.frontiermode.border.server;
 
 import com.arryn.frontiermode.FrontierKeys;
 import com.arryn.frontiermode.border.BorderAPI;
@@ -8,7 +8,7 @@ import com.arryn.frontiermode.border.common.bundle.BorderPlayerBundle;
 import com.arryn.frontiermode.border.common.fixture.BorderPlayerStatus;
 import com.arryn.frontiermode.border.common.fixture.BorderPlayerStatusFixture;
 import com.arryn.frontiermode.border.common.fixture.BorderPlayerStatusProposal;
-import com.arryn.frontiermode.border.server.SicknessRespawn;
+import com.arryn.frontiermode.border.SicknessRespawn;
 import com.arryn.satchel.common.jig.guts.ScopeInfo;
 import com.arryn.satchel.common.jig.player.PlayerScope;
 import com.arryn.satchel.common.trinket.Ticking;

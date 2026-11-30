@@ -21,7 +21,6 @@ import com.arryn.frontiermode.border.common.TargetType;
 import com.arryn.frontiermode.border.common.bundle.BorderPlayerBundle;
 import com.arryn.frontiermode.border.common.fixture.BorderPlayerStatus;
 import com.arryn.frontiermode.border.common.fixture.BorderPlayerStatusFixture;
-import com.arryn.frontiermode.border.server.BorderChangeRequest;
 import com.arryn.frontiermode.core.RecordChange;
 import com.arryn.satchel.Satchel;
 import com.arryn.satchel.common.jig.guts.LogicalFoundation;

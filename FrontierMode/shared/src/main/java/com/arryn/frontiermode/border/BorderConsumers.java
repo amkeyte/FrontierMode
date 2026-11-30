@@ -1,8 +1,5 @@
-package com.arryn.frontiermode.border.server;
+package com.arryn.frontiermode.border;
 
-import com.arryn.frontiermode.border.BorderAPI;
-import com.arryn.frontiermode.border.WildsBedUse;
-import com.arryn.frontiermode.border.WildsBeds;
 import com.arryn.frontiermode.core.InfoRequest;
 import com.arryn.satchel.common.ingress.GlobalConsumers;
 import com.arryn.satchel.common.util.out.OUT;

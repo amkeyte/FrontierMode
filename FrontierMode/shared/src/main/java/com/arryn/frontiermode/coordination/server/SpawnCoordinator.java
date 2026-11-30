@@ -1,6 +1,6 @@
 package com.arryn.frontiermode.coordination.server;
 
-import com.arryn.frontiermode.border.server.player.SickWildlife;
+import com.arryn.frontiermode.border.server.SickWildlife;
 import com.arryn.frontiermode.coordination.MobSpawnFinalizing;
 import com.arryn.frontiermode.coordination.SpawnIngress;
 import com.arryn.frontiermode.feral.server.FeralAPI;

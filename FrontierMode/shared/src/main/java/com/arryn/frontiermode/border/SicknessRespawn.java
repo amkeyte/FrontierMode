@@ -1,4 +1,4 @@
-package com.arryn.frontiermode.border.server;
+package com.arryn.frontiermode.border;
 
 import com.arryn.satchel.common.ingress.ModuleEvent;
 import com.arryn.satchel.common.jig.guts.ScopeInfo;

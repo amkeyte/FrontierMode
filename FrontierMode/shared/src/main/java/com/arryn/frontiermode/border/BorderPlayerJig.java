@@ -4,7 +4,7 @@ import com.arryn.frontiermode.FrontierKeys;
 import com.arryn.frontiermode.border.common.bundle.BorderPlayerBundle;
 import com.arryn.frontiermode.border.common.fixture.BorderPlayerStatusFixture;
 import com.arryn.frontiermode.border.common.fixture.WildsTellFixture;
-import com.arryn.frontiermode.border.server.player.BorderPlayerTick;
+import com.arryn.frontiermode.border.server.BorderPlayerTick;
 import com.arryn.satchel.common.jig.config.JigBundles;
 import com.arryn.satchel.common.jig.config.JigPolicies;
 import com.arryn.satchel.common.jig.player.PlayerJigConfig;

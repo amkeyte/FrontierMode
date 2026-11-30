@@ -1,4 +1,4 @@
-package com.arryn.frontiermode.border.server.player;
+package com.arryn.frontiermode.border.server;
 
 import com.arryn.frontiermode.border.BorderAPI;
 import com.arryn.frontiermode.border.common.FrontierSicknessLogic;

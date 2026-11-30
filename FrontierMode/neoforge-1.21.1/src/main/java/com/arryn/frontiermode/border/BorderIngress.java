@@ -1,7 +1,6 @@
-package com.arryn.frontiermode.border.server;
+package com.arryn.frontiermode.border;
 
 import com.arryn.frontiermode.FrontierKeys;
-import com.arryn.frontiermode.border.WildsBedUse;
 import com.arryn.satchel.common.ingress.IngressConfig;
 import com.arryn.satchel.common.ingress.ModuleSignal;
 import com.arryn.satchel.common.ingress.Scopes;
@@ -9,13 +8,13 @@ import com.arryn.satchel.common.jig.guts.ScopeInfo;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 import java.util.Optional;
 
 /**
- * {@code forge-1.20.1}'s ingress for the border module, server side: Forge's player respawn translated to
+ * {@code neoforge-1.21.1}'s ingress for the border module, server side: NeoForge's player respawn translated to
  * the scoped {@link SicknessRespawn} that {@code BorderPlayerTick} hears on the player's own scope, and its
  * right-click on a block translated to {@link WildsBedUse}, with {@link BorderConsumers} installed. The mod entry registers {@link #build()} through a lambda, so this class loads
  * when the server side boots.
@@ -47,7 +46,7 @@ public final class BorderIngress {
         return WildsBedUse.headOfUsedWildsBed(event.getLevel(), event.getEntity(), event.getPos());
     }
 
-    /** {@link WildsBedUse} over Forge's right-click-block event. */
+    /** {@link WildsBedUse} over NeoForge's right-click-block event. */
     static final class ForgeWildsBedUse extends ModuleSignal<PlayerInteractEvent.RightClickBlock, BlockPos>
             implements WildsBedUse {
 
@@ -70,7 +69,7 @@ public final class BorderIngress {
         }
     }
 
-    /** {@link SicknessRespawn} over Forge's player-respawn event. */
+    /** {@link SicknessRespawn} over NeoForge's player-respawn event. */
     static final class ForgeSicknessRespawn extends ModuleSignal<PlayerEvent.PlayerRespawnEvent, ScopeInfo>
             implements SicknessRespawn {
 

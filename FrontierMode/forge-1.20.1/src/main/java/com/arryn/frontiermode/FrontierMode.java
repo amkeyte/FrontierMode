@@ -1,7 +1,7 @@
 package com.arryn.frontiermode;
 
 import com.arryn.frontiermode.admin.AdminIngress;
-import com.arryn.frontiermode.border.server.BorderIngress;
+import com.arryn.frontiermode.border.BorderIngress;
 import com.arryn.frontiermode.boss.BossIngress;
 import com.arryn.frontiermode.bosstell.BossTellIngress;
 import com.arryn.frontiermode.coordination.SpawnIngress;

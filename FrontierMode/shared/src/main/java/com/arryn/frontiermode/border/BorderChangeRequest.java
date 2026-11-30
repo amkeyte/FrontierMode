@@ -1,4 +1,4 @@
-package com.arryn.frontiermode.border.server;
+package com.arryn.frontiermode.border;
 
 import com.arryn.frontiermode.border.common.fixture.Border;
 import net.minecraft.world.level.Level;
