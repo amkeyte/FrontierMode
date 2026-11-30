@@ -5,6 +5,7 @@ import com.arryn.frontiermode.difficulty.ArmorSources;
 import com.arryn.frontiermode.difficulty.Ladder;
 import com.arryn.frontiermode.difficulty.RungOutcome;
 import com.arryn.frontiermode.difficulty.common.ArmorMath;
+import com.arryn.frontiermode.difficulty.common.ArmorSwitchSet;
 import com.arryn.frontiermode.difficulty.common.DifficultyRules;
 import com.arryn.frontiermode.difficulty.common.LadderMath;
 import net.minecraft.server.MinecraftServer;
@@ -19,6 +20,7 @@ import net.minecraft.world.entity.monster.Phantom;
 import net.minecraft.world.entity.monster.Slime;
 import net.minecraft.world.entity.monster.piglin.Piglin;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
 
 import java.util.OptionalInt;
 
@@ -108,6 +110,37 @@ public final class DifficultyAPI {
      */
     public static double armorCapability(Player player) {
         return ArmorSources.capabilityOf(player);
+    }
+
+    /**
+     * The armor capability of a fight around {@code mob} (difficulty.md § Armor answers back): the highest
+     * {@link #armorCapability} among the players within {@code range} blocks of it, spectators left out, and
+     * {@code hitter} wherever they are; 0 for none. What a mob that reads at its own first hit asks.
+     */
+    public static double fightCapability(Mob mob, double range, Player hitter) {
+        double rangeSqr = range * range;
+        double capability = hitter == null ? 0.0 : armorCapability(hitter);
+        for (Player player : mob.level().players()) {
+            if (!player.isSpectator() && player.distanceToSqr(mob) <= rangeSqr) {
+                capability = Math.max(capability, armorCapability(player));
+            }
+        }
+        return capability;
+    }
+
+    /**
+     * Whether armor adjustment applies in {@code level}'s world (difficulty.md § The armor adjustment switch). On
+     * unless the switch is found and off, so a level with no server reads as on.
+     */
+    public static boolean armorAdjustmentOn(Level level) {
+        MinecraftServer server = level.getServer();
+        return server == null || ArmorAdjustmentSwitch.isOn(server);
+    }
+
+    /** Turns armor adjustment on or off for this server session. */
+    public static ArmorSwitchSet setArmorAdjustment(Level level, boolean on) {
+        MinecraftServer server = level.getServer();
+        return server == null ? ArmorSwitchSet.NOT_AVAILABLE : ArmorAdjustmentSwitch.set(server, on);
     }
 
     /**

@@ -148,13 +148,20 @@ public final class KeeperBodies {
     }
 
     /**
-     * The {@code keeper-capability} table's value for {@code pathPosition}: the armor capability a player needs to
-     * beat that Keeper as balanced. Past path position {@link #AUTHORED_THROUGH} it is the last row's value, and
-     * nothing rises past it.
+     * The armor capability a player needs to beat the Keeper at {@code pathPosition} as balanced: the
+     * {@code keeper-capability} table's value through path position {@link #AUTHORED_THROUGH}, and past it that
+     * row plus {@code keeperCapabilityStepPast20} for each position, capped at 1, the best vanilla kit.
      */
     static double expectedCapability(int pathPosition) {
         int row = Math.min(Math.max(pathPosition, 1), AUTHORED_THROUGH);
-        return KEEPER_CAPABILITY.row(row).getFloat("value");
+        double atRow = KEEPER_CAPABILITY.row(row).getFloat("value");
+        int past = pathPosition - AUTHORED_THROUGH;
+        return past <= 0 ? atRow : Math.min(1.0, atRow + past * (double) capabilityStepPastTwenty());
+    }
+
+    // What the expectation rises by for each path position past the table's last row; 0 holds that row.
+    private static float capabilityStepPastTwenty() {
+        return new Tunable("keeperCapabilityStepPast20", 0f, 0.1f, 0.02f).floatValue();
     }
 
     /** The {@code keeper-bodies} row for {@code bodyName}. */

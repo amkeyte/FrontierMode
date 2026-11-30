@@ -1,6 +1,7 @@
 package com.arryn.frontiermode.sentinel;
 
 import com.arryn.satchel.common.ingress.ModuleEvent;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.Level;
@@ -13,8 +14,8 @@ import java.util.UUID;
  * damage event at the stage after armor and magic reduction (Two Lines § Damage stages on each line), server only
  * (sentinels.md § Sentinels answer armor too). Its context is the boss id of the Sentinel's Keeper. The loader's event
  * fires for every entity that takes damage, so each line's resolver asks {@link #bossIdOf}, which answers only for a mob
- * that carries the Sentinel record. The one consumer divides the amount by the Keeper's armor multiplier while that is
- * in force.
+ * that carries the Sentinel record. The one consumer takes the Sentinel's own armor reading at its first hit by a
+ * player and divides every hit by the reading it holds.
  *
  * <p>{@link #amount()} reads the live event. Valid only during dispatch.
  */
@@ -35,6 +36,12 @@ public interface SentinelTakingDamage extends ModuleEvent<UUID> {
 
     /** The level the Sentinel is in. */
     Level level();
+
+    /** The Sentinel being hit. */
+    Mob sentinel();
+
+    /** What is dealing the damage; its causing entity is who hit. */
+    DamageSource source();
 
     /** The damage about to come off, after armor. Live. */
     float amount();

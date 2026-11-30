@@ -13,29 +13,34 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Function;
+import java.util.function.Predicate;
 
 /**
  * A boss that players meet better armored than it expects is tougher (wiki/frontiermode/architecture/boss.md § The
  * ArmorAnswer ability): its health is multiplied by {@code m}, which the boss does by letting each hit land at
- * {@code 1/m} of its amount. Nothing is set on the body. The ability is the mechanism; the kind passes the numbers: a
- * {@code range} in blocks, and a {@code rule} from the players in the fight to an {@link ArmorReading}.
+ * {@code 1/m} of its amount. Nothing is set on the body. The ability is the mechanism; the kind passes the numbers: an
+ * {@code on} check, whether armor adjustment is on in a level, a {@code range} in blocks, and a {@code rule} from the
+ * players in the fight to an {@link ArmorReading}.
  *
  * <p>It hears {@link BossTakingDamage}, where the amount is after armor and can still be changed. At each hit: on
- * Peaceful, nothing; a body at full health lets go of any reading it holds; with no reading held and a player as the
- * hit's causing entity, the players in the fight are read once and the reading is held; and a held reading divides the
- * amount, whatever dealt the hit. The reading is the {@link Boss}'s, saved with the body, and is held until the body
- * has fully healed, so a player who hits bare and then armors up is still measured bare.
+ * Peaceful, or while the {@code on} check answers false, nothing, and a held reading stays held. Otherwise a body at
+ * full health lets go of any reading it holds; with no reading held and a player as the hit's causing entity, the
+ * players in the fight are read once and the reading is held; and a held reading divides the amount, whatever dealt
+ * the hit. The reading is the {@link Boss}'s, saved with the body, and is held until the body has fully healed, so a
+ * player who hits bare and then armors up is still measured bare.
  *
  * <p>Server only: the kind subscribes it under {@code Satchel.isServer()}. It keeps no state of its own.
  */
 public final class ArmorAnswer implements Trinket {
 
     private final Boss boss;
+    private final Predicate<Level> on;
     private final double range;
     private final Function<List<Player>, ArmorReading> rule;
 
-    public ArmorAnswer(Boss boss, double range, Function<List<Player>, ArmorReading> rule) {
+    public ArmorAnswer(Boss boss, Predicate<Level> on, double range, Function<List<Player>, ArmorReading> rule) {
         this.boss = Objects.requireNonNull(boss, "boss");
+        this.on = Objects.requireNonNull(on, "on");
         this.range = range;
         this.rule = Objects.requireNonNull(rule, "rule");
     }
@@ -44,12 +49,13 @@ public final class ArmorAnswer implements Trinket {
     public void onAttach(ScopeInfo info) {
         MobScope scope = info.scopeAs();
         Mob body = scope.mob();
+        boss.setArmorAdjustmentCheck(() -> on.test(body.level()));
         info.listenFor(BossTakingDamage.class, event -> onTakingDamage(event, body));
     }
 
     private void onTakingDamage(BossTakingDamage event, Mob body) {
         Level level = body.level();
-        if (level.getDifficulty() == Difficulty.PEACEFUL) {
+        if (level.getDifficulty() == Difficulty.PEACEFUL || !on.test(level)) {
             return;
         }
         if (body.getHealth() >= body.getMaxHealth() && boss.armorReading().isPresent()) {

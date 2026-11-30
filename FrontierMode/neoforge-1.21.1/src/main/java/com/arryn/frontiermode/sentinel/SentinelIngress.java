@@ -4,6 +4,7 @@ import com.arryn.frontiermode.FrontierKeys;
 import com.arryn.satchel.common.ingress.IngressConfig;
 import com.arryn.satchel.common.ingress.ModuleSignal;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -80,6 +81,17 @@ public final class SentinelIngress {
         @Override
         public Level level() {
             return nativeEvent().getEntity().level();
+        }
+
+        @Override
+        public Mob sentinel() {
+            // The resolver answers only for a mob that carries the Sentinel record.
+            return (Mob) nativeEvent().getEntity();
+        }
+
+        @Override
+        public DamageSource source() {
+            return nativeEvent().getSource();
         }
 
         @Override

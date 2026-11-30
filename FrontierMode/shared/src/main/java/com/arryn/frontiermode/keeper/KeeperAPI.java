@@ -4,9 +4,11 @@ import com.arryn.frontiermode.FrontierKeys;
 import com.arryn.frontiermode.border.BorderAPI;
 import com.arryn.frontiermode.border.common.fixture.Border;
 import com.arryn.frontiermode.border.common.fixture.BordersPathFacet;
+import com.arryn.frontiermode.boss.ArmorReading;
 import com.arryn.frontiermode.boss.BossAPI;
 import com.arryn.frontiermode.boss.common.fixture.BossFixture;
 import com.arryn.frontiermode.boss.common.fixture.BossRecord;
+import com.arryn.frontiermode.difficulty.server.DifficultyAPI;
 import com.arryn.frontiermode.keeper.common.BossPlatform;
 import com.arryn.frontiermode.keeper.common.fixture.KeeperCreation;
 import com.arryn.frontiermode.keeper.common.fixture.KeeperFixture;
@@ -18,6 +20,8 @@ import com.arryn.satchel.common.jig.level.LevelScope;
 import com.arryn.satchel.common.util.Ids;
 import com.arryn.satchel.common.util.out.OUT;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 
 import java.util.Optional;
@@ -77,11 +81,22 @@ public final class KeeperAPI {
 
     /**
      * The armor capability a player needs to beat {@code record}'s Keeper as balanced, on Difficulty's scale of 0 to
-     * 1 (keeper.md § Armor answers back): the {@code keeper-capability} row at the record's path position, the 20
-     * row past it.
+     * 1 (keeper.md § Armor answers back): the {@code keeper-capability} row at the record's path position, rising
+     * past 20.
      */
     public static double expectedCapability(KeeperRecord record) {
         return KeeperBodies.expectedCapability(pathPositionOf(record));
+    }
+
+    /**
+     * The reading a Sentinel takes at its first hit (keeper.md § KeeperAPI): the Keeper's rule applied to that
+     * Sentinel's fight, the highest armor capability within the Keeper's armor range of the Sentinel, with the
+     * hitter's wherever they are, against the Keeper's expected capability. Empty when no Keeper record has
+     * {@code bossId}.
+     */
+    public static Optional<ArmorReading> armorReadingFor(Level level, UUID bossId, Mob sentinel, Player hitter) {
+        return keepers(level).flatMap(fixture -> fixture.get(bossId)).map(keeper -> KeeperKind.reading(keeper,
+                DifficultyAPI.fightCapability(sentinel, KeeperKind.keeperArmorRange(), hitter)));
     }
 
     /**

@@ -29,6 +29,7 @@ import net.minecraft.world.entity.player.Player;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.BooleanSupplier;
 
 /**
  * A boss's runtime view (wiki/frontiermode/architecture/boss.md § The Boss object and the roster): built by
@@ -61,6 +62,9 @@ public final class Boss implements Leaving {
     // holds none. The durable copy is saved with the body (BossData), written whenever this changes and read back
     // when the body attaches; a new body holds none, and none is held while the body is unloaded.
     private ArmorReading armorReading;
+
+    // Whether armor adjustment is on, as the kind's ArmorAnswer was told to ask; on for a boss without one.
+    private BooleanSupplier armorAdjustmentOn = () -> true;
 
     // Whether the death event for the current body has been settled, so a Leaving(KILLED) that follows it
     // does nothing.
@@ -116,12 +120,13 @@ public final class Boss implements Leaving {
                 persistent != null ? "persistent" : "transient", describeArmor());
     }
 
-    // "armor 0.62 x1.38", with "(inert)" after it while the body is at full health, or "armor none".
+    // "armor 0.62 x1.38", with "(inert)" after it while the body is at full health or armor adjustment is off, or
+    // "armor none".
     private String describeArmor() {
         if (armorReading == null) {
             return "armor none";
         }
-        boolean inert = mob != null && mob.getHealth() >= mob.getMaxHealth();
+        boolean inert = (mob != null && mob.getHealth() >= mob.getMaxHealth()) || !armorAdjustmentOn.getAsBoolean();
         return String.format("armor %.2f x%.2f%s", armorReading.capability(), armorReading.multiplier(),
                 inert ? " (inert)" : "");
     }
@@ -149,6 +154,11 @@ public final class Boss implements Leaving {
     // Mirrors the working copy to the body, which saves it. No body attached means nothing to mirror to.
     private void saveTally() {
         mob().ifPresent(body -> BossData.writePlayerDamage(body, playerDamage));
+    }
+
+    // ArmorAnswer hands over its on check, so the Info line can say a held reading is inert while it answers false.
+    void setArmorAdjustmentCheck(BooleanSupplier check) {
+        armorAdjustmentOn = Objects.requireNonNull(check, "check");
     }
 
     /** Holds the body to {@code reading} until it has fully healed, and saves it with the body. */

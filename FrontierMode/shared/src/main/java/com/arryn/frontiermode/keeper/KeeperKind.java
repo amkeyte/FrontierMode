@@ -313,7 +313,7 @@ public final class KeeperKind implements BossKind {
         double radius = KeeperAPI.pathPositionOf(keeper) <= 1 ? leashRadiusFirst() : Leash.standardRadius();
         host.subscribe(new Leash(boss, radius));
         host.subscribe(new Recovery(boss, recoverySeconds()));
-        host.subscribe(new ArmorAnswer(boss, keeperArmorRange(),
+        host.subscribe(new ArmorAnswer(boss, DifficultyAPI::armorAdjustmentOn, keeperArmorRange(),
                 players -> armorReading(level, boss.bossId(), players)));
         if (KeeperAPI.isMilestone(keeper)) {
             host.subscribe(new HealthBar(boss, KeeperAPI.BOSS_NAME));
@@ -341,6 +341,12 @@ public final class KeeperKind implements BossKind {
         // A living Keeper body always has its record (the whole-entry rule), so a missing one is a programming error.
         KeeperRecord keeper = keeper(level, bossId).orElseThrow(() -> new IllegalStateException(
                 "[Keeper] armorReading(): no Keeper record for bossId=" + bossId));
+        return reading(keeper, capability);
+    }
+
+    // The rule's arithmetic, shared with a Sentinel's reading (KeeperAPI.armorReadingFor): a fight's capability
+    // against what this Keeper expects, with the Keeper's counter.
+    static ArmorReading reading(KeeperRecord keeper, double capability) {
         double expected = KeeperAPI.expectedCapability(keeper);
         return new ArmorReading(capability, DifficultyAPI.armorMultiplier(keeperArmorCounter(), capability, expected));
     }
@@ -352,7 +358,7 @@ public final class KeeperKind implements BossKind {
     }
 
     // Blocks from the Keeper within which a player counts as in the fight, with whoever hits.
-    private static int keeperArmorRange() {
+    static int keeperArmorRange() {
         return new Tunable("keeperArmorRange", 8, 512, 64).intValue();
     }
 
