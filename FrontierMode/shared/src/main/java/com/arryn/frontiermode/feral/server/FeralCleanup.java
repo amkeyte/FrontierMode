@@ -151,8 +151,13 @@ final class FeralCleanup {
         BlockPos pos = monster.blockPosition();
         boolean splits = monster instanceof Slime;
 
+        // Presence keeps a body through its death animation, and kill() does nothing to one: that death was not the
+        // sweep's, so it gets no sap roll.
+        boolean wasAlive = !monster.isDeadOrDying();
         monster.kill();
-        maybeLeaveSap(level, monster);
+        if (wasAlive) {
+            maybeLeaveSap(level, monster);
+        }
 
         if (!splits) {
             return;

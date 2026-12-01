@@ -8,6 +8,8 @@ import com.arryn.satchel.common.jig.guts.ScopeInfo;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.neoforge.common.util.TriState;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
@@ -31,8 +33,9 @@ public final class BorderIngress {
         // Scoped to the player's own scope; the Trinket listens for it, so there is no global consumer.
         ingress.translate(PlayerEvent.PlayerRespawnEvent.class, SicknessRespawn.class, BorderIngress::resolveRespawnedScope,
                 ForgeSicknessRespawn::new);
-        ingress.translate(PlayerInteractEvent.RightClickBlock.class, WildsBedUse.class, BorderIngress::resolveWildsBed,
-                ForgeWildsBedUse::new);
+        // Lowest priority, without cancelled firings: the blast cannot be undone, so other mods answer the click first.
+        ingress.priority(EventPriority.LOWEST).translate(PlayerInteractEvent.RightClickBlock.class, WildsBedUse.class,
+                BorderIngress::resolveWildsBed, ForgeWildsBedUse::new);
         return ingress;
     }
 
@@ -43,7 +46,8 @@ public final class BorderIngress {
 
     /** A right-click that would use a bed in the Wilds, with the position of its head; empty for any other. */
     private static Optional<BlockPos> resolveWildsBed(PlayerInteractEvent.RightClickBlock event) {
-        return WildsBedUse.headOfUsedWildsBed(event.getLevel(), event.getEntity(), event.getPos());
+        return WildsBedUse.headOfUsedWildsBed(event.getLevel(), event.getEntity(), event.getPos(),
+                event.getUseBlock() == TriState.FALSE);
     }
 
     /** {@link WildsBedUse} over NeoForge's right-click-block event. */

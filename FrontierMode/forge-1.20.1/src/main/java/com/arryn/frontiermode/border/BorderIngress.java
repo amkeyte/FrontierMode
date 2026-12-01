@@ -10,6 +10,8 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
+import net.minecraftforge.eventbus.api.Event;
+import net.minecraftforge.eventbus.api.EventPriority;
 
 import java.util.Optional;
 
@@ -31,8 +33,9 @@ public final class BorderIngress {
         // Scoped to the player's own scope; the Trinket listens for it, so there is no global consumer.
         ingress.translate(PlayerEvent.PlayerRespawnEvent.class, SicknessRespawn.class, BorderIngress::resolveRespawnedScope,
                 ForgeSicknessRespawn::new);
-        ingress.translate(PlayerInteractEvent.RightClickBlock.class, WildsBedUse.class, BorderIngress::resolveWildsBed,
-                ForgeWildsBedUse::new);
+        // Lowest priority, without cancelled firings: the blast cannot be undone, so other mods answer the click first.
+        ingress.priority(EventPriority.LOWEST).translate(PlayerInteractEvent.RightClickBlock.class, WildsBedUse.class,
+                BorderIngress::resolveWildsBed, ForgeWildsBedUse::new);
         return ingress;
     }
 
@@ -43,7 +46,8 @@ public final class BorderIngress {
 
     /** A right-click that would use a bed in the Wilds, with the position of its head; empty for any other. */
     private static Optional<BlockPos> resolveWildsBed(PlayerInteractEvent.RightClickBlock event) {
-        return WildsBedUse.headOfUsedWildsBed(event.getLevel(), event.getEntity(), event.getPos());
+        return WildsBedUse.headOfUsedWildsBed(event.getLevel(), event.getEntity(), event.getPos(),
+                event.getUseBlock() == Event.Result.DENY);
     }
 
     /** {@link WildsBedUse} over Forge's right-click-block event. */

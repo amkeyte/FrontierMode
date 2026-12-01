@@ -20,17 +20,19 @@ public interface WildsBedUse extends ModuleEvent<BlockPos> {
 
     /**
      * The resolver's test: the head of the bed this click would use in the Wilds, or empty. The event fires on every
-     * right-click on any block, so the block is read first. Then vanilla's two gates, outside which vanilla never runs
-     * the bed's own use: a spectator, and a sneaking player with an item in either hand. Then the head, as
-     * {@code BedBlock} finds it: the clicked half, or the block it faces, and nothing if the head is gone. The Wilds
-     * query comes last.
+     * right-click on any block, so the block is read first. Then the cases where vanilla never runs the bed's own use:
+     * another listener has denied the block's use, a spectator, and a sneaking player with an item in either hand.
+     * Then the head, as {@code BedBlock} finds it: the clicked half, or the block it faces, and nothing if the head is
+     * gone. The Wilds query comes last.
+     *
+     * @param blockUseDenied whether the loader event, as this listener hears it, denies the block's use
      */
-    static Optional<BlockPos> headOfUsedWildsBed(Level level, Player player, BlockPos clicked) {
+    static Optional<BlockPos> headOfUsedWildsBed(Level level, Player player, BlockPos clicked, boolean blockUseDenied) {
         BlockState state = level.getBlockState(clicked);
         if (!(state.getBlock() instanceof BedBlock)) {
             return Optional.empty();
         }
-        if (player.isSpectator()) {
+        if (blockUseDenied || player.isSpectator()) {
             return Optional.empty();
         }
         boolean holdsAnItem = !player.getMainHandItem().isEmpty() || !player.getOffhandItem().isEmpty();
