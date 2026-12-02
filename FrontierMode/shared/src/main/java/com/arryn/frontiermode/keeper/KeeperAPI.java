@@ -97,9 +97,9 @@ public final class KeeperAPI {
     }
 
     /**
-     * The reading a Sentinel takes at its first hit (keeper.md § KeeperAPI): the Keeper's rule applied to that
+     * The reading a Sentinel takes at a hit (keeper.md § KeeperAPI): the Keeper's rule applied to that
      * Sentinel's fight, the highest armor capability within the Keeper's armor range of the Sentinel, with the
-     * hitter's wherever they are, against the Keeper's expected capability. Empty when no Keeper record has
+     * hitter's (when there is one) wherever they are, against the Keeper's expected capability. Empty when no Keeper record has
      * {@code bossId}.
      */
     public static Optional<ArmorReading> armorReadingFor(Level level, UUID bossId, Mob sentinel, Player hitter) {

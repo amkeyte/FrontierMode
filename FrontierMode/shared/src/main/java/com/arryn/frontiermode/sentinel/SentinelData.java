@@ -1,6 +1,5 @@
 package com.arryn.frontiermode.sentinel;
 
-import com.arryn.frontiermode.boss.ArmorReading;
 import com.arryn.frontiermode.core.FrontierIds;
 import com.arryn.frontiermode.core.WriteOutcome;
 import com.arryn.satchel.common.platform.PlatformBound;
@@ -15,8 +14,7 @@ import java.util.UUID;
 
 /**
  * A Sentinel's record on the mob: the {@code frontiermode:sentinel} MobData namespace holding
- * {@code bossId} and {@code scale}, and once it has read one its armor reading, {@code armorCapability} and
- * {@code armorMultiplier} (sentinels.md § The Sentinel record on the mob). "Is a Sentinel" is
+ * {@code bossId} and {@code scale} (sentinels.md § The Sentinel record on the mob). "Is a Sentinel" is
  * "carries the namespace". The server's answer is this record; the client's is the synced
  * {@code SentinelFixture}, because MobData is server-only. Module code touches the mob's data only
  * through {@link MobData}.
@@ -32,8 +30,6 @@ public final class SentinelData {
 
     private static final String KEY_BOSS_ID = "bossId";
     private static final String KEY_SCALE = "scale";
-    private static final String KEY_ARMOR_CAPABILITY = "armorCapability";
-    private static final String KEY_ARMOR_MULTIPLIER = "armorMultiplier";
 
     /** What the record holds. {@code bossId} never leaves the server; {@code scale} is fixed at conversion. */
     public record Facts(UUID bossId, float scale) {
@@ -70,22 +66,5 @@ public final class SentinelData {
         tag.putUUID(KEY_BOSS_ID, bossId);
         tag.putFloat(KEY_SCALE, scale);
         return MobData.writeIfAbsent(mob, NAMESPACE, tag) ? WriteOutcome.WRITTEN : WriteOutcome.ALREADY_PRESENT;
-    }
-
-    /** The armor reading {@code mob} holds, empty for a Sentinel that has not read one. */
-    public static Optional<ArmorReading> readArmorReading(Mob mob) {
-        CompoundTag tag = MobData.read(mob, NAMESPACE);
-        if (!tag.contains(KEY_ARMOR_MULTIPLIER)) {
-            return Optional.empty();
-        }
-        return Optional.of(new ArmorReading(tag.getDouble(KEY_ARMOR_CAPABILITY), tag.getDouble(KEY_ARMOR_MULTIPLIER)));
-    }
-
-    /** Saves the armor reading with {@code mob}, keeping the record's other keys: a write replaces the namespace. */
-    public static void writeArmorReading(Mob mob, ArmorReading reading) {
-        CompoundTag tag = MobData.read(mob, NAMESPACE);
-        tag.putDouble(KEY_ARMOR_CAPABILITY, reading.capability());
-        tag.putDouble(KEY_ARMOR_MULTIPLIER, reading.multiplier());
-        MobData.write(mob, NAMESPACE, tag);
     }
 }

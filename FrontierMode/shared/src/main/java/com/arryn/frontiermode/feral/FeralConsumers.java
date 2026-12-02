@@ -4,8 +4,12 @@ import com.arryn.frontiermode.core.InfoRequest;
 import com.arryn.frontiermode.difficulty.server.DifficultyAPI;
 import com.arryn.satchel.common.ingress.GlobalConsumers;
 import com.arryn.satchel.common.util.out.OUT;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+
+import java.util.Optional;
 
 /**
  * The feral module's global consumers (feral.md § How Feral hooks the game), written once for both lines: one for each of
@@ -38,29 +42,29 @@ public final class FeralConsumers {
 
         for (Object subject : request.subjects()) {
             if (subject instanceof Mob mob) {
-                request.add(subject, "feral", () -> feralLine(request.level(), mob));
+                request.add(subject, "feral", () -> feralLine(request.level(), mob, request.asker()));
             }
         }
     }
 
     /**
-     * The distance the mob was tagged at, whether it is a pack member, its layer and its armor reading, or null for a
+     * The distance the mob was tagged at, whether it is a pack member, its layer and the armor a hit by the asker would take, or null for a
      * mob with no record.
      */
-    private static String feralLine(Level level, Mob mob) {
+    private static String feralLine(Level level, Mob mob, Optional<Player> asker) {
         return FeralData.read(mob)
                 .map(facts -> "  Feral: distance " + facts.distance() + (facts.pack() ? ", pack member" : "")
                         + ", layer " + (facts.layer().isPresent() ? String.valueOf(facts.layer().getAsInt()) : "none")
-                        + ", " + armorText(level, mob))
+                        + ", " + armorText(level, mob, asker))
                 .orElse(null);
     }
 
-    // The same words as the boss and Sentinel lines: "armor 0.62 x1.38", "(inert)" while armor adjustment is off, or
-    // "armor none".
-    private static String armorText(Level level, Mob mob) {
-        return FeralData.readArmorReading(mob)
-                .map(reading -> String.format("armor %.2f x%.2f%s", reading.capability(), reading.multiplier(),
-                        DifficultyAPI.armorAdjustmentOn(level) ? "" : " (inert)"))
+    // The same words as the boss and Sentinel lines: "armor 0.62 x1.38", "(inert)" on Peaceful or while armor adjustment
+    // is off, or "armor none" for a mob with no layer. Read for the asker as the hitter.
+    private static String armorText(Level level, Mob mob, Optional<Player> asker) {
+        boolean inert = level.getDifficulty() == Difficulty.PEACEFUL || !DifficultyAPI.armorAdjustmentOn(level);
+        return FeralArmor.readFor(mob, asker.orElse(null))
+                .map(reading -> reading.describe(inert))
                 .orElse("armor none");
     }
 }

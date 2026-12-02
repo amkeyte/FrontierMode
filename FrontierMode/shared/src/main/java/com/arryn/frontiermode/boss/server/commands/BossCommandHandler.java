@@ -83,7 +83,7 @@ public final class BossCommandHandler {
             headers.add("[Boss] " + BossDisplay.header(record, fixture.all().indexOf(record)));
         }
 
-        InfoRequest request = new InfoRequest(level, subjects);
+        InfoRequest request = new InfoRequest(level, subjects, ctx.getSource().getEntity() instanceof Player asker ? asker : null);
         for (int i = 0; i < subjects.size(); i++) {
             String header = headers.get(i);
             request.add(subjects.get(i), "boss", () -> header);

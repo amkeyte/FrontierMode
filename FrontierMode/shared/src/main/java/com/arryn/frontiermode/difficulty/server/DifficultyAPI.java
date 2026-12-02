@@ -115,7 +115,7 @@ public final class DifficultyAPI {
     /**
      * The armor capability of a fight around {@code mob} (difficulty.md § Armor answers back): the highest
      * {@link #armorCapability} among the players within {@code range} blocks of it, spectators left out, and
-     * {@code hitter} wherever they are; 0 for none. What a mob that reads at its own first hit asks.
+     * {@code hitter} wherever they are; 0 for none. What a mob that reads armor at every hit asks.
      */
     public static double fightCapability(Mob mob, double range, Player hitter) {
         double rangeSqr = range * range;

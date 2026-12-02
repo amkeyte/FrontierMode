@@ -43,7 +43,7 @@ final class AdminToolHandlers {
             return;
         }
 
-        InfoRequest request = new InfoRequest(player.level(), List.of(target));
+        InfoRequest request = new InfoRequest(player.level(), List.of(target), player);
         request.add(target, "admin", () -> baseLines(target));
         InfoPrinter.report(request, line -> player.sendSystemMessage(Component.literal(line)));
     }

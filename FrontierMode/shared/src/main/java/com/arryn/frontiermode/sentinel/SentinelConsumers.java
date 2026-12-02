@@ -1,6 +1,5 @@
 package com.arryn.frontiermode.sentinel;
 
-import com.arryn.frontiermode.boss.ArmorReading;
 import com.arryn.frontiermode.core.InfoRequest;
 import com.arryn.frontiermode.difficulty.server.DifficultyAPI;
 import com.arryn.frontiermode.keeper.KeeperAPI;
@@ -17,13 +16,14 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 
 import java.util.Optional;
+import java.util.UUID;
 
 /**
  * The Sentinel module's global consumers (wiki/frontiermode/architecture/sentinels.md § Class map), written once for
  * both lines: the three consumers of the Keeper's events ({@link KeeperCreated}, {@link KeeperHit},
  * {@link KeeperDefeated}; keeper.md § Keeper events), the consumer of the Info report's {@link InfoRequest}, which adds
- * the {@code sentinel:} line, {@link SentinelTakingDamage}'s one consumer, which takes a Sentinel's own armor reading and
- * lets each hit land at one over it, and one consumer for each of the four events the Sentinel handlers hear:
+ * the {@code sentinel:} line, {@link SentinelTakingDamage}'s one consumer, which reads the Sentinel's armor at each hit and
+ * lets it land at one over the multiplier, and one consumer for each of the four events the Sentinel handlers hear:
  * {@link SentinelJoining}, {@link SentinelPlacementCheck}, {@link SentinelPositionCheck} and
  * {@link SentinelConverting}. Each line's {@code SentinelIngress} installs these.
  */
@@ -80,29 +80,21 @@ public final class SentinelConsumers {
 
     /**
      * A Sentinel is about to take damage (sentinels.md § Sentinels answer armor too). On Peaceful, or while armor
-     * adjustment is off, nothing: no reading, and the hit lands as it is. Otherwise a Sentinel with no reading takes
-     * one at its first hit by a player, against its Keeper's rule, and keeps it for its life; a held reading divides
-     * every hit, whatever dealt it. With no Keeper record for its boss id there is no reading.
+     * adjustment is off, nothing: the hit lands as it is. Otherwise its Keeper's rule is read at this hit, over the
+     * fight around the Sentinel and the hit's causing player, and the amount is divided by the multiplier. Nothing is
+     * kept. With no Keeper record for its boss id the hit lands as it is.
      */
     private static void onSentinelTakingDamage(SentinelTakingDamage hit) {
         Level level = hit.level();
         if (level.getDifficulty() == Difficulty.PEACEFUL || !DifficultyAPI.armorAdjustmentOn(level)) {
             return;
         }
-        Mob sentinel = hit.sentinel();
-        Optional<ArmorReading> reading = SentinelData.readArmorReading(sentinel);
-        if (reading.isEmpty() && hit.source().getEntity() instanceof Player hitter) {
-            reading = KeeperAPI.armorReadingFor(level, hit.bossId(), sentinel, hitter);
-            reading.ifPresent(taken -> {
-                SentinelData.writeArmorReading(sentinel, taken);
-                OUT.debug("[Sentinel] armor read capability=" + taken.capability() + " multiplier="
-                        + taken.multiplier());
-            });
-        }
-        reading.ifPresent(held -> {
-            if (held.multiplier() > 1.0) {
-                hit.setAmount((float) (hit.amount() / held.multiplier()));
-                OUT.debug(String.format("[Sentinel] hit scaled x1/%.2f", held.multiplier()));
+        Player hitter = hit.source().getEntity() instanceof Player player ? player : null;
+        KeeperAPI.armorReadingFor(level, hit.bossId(), hit.sentinel(), hitter).ifPresent(reading -> {
+            if (reading.multiplier() > 1.0) {
+                hit.setAmount((float) (hit.amount() / reading.multiplier()));
+                OUT.debug("[Sentinel] hit scaled capability=" + reading.capability() + " multiplier="
+                        + reading.multiplier());
             }
         });
     }
@@ -113,24 +105,25 @@ public final class SentinelConsumers {
 
         for (Object subject : request.subjects()) {
             if (subject instanceof Mob mob) {
-                request.add(subject, "sentinel", () -> sentinelLine(request.level(), mob));
+                request.add(subject, "sentinel", () -> sentinelLine(request.level(), mob, request.asker()));
             }
         }
     }
 
     /** The Sentinel line, or null for a mob that carries no Sentinel record. */
-    private static String sentinelLine(Level level, Mob mob) {
+    private static String sentinelLine(Level level, Mob mob, Optional<Player> asker) {
         return SentinelData.read(mob)
                 .map(facts -> String.format("  Sentinel: scale %.2f, boss #%s, %s", facts.scale(),
-                        Ids.shortId(facts.bossId()), armorText(level, mob)))
+                        Ids.shortId(facts.bossId()), armorText(level, facts.bossId(), mob, asker)))
                 .orElse(null);
     }
 
-    // The same words as the boss line: "armor 0.62 x1.38", "(inert)" while armor adjustment is off, or "armor none".
-    private static String armorText(Level level, Mob mob) {
-        return SentinelData.readArmorReading(mob)
-                .map(reading -> String.format("armor %.2f x%.2f%s", reading.capability(), reading.multiplier(),
-                        DifficultyAPI.armorAdjustmentOn(level) ? "" : " (inert)"))
+    // The same words as the boss line: "armor 0.62 x1.38", "(inert)" on Peaceful or while armor adjustment is off, or
+    // "armor none" with no Keeper record. Read for the asker as the hitter.
+    private static String armorText(Level level, UUID bossId, Mob mob, Optional<Player> asker) {
+        boolean inert = level.getDifficulty() == Difficulty.PEACEFUL || !DifficultyAPI.armorAdjustmentOn(level);
+        return KeeperAPI.armorReadingFor(level, bossId, mob, asker.orElse(null))
+                .map(reading -> reading.describe(inert))
                 .orElse("armor none");
     }
 }

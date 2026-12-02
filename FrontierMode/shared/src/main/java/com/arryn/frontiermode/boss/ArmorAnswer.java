@@ -12,6 +12,7 @@ import net.minecraft.world.level.Level;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.function.Function;
 import java.util.function.Predicate;
 
@@ -22,12 +23,15 @@ import java.util.function.Predicate;
  * {@code on} check, whether armor adjustment is on in a level, a {@code range} in blocks, and a {@code rule} from the
  * players in the fight to an {@link ArmorReading}.
  *
- * <p>It hears {@link BossTakingDamage}, where the amount is after armor and can still be changed. At each hit: on
- * Peaceful, or while the {@code on} check answers false, nothing, and a held reading stays held. Otherwise a body at
- * full health lets go of any reading it holds; with no reading held and a player as the hit's causing entity, the
- * players in the fight are read once and the reading is held; and a held reading divides the amount, whatever dealt
- * the hit. The reading is the {@link Boss}'s, saved with the body, and is held until the body has fully healed, so a
- * player who hits bare and then armors up is still measured bare.
+ * <p>It hears {@link BossTakingDamage}, where the amount is after armor and can still be changed. At every hit: on
+ * Peaceful, or while the {@code on} check answers false, nothing. Otherwise the rule runs over the players in the fight,
+ * every player within {@code range} of the body, spectators left out, and the hit's causing player wherever they are,
+ * and the amount is divided by that reading's multiplier. A hit with no player behind it and none in range is the
+ * authored fight. Nothing is kept between hits, so armor put on mid-fight counts from the next hit and armor taken off
+ * stops counting.
+ *
+ * <p>It also hands the {@link Boss} a way to read the armor for an Info asker, as it hands over the {@code on} check
+ * for the Boss's own use.
  *
  * <p>Server only: the kind subscribes it under {@code Satchel.isServer()}. It keeps no state of its own.
  */
@@ -49,30 +53,46 @@ public final class ArmorAnswer implements Trinket {
     public void onAttach(ScopeInfo info) {
         MobScope scope = info.scopeAs();
         Mob body = scope.mob();
-        boss.setArmorAdjustmentCheck(() -> on.test(body.level()));
+        boss.setArmorDescriber(asker -> describe(body, asker.orElse(null)));
         info.listenFor(BossTakingDamage.class, event -> onTakingDamage(event, body));
     }
 
     private void onTakingDamage(BossTakingDamage event, Mob body) {
         Level level = body.level();
-        if (level.getDifficulty() == Difficulty.PEACEFUL || !on.test(level)) {
+        if (inert(level)) {
             return;
         }
-        if (body.getHealth() >= body.getMaxHealth() && boss.armorReading().isPresent()) {
-            boss.releaseArmorReading();
-            OUT.debug("[Boss] armor reading released");
+        Player hitter = event.source().getEntity() instanceof Player player ? player : null;
+        ArmorReading reading = readFor(level, body, hitter);
+        if (reading.multiplier() > 1.0) {
+            event.setAmount((float) (event.amount() / reading.multiplier()));
+            OUT.debug("[Boss] armor read capability=" + reading.capability() + " multiplier="
+                    + reading.multiplier());
         }
-        if (boss.armorReading().isEmpty() && event.source().getEntity() instanceof Player hitter) {
-            ArmorReading reading = rule.apply(playersInFight(level, body, hitter));
-            if (!(reading.multiplier() >= 1.0)) {
-                throw new IllegalStateException("[Boss] ArmorAnswer: the rule answered a multiplier below 1 ("
-                        + reading.multiplier() + ") for bossId=" + boss.bossId());
-            }
-            boss.holdArmorReading(reading);
-            OUT.debug("[Boss] armor read capability=" + reading.capability() + " multiplier=" + reading.multiplier());
+    }
+
+    // The Info text for what a hit by the asker would take now; the authored fight with no asker and no one in range.
+    private String describe(Mob body, Player asker) {
+        Level level = body.level();
+        return readFor(level, body, asker).describe(inert(level));
+    }
+
+    private boolean inert(Level level) {
+        return level.getDifficulty() == Difficulty.PEACEFUL || !on.test(level);
+    }
+
+    // The rule over the players in the fight; the authored fight when there are none.
+    private ArmorReading readFor(Level level, Mob body, Player hitter) {
+        List<Player> players = playersInFight(level, body, hitter);
+        if (players.isEmpty()) {
+            return ArmorReading.BASE;
         }
-        // The stored multiplier, not the in-force one: at the first hit the body is still at full health.
-        boss.armorReading().ifPresent(reading -> event.setAmount((float) (event.amount() / reading.multiplier())));
+        ArmorReading reading = rule.apply(players);
+        if (!(reading.multiplier() >= 1.0)) {
+            throw new IllegalStateException("[Boss] ArmorAnswer: the rule answered a multiplier below 1 ("
+                    + reading.multiplier() + ") for bossId=" + boss.bossId());
+        }
+        return reading;
     }
 
     // Every player within range of the body, spectators left out, and the hitting player whatever their distance, so
@@ -85,7 +105,7 @@ public final class ArmorAnswer implements Trinket {
                 players.add(player);
             }
         }
-        if (!players.contains(hitter)) {
+        if (hitter != null && !players.contains(hitter)) {
             players.add(hitter);
         }
         return players;

@@ -6,8 +6,10 @@ import com.arryn.satchel.common.ingress.GlobalConsumers;
 import com.arryn.satchel.common.util.Ids;
 import com.arryn.satchel.common.util.out.OUT;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -40,24 +42,24 @@ public final class BossConsumers {
         Level level = request.level();
         for (Object subject : request.subjects()) {
             if (subject instanceof Entity entity) {
-                request.add(subject, "boss", () -> "  boss: " + mobLine(level, entity));
+                request.add(subject, "boss", () -> "  boss: " + mobLine(level, entity, request.asker()));
             } else if (subject instanceof BossRecord record) {
-                request.add(subject, "boss", () -> "  boss: " + recordLine(level, record.bossId()));
+                request.add(subject, "boss", () -> "  boss: " + recordLine(level, record.bossId(), request.asker()));
             }
         }
     }
 
     /** What the {@code Boss} knows about the mob that is its body, with its id and kind; {@code -} for any other entity. */
-    private static String mobLine(Level level, Entity entity) {
+    private static String mobLine(Level level, Entity entity, Optional<Player> asker) {
         return BossAPI.roster(level).flatMap(roster -> roster.bossFor(entity.getUUID()))
-                .map(boss -> "#" + Ids.shortId(boss.bossId()) + " " + boss.kind() + ", " + boss.describe())
+                .map(boss -> "#" + Ids.shortId(boss.bossId()) + " " + boss.kind() + ", " + boss.describe(asker))
                 .orElse("-");
     }
 
     /** What the {@code Boss} knows about a record; the command's header already names the record's id and kind. */
-    private static String recordLine(Level level, UUID bossId) {
+    private static String recordLine(Level level, UUID bossId, Optional<Player> asker) {
         return BossAPI.roster(level).flatMap(roster -> roster.boss(bossId))
-                .map(Boss::describe)
+                .map(boss -> boss.describe(asker))
                 .orElse("no Boss yet (its entry is not whole)");
     }
 }

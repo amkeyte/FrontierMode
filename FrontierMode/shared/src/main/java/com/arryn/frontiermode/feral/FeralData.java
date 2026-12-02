@@ -1,6 +1,5 @@
 package com.arryn.frontiermode.feral;
 
-import com.arryn.frontiermode.boss.ArmorReading;
 import com.arryn.frontiermode.core.FrontierIds;
 import com.arryn.frontiermode.core.WriteOutcome;
 import com.arryn.satchel.common.platform.PlatformBound;
@@ -25,9 +24,7 @@ import java.util.OptionalInt;
  *   namespace whose compound is empty). It drives no stat.</li>
  *   <li>{@code pack}: {@code true} for a pack member, absent for an ambient Feral.</li>
  *   <li>{@code layer}: the Wilds' layer when the mob was tagged, the path tip's position the {@code feral} rung
- *   reads; absent when there was no path tip. The armor reading is read against it.</li>
- *   <li>{@code armorCapability} and {@code armorMultiplier}: the armor reading taken at the mob's first player hit
- *   (feral.md § Feral answer armor); absent until then, never released.</li>
+ *   reads; absent when there was no path tip. The armor read at each hit is made against it.</li>
  * </ul>
  *
  * <p>Server-only: MobData is not synced. The record dies with the mob, so no record outside it can go
@@ -41,10 +38,8 @@ public final class FeralData {
     private static final String KEY_DISTANCE = "distance";
     private static final String KEY_PACK = "pack";
     private static final String KEY_LAYER = "layer";
-    private static final String KEY_ARMOR_CAPABILITY = "armorCapability";
-    private static final String KEY_ARMOR_MULTIPLIER = "armorMultiplier";
 
-    /** What the record holds of the tagging; the armor reading is read apart. */
+    /** What the record holds of the tagging; nothing about armor is kept. */
     public record Facts(int distance, boolean pack, OptionalInt layer) {
     }
 
@@ -86,22 +81,5 @@ public final class FeralData {
             tag.putInt(KEY_LAYER, layer.getAsInt());
         }
         return MobData.writeIfAbsent(mob, NAMESPACE, tag) ? WriteOutcome.WRITTEN : WriteOutcome.ALREADY_PRESENT;
-    }
-
-    /** The armor reading {@code mob} holds, empty for a mob that has not read one. */
-    public static Optional<ArmorReading> readArmorReading(Mob mob) {
-        CompoundTag tag = MobData.read(mob, NAMESPACE);
-        if (!tag.contains(KEY_ARMOR_MULTIPLIER)) {
-            return Optional.empty();
-        }
-        return Optional.of(new ArmorReading(tag.getDouble(KEY_ARMOR_CAPABILITY), tag.getDouble(KEY_ARMOR_MULTIPLIER)));
-    }
-
-    /** Saves the armor reading with {@code mob}, keeping the record's other keys: a write replaces the namespace. */
-    public static void writeArmorReading(Mob mob, ArmorReading reading) {
-        CompoundTag tag = MobData.read(mob, NAMESPACE);
-        tag.putDouble(KEY_ARMOR_CAPABILITY, reading.capability());
-        tag.putDouble(KEY_ARMOR_MULTIPLIER, reading.multiplier());
-        MobData.write(mob, NAMESPACE, tag);
     }
 }

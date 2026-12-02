@@ -79,7 +79,7 @@ public final class FeralRules {
     }
 
     // ------------------------------------------------------------------
-    // Feral answer armor -- each mob's own reading at its first hit (feral.md § Feral answer armor). Gentler than
+    // Feral answer armor -- each mob's own reading at every hit (feral.md § Feral answer armor). Gentler than
     // the Keeper's: Feral come in numbers and fight close.
     // ------------------------------------------------------------------
 

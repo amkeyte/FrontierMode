@@ -14,8 +14,8 @@ import java.util.UUID;
  * damage event at the stage after armor and magic reduction (Two Lines § Damage stages on each line), server only
  * (sentinels.md § Sentinels answer armor too). Its context is the boss id of the Sentinel's Keeper. The loader's event
  * fires for every entity that takes damage, so each line's resolver asks {@link #bossIdOf}, which answers only for a mob
- * that carries the Sentinel record. The one consumer takes the Sentinel's own armor reading at its first hit by a
- * player and divides every hit by the reading it holds.
+ * that carries the Sentinel record. The one consumer reads the Sentinel's armor at each hit and divides the amount by
+ * the multiplier.
  *
  * <p>{@link #amount()} reads the live event. Valid only during dispatch.
  */

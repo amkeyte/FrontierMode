@@ -1,11 +1,13 @@
 package com.arryn.frontiermode.core;
 
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.function.Supplier;
 
 /**
@@ -27,16 +29,24 @@ public final class InfoRequest {
 
     private final Level level;
     private final List<Object> subjects;
+    private final Player asker;
     private final List<Entry> entries = new ArrayList<>();
 
-    public InfoRequest(Level level, List<Object> subjects) {
+    /** {@code asker} is the player who asked, null for none (the server console, a command block). */
+    public InfoRequest(Level level, List<Object> subjects, Player asker) {
         this.level = Objects.requireNonNull(level, "level");
         this.subjects = List.copyOf(subjects);
+        this.asker = asker;
     }
 
     /** The level the subjects are in. */
     public Level level() {
         return level;
+    }
+
+    /** The player who asked; empty for the server console or a command block. Armor lines read for them. */
+    public Optional<Player> asker() {
+        return Optional.ofNullable(asker);
     }
 
     /** What the poster loaded: an entity today, later a block or a module's own record. */

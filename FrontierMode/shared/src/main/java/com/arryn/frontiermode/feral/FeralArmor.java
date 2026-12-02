@@ -14,10 +14,10 @@ import java.util.Optional;
 import java.util.OptionalInt;
 
 /**
- * Feral answer armor (feral.md § Feral answer armor): a Feral mob reads armor at its own first hit by a player,
- * against what the layer it was tagged in expects, and keeps that reading for its life; a held reading divides every
- * hit, whatever dealt it. On Peaceful, or while armor adjustment is off, nothing is read and the hit lands as it is. A
- * mob tagged with no path tip has no layer and reads nothing. Hears {@link FeralTakingDamage}.
+ * Feral answer armor (feral.md § Feral answer armor): a Feral mob reads armor at every hit, against what the layer it
+ * was tagged in expects, and divides the hit by the multiplier. Nothing is kept between hits. On Peaceful, or while
+ * armor adjustment is off, nothing is read and the hit lands as it is. A mob tagged with no path tip has no layer and
+ * reads nothing. Hears {@link FeralTakingDamage}.
  */
 final class FeralArmor {
 
@@ -30,31 +30,28 @@ final class FeralArmor {
             return;
         }
         Mob mob = hit.mob();
-        Optional<ArmorReading> reading = FeralData.readArmorReading(mob);
-        if (reading.isEmpty() && hit.source().getEntity() instanceof Player hitter) {
-            reading = read(mob, hitter);
-        }
-        reading.ifPresent(held -> {
-            if (held.multiplier() > 1.0) {
-                hit.setAmount((float) (hit.amount() / held.multiplier()));
-                OUT.debug(String.format("[Feral] hit scaled x1/%.2f", held.multiplier()));
+        Player hitter = hit.source().getEntity() instanceof Player player ? player : null;
+        readFor(mob, hitter).ifPresent(reading -> {
+            if (reading.multiplier() > 1.0) {
+                hit.setAmount((float) (hit.amount() / reading.multiplier()));
+                OUT.debug("[Feral] hit scaled capability=" + reading.capability() + " multiplier="
+                        + reading.multiplier());
             }
         });
     }
 
-    // Takes the reading and saves it on the mob; empty for a mob whose record carries no layer.
-    private static Optional<ArmorReading> read(Mob mob, Player hitter) {
+    /**
+     * The reading a hit by {@code hitter} (null for none) would take on {@code mob} now: the fight's capability
+     * against its layer's expected one. Empty for a mob whose record carries no layer.
+     */
+    static Optional<ArmorReading> readFor(Mob mob, Player hitter) {
         OptionalInt layer = FeralData.read(mob).map(FeralData.Facts::layer).orElse(OptionalInt.empty());
         if (layer.isEmpty()) {
             return Optional.empty();
         }
         double capability = DifficultyAPI.fightCapability(mob, FeralRules.feralArmorRange(), hitter);
         double expected = KeeperAPI.expectedCapability(layer.getAsInt());
-        ArmorReading reading = new ArmorReading(capability,
-                DifficultyAPI.armorMultiplier(FeralRules.feralArmorCounter(), capability, expected));
-        FeralData.writeArmorReading(mob, reading);
-        OUT.debug("[Feral] armor read layer=" + layer.getAsInt() + " capability=" + reading.capability()
-                + " multiplier=" + reading.multiplier());
-        return Optional.of(reading);
+        return Optional.of(new ArmorReading(capability,
+                DifficultyAPI.armorMultiplier(FeralRules.feralArmorCounter(), capability, expected)));
     }
 }
