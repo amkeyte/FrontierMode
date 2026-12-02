@@ -14,7 +14,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
  * thrown item. MOD-bus, {@code Dist.CLIENT}-only, so no client class loads on a dedicated server.
  */
 @PlatformBound(reason = "render")
-@EventBusSubscriber(modid = FrontierIds.MOD_ID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+@EventBusSubscriber(modid = FrontierIds.MOD_ID, value = Dist.CLIENT)
 public final class DioriteClientEvents {
 
     private DioriteClientEvents() {

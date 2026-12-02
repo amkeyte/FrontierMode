@@ -21,7 +21,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
  * No authority, no level mutation.
  */
 @PlatformBound(reason = "render")
-@EventBusSubscriber(modid = FrontierIds.MOD_ID, bus = EventBusSubscriber.Bus.GAME, value = Dist.CLIENT)
+@EventBusSubscriber(modid = FrontierIds.MOD_ID, value = Dist.CLIENT)
 public final class Rendering {
 
     private Rendering() {

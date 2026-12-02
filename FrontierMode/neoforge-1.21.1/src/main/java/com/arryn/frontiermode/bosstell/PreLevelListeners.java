@@ -16,7 +16,7 @@ import net.neoforged.neoforge.event.village.VillagerTradesEvent;
  * <p>Each handler is one line delegating into loader-free logic.
  */
 @PlatformBound(reason = "pre-level-listeners")
-@EventBusSubscriber(modid = FrontierIds.MOD_ID, bus = EventBusSubscriber.Bus.GAME)
+@EventBusSubscriber(modid = FrontierIds.MOD_ID)
 public final class PreLevelListeners {
 
     private PreLevelListeners() {

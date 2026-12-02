@@ -12,7 +12,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
  * Ingredients, the Striker under Tools and Utilities beside flint and steel (diorite-tools.md § Module shape).
  */
 @PlatformBound(reason = "registration")
-@EventBusSubscriber(modid = FrontierIds.MOD_ID, bus = EventBusSubscriber.Bus.MOD)
+@EventBusSubscriber(modid = FrontierIds.MOD_ID)
 public final class DioriteCreativeTabs {
 
     private DioriteCreativeTabs() {

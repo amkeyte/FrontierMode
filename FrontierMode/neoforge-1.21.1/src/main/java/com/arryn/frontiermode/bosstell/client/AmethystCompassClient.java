@@ -45,7 +45,7 @@ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
  * registration is needed at all -- only the "angle" property below applies.
  */
 @PlatformBound(reason = "registration")
-@EventBusSubscriber(modid = FrontierIds.MOD_ID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+@EventBusSubscriber(modid = FrontierIds.MOD_ID, value = Dist.CLIENT)
 public final class AmethystCompassClient {
 
     private AmethystCompassClient() {

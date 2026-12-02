@@ -14,7 +14,7 @@ import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
  * It replaces an override of the item's tooltip method, whose form differs by line. Client-only ({@code Dist.CLIENT}).
  */
 @PlatformBound(reason = "render")
-@EventBusSubscriber(modid = FrontierIds.MOD_ID, bus = EventBusSubscriber.Bus.GAME, value = Dist.CLIENT)
+@EventBusSubscriber(modid = FrontierIds.MOD_ID, value = Dist.CLIENT)
 public final class AmethystCompassTooltip {
 
     private AmethystCompassTooltip() {

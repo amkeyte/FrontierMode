@@ -26,7 +26,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
  * so none of these client classes are ever loaded on a dedicated server.
  */
 @PlatformBound(reason = "render")
-@EventBusSubscriber(modid = FrontierIds.MOD_ID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+@EventBusSubscriber(modid = FrontierIds.MOD_ID, value = Dist.CLIENT)
 public final class BossClientEvents {
 
     private BossClientEvents() {

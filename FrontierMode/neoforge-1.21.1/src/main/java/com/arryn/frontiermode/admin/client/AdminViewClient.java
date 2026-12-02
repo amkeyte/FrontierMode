@@ -13,7 +13,7 @@ import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
  * {@link AdminView}, which holds the command and everything it does. Client-only ({@code Dist.CLIENT}).
  */
 @PlatformBound(reason = "commands")
-@EventBusSubscriber(modid = FrontierIds.MOD_ID, bus = EventBusSubscriber.Bus.GAME, value = Dist.CLIENT)
+@EventBusSubscriber(modid = FrontierIds.MOD_ID, value = Dist.CLIENT)
 public final class AdminViewClient {
 
     private AdminViewClient() {
