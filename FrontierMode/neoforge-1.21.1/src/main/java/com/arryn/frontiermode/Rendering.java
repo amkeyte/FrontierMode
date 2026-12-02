@@ -1,5 +1,6 @@
 package com.arryn.frontiermode;
 
+import com.arryn.frontiermode.admin.client.AdminViewHits;
 import com.arryn.frontiermode.admin.client.AdminViewMarkers;
 import com.arryn.frontiermode.admin.client.AdminViewRings;
 import com.arryn.frontiermode.core.FrontierIds;
@@ -45,8 +46,10 @@ public final class Rendering {
         // The debug view's markers, drawn where vanilla draws entity text (name tags); nothing while the view is off.
         if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_ENTITIES) {
             PoseStack pose = event.getPoseStack() != null ? event.getPoseStack() : new PoseStack();
-            AdminViewMarkers.render(pose, event.getCamera(),
-                    event.getPartialTick().getGameTimeDeltaPartialTick(true));
+            float partialTick = event.getPartialTick().getGameTimeDeltaPartialTick(true);
+            AdminViewMarkers.render(pose, event.getCamera(), partialTick);
+            // The debug view's hit numbers; nothing while the view is off.
+            AdminViewHits.render(pose, event.getCamera(), partialTick);
         }
     }
 }

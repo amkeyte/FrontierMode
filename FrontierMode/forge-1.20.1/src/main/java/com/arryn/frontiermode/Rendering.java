@@ -1,5 +1,6 @@
 package com.arryn.frontiermode;
 
+import com.arryn.frontiermode.admin.client.AdminViewHits;
 import com.arryn.frontiermode.admin.client.AdminViewMarkers;
 import com.arryn.frontiermode.admin.client.AdminViewRings;
 import com.arryn.frontiermode.core.FrontierIds;
@@ -42,6 +43,8 @@ public final class Rendering {
             AdminViewRings.render(event.getPoseStack());
             // The debug view's markers; draws nothing while the view is off.
             AdminViewMarkers.render(event.getPoseStack(), event.getCamera(), event.getPartialTick());
+            // The debug view's hit numbers; nothing while the view is off.
+            AdminViewHits.render(event.getPoseStack(), event.getCamera(), event.getPartialTick());
         }
     }
 }

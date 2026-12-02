@@ -95,6 +95,8 @@ KeeperKind:keeperArmorCounter,FLOAT,1.0,20.0,4.0,4.0,4.0
 BorderRules:pregenChunksPerBatch,INT,1,64,2,8,8
 BorderRules:pregenThrottleIntervalTicks,INT,1,100,4,4,4
 FeralRules:feralSapChance,FLOAT,0.0,1.0,0.03,0.03,0.03
-DioriteRules:strikerSparksMax,INT,1,10,5,5,
-DioriteRules:strikerSparksMin,INT,1,10,3,3,
-DioriteRules:treeSapChance,FLOAT,0.0,1.0,0.1,0.1,
+DioriteRules:strikerSparksMax,INT,1,10,5,5,5
+DioriteRules:strikerSparksMin,INT,1,10,3,3,3
+DioriteRules:treeSapChance,FLOAT,0.0,1.0,0.1,0.1,0.1
+FeralRules:feralArmorCounter,FLOAT,1.0,20.0,2.0,2.0,
+FeralRules:feralArmorRange,INT,8,512,32,32,

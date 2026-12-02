@@ -7,6 +7,7 @@ import com.arryn.frontiermode.border.common.fixture.Border;
 import com.arryn.frontiermode.boss.BossMarkers;
 import com.arryn.frontiermode.sentinel.SentinelMarkers;
 import com.arryn.satchel.common.platform.PlatformBound;
+import com.arryn.satchel.common.util.out.OUT;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.BoolArgumentType;
 import net.minecraft.client.Minecraft;
@@ -15,6 +16,7 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.monster.Slime;
@@ -53,6 +55,9 @@ import java.util.Set;
  */
 @PlatformBound(reason = "commands")
 public final class AdminView {
+
+    // How long a hit number stays on show: 2 seconds.
+    private static final int HIT_TICKS = 40;
 
     private AdminView() {
     }
@@ -100,6 +105,15 @@ public final class AdminView {
         return DebugViewTick.of(player).map(DebugViewTick::marked).orElse(Map.of());
     }
 
+    /** The hit numbers to draw this frame; empty while the view is off or the player's scope isn't ready. */
+    public static Map<LivingEntity, DebugViewTick.Hit> hits() {
+        Player player = Minecraft.getInstance().player;
+        if (player == null) {
+            return Map.of();
+        }
+        return DebugViewTick.of(player).map(DebugViewTick::hits).orElse(Map.of());
+    }
+
     /** The Borders to draw rings for, in the local player's level; empty while the view is off or not ready. */
     public static List<Border> rings() {
         Player player = Minecraft.getInstance().player;
@@ -130,6 +144,37 @@ public final class AdminView {
             if (role.tagged()) {
                 mob.setCustomNameVisible(true);
                 touched.add(mob);
+            }
+        }
+    }
+
+    /**
+     * Counts each hit number down a tick, dropping the spent and the removed, then compares each living entity's health
+     * with its reading from the tick before (admin-tools.md § Debug view). A drop whose last damage source names
+     * {@code player} puts a number of the amount lost on that entity, replacing any it has, for 40 ticks. A rise
+     * updates the reading and shows nothing, and an entity seen for the first time is read and shows nothing. Called
+     * every client tick by {@code DebugViewTick} while the view is on.
+     */
+    public static void trackHits(Player player, Map<LivingEntity, Float> readings,
+                                 Map<LivingEntity, DebugViewTick.Hit> hits) {
+        if (!(player.level() instanceof ClientLevel clientLevel)) {
+            return;
+        }
+        hits.entrySet().removeIf(entry -> entry.getKey().isRemoved() || !entry.getValue().tick());
+        for (Entity entity : clientLevel.entitiesForRendering()) {
+            if (!(entity instanceof LivingEntity living)) {
+                continue;
+            }
+            float health = living.getHealth();
+            Float before = readings.put(living, health);
+            if (before == null || health >= before) {
+                continue;
+            }
+            var source = living.getLastDamageSource();
+            if (source != null && source.getEntity() == player) {
+                float amount = before - health;
+                hits.put(living, new DebugViewTick.Hit(amount, HIT_TICKS));
+                OUT.debug("[Admin] hit number " + living.getType() + " " + String.format(java.util.Locale.ROOT, "%.1f", amount));
             }
         }
     }
