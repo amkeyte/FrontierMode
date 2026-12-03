@@ -101,6 +101,21 @@
               }
             }
           ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "frontiermode:edge_stone",
+          "weight": 2,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 2.0,
+                "max": 4.0
+              }
+            }
+          ]
         }
       ]
     },

@@ -88,11 +88,6 @@ public final class FeralRules {
         return new Tunable("feralArmorCounter", 1f, 20f, 2f).floatValue();
     }
 
-    /** Blocks from the Feral within which a player counts as in the fight, with whoever hits. */
-    public static int feralArmorRange() {
-        return new Tunable("feralArmorRange", 8, 512, 32).intValue();
-    }
-
     // ------------------------------------------------------------------
     // Re-entry kill -- a Feral mob that wanders back inside the Frontier must not survive.
     // The sweep is level-wide, not bound to a player's radius like the cosmetic tell, because the

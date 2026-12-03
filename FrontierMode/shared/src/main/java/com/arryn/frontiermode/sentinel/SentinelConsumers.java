@@ -80,17 +80,19 @@ public final class SentinelConsumers {
 
     /**
      * A Sentinel is about to take damage (sentinels.md § Sentinels answer armor too). On Peaceful, or while armor
-     * adjustment is off, nothing: the hit lands as it is. Otherwise its Keeper's rule is read at this hit, over the
-     * fight around the Sentinel and the hit's causing player, and the amount is divided by the multiplier. Nothing is
-     * kept. With no Keeper record for its boss id the hit lands as it is.
+     * adjustment is off, nothing: the hit lands as it is. So it does when the causing entity is not a player. Otherwise
+     * its Keeper's rule is read at this hit, for that player alone, and the amount is divided by the multiplier.
+     * Nothing is kept. With no Keeper record for its boss id the hit lands as it is.
      */
     private static void onSentinelTakingDamage(SentinelTakingDamage hit) {
         Level level = hit.level();
         if (level.getDifficulty() == Difficulty.PEACEFUL || !DifficultyAPI.armorAdjustmentOn(level)) {
             return;
         }
-        Player hitter = hit.source().getEntity() instanceof Player player ? player : null;
-        KeeperAPI.armorReadingFor(level, hit.bossId(), hit.sentinel(), hitter).ifPresent(reading -> {
+        if (!(hit.source().getEntity() instanceof Player hitter)) {
+            return;
+        }
+        KeeperAPI.armorReadingFor(level, hit.bossId(), hitter).ifPresent(reading -> {
             if (reading.multiplier() > 1.0) {
                 hit.setAmount((float) (hit.amount() / reading.multiplier()));
                 OUT.debug("[Sentinel] hit scaled capability=" + reading.capability() + " multiplier="
@@ -122,7 +124,7 @@ public final class SentinelConsumers {
     // "armor none" with no Keeper record. Read for the asker as the hitter.
     private static String armorText(Level level, UUID bossId, Mob mob, Optional<Player> asker) {
         boolean inert = level.getDifficulty() == Difficulty.PEACEFUL || !DifficultyAPI.armorAdjustmentOn(level);
-        return KeeperAPI.armorReadingFor(level, bossId, mob, asker.orElse(null))
+        return KeeperAPI.armorReadingFor(level, bossId, asker.orElse(null))
                 .map(reading -> reading.describe(inert))
                 .orElse("armor none");
     }

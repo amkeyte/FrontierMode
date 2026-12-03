@@ -29,9 +29,10 @@ final class FeralArmor {
         if (level.getDifficulty() == Difficulty.PEACEFUL || !DifficultyAPI.armorAdjustmentOn(level)) {
             return;
         }
-        Mob mob = hit.mob();
-        Player hitter = hit.source().getEntity() instanceof Player player ? player : null;
-        readFor(mob, hitter).ifPresent(reading -> {
+        if (!(hit.source().getEntity() instanceof Player hitter)) {
+            return;
+        }
+        readFor(hit.mob(), hitter).ifPresent(reading -> {
             if (reading.multiplier() > 1.0) {
                 hit.setAmount((float) (hit.amount() / reading.multiplier()));
                 OUT.debug("[Feral] hit scaled capability=" + reading.capability() + " multiplier="
@@ -41,15 +42,16 @@ final class FeralArmor {
     }
 
     /**
-     * The reading a hit by {@code hitter} (null for none) would take on {@code mob} now: the fight's capability
-     * against its layer's expected one. Empty for a mob whose record carries no layer.
+     * The reading a hit by {@code hitter} (null for none, which answers {@link ArmorReading#BASE}) would take on
+     * {@code mob} now: the hitter's capability against its layer's expected one. Empty for a mob whose record carries
+     * no layer.
      */
     static Optional<ArmorReading> readFor(Mob mob, Player hitter) {
         OptionalInt layer = FeralData.read(mob).map(FeralData.Facts::layer).orElse(OptionalInt.empty());
         if (layer.isEmpty()) {
             return Optional.empty();
         }
-        double capability = DifficultyAPI.fightCapability(mob, FeralRules.feralArmorRange(), hitter);
+        double capability = hitter == null ? 0.0 : DifficultyAPI.armorCapability(hitter);
         double expected = KeeperAPI.expectedCapability(layer.getAsInt());
         return Optional.of(new ArmorReading(capability,
                 DifficultyAPI.armorMultiplier(FeralRules.feralArmorCounter(), capability, expected)));

@@ -45,7 +45,6 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.entity.player.Player;
 
-import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -313,8 +312,8 @@ public final class KeeperKind implements BossKind {
         double radius = KeeperAPI.pathPositionOf(keeper) <= 1 ? leashRadiusFirst() : Leash.standardRadius();
         host.subscribe(new Leash(boss, radius));
         host.subscribe(new Recovery(boss, recoverySeconds()));
-        host.subscribe(new ArmorAnswer(boss, DifficultyAPI::armorAdjustmentOn, keeperArmorRange(),
-                players -> armorReading(level, boss.bossId(), players)));
+        host.subscribe(new ArmorAnswer(boss, DifficultyAPI::armorAdjustmentOn,
+                player -> armorReading(level, boss.bossId(), player)));
         if (KeeperAPI.isMilestone(keeper)) {
             host.subscribe(new HealthBar(boss, KeeperAPI.BOSS_NAME));
         }
@@ -330,21 +329,18 @@ public final class KeeperKind implements BossKind {
         return new Tunable("keeperRecoverySeconds", 30, 3600, 300).intValue();
     }
 
-    // The Keeper's rule for ArmorAnswer (keeper.md § Armor answers back): the highest armor capability among the
-    // players in the fight, 0 for none, against the capability the Keeper's row expects. The record is read when
-    // the rule runs, not held from the subscribe.
-    private static ArmorReading armorReading(Level level, UUID bossId, List<Player> players) {
-        double capability = 0.0;
-        for (Player player : players) {
-            capability = Math.max(capability, DifficultyAPI.armorCapability(player));
-        }
+    // The Keeper's rule for ArmorAnswer (keeper.md § Armor answers back): the hitting player's armor capability
+    // against the capability the Keeper's row expects. The record is read when the rule runs, not held from the
+    // subscribe.
+    private static ArmorReading armorReading(Level level, UUID bossId, Player player) {
+        double capability = DifficultyAPI.armorCapability(player);
         // A living Keeper body always has its record (the whole-entry rule), so a missing one is a programming error.
         KeeperRecord keeper = keeper(level, bossId).orElseThrow(() -> new IllegalStateException(
                 "[Keeper] armorReading(): no Keeper record for bossId=" + bossId));
         return reading(keeper, capability);
     }
 
-    // The rule's arithmetic, shared with a Sentinel's reading (KeeperAPI.armorReadingFor): a fight's capability
+    // The rule's arithmetic, shared with a Sentinel's reading (KeeperAPI.armorReadingFor): a player's capability
     // against what this Keeper expects, with the Keeper's counter.
     static ArmorReading reading(KeeperRecord keeper, double capability) {
         double expected = KeeperAPI.expectedCapability(keeper);
@@ -355,11 +351,6 @@ public final class KeeperKind implements BossKind {
     // lead over the expected one, and 1 turns it off for Keepers.
     private static double keeperArmorCounter() {
         return new Tunable("keeperArmorCounter", 1f, 20f, 4f).floatValue();
-    }
-
-    // Blocks from the Keeper within which a player counts as in the fight, with whoever hits.
-    static int keeperArmorRange() {
-        return new Tunable("keeperArmorRange", 8, 512, 64).intValue();
     }
 
     // The level 1 Keeper's own, shorter leash: a Rabbit is fast and small, and the first Border is radius 8, so the

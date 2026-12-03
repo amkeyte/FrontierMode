@@ -20,7 +20,6 @@ import com.arryn.satchel.common.jig.level.LevelScope;
 import com.arryn.satchel.common.util.Ids;
 import com.arryn.satchel.common.util.out.OUT;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 
@@ -97,14 +96,14 @@ public final class KeeperAPI {
     }
 
     /**
-     * The reading a Sentinel takes at a hit (keeper.md § KeeperAPI): the Keeper's rule applied to that
-     * Sentinel's fight, the highest armor capability within the Keeper's armor range of the Sentinel, with the
-     * hitter's (when there is one) wherever they are, against the Keeper's expected capability. Empty when no Keeper record has
-     * {@code bossId}.
+     * The reading a Sentinel takes at a hit (keeper.md § KeeperAPI): the Keeper's rule applied to {@code player}
+     * alone, their armor capability against the Keeper's expected capability. {@code null} for no player answers
+     * {@link ArmorReading#BASE}. Empty when no Keeper record has {@code bossId}.
      */
-    public static Optional<ArmorReading> armorReadingFor(Level level, UUID bossId, Mob sentinel, Player hitter) {
-        return keepers(level).flatMap(fixture -> fixture.get(bossId)).map(keeper -> KeeperKind.reading(keeper,
-                DifficultyAPI.fightCapability(sentinel, KeeperKind.keeperArmorRange(), hitter)));
+    public static Optional<ArmorReading> armorReadingFor(Level level, UUID bossId, Player player) {
+        return keepers(level).flatMap(fixture -> fixture.get(bossId)).map(keeper -> player == null
+                ? ArmorReading.BASE
+                : KeeperKind.reading(keeper, DifficultyAPI.armorCapability(player)));
     }
 
     /**

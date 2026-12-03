@@ -113,22 +113,6 @@ public final class DifficultyAPI {
     }
 
     /**
-     * The armor capability of a fight around {@code mob} (difficulty.md § Armor answers back): the highest
-     * {@link #armorCapability} among the players within {@code range} blocks of it, spectators left out, and
-     * {@code hitter} wherever they are; 0 for none. What a mob that reads armor at every hit asks.
-     */
-    public static double fightCapability(Mob mob, double range, Player hitter) {
-        double rangeSqr = range * range;
-        double capability = hitter == null ? 0.0 : armorCapability(hitter);
-        for (Player player : mob.level().players()) {
-            if (!player.isSpectator() && player.distanceToSqr(mob) <= rangeSqr) {
-                capability = Math.max(capability, armorCapability(player));
-            }
-        }
-        return capability;
-    }
-
-    /**
      * Whether armor adjustment applies in {@code level}'s world (difficulty.md § The armor adjustment switch). On
      * unless the switch is found and off, so a level with no server reads as on.
      */
