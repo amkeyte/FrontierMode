@@ -17,7 +17,10 @@ import com.arryn.satchel.common.util.schedule.TickThrottler;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.NaturalSpawner;
 
 import java.util.Collection;
 import java.util.HashMap;
@@ -56,7 +59,13 @@ public final class FeralPresence implements Ticking {
 
     private TickThrottler reentrySweep;
     private TickThrottler diagnostics;
+    private TickThrottler liveCount;
     private boolean swept;
+
+    // The minute's tallies of the placement gate's two ambient denials (FeralSpawnGateHandlers), reset by the
+    // live count line.
+    private int deniedFar;
+    private int atCap;
 
     private final Presence.Hooks hooks = new Presence.Hooks() {
         @Override
@@ -99,6 +108,31 @@ public final class FeralPresence implements Ticking {
         return present.count();
     }
 
+    /**
+     * How many ambient Feral (not pack members) are within {@code radius} blocks of {@code player} now. What the
+     * placement gate caps (feral.md § Ambient Feral are capped). Server thread.
+     */
+    public int ambientNear(Player player, double radius) {
+        double radiusSqr = radius * radius;
+        int n = 0;
+        for (Mob mob : present.mobs()) {
+            if (!packIds.contains(mob.getUUID()) && mob.distanceToSqr(player) <= radiusSqr) {
+                n++;
+            }
+        }
+        return n;
+    }
+
+    /** The placement gate denied a natural spawn for being beyond the ambient radius of the nearest player. */
+    public void tallyDeniedFar() {
+        deniedFar++;
+    }
+
+    /** The placement gate denied a natural spawn because the nearest player is at the ambient cap. */
+    public void tallyAtCap() {
+        atCap++;
+    }
+
     int packCount() {
         return packIds.size();
     }
@@ -135,6 +169,7 @@ public final class FeralPresence implements Ticking {
         present.tick(level, hooks);
 
         FeralCleanup.logPackDiagnostics(level, this);
+        logLiveCount(level);
 
         if (reentrySweep == null) {
             reentrySweep = new TickThrottler(FeralRules.reentrySweepIntervalTicks(), level::getGameTime);
@@ -142,6 +177,30 @@ public final class FeralPresence implements Ticking {
         if (reentrySweep.allow()) {
             FeralCleanup.sweep(level, this);
         }
+    }
+
+    /**
+     * Once a minute per level (feral.md § Ambient Feral are capped): the ambient and pack counts in presence, the
+     * level's hostile count against vanilla's cap, and the minute's two denial tallies, which then reset. The
+     * hostile part is skipped while vanilla has not yet run a spawn pass.
+     */
+    private void logLiveCount(ServerLevel level) {
+        if (liveCount == null) {
+            liveCount = new TickThrottler(1200, level::getGameTime);
+        }
+        if (!liveCount.allow()) {
+            return;
+        }
+        String hostiles = "";
+        NaturalSpawner.SpawnState state = level.getChunkSource().getLastSpawnState();
+        if (state != null) {
+            int cap = MobCategory.MONSTER.getMaxInstancesPerChunk() * state.getSpawnableChunkCount() / 289;
+            hostiles = ", hostiles " + state.getMobCategoryCounts().getInt(MobCategory.MONSTER) + "/" + cap;
+        }
+        OUT.debug("[Feral] live: ambient " + (present.count() - packIds.size()) + ", pack " + packIds.size()
+                + hostiles + ", denied far " + deniedFar + ", at cap " + atCap);
+        deniedFar = 0;
+        atCap = 0;
     }
 
     /**

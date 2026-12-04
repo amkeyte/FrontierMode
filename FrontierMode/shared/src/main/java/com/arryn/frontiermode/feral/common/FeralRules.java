@@ -213,6 +213,17 @@ public final class FeralRules {
     }
 
     /**
+     * How many ambient Feral (natural spawns, not pack members) a player may have within
+     * {@link #ambientDespawnRadius()} of them before the placement gate denies another natural spawn near
+     * them (feral.md § Ambient Feral are capped). Vanilla's hostile cap is one count for the whole level, so
+     * without this the Wilds side fills it and nothing spawns inside the border. 0 turns natural Feral spawns
+     * off near a player.
+     */
+    public static int ambientFeralCap() {
+        return new Tunable("ambientFeralCap", 0, 70, 10).intValue();
+    }
+
+    /**
      * Distance (blocks) beyond which a Feral mob still ahead of the player is discarded outright, with
      * no linger, see {@code FeralCleanup.despawnIfBeyondPackRadius}. Deliberately well past
      * {@link #packMaintainRadius()}: the gap between the two keeps a player's distance oscillating near
