@@ -19,24 +19,42 @@ import java.util.Optional;
 public interface WildsBedUse extends ModuleEvent<BlockPos> {
 
     /**
-     * The resolver's test: the head of the bed this click would use in the Wilds, or empty. The event fires on every
-     * right-click on any block, so the block is read first. Then the cases where vanilla never runs the bed's own use:
-     * another listener has denied the block's use, a spectator, and a sneaking player with an item in either hand.
-     * Then the head, as {@code BedBlock} finds it: the clicked half, or the block it faces, and nothing if the head is
-     * gone. The Wilds query comes last.
+     * The values of one click that only the loader's event can answer, read off it by each line's resolver with no
+     * logic of its own. A record, so each call site names the values and cannot swap two.
      *
-     * @param blockUseDenied whether the loader event, as this listener hears it, denies the block's use
+     * @param useForced        a listener forced the block's use
+     * @param useDenied        a listener denied the block's use
+     * @param handUsesBlock    this line runs a block's own use for the clicked hand
+     * @param mainBypassesSneak the main hand's stack's {@code doesSneakBypassUse} at the clicked block
+     * @param offBypassesSneak  the off hand's stack's {@code doesSneakBypassUse} at the clicked block
      */
-    static Optional<BlockPos> headOfUsedWildsBed(Level level, Player player, BlockPos clicked, boolean blockUseDenied) {
+    record Click(boolean useForced, boolean useDenied, boolean handUsesBlock, boolean mainBypassesSneak,
+                 boolean offBypassesSneak) {
+    }
+
+    /**
+     * The resolver's test: the head of the bed this click would use in the Wilds, or empty. The event fires on every
+     * right-click on any block, so the block is read first. Then the gate both lines' {@code
+     * ServerPlayerGameMode.useItemOn} write: a spectator never uses it, and otherwise the bed's own use runs when the
+     * line runs a block's use for this hand and either a listener forced it, or none denied it and the sneak gate does
+     * not stand. The sneak gate stands for a sneaking player holding an item in either hand, unless both hands' stacks
+     * let the sneak through. The line reads {@code click}'s values off its event; the test reads the player's sneak and
+     * hands itself. Then the head, as {@code BedBlock} finds it: the clicked half, or the block it faces, and nothing if
+     * the head is gone. The Wilds query comes last.
+     */
+    static Optional<BlockPos> headOfUsedWildsBed(Level level, Player player, BlockPos clicked, Click click) {
         BlockState state = level.getBlockState(clicked);
         if (!(state.getBlock() instanceof BedBlock)) {
             return Optional.empty();
         }
-        if (blockUseDenied || player.isSpectator()) {
+        if (player.isSpectator()) {
             return Optional.empty();
         }
         boolean holdsAnItem = !player.getMainHandItem().isEmpty() || !player.getOffhandItem().isEmpty();
-        if (player.isSecondaryUseActive() && holdsAnItem) {
+        boolean sneakGate = player.isSecondaryUseActive() && holdsAnItem
+                && !(click.mainBypassesSneak() && click.offBypassesSneak());
+        boolean blockUseRuns = click.handUsesBlock() && (click.useForced() || (!click.useDenied() && !sneakGate));
+        if (!blockUseRuns) {
             return Optional.empty();
         }
         BlockPos head = clicked;

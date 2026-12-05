@@ -46,8 +46,15 @@ public final class BorderIngress {
 
     /** A right-click that would use a bed in the Wilds, with the position of its head; empty for any other. */
     private static Optional<BlockPos> resolveWildsBed(PlayerInteractEvent.RightClickBlock event) {
-        return WildsBedUse.headOfUsedWildsBed(event.getLevel(), event.getEntity(), event.getPos(),
-                event.getUseBlock() == Event.Result.DENY);
+        Player player = event.getEntity();
+        // 1.20.1 runs a block's use for either hand.
+        WildsBedUse.Click click = new WildsBedUse.Click(
+                event.getUseBlock() == Event.Result.ALLOW,
+                event.getUseBlock() == Event.Result.DENY,
+                true,
+                player.getMainHandItem().doesSneakBypassUse(event.getLevel(), event.getPos(), player),
+                player.getOffhandItem().doesSneakBypassUse(event.getLevel(), event.getPos(), player));
+        return WildsBedUse.headOfUsedWildsBed(event.getLevel(), player, event.getPos(), click);
     }
 
     /** {@link WildsBedUse} over Forge's right-click-block event. */

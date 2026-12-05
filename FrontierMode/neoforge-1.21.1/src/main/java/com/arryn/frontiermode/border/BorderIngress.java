@@ -6,10 +6,10 @@ import com.arryn.satchel.common.ingress.ModuleSignal;
 import com.arryn.satchel.common.ingress.Scopes;
 import com.arryn.satchel.common.jig.guts.ScopeInfo;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.EventPriority;
-import net.neoforged.neoforge.common.util.TriState;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
@@ -46,8 +46,15 @@ public final class BorderIngress {
 
     /** A right-click that would use a bed in the Wilds, with the position of its head; empty for any other. */
     private static Optional<BlockPos> resolveWildsBed(PlayerInteractEvent.RightClickBlock event) {
-        return WildsBedUse.headOfUsedWildsBed(event.getLevel(), event.getEntity(), event.getPos(),
-                event.getUseBlock() == TriState.FALSE);
+        Player player = event.getEntity();
+        // 1.21.1 runs a bed's useWithoutItem for the main hand only.
+        WildsBedUse.Click click = new WildsBedUse.Click(
+                event.getUseBlock().isTrue(),
+                event.getUseBlock().isFalse(),
+                event.getHand() == InteractionHand.MAIN_HAND,
+                player.getMainHandItem().doesSneakBypassUse(event.getLevel(), event.getPos(), player),
+                player.getOffhandItem().doesSneakBypassUse(event.getLevel(), event.getPos(), player));
+        return WildsBedUse.headOfUsedWildsBed(event.getLevel(), player, event.getPos(), click);
     }
 
     /** {@link WildsBedUse} over NeoForge's right-click-block event. */
