@@ -21,8 +21,8 @@ import java.util.Map;
  * name-tag scale and fixed in the world, so it shrinks with distance. Called from {@code Rendering}'s
  * {@code RenderLevelStageEvent} subscriber beside the markers.
  *
- * <p>The same class on both lines. On 1.21.1 text drawn in the level has not drawn so far, so the number may not show
- * there (PORT_015).
+ * <p>The same class on both lines but for the x scale: 1.21.1's camera rotation is turned half a turn from 1.20.1's, so
+ * x is scaled by {@code +SCALE} here, as vanilla's name tag does on this line; the text is culled from behind.
  */
 @PlatformBound(reason = "render")
 public final class AdminViewHits {
@@ -59,7 +59,7 @@ public final class AdminViewHits {
             pose.pushPose();
             pose.translate(x - cam.x, y - cam.y, z - cam.z);
             pose.mulPose(camera.rotation());
-            pose.scale(-SCALE, -SCALE, SCALE);
+            pose.scale(SCALE, -SCALE, SCALE);
             Matrix4f matrix = pose.last().pose();
             String text = String.format(Locale.ROOT, "%.1f", hit.amount());
             // The see-through mode with an opaque colour: vanilla's own see-through pass uses a faint one.
