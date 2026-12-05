@@ -25,6 +25,7 @@ import com.arryn.frontiermode.boss.common.SiteOutcome;
 import com.arryn.frontiermode.boss.common.Spawned;
 import com.arryn.frontiermode.boss.common.fixture.BossFixture;
 import com.arryn.frontiermode.boss.common.fixture.BossRecord;
+import com.arryn.frontiermode.core.server.MobSpawns;
 import com.arryn.frontiermode.difficulty.server.DifficultyAPI;
 import com.arryn.frontiermode.keeper.common.BossMobTypes;
 import com.arryn.frontiermode.keeper.common.BossPlatform;
@@ -144,13 +145,18 @@ public final class KeeperKind implements BossKind {
      * Carves the Keeper's bedrock spawn platform, sized to its scale, so the entity never materializes over
      * nothing. Built once per record: a respawned Keeper returns onto the platform already there rather than
      * re-carving it, which would delete anything a player built around the spot. Bedrock isn't breakable in
-     * survival. The caller has confirmed the chunk is loaded. It has never needed to wait.
+     * survival. The caller has confirmed the chunk is loaded. It waits while the Keeper's body could not be spawned
+     * anyway: a hostile body while the world is on Peaceful ({@code MobSpawns.refuses}), so a Keeper waits out
+     * Peaceful with no warning and no repeat-death count and returns by itself after it. It logs nothing while it waits.
      */
     @Override
     public SiteOutcome prepareSite(Level level, UUID bossId, BlockPos position) {
         Optional<KeeperFixture> keepersOpt = KeeperAPI.keepers(level);
         Optional<KeeperRecord> keeperOpt = keepersOpt.flatMap(keepers -> keepers.get(bossId));
         if (keeperOpt.isEmpty()) {
+            return SiteOutcome.WAIT;
+        }
+        if (MobSpawns.refuses(level, KeeperSetup.bodyType(keeperOpt.get()))) {
             return SiteOutcome.WAIT;
         }
         if (keeperOpt.get().platformBuilt()) {

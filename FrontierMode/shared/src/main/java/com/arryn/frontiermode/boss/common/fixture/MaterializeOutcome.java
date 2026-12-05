@@ -16,6 +16,8 @@ public enum MaterializeOutcome {
     DEFEATED,
     /** The home Border is still pregenerating, so the record has no spot yet. */
     NOT_POSITIONED,
+    /** The kind is not ready to spawn it at its spot ({@code prepareSite} answered wait), e.g. a hostile body on Peaceful. */
+    NOT_READY,
     /** The spot was reached but the entity couldn't be created or added. */
     DECLINED
 }

@@ -209,6 +209,11 @@ public final class BossCommandHandler {
                         + " defeated boss back; /boss attach makes a new one."));
                 yield 0;
             }
+            case NOT_READY -> {
+                ctx.getSource().sendFailure(msg("Boss " + id + " was not spawned: its kind is not ready to spawn it"
+                        + " at its spot, for example a hostile body while the world is on Peaceful."));
+                yield 0;
+            }
             case DECLINED -> {
                 ctx.getSource().sendFailure(msg("Could not spawn boss " + id
                         + " -- the entity could not be created or added at its stored position."

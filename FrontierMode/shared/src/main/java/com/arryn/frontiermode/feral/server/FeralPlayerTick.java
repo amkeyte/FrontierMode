@@ -1,6 +1,7 @@
 package com.arryn.frontiermode.feral.server;
 
 import com.arryn.frontiermode.border.BorderAPI;
+import com.arryn.frontiermode.core.server.MobSpawns;
 import com.arryn.frontiermode.effects.EffectsMod;
 import com.arryn.frontiermode.effects.server.EffectsAPI;
 import com.arryn.frontiermode.feral.common.FeralRules;
@@ -13,6 +14,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -115,6 +117,10 @@ public final class FeralPlayerTick implements Ticking {
         FeralRules.warnIfPackTunablesInconsistent();
 
         ServerLevel level = player.serverLevel();
+        // On Peaceful vanilla removes each member on its first tick, so a pack would refill and flash forever.
+        if (MobSpawns.refuses(level, EntityType.ZOMBIE)) {
+            return;
+        }
         if (BorderAPI.frontierDistanceAt(level, player.blockPosition()) <= 0) {
             return;
         }

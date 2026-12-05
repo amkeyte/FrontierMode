@@ -414,7 +414,7 @@ public final class BossRoster implements Ticking {
         if (kind.prepareSite(level, bossId, xz) == SiteOutcome.WAIT) {
             OUT.warn("[Boss] forceMaterialize(): kind " + boss.kind() + " is not ready to prepare the site for"
                     + " bossId=" + Ids.shortId(bossId) + " at " + xz + ".");
-            return MaterializeOutcome.DECLINED;
+            return MaterializeOutcome.NOT_READY;
         }
         Optional<Spawned> spawned = kind.spawn(level, bossId, xz);
         if (spawned.isEmpty()) {

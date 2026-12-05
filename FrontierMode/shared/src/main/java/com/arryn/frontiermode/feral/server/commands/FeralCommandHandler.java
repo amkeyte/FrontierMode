@@ -35,6 +35,11 @@ public final class FeralCommandHandler {
     public static int spawnTestHostiles(CommandContext<CommandSourceStack> ctx, int count) throws CommandSyntaxException {
         Player player = ctx.getSource().getPlayerOrException();
         ServerLevel level = ctx.getSource().getLevel();
+        if (MobSpawns.refuses(level, EntityType.ZOMBIE)) {
+            ctx.getSource().sendFailure(Component.literal(
+                    "[Feral][Debug] Nothing spawns: the world is on Peaceful, where no hostile is forced in."));
+            return 0;
+        }
 
         int spawned = 0;
         for (int i = 0; i < count; i++) {

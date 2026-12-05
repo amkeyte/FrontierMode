@@ -35,6 +35,7 @@ final class FeralSpawnGateHandlers {
      * the Wilds.
      *
      * <ul>
+     *   <li><b>Peaceful:</b> {@link MobSpawns#refuses} says no, so the result stays unset and vanilla refuses.
      *   <li><b>Not a natural spawn</b> (a monster spawner block, a trial spawner): the player rules are skipped
      *       and it goes straight to the surface re-check and {@code allow()}.
      *   <li><b>The nearest player is in the Wilds too:</b> {@code deny()} -- around a player out
@@ -52,6 +53,10 @@ final class FeralSpawnGateHandlers {
     static void onPlacementCheck(WildsPlacementCheck event) {
         Level level = event.level();
         BlockPos pos = event.pos();
+        // On Peaceful the result stays unset, so vanilla's own rules refuse the hostile.
+        if (MobSpawns.refuses(level, event.entityType())) {
+            return;
+        }
 
         if (event.spawnType() == MobSpawnType.NATURAL) {
             Player nearest = level.getNearestPlayer(pos.getX(), pos.getY(), pos.getZ(), -1.0, false);
@@ -101,10 +106,15 @@ final class FeralSpawnGateHandlers {
      * {@code checkSpawnRules} (a light test for every {@code Monster}) and
      * {@code checkSpawnObstruction}. The event is only built for a {@code MobCategory.MONSTER} standing in
      * the Wilds -- for a natural spawn, one gate 1 allowed -- and it is allowed if nothing is in its way;
-     * {@code allow()} bypasses the obstruction test too, so it's re-checked here.
+     * {@code allow()} bypasses the obstruction test too, so it's re-checked here. On Peaceful ({@link
+     * MobSpawns#refuses}) the result stays unset and vanilla refuses.
      */
     static void onPositionCheck(WildsPositionCheck event) {
         Mob mob = event.mob();
+        // On Peaceful the result stays unset, so vanilla's own rules refuse the hostile.
+        if (MobSpawns.refuses(event.level(), mob.getType())) {
+            return;
+        }
         if (MobSpawns.obstructionClear(event.level(), mob)) {
             event.allow();
             OUT.debug("[Feral] position gate allowed " + EntityType.getKey(mob.getType()) + " at "

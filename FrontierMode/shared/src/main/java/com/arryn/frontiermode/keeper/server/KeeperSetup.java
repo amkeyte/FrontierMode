@@ -42,16 +42,29 @@ public final class KeeperSetup {
      * <p>Deliberately does not look up the mob's scope or touch {@code BossFixture} -- both are Satchel
      * wiring concerns owned by the roster, not a "boss design" decision.
      */
+    /**
+     * The entity type of {@code keeper}'s body, as {@link #materialize} spawns it. What {@code KeeperKind.prepareSite}
+     * asks {@code MobSpawns.refuses} about.
+     */
+    public static EntityType<?> bodyType(KeeperRecord keeper) {
+        return KeeperBodies.body(bodyName(keeper)).getEntityType("entityType");
+    }
+
+    // The body's row name. A record saved before the body field existed has none: choose it now (not saved back).
+    private static String bodyName(KeeperRecord keeper) {
+        int pathPosition = Math.max(KeeperAPI.pathPositionOf(keeper), 1);
+        return keeper.body().isEmpty() ? KeeperBodies.chooseBody(pathPosition) : keeper.body();
+    }
+
     public static Optional<Mob> materialize(Level level, BlockPos position, KeeperRecord keeper) {
         // Border Pregeneration: position was already validated (flatness/hazard-scored) against
         // real, pregenerated terrain when choosePosition() chose it -- no in-place Y-resolution
         // or liquid-column check left to do here. See border-pregeneration.md's "Worked example:
         // Boss placement, revised" and "What this changes in Boss" sections.
         int pathPosition = Math.max(KeeperAPI.pathPositionOf(keeper), 1);
-        // A record saved before the body field existed has none: choose it now (not saved back).
-        String bodyName = keeper.body().isEmpty() ? KeeperBodies.chooseBody(pathPosition) : keeper.body();
+        String bodyName = bodyName(keeper);
         TuningTable.Row body = KeeperBodies.body(bodyName);
-        EntityType<?> type = body.getEntityType("entityType");
+        EntityType<?> type = bodyType(keeper);
         if (!(level instanceof ServerLevel serverLevel)) {
             throw new IllegalStateException("Non server level");
         }

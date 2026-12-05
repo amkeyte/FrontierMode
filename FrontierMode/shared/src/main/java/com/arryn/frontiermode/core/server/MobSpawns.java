@@ -5,10 +5,12 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.level.Level;
 
@@ -20,6 +22,9 @@ import java.util.function.Consumer;
  * to the level" code calls this, so the vanilla and Forge calls involved live here instead of a copy
  * per caller. Stateless and free of domain knowledge -- callers decide what, where, and how many;
  * this only does it. See sentinels.md's "MobSpawns".
+ *
+ * <p>It is also the one place the Peaceful rule is written: {@link #refuses} says no hostile is forced into a Peaceful
+ * world, {@link #spawn} keeps it, and every module that would force one in some other way asks it first.
  */
 public final class MobSpawns {
 
@@ -41,13 +46,25 @@ public final class MobSpawns {
     }
 
     /**
+     * Whether a {@code type} mob may not be forced into {@code level} now: yes for a hostile type ({@code
+     * MobCategory.MONSTER}) while the world is on Peaceful. A query; it logs nothing.
+     */
+    public static boolean refuses(Level level, EntityType<?> type) {
+        return level.getDifficulty() == Difficulty.PEACEFUL && type.getCategory() == MobCategory.MONSTER;
+    }
+
+    /**
      * Creates a {@code type} mob at {@code pos}, runs {@code preSetup} (a caller staging state before
      * anything else sees the mob), runs {@code setup}, runs {@code postSetup} (a caller adjusting what
      * setup produced -- setup can change max health, so scaling belongs here), and adds it to the
-     * level. Empty if the type isn't a {@link Mob}, can't be created, or the level refuses it.
+     * level. Empty if {@link #refuses} says no (a hostile on Peaceful, checked before anything is created, with no
+     * log), the type isn't a {@link Mob}, it can't be created, or the level refuses it.
      */
     public static Optional<Mob> spawn(ServerLevel level, EntityType<?> type, BlockPos pos, Setup setup,
                                       Consumer<Mob> preSetup, Consumer<Mob> postSetup) {
+        if (refuses(level, type)) {
+            return Optional.empty();
+        }
         Entity created = type.create(level);
         if (!(created instanceof Mob mob)) {
             return Optional.empty();
