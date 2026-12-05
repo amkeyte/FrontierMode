@@ -167,8 +167,8 @@ public final class BorderMath {
      * to be one and the same border's own center and radius -- both bounds share one circle, so
      * (unlike trying to exclude a *different*, differently-centered border's disk) this is a
      * real, exact closed-form region. See {@code KeeperPlacement.choosePosition}'s own
-     * {@code EDGE_BIAS_INNER_FRACTION} for why: each new border centers on wherever its boss
-     * died, so a boss placed near its own border's center barely moves the next border's center
+     * {@code EDGE_BIAS_INNER_FRACTION} for why: each new border centers on its boss's home, where
+     * that boss was placed, so a boss placed near its own border's center barely moves the next border's center
      * either -- biasing placement toward this same border's outer edge is what makes the whole
      * chain of borders actually walk outward (the "crawl" this project's border-path design
      * intends) instead of nesting almost concentrically on top of each other.

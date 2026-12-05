@@ -491,8 +491,8 @@ public final class BorderAPI {
     /**
      * Overload of {@link #grow(Level)} taking an explicit center -- mirrors
      * {@link BordersPathFacet#grow(BlockPos)} one layer up, same not-ready degrade as the no-arg
-     * form. {@code KeeperKind}'s defeat handler uses it to grow a border centered on the death
-     * location.
+     * form. {@code KeeperKind}'s defeat handler uses it to grow a border centered on the defeated
+     * Keeper's home.
      */
     public static Result grow(Level level, BlockPos center) {
         return PATH(level)

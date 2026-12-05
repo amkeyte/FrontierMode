@@ -29,8 +29,8 @@ public final class KeeperPlacement {
     // Y used when every candidate scores hazardous -- see choosePosition's fallback branch.
     private static final int FALLBACK_Y = 64;
 
-    // each new border centers on wherever its own boss died (BossModule
-    // .onLivingDeath -- deathLocation is the grow() center directly). A boss placed near its own
+    // each new border centers on this Keeper's home, its recorded position where the pad is built
+    // (KeeperKind.onDefeat grows from it, not from where the Keeper died). A boss placed near its own
     // border's center barely moves the *next* border's center either, so successive growths were
     // nesting almost concentrically instead of the path actually "crawling" outward -- exactly
     // the reported symptom (heavy grouping, borders eventually overlapping enough to block

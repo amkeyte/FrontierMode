@@ -203,7 +203,9 @@ public final class KeeperKind implements BossKind {
      * body, the credited player) and a forced one, {@code /boss defeat} (the record's own position, no body, no
      * player). It posts {@link KeeperDefeated} first, for the Sentinel module to queue its Sentinels' kill; the defeat
      * loot is paid at the last-standing point, to a credited player only; and an on-path Keeper that is the last
-     * standing on its Border grows the Frontier from {@code where}, creates the next Keeper (whose
+     * standing on its Border grows the Frontier from its home, the boss record's position where its pad is built (not
+     * {@code where}, which the Keeper does not read: a home is inside its own Border and the next radius is never
+     * smaller, so the new Border always overlaps the last), creates the next Keeper (whose
      * {@link KeeperCreated} the Tell and Sentinel modules answer with their curves) and starts that Border's
      * pregeneration. A hand-placed off-path Keeper (no {@code borderId}) grows nothing. The outcome says what
      * happened, in the Keeper's words and with its level, for the command that forced it; the combat path ignores it.
@@ -249,23 +251,13 @@ public final class KeeperKind implements BossKind {
                     + " this border falls.");
         }
 
-        Result result = BorderAPI.grow(level, where);
+        // A living Keeper's boss record always exists (the whole-entry rule), so a missing one is a programming error.
+        BlockPos home = bosses.CRUD.get(bossId).map(BossRecord::position).orElseThrow(() -> new IllegalStateException(
+                "[Keeper] onDefeat(): no boss record for bossId=" + bossId));
+        Result result = BorderAPI.grow(level, home);
 
         if (!result.isSuccess()) {
-            // A boss that fell out of the world can die outside build-height range, making
-            // grow(where) fail. Fall back to the boss's own recorded position, which is
-            // always within build height by construction. A forced defeat starts there already.
-            BlockPos fallbackCenter = bosses.CRUD.get(bossId).map(BossRecord::position).orElse(null);
-            if (fallbackCenter != null && !fallbackCenter.equals(where)) {
-                OUT.warn("[Keeper] onDefeat(): grow(" + where + ") failed for bossId="
-                        + bossId + ": " + result.message()
-                        + " -- retrying from recorded position " + fallbackCenter);
-                result = BorderAPI.grow(level, fallbackCenter);
-            }
-        }
-
-        if (!result.isSuccess()) {
-            OUT.warn("[Keeper] onDefeat(): grow(" + where + ") failed for bossId="
+            OUT.warn("[Keeper] onDefeat(): grow(" + home + ") failed for bossId="
                     + bossId + ": " + result.message() + " -- not calling createBoss.");
             return new DefeatOutcome(false, fallen + ", defeated -- but border growth failed: " + result.message());
         }
