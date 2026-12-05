@@ -413,11 +413,6 @@ public final class BorderAPI {
         return BorderRules.ambientDifficultyAt(containing.get(), pos);
     }
 
-    /** A Border's layer as a difficulty rating: the one formula ambient and boss difficulty share. */
-    public static int layerToDifficulty(int layer) {
-        return BorderRules.layerToDifficulty(layer);
-    }
-
     /** The length of a growth wave, in path positions (border.md § Radius: growth in waves). */
     public static int waveLength() {
         return BorderRules.borderWaveLength();
