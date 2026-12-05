@@ -17,15 +17,17 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 
 
 /**
  * The Diorite Striker (diorite-tools.md § The Diorite Striker): shaped like flint and steel, it lights
- * nothing. Struck against natural stone it reads the ground and shows the result to everyone nearby
+ * nothing. Struck against natural stone or bedrock it reads the ground and shows the result to everyone nearby
  * as sparks. The color is what the Relevant Border's layer expects of armor, set against the striking player's own;
  * the sparks carry no reading. In the Wilds a grey sputter; off the Overworld, a small explosion.
  *
- * <p>Used on anything but natural stone it does nothing and costs nothing. The reading is the
+ * <p>Used on anything but natural stone or bedrock it does nothing and costs nothing. The reading is the
  * server's: {@code useOn} returns success on both sides so the player's arm swings.
  */
 public final class DioriteStrikerItem extends Item {
@@ -39,7 +41,8 @@ public final class DioriteStrikerItem extends Item {
         Level level = context.getLevel();
         Player player = context.getPlayer();
         BlockPos pos = context.getClickedPos();
-        if (player == null || !level.getBlockState(pos).is(BlockTags.BASE_STONE_OVERWORLD)) {
+        BlockState struck = level.getBlockState(pos);
+        if (player == null || !(struck.is(BlockTags.BASE_STONE_OVERWORLD) || struck.is(Blocks.BEDROCK))) {
             return InteractionResult.PASS;
         }
         if (level.isClientSide) {
