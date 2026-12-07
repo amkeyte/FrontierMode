@@ -210,8 +210,8 @@ public final class BossCommandHandler {
                 yield 0;
             }
             case NOT_READY -> {
-                ctx.getSource().sendFailure(msg("Boss " + id + " was not spawned: its kind is not ready to spawn it"
-                        + " at its spot, for example a hostile body while the world is on Peaceful."));
+                ctx.getSource().sendFailure(msg("Boss " + Ids.shortId(id) + " can't spawn right now. On Peaceful,"
+                        + " raise the difficulty first."));
                 yield 0;
             }
             case DECLINED -> {
