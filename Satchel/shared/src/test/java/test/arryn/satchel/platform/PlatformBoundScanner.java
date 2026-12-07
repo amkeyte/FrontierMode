@@ -534,7 +534,9 @@ public final class PlatformBoundScanner {
      * A module's own {@code shared} takes {@link Rule#MODULE_SHARED}, the same without the list: a loader class is never
      * allowed there either, a class of one side is allowed only in a package of that side whatever the file extends
      * (a Satchel supertype excuses nothing there, unlike in Satchel's own {@code shared}, where a facade is a named
-     * home for side classes), and every other Minecraft class passes, since the compile of each line holds it.
+     * home for side classes), and every other Minecraft class passes, since the compile of each line holds it. One
+     * addition: a server class also passes in a kind package, where a module's subclasses of Minecraft types live,
+     * since a signature a subclass inherits can name one.
      *
      * @param file    the source file, relative to the scanned root, with forward slashes
      * @param line     the line of the first import or use of the class
@@ -583,7 +585,9 @@ public final class PlatformBoundScanner {
      *   <li>{@code MODULE_SHARED}: a module's folder every line compiles. A loader class is never allowed, and a
      *   marker excuses nothing, as in {@code SHARED}; a class of one side ({@code net.minecraft.server} or
      *   {@code net.minecraft.client}) is allowed only in a package of its own side, whatever the file extends, so
-     *   a Satchel supertype excuses nothing here. Any other Minecraft class passes, on the list or off it and marked or not: whether
+     *   a Satchel supertype excuses nothing here, except that a server class also passes in a kind package (last
+     *   segment {@code items}, {@code blocks}, {@code entities}, {@code goals} or {@code enchantments}, and no
+     *   {@code common}, {@code server} or {@code client} segment). Any other Minecraft class passes, on the list or off it and marked or not: whether
      *   it compiles on every line is for each line's compile to say, which is how a module's {@code shared} is
      *   held (Port Strategy, Port Readiness Plan § What common means).</li>
      * </ul>
@@ -613,7 +617,7 @@ public final class PlatformBoundScanner {
 
     private static final String SERVER_CLASS_PROBLEM =
             "a server-only class, which a client does not have, so it is named only in a package with a server "
-                    + "segment; move the file there or put the call behind a seam";
+                    + "segment, or in a module's kind package; move the file or put the call behind a seam";
 
     private static final String CLIENT_CLASS_PROBLEM =
             "a client-only class, which a dedicated server does not have, so it is named only in a package with a "
@@ -628,6 +632,9 @@ public final class PlatformBoundScanner {
     /** The Minecraft packages that hold the classes of one side. */
     private static final String SERVER_CLASSES = "net.minecraft.server.";
     private static final String CLIENT_CLASSES = "net.minecraft.client.";
+
+    /** The last segment of a module's kind package, where its subclasses of Minecraft types live. */
+    private static final Set<String> KIND_PACKAGES = Set.of("items", "blocks", "entities", "goals", "enchantments");
 
     private static final Pattern IMPORT = Pattern.compile(
             "(?<![\\w$.])import\\s+(static\\s+)?([A-Za-z_$][\\w$]*(?:\\s*\\.\\s*[A-Za-z_$][\\w$]*)*)(\\s*\\.\\s*\\*)?\\s*;");
@@ -698,8 +705,10 @@ public final class PlatformBoundScanner {
                     offenders.add(new ImportOffender(unit.name, line, use.imported(), LOADER_IN_SHARED_PROBLEM));
                 } else if (module) {
                     // A module's shared has no list and no excuse: only a class of one side, outside its own side's
-                    // package, is refused, whatever the file extends. Any other Minecraft class passes.
-                    if (isSideClass(use.imported()) && !namesOwnSide(unit.pkg, use.imported())) {
+                    // package, is refused, whatever the file extends, apart from a server class in a kind package.
+                    // Any other Minecraft class passes.
+                    if (isSideClass(use.imported()) && !namesOwnSide(unit.pkg, use.imported())
+                            && !(use.imported().startsWith(SERVER_CLASSES) && isKindPackage(unit.pkg))) {
                         offenders.add(new ImportOffender(unit.name, line, use.imported(),
                                 use.imported().startsWith(SERVER_CLASSES) ? SERVER_CLASS_PROBLEM : CLIENT_CLASS_PROBLEM));
                     }
@@ -984,6 +993,13 @@ public final class PlatformBoundScanner {
         List<String> segments = List.of(pkg.split("\\."));
         return (imported.startsWith(SERVER_CLASSES) && segments.contains("server"))
                 || (imported.startsWith(CLIENT_CLASSES) && segments.contains("client"));
+    }
+
+    /** Whether {@code pkg} is a kind package: it ends in a kind's name and is in no side package and not in common. */
+    private static boolean isKindPackage(String pkg) {
+        List<String> segments = List.of(pkg.split("\\."));
+        return KIND_PACKAGES.contains(segments.get(segments.size() - 1))
+                && !segments.contains("common") && !segments.contains("server") && !segments.contains("client");
     }
 
     /**

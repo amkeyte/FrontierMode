@@ -699,6 +699,71 @@ class PlatformImportScannerTest {
     }
 
     @Test
+    void a_kind_package_in_a_modules_shared_may_name_a_server_class(@TempDir Path dir) throws IOException {
+        Path shared = dir.resolve("shared");
+        for (String kind : List.of("items", "blocks", "entities", "goals", "enchantments")) {
+            write(shared, "m/" + kind + "/Thing.java", """
+                    package m.%s;
+                    import net.minecraft.server.level.ServerLevel;
+                    public class Thing { }
+                    """.formatted(kind));
+        }
+
+        ImportResult result = scanModuleShared(shared);
+
+        assertTrue(result.offenders().isEmpty(), result.offenders()::toString);
+        assertEquals(5, result.platformClasses());
+    }
+
+    @Test
+    void a_server_class_is_refused_where_the_package_is_no_kind_package(@TempDir Path dir) throws IOException {
+        Path shared = dir.resolve("shared");
+        // common stays as strict as before, a kind's name has to end the package, and a side package takes its own side.
+        for (String pkg : List.of("m.common.blocks", "m.blocks.util", "m.client.blocks")) {
+            write(shared, pkg.replace('.', '/') + "/Lantern.java", """
+                    package %s;
+                    import net.minecraft.server.level.ServerLevel;
+                    public class Lantern { }
+                    """.formatted(pkg));
+        }
+
+        assertEquals(List.of(
+                        "m/blocks/util/Lantern.java  net.minecraft.server.level.ServerLevel",
+                        "m/client/blocks/Lantern.java  net.minecraft.server.level.ServerLevel",
+                        "m/common/blocks/Lantern.java  net.minecraft.server.level.ServerLevel"),
+                baseline(scanModuleShared(shared)).stream().sorted().toList());
+
+        // The allowance is the module form's: Satchel's own shared still holds a kind package to its list.
+        Path own = dir.resolve("own");
+        write(own, "m/blocks/Lantern.java", """
+                package m.blocks;
+                import net.minecraft.server.level.ServerLevel;
+                public class Lantern { }
+                """);
+        assertEquals(List.of("m/blocks/Lantern.java  net.minecraft.server.level.ServerLevel"),
+                baseline(PlatformBoundScanner.scanImportRoots(
+                        List.of(new Root("", own, Rule.SHARED)), AUTHORIZED)));
+    }
+
+    @Test
+    void a_kind_package_still_refuses_a_client_class_and_a_loader_class(@TempDir Path dir) throws IOException {
+        Path shared = dir.resolve("shared");
+        write(shared, "m/blocks/Lantern.java", """
+                package m.blocks;
+                import net.minecraft.client.Minecraft;
+                import net.minecraftforge.event.TickEvent;
+                import net.neoforged.bus.api.Event;
+                public class Lantern { }
+                """);
+
+        assertEquals(List.of(
+                        "m/blocks/Lantern.java  net.minecraft.client.Minecraft",
+                        "m/blocks/Lantern.java  net.minecraftforge.event.TickEvent",
+                        "m/blocks/Lantern.java  net.neoforged.bus.api.Event"),
+                baseline(scanModuleShared(shared)).stream().sorted().toList());
+    }
+
+    @Test
     void the_roots_are_read_together_and_a_report_names_a_file_by_its_root(@TempDir Path dir) throws IOException {
         Path shared = dir.resolve("shared");
         Path line = dir.resolve("line");
