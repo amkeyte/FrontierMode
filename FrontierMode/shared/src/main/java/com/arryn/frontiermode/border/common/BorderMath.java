@@ -6,6 +6,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.List;
 import java.util.Objects;
 
 /**
@@ -104,6 +105,17 @@ public final class BorderMath {
         // Rounded up, not to the nearest: the result is 0 only for a point on or inside the disc, as
         // isInside answers, and any point outside reads at least 1.
         return (int) Math.ceil(Math.max(0.0, BorderMathLogic.distanceToEdge(centerDistance, radius)));
+    }
+
+    /** {@link BorderMathLogic#lineWithin} over these Borders, from {@code pos} in X/Z. */
+    public static boolean lineWithin(List<Border> borders, BlockPos pos, int reach) {
+        Objects.requireNonNull(borders, "borders");
+        Objects.requireNonNull(pos, "pos");
+
+        List<BorderMathLogic.Disc> discs = borders.stream()
+                .map(b -> new BorderMathLogic.Disc(b.center().getX(), b.center().getZ(), b.radius()))
+                .toList();
+        return BorderMathLogic.lineWithin(discs, pos.getX(), pos.getZ(), reach);
     }
 
     /** See {@link BorderMathLogic#waveRadius}. */

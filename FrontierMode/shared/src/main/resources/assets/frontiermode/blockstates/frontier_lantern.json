@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "hanging=false,lit=true": { "model": "frontiermode:block/frontier_lantern" },
+    "hanging=true,lit=true": { "model": "frontiermode:block/frontier_lantern_hanging" },
+    "hanging=false,lit=false": { "model": "frontiermode:block/frontier_lantern_unlit" },
+    "hanging=true,lit=false": { "model": "frontiermode:block/frontier_lantern_hanging_unlit" }
+  }
+}

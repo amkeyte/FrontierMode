@@ -1,19 +1,24 @@
 package com.arryn.frontiermode.diorite;
 
+import com.arryn.frontiermode.core.FrontierLine;
 import com.arryn.frontiermode.core.FrontierRegistrar;
+import com.arryn.frontiermode.diorite.blocks.FrontierLanternBlock;
 import com.arryn.frontiermode.diorite.common.entities.EdgeStone;
 import com.arryn.frontiermode.diorite.common.items.DioriteStrikerItem;
 import com.arryn.frontiermode.diorite.common.items.EdgeStoneItem;
 import com.arryn.satchel.common.platform.PlatformBound;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.Blocks;
 
 import java.util.function.Supplier;
 
 /**
- * What the diorite module registers: its items (diorite-tools.md § Module shape) and the thrown Edge Stone's entity
- * type (§ The Edge Stone), each through {@link FrontierRegistrar}.
+ * What the diorite module registers: its items (diorite-tools.md § Module shape), the thrown Edge Stone's entity
+ * type (§ The Edge Stone) and the Frontier lantern's block (§ The Frontier lantern), each through
+ * {@link FrontierRegistrar}.
  */
 @PlatformBound(reason = "registration")
 public final class DioriteRegisters {
@@ -45,7 +50,7 @@ public final class DioriteRegisters {
     public static final Supplier<Item> DIORITE_STRIKER =
             FrontierRegistrar.item("diorite_striker", () -> new DioriteStrikerItem(new Item.Properties().durability(64)));
 
-    /** A throwable that poofs when it crosses the Frontier line; shapeless from flint and diorite dust. */
+    /** A throwable that poofs when it crosses the Frontier line; shapeless from tree sap and diorite dust. */
     public static final Supplier<Item> EDGE_STONE =
             FrontierRegistrar.item("edge_stone", () -> new EdgeStoneItem(new Item.Properties()));
 
@@ -56,4 +61,15 @@ public final class DioriteRegisters {
                     .clientTrackingRange(4)
                     .updateInterval(10)
                     .build("edge_stone"));
+
+    /** Vanilla's lantern in all but its light, which the Frontier line switches: 15 lit, 0 dark. */
+    public static final Supplier<FrontierLanternBlock> FRONTIER_LANTERN =
+            FrontierRegistrar.block("frontier_lantern", () -> new FrontierLanternBlock(
+                    FrontierLine.copyProperties(Blocks.LANTERN)
+                            .lightLevel(state -> state.getValue(FrontierLanternBlock.LIT) ? 15 : 0)));
+
+    /** Places the Frontier lantern; crafted around a Diorite Wick. */
+    public static final Supplier<Item> FRONTIER_LANTERN_ITEM =
+            FrontierRegistrar.item("frontier_lantern",
+                    () -> new BlockItem(FRONTIER_LANTERN.get(), new Item.Properties()));
 }

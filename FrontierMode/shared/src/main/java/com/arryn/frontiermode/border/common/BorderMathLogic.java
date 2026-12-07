@@ -1,5 +1,8 @@
 package com.arryn.frontiermode.border.common;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * Pure, Minecraft-type-free XZ geometry backing {@link BorderMath#distanceTo(net.minecraft.core.BlockPos, net.minecraft.core.BlockPos)}
  * and {@link BorderMath#direction(net.minecraft.core.BlockPos, net.minecraft.core.BlockPos)} --
@@ -83,5 +86,89 @@ public final class BorderMathLogic {
      */
     public static int waveStep(int pathPosition, int waveLength) {
         return (Math.max(pathPosition, 1) - 1) % waveLength + 1;
+    }
+
+    // ------------------------------------------------------------------
+    // The Frontier line: every stretch of Border edge that no other Border covers
+    // (wilds.md § Near the Frontier line).
+    // ------------------------------------------------------------------
+
+    /** One Border's disc in X/Z. */
+    public record Disc(double x, double z, double radius) {}
+
+    /** How far inside another disc a point of an edge must be to count as covered. */
+    private static final double COVERED_BY = 1e-6;
+
+    /**
+     * Whether some point of the line lies within {@code reach} of {@code (x,z)}, on either side of
+     * it. The line's point nearest a spot is either the nearest point on one disc's edge or a point
+     * where two edges cross, so only those are tested.
+     */
+    public static boolean lineWithin(List<Disc> discs, double x, double z, double reach) {
+        // Only a disc whose edge passes within reach can carry a line point within reach.
+        List<Disc> sources = new ArrayList<>();
+        for (Disc disc : discs) {
+            double centreDistance = distanceTo(x, z, disc.x(), disc.z());
+            if (Math.abs(distanceToEdge(centreDistance, disc.radius())) <= reach) {
+                sources.add(disc);
+            }
+        }
+
+        for (Disc source : sources) {
+            if (onLine(discs, nearestOnEdge(source, x, z))) {
+                return true;
+            }
+        }
+
+        for (int i = 0; i < sources.size(); i++) {
+            for (int j = i + 1; j < sources.size(); j++) {
+                for (double[] crossing : edgeCrossings(sources.get(i), sources.get(j))) {
+                    if (distanceTo(x, z, crossing[0], crossing[1]) <= reach && onLine(discs, crossing)) {
+                        return true;
+                    }
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /** The point of {@code disc}'s edge nearest {@code (x,z)}; any one of them from the centre itself. */
+    private static double[] nearestOnEdge(Disc disc, double x, double z) {
+        double[] ray = direction(disc.x(), disc.z(), x, z);
+        if (ray[0] == 0.0 && ray[1] == 0.0) {
+            ray = new double[] {1.0, 0.0};
+        }
+        return new double[] {disc.x() + ray[0] * disc.radius(), disc.z() + ray[1] * disc.radius()};
+    }
+
+    /** The points where two edges cross or touch: none, or two (the same one twice when they touch). */
+    private static List<double[]> edgeCrossings(Disc a, Disc b) {
+        double apart = distanceTo(a.x(), a.z(), b.x(), b.z());
+        if (apart == 0.0
+                || apart > a.radius() + b.radius()
+                || apart < Math.abs(a.radius() - b.radius())) {
+            return List.of();
+        }
+
+        double along = (a.radius() * a.radius() - b.radius() * b.radius() + apart * apart) / (2.0 * apart);
+        double aside = Math.sqrt(Math.max(0.0, a.radius() * a.radius() - along * along));
+        double[] toB = direction(a.x(), a.z(), b.x(), b.z());
+        double midX = a.x() + toB[0] * along;
+        double midZ = a.z() + toB[1] * along;
+
+        return List.of(
+                new double[] {midX - toB[1] * aside, midZ + toB[0] * aside},
+                new double[] {midX + toB[1] * aside, midZ - toB[0] * aside});
+    }
+
+    /** A point of an edge is on the line when no disc holds it strictly inside. */
+    private static boolean onLine(List<Disc> discs, double[] point) {
+        for (Disc disc : discs) {
+            if (distanceTo(point[0], point[1], disc.x(), disc.z()) < disc.radius() - COVERED_BY) {
+                return false;
+            }
+        }
+        return true;
     }
 }

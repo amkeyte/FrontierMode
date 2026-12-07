@@ -3,8 +3,8 @@ package com.arryn.frontiermode.diorite.common;
 import com.arryn.satchel.common.tunable.Tunable;
 
 /**
- * The Diorite Striker's, the Edge Stone's and tree sap's tuning (diorite-tools.md): safe-baseline numbers,
- * Tunable-backed and constructed at each read.
+ * The Diorite Striker's, the Edge Stone's, tree sap's and the Frontier lantern's tuning (diorite-tools.md):
+ * safe-baseline numbers, Tunable-backed and constructed at each read.
  */
 public final class DioriteRules {
 
@@ -49,6 +49,11 @@ public final class DioriteRules {
     /** Durability a strike costs off the Overworld, instead of 1. */
     public static int strikerBlastDurability() {
         return new Tunable("strikerBlastDurability", 1, 64, 16).intValue();
+    }
+
+    /** How near (blocks) the Frontier line must pass a Frontier lantern, on either side, to light it. */
+    public static int frontierLanternReach() {
+        return new Tunable("frontierLanternReach", 1, 64, 10).intValue();
     }
 
     /** White poof particles an Edge Stone makes where it crosses the Frontier line. */

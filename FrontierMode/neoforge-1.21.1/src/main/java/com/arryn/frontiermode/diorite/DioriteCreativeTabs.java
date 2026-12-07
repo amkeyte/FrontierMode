@@ -9,7 +9,8 @@ import net.neoforged.fml.common.EventBusSubscriber;
 
 /**
  * Registering an item does not put it in any creative tab. Dust, shard, tree sap and the Wick go under
- * Ingredients, the Striker under Tools and Utilities beside flint and steel (diorite-tools.md § Module shape).
+ * Ingredients, the Striker and the Edge Stone under Tools and Utilities, and the Frontier lantern under
+ * Functional Blocks (diorite-tools.md § Module shape).
  */
 @PlatformBound(reason = "registration")
 @EventBusSubscriber(modid = FrontierIds.MOD_ID)
@@ -28,6 +29,8 @@ public final class DioriteCreativeTabs {
         } else if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
             event.accept(DioriteRegisters.DIORITE_STRIKER.get());
             event.accept(DioriteRegisters.EDGE_STONE.get());
+        } else if (event.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) {
+            event.accept(DioriteRegisters.FRONTIER_LANTERN_ITEM.get());
         }
     }
 }

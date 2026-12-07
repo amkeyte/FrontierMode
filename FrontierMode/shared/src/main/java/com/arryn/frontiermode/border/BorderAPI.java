@@ -449,6 +449,16 @@ public final class BorderAPI {
     }
 
     /**
+     * Whether the Frontier line, every stretch of Border edge that no other Border covers, lies
+     * within {@code reach} blocks of {@code pos} on either side (wilds.md § Near the Frontier line).
+     * No Borders, or none resolvable yet, answer {@code false}.
+     */
+    public static boolean frontierLineWithin(Level level, BlockPos pos, int reach) {
+        List<Border> borders = CRUD(level).map(BordersCrudFacet::all).orElseGet(List::of);
+        return BorderMath.lineWithin(borders, pos, reach);
+    }
+
+    /**
      * {@code false} whenever the fixture itself isn't resolvable yet
      * <em>or</em> {@code borderId}'s own job hasn't completed (or was never started) -- both
      * collapse to the same boolean here, matching {@code BorderPregenFixture.isReadyFor}'s own

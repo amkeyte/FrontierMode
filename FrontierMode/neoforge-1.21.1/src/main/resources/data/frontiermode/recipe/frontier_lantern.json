@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "XXX",
+    "X#X",
+    "XXX"
+  ],
+  "key": {
+    "X": { "item": "minecraft:iron_nugget" },
+    "#": { "item": "frontiermode:diorite_wick" }
+  },
+  "result": {
+    "id": "frontiermode:frontier_lantern",
+    "count": 1
+  }
+}
