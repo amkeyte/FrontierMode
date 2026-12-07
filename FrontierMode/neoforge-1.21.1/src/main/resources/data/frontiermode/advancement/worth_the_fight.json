@@ -1,0 +1,21 @@
+{
+  "parent": "frontiermode:the_frontier_grows",
+  "display": {
+    "icon": {
+      "id": "minecraft:iron_chestplate",
+      "count": 1
+    },
+    "title": {
+      "translate": "advancements.frontiermode.worth_the_fight.title"
+    },
+    "description": {
+      "translate": "advancements.frontiermode.worth_the_fight.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "granted": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

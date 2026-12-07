@@ -1,0 +1,42 @@
+{
+  "parent": "frontiermode:the_frontier_grows",
+  "display": {
+    "icon": {
+      "id": "minecraft:iron_sword",
+      "count": 1
+    },
+    "title": {
+      "translate": "advancements.frontiermode.keepers_hunted.title"
+    },
+    "description": {
+      "translate": "advancements.frontiermode.keepers_hunted.description"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "rabbit": {
+      "trigger": "minecraft:impossible"
+    },
+    "spider": {
+      "trigger": "minecraft:impossible"
+    },
+    "zombie": {
+      "trigger": "minecraft:impossible"
+    },
+    "skeleton": {
+      "trigger": "minecraft:impossible"
+    },
+    "zombified_piglin": {
+      "trigger": "minecraft:impossible"
+    },
+    "pillager": {
+      "trigger": "minecraft:impossible"
+    },
+    "vindicator": {
+      "trigger": "minecraft:impossible"
+    },
+    "evoker": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

@@ -4,6 +4,7 @@ import com.arryn.satchel.common.platform.PlatformBound;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.trading.MerchantOffer;
@@ -44,6 +45,8 @@ public final class FrontierLine {
         ItemStack enchantedBook(Level level, ResourceLocation enchantment, int enchantLevel);
 
         void awardAdvancement(Player player, ResourceLocation advancement, String criterion);
+
+        boolean hasEffect(LivingEntity entity, ResourceLocation id);
     }
 
     private static volatile Source source;
@@ -105,6 +108,11 @@ public final class FrontierLine {
      */
     public static void awardAdvancement(Player player, ResourceLocation advancement, String criterion) {
         required().awardAdvancement(player, advancement, criterion);
+    }
+
+    /** Whether {@code entity} has the effect {@code id} names; false where the line has no such effect. */
+    public static boolean hasEffect(LivingEntity entity, ResourceLocation id) {
+        return required().hasEffect(entity, id);
     }
 
     private static Source required() {

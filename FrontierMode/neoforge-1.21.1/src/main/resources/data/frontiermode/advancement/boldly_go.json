@@ -1,0 +1,21 @@
+{
+  "parent": "frontiermode:pioneer",
+  "display": {
+    "icon": {
+      "id": "minecraft:netherite_boots",
+      "count": 1
+    },
+    "title": {
+      "translate": "advancements.frontiermode.boldly_go.title"
+    },
+    "description": {
+      "translate": "advancements.frontiermode.boldly_go.description"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "granted": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

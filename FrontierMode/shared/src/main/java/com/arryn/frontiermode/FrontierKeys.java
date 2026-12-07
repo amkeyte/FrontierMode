@@ -290,8 +290,8 @@ public final class FrontierKeys {
     public static final IngressKey DIORITE_INGRESS =
             new IngressKey("frontiermode:diorite");
 
-    // The advancements ingress, which installs the consumers of the Keeper's KeeperHit and KeeperDefeated and
-    // translates no loader event.
+    // The advancements ingress, which installs the module's consumers and translates a player's damage into
+    // PlayerHurtByMob. Wired in each line's AdvancementsIngress and registered server side by its mod entry.
 
     public static final IngressKey ADVANCEMENTS_INGRESS =
             new IngressKey("frontiermode:advancements");

@@ -28,10 +28,7 @@ public final class FrontierSickness {
      * independently" without any decay timer here).
      */
     public static void onTick(ServerPlayer player, BorderPlayerStatus previous, BorderPlayerStatus next) {
-        boolean wasOutside = previous != null && previous.frontierDistance() > 0;
-        boolean isOutside = next.frontierDistance() > 0;
-
-        if (isOutside && !wasOutside) {
+        if (crossedOut(previous, next)) {
             // FrontierRegisters.ENTRY_CUE: assets/frontiermode/sounds/entry_cue.ogg, already tuned, so full speed.
             EffectsAPI.sendSoundToPlayer(
                     player, FrontierRegisters.ENTRY_CUE.get(), SoundSource.AMBIENT,
@@ -39,6 +36,15 @@ public final class FrontierSickness {
         }
 
         applySicknessEffects(player, next.sicknessSeverity());
+    }
+
+    /**
+     * Whether this tick carried the player out of the Frontier into the Wilds: the Entry Cue's transition. With no
+     * previous status, a first tick outside counts.
+     */
+    static boolean crossedOut(BorderPlayerStatus previous, BorderPlayerStatus next) {
+        boolean wasOutside = previous != null && previous.frontierDistance() > 0;
+        return next.frontierDistance() > 0 && !wasOutside;
     }
 
     private static void applySicknessEffects(ServerPlayer player, double severity) {

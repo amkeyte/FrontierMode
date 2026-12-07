@@ -6,6 +6,7 @@ import com.arryn.satchel.common.platform.PlatformBound;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -121,5 +122,10 @@ public final class NeoForgeLineSource implements FrontierLine.Source, FrontierSe
         if (found != null) {
             serverPlayer.getAdvancements().award(found, criterion);
         }
+    }
+
+    @Override
+    public boolean hasEffect(LivingEntity entity, ResourceLocation id) {
+        return BuiltInRegistries.MOB_EFFECT.getHolder(id).map(entity::hasEffect).orElse(false);
     }
 }

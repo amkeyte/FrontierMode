@@ -5,13 +5,16 @@ import com.arryn.frontiermode.core.server.MobSpawns;
 import com.arryn.satchel.common.platform.PlatformBound;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.player.Player;
@@ -112,5 +115,11 @@ public final class ForgeLineSource implements FrontierLine.Source, FrontierServe
         if (found != null) {
             serverPlayer.getAdvancements().award(found, criterion);
         }
+    }
+
+    @Override
+    public boolean hasEffect(LivingEntity entity, ResourceLocation id) {
+        MobEffect effect = BuiltInRegistries.MOB_EFFECT.get(id);
+        return effect != null && entity.hasEffect(effect);
     }
 }

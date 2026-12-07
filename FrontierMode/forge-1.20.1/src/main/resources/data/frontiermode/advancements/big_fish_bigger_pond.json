@@ -1,0 +1,20 @@
+{
+  "parent": "frontiermode:worth_the_fight",
+  "display": {
+    "icon": {
+      "item": "minecraft:cod"
+    },
+    "title": {
+      "translate": "advancements.frontiermode.big_fish_bigger_pond.title"
+    },
+    "description": {
+      "translate": "advancements.frontiermode.big_fish_bigger_pond.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "granted": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "parent": "frontiermode:root",
+  "display": {
+    "icon": {
+      "id": "minecraft:dead_bush",
+      "count": 1
+    },
+    "title": {
+      "translate": "advancements.frontiermode.rule_3.title"
+    },
+    "description": {
+      "translate": "advancements.frontiermode.rule_3.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "granted": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

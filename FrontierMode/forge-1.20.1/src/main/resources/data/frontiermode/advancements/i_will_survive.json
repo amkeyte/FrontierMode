@@ -1,0 +1,20 @@
+{
+  "parent": "frontiermode:boldly_go",
+  "display": {
+    "icon": {
+      "item": "minecraft:totem_of_undying"
+    },
+    "title": {
+      "translate": "advancements.frontiermode.i_will_survive.title"
+    },
+    "description": {
+      "translate": "advancements.frontiermode.i_will_survive.description"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "granted": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

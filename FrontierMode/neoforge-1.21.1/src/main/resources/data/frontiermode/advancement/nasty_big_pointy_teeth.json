@@ -1,0 +1,22 @@
+{
+  "parent": "frontiermode:the_frontier_grows",
+  "display": {
+    "icon": {
+      "id": "minecraft:rabbit_foot",
+      "count": 1
+    },
+    "title": {
+      "translate": "advancements.frontiermode.nasty_big_pointy_teeth.title"
+    },
+    "description": {
+      "translate": "advancements.frontiermode.nasty_big_pointy_teeth.description"
+    },
+    "frame": "challenge",
+    "hidden": true
+  },
+  "criteria": {
+    "granted": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

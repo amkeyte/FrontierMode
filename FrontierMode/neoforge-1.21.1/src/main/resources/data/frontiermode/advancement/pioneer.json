@@ -1,0 +1,21 @@
+{
+  "parent": "frontiermode:big_fish_bigger_pond",
+  "display": {
+    "icon": {
+      "id": "minecraft:compass",
+      "count": 1
+    },
+    "title": {
+      "translate": "advancements.frontiermode.pioneer.title"
+    },
+    "description": {
+      "translate": "advancements.frontiermode.pioneer.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "granted": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}
