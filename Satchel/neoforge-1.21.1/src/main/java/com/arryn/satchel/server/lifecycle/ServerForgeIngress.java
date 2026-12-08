@@ -2,12 +2,14 @@ package com.arryn.satchel.server.lifecycle;
 
 import com.arryn.satchel.common.platform.PlatformBound;
 import com.arryn.satchel.SatchelMod;
+import com.arryn.satchel.common.ingress.MobDespawnCheck;
 import com.arryn.satchel.server.persistence.WorldIdentitySavedData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Mob;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
+import net.neoforged.neoforge.event.entity.living.MobDespawnEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
@@ -163,6 +165,17 @@ public final class ServerForgeIngress {
         if (!(e.getEntity() instanceof Mob mob)) return;
 
         ServerLifecycle.mobLeft(mob);
+    }
+
+    /* =============================================================
+     * Despawn
+     * ========================================================== */
+
+    // LOWEST, so a keep has the last word over a listener that asked for the despawn, as it does on a line whose hook
+    // returns before any event is posted. DENY skips vanilla's whole check and restarts the mob's idle time.
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void onMobDespawnCheck(MobDespawnEvent e) {
+        if (MobDespawnCheck.keeps(e.getEntity())) e.setResult(MobDespawnEvent.Result.DENY);
     }
 
     /* =============================================================

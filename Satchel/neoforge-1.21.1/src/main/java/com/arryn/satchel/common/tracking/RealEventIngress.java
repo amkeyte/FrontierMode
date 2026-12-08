@@ -61,6 +61,8 @@ public final class RealEventIngress {
                 RealEventHealthCheck.SpawnFinalized.class, ForgeSpawnFinalized::new);
         ingress.translate(VillagerTradesEvent.class, RealEventHealthCheck.TradesLoaded.class, ForgeTradesLoaded::new);
         ingress.consumers(RealEventHealthCheck.consumers());
+        // Satchel posts this one from its own hook, so there is nothing to translate (SAT_207).
+        ingress.consumers(MobDespawnHealthCheck.consumers());
         return ingress;
     }
 }

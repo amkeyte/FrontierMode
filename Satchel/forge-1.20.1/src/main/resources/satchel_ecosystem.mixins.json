@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.arryn.satchel.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "satchel_ecosystem.refmap.json",
+  "mixins": [
+    "MobDespawnMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
