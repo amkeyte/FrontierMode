@@ -3,6 +3,7 @@ package com.arryn.frontiermode.boss;
 import com.arryn.frontiermode.FrontierKeys;
 import com.arryn.frontiermode.boss.common.BossKind;
 import com.arryn.frontiermode.boss.common.BossKinds;
+import com.arryn.frontiermode.boss.common.DefeatCause;
 import com.arryn.frontiermode.boss.common.DefeatOutcome;
 import com.arryn.frontiermode.boss.common.fixture.BossCrudFacet;
 import com.arryn.frontiermode.boss.common.fixture.BossFixture;
@@ -20,6 +21,8 @@ import com.arryn.satchel.common.util.Ids;
 import com.arryn.satchel.common.util.out.OUT;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 
 import java.util.Optional;
@@ -285,8 +288,45 @@ public final class BossAPI {
         // withholds everything -- see boss.md's "Cascade durability".
         roster(level).ifPresent(BossRoster::scheduleFlush);
 
-        DefeatOutcome outcome = kind.onDefeat(level, bossId, record.position(), Optional.empty(), Optional.empty());
+        DefeatOutcome outcome = kind.onDefeat(level, bossId, record.position(), Optional.empty(), Optional.empty(),
+                DefeatCause.FORCED);
         boss.dropIfTransient(fixture, "was force-defeated");
         return outcome;
+    }
+
+    /**
+     * A given defeat (boss.md § What counts as a defeat): ends the boss for {@code player} without a fight. Its body is
+     * moved to {@code at} and killed through vanilla's own death, credited to the player, and the kind's
+     * {@code onDefeat} runs with {@link DefeatCause#GIVEN}.
+     *
+     * @return the kind's outcome, or one that did not go through if the level's boss data is not resolvable yet, there
+     *         is no such record, its entry is not whole, it has no position yet, it is already defeated, or its body is
+     *         not loaded
+     */
+    public static DefeatOutcome giveDefeat(Level level, UUID bossId, Player player, BlockPos at) {
+        Optional<BossFixture> fixtureOpt = bosses(level);
+        if (fixtureOpt.isEmpty()) {
+            return new DefeatOutcome(false, "boss data is not available for level "
+                    + level.dimension().location() + " yet.");
+        }
+        Optional<BossRecord> recordOpt = fixtureOpt.get().CRUD.get(bossId);
+        if (recordOpt.isEmpty()) {
+            return new DefeatOutcome(false, "there is no boss record for id " + Ids.shortId(bossId) + ".");
+        }
+        Optional<Boss> bossOpt = roster(level).flatMap(roster -> roster.boss(bossId));
+        if (bossOpt.isEmpty()) {
+            return new DefeatOutcome(false, "its entry is not whole yet (the kind's own record is missing).");
+        }
+        if (!recordOpt.get().positioned()) {
+            return new DefeatOutcome(false, "it has no finalized position yet (home border still pregenerating).");
+        }
+        if (!recordOpt.get().alive()) {
+            return new DefeatOutcome(false, "it is already defeated.");
+        }
+        Optional<Mob> body = bossOpt.get().mob().filter(Mob::isAlive);
+        if (body.isEmpty()) {
+            return new DefeatOutcome(false, "its body is not loaded.");
+        }
+        return bossOpt.get().give(body.get(), player, at);
     }
 }

@@ -50,14 +50,14 @@ public final class AdvancementsConsumers {
         grant(hit.player(), AdvancementIds.FINDERS_KEEPERS);
     }
 
-    /** A defeat: nothing without a credited player. */
+    /** A defeat: each earner is granted, and a forced defeat has none. */
     private static void onKeeperDefeated(KeeperDefeated defeated) {
-        defeated.credited().ifPresent(player -> grantForDefeat(player, defeated));
+        defeated.earners().forEach(player -> grantForDefeat(player, defeated));
     }
 
     /**
-     * Everything the credited player earns by this Keeper. Finders Keepers is among them because a Keeper
-     * killed by its first hit may never post {@link KeeperHit}.
+     * Everything an earner gets by this Keeper. Finders Keepers is among them because a Keeper
+     * killed by its first hit may never post {@link KeeperHit}, and an earner of a pad finish may never have hit it.
      */
     private static void grantForDefeat(Player player, KeeperDefeated defeated) {
         Level level = defeated.level();

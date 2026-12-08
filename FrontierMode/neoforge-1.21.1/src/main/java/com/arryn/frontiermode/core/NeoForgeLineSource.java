@@ -54,7 +54,7 @@ public final class NeoForgeLineSource implements FrontierLine.Source, FrontierSe
         switch (setup) {
             case DISPATCHED -> EventHooks.finalizeMobSpawn(
                     mob, level, level.getCurrentDifficultyAt(pos), MobSpawnType.EVENT, null);
-            case VANILLA -> mob.finalizeSpawn(
+            case VANILLA, BOSS -> mob.finalizeSpawn(
                     level, level.getCurrentDifficultyAt(pos), MobSpawnType.EVENT, null);
         }
     }

@@ -1,11 +1,15 @@
 package com.arryn.frontiermode.boss;
 
+import com.arryn.frontiermode.boss.common.BossKind;
+import com.arryn.frontiermode.boss.common.BossKinds;
 import com.arryn.frontiermode.boss.common.fixture.BossRecord;
 import com.arryn.frontiermode.core.InfoRequest;
 import com.arryn.satchel.common.ingress.GlobalConsumers;
+import com.arryn.satchel.common.ingress.MobDespawnCheck;
 import com.arryn.satchel.common.util.Ids;
 import com.arryn.satchel.common.util.out.OUT;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 
@@ -14,8 +18,9 @@ import java.util.UUID;
 
 /**
  * The boss module's global consumers, written once for both lines: one consumer of the Info report's {@link InfoRequest},
- * which adds the {@code boss:} line for an entity, and the consumer of {@link BossDied}, which
- * {@link BossJigHandlers#onBossDied} turns into a defeat or a loss. The three events the mob abilities hear
+ * which adds the {@code boss:} line for an entity, the consumer of {@link BossDied}, which
+ * {@link BossJigHandlers#onBossDied} turns into a defeat or a loss, and the answer to Satchel's
+ * {@link MobDespawnCheck}. The three events the mob abilities hear
  * ({@link BossMount}, {@link BossTakingDamage} and {@link BossDamaged}) are heard on the boss's own scope, so they have
  * no global consumer. Each line's {@code BossIngress} installs these.
  */
@@ -29,7 +34,24 @@ public final class BossConsumers {
         GlobalConsumers declared = new GlobalConsumers();
         declared.listenForAll(InfoRequest.class, BossConsumers::onInfo);
         declared.listenForAll(BossDied.class, BossJigHandlers::onBossDied);
+        declared.listenForAll(MobDespawnCheck.class, BossConsumers::onDespawnCheck);
         return declared;
+    }
+
+    /**
+     * Keeps a body whose kind stays on Peaceful (boss.md § The Persistent ability). It comes for every mob every tick,
+     * so the type is asked first, and the answer is read from the roster: a body's first check comes before its mob
+     * scope exists.
+     */
+    private static void onDespawnCheck(MobDespawnCheck check) {
+        Mob mob = check.mob();
+        if (!BossMarkers.isEligible(mob)) {
+            return;
+        }
+        BossAPI.roster(mob.level()).flatMap(roster -> roster.bossFor(mob.getUUID()))
+                .flatMap(boss -> BossKinds.get(boss.kind()))
+                .filter(BossKind::staysOnPeaceful)
+                .ifPresent(kind -> check.keep());
     }
 
     /**

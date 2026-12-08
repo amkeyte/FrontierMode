@@ -71,15 +71,15 @@ public interface BossKind {
     DeathVerdict judgeDeath(Level level, UUID bossId, BossDeath death);
 
     /**
-     * What a defeat does, for both defeat paths: a death in combat, and a forced one ({@code /boss defeat}). Called
-     * after the base has marked the record defeated and scheduled the flush. {@code where} is where the defeat
-     * happened: a death location for a combat defeat, the record's own position for a forced one. {@code body} is the
-     * boss's body, present for a combat defeat and empty for a forced one (the base has already dismissed it).
-     * {@code credited} is empty for a defeat with no killer. The outcome says whether the defeat went through and what
-     * to tell the command that forced it; the combat path ignores it.
+     * What a defeat does, for every defeat path, which {@code cause} names. Called after the base has marked the record
+     * defeated and scheduled the flush. {@code where} is where the defeat happened: a death location, or for a forced
+     * defeat the record's own position. {@code body} is the boss's body, present where it died and empty for a forced
+     * defeat (the base has already dismissed it). {@code credited} is the player the defeat is for: the credited one
+     * after a fight, the giver of a given defeat, empty for a forced one. The outcome says whether the defeat went
+     * through and what to tell whoever asked for it; the combat path ignores it.
      */
     DefeatOutcome onDefeat(Level level, UUID bossId, BlockPos where, Optional<Mob> body,
-                           Optional<Player> credited);
+                           Optional<Player> credited, DefeatCause cause);
 
     /**
      * Subscribes the kind's mob-side abilities, with their settings, to {@code host}, the dynamic host of the boss's
@@ -98,6 +98,15 @@ public interface BossKind {
      * when it drops the {@code Boss}.
      */
     void subscribeRecordAbilities(Level level, Boss boss, DynamicTrinket host);
+
+    /**
+     * Whether this kind's body stays in the world on Peaceful, where vanilla would remove a hostile. For a kind that
+     * says yes the base keeps its bodies through Satchel's despawn check, and the kind spawns them with
+     * {@code MobSpawns.Setup.BOSS}. The default is a kind whose body does not stay.
+     */
+    default boolean staysOnPeaceful() {
+        return false;
+    }
 
     /**
      * Whether this kind offers {@code /boss attach}, pairing onto an existing Border. A command asks before it calls

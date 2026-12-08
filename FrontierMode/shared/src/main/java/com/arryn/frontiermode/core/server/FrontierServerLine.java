@@ -49,7 +49,7 @@ public final class FrontierServerLine {
 
     /**
      * Runs {@code setup} on a mob that has been created and placed: the loader's finalize-spawn event and then the
-     * vanilla setup for {@link MobSpawns.Setup#DISPATCHED}, the vanilla setup alone for {@code VANILLA}.
+     * vanilla setup for {@link MobSpawns.Setup#DISPATCHED}, the vanilla setup alone for {@code VANILLA} and {@code BOSS}.
      */
     public static void finalizeSpawn(Mob mob, ServerLevel level, BlockPos pos, MobSpawns.Setup setup) {
         required().finalizeSpawn(mob, level, pos, setup);

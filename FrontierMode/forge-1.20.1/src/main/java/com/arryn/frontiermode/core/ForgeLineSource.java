@@ -52,7 +52,7 @@ public final class ForgeLineSource implements FrontierLine.Source, FrontierServe
         switch (setup) {
             case DISPATCHED -> ForgeEventFactory.onFinalizeSpawn(
                     mob, level, level.getCurrentDifficultyAt(pos), MobSpawnType.EVENT, null, null);
-            case VANILLA -> mob.finalizeSpawn(
+            case VANILLA, BOSS -> mob.finalizeSpawn(
                     level, level.getCurrentDifficultyAt(pos), MobSpawnType.EVENT, null, null);
         }
     }

@@ -42,11 +42,8 @@ public final class KeeperSetup {
      * <p>Deliberately does not look up the mob's scope or touch {@code BossFixture} -- both are Satchel
      * wiring concerns owned by the roster, not a "boss design" decision.
      */
-    /**
-     * The entity type of {@code keeper}'s body, as {@link #materialize} spawns it. What {@code KeeperKind.prepareSite}
-     * asks {@code MobSpawns.refuses} about.
-     */
-    public static EntityType<?> bodyType(KeeperRecord keeper) {
+    /** The entity type of {@code keeper}'s body, as {@link #materialize} spawns it. */
+    private static EntityType<?> bodyType(KeeperRecord keeper) {
         return KeeperBodies.body(bodyName(keeper)).getEntityType("entityType");
     }
 
@@ -69,10 +66,11 @@ public final class KeeperSetup {
             throw new IllegalStateException("Non server level");
         }
 
-        // VANILLA setup: it is what arms a boss (a Skeleton's bow, a Pillager's crossbow). The boss's
-        // own steps run after it, because setup can change max health (a leader zombie multiplies it
-        // without healing), so scaling first would leave that boss at a fraction of its health.
-        Optional<Mob> spawned = MobSpawns.spawn(serverLevel, type, position, MobSpawns.Setup.VANILLA,
+        // BOSS setup is vanilla's own, and is not refused on Peaceful, where a Keeper stays. Vanilla's setup is what
+        // arms a boss (a Skeleton's bow, a Pillager's crossbow). The boss's own steps run after it, because setup can
+        // change max health (a leader zombie multiplies it without healing), so scaling first would leave that boss at
+        // a fraction of its health.
+        Optional<Mob> spawned = MobSpawns.spawn(serverLevel, type, position, MobSpawns.Setup.BOSS,
                 mob -> {
                 }, mob -> {
                     // Vanilla setup rolls a Rabbit's variant, so the Killer Bunny is set after it.

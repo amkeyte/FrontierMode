@@ -19,13 +19,13 @@ import com.arryn.frontiermode.boss.common.BossCreation;
 import com.arryn.frontiermode.boss.common.BossDeath;
 import com.arryn.frontiermode.boss.common.BossKind;
 import com.arryn.frontiermode.boss.common.CreateOutcome;
+import com.arryn.frontiermode.boss.common.DefeatCause;
 import com.arryn.frontiermode.boss.common.DefeatOutcome;
 import com.arryn.frontiermode.boss.common.DeathVerdict;
 import com.arryn.frontiermode.boss.common.SiteOutcome;
 import com.arryn.frontiermode.boss.common.Spawned;
 import com.arryn.frontiermode.boss.common.fixture.BossFixture;
 import com.arryn.frontiermode.boss.common.fixture.BossRecord;
-import com.arryn.frontiermode.core.server.MobSpawns;
 import com.arryn.frontiermode.difficulty.server.DifficultyAPI;
 import com.arryn.frontiermode.keeper.common.BossMobTypes;
 import com.arryn.frontiermode.keeper.common.BossPlatform;
@@ -45,7 +45,9 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -59,6 +61,9 @@ public final class KeeperKind implements BossKind {
 
     /** The kind key a Keeper's base record names. */
     public static final String KEY = "keeper";
+
+    // How near the heart a player has to be to earn a pad finish.
+    private static final double PAD_FINISH_EARN_RADIUS = 40.0;
 
     @Override
     public String key() {
@@ -124,6 +129,12 @@ public final class KeeperKind implements BossKind {
         });
     }
 
+    /** A Keeper stays in the world on Peaceful, in its own body (keeper.md § Peaceful: harmless, finished at its pad). */
+    @Override
+    public boolean staysOnPeaceful() {
+        return true;
+    }
+
     /**
      * The home Border by {@code layer}, once it exists and its pregeneration is ready, then the position
      * Siting scores best in it (keeper.md § Placement). Empty until then.
@@ -145,18 +156,14 @@ public final class KeeperKind implements BossKind {
      * Carves the Keeper's bedrock spawn platform, sized to its scale, so the entity never materializes over
      * nothing. Built once per record: a respawned Keeper returns onto the platform already there rather than
      * re-carving it, which would delete anything a player built around the spot. Bedrock isn't breakable in
-     * survival. The caller has confirmed the chunk is loaded. It waits while the Keeper's body could not be spawned
-     * anyway: a hostile body while the world is on Peaceful ({@code MobSpawns.refuses}), so a Keeper waits out
-     * Peaceful with no warning and no repeat-death count and returns by itself after it. It logs nothing while it waits.
+     * survival. The caller has confirmed the chunk is loaded. It waits only while the Keeper has no record: on Peaceful
+     * too the Keeper is spawned, since it stays there.
      */
     @Override
     public SiteOutcome prepareSite(Level level, UUID bossId, BlockPos position) {
         Optional<KeeperFixture> keepersOpt = KeeperAPI.keepers(level);
         Optional<KeeperRecord> keeperOpt = keepersOpt.flatMap(keepers -> keepers.get(bossId));
         if (keeperOpt.isEmpty()) {
-            return SiteOutcome.WAIT;
-        }
-        if (MobSpawns.refuses(level, KeeperSetup.bodyType(keeperOpt.get()))) {
             return SiteOutcome.WAIT;
         }
         if (keeperOpt.get().platformBuilt()) {
@@ -205,21 +212,29 @@ public final class KeeperKind implements BossKind {
     }
 
     /**
-     * The Keeper's defeat cascade (keeper.md § Defeat), for both defeat paths: a death in combat (where it fell, its
-     * body, the credited player) and a forced one, {@code /boss defeat} (the record's own position, no body, no
-     * player). It posts {@link KeeperDefeated} first, for the Sentinel module to queue its Sentinels' kill; the defeat
+     * The Keeper's defeat cascade (keeper.md § Defeat), for every defeat path: a death in combat (where it fell, its
+     * body, the credited player), a pad finish (a given defeat, on its pad, with the clicker as the credited player) and
+     * a forced one, {@code /boss defeat} (the record's own position, no body, no player). It posts
+     * {@link KeeperDefeated} first, for the Sentinel module to queue its Sentinels' kill and the Advancements module to
+     * grant its earners; the pad's heart, if there is one, poofs back to bedrock whatever follows; the defeat
      * loot is paid at the last-standing point, to a credited player only; and an on-path Keeper that is the last
      * standing on its Border grows the Frontier from its home, the boss record's position where its pad is built (not
      * {@code where}, which the Keeper does not read: a home is inside its own Border and the next radius is never
      * smaller, so the new Border always overlaps the last), creates the next Keeper (whose
      * {@link KeeperCreated} the Tell and Sentinel modules answer with their curves) and starts that Border's
      * pregeneration. A hand-placed off-path Keeper (no {@code borderId}) grows nothing. The outcome says what
-     * happened, in the Keeper's words and with its level, for the command that forced it; the combat path ignores it.
+     * happened, in the Keeper's words and with its level, for whoever asked for the defeat; the combat path ignores
+     * it.
      */
     @Override
     public DefeatOutcome onDefeat(Level level, UUID bossId, BlockPos where, Optional<Mob> body,
-                                  Optional<Player> credited) {
-        Satchel.require().eventBus().post(new KeeperDefeated(level, bossId, credited, body));
+                                  Optional<Player> credited, DefeatCause cause) {
+        Optional<BlockPos> heart = keeper(level, bossId)
+                .filter(KeeperRecord::platformBuilt)
+                .map(KeeperRecord::platformPos);
+        Satchel.require().eventBus().post(new KeeperDefeated(level, bossId, credited, body,
+                earners(level, heart, credited, cause)));
+        heart.ifPresent(center -> PadHeart.poof(level, center));
 
         Optional<BossFixture> bossesOpt = BossAPI.bosses(level);
         Optional<KeeperRecord> keeperOpt = KeeperAPI.keepers(level).flatMap(keepers -> keepers.get(bossId));
@@ -288,13 +303,29 @@ public final class KeeperKind implements BossKind {
                 + " grown, next boss " + nextText + " queued.");
     }
 
+    // Who earns the kill: after a fight the credited player, at a pad finish every player near the heart who is not a
+    // spectator (the clicker among them), and nobody for a forced defeat, which has no credited player.
+    private static List<Player> earners(Level level, Optional<BlockPos> heart, Optional<Player> credited,
+                                        DefeatCause cause) {
+        if (cause != DefeatCause.GIVEN) {
+            return credited.map(List::of).orElse(List.of());
+        }
+        // A pad finish comes from a click on the heart, so the platform is built.
+        Vec3 center = Vec3.atCenterOf(heart.orElseThrow());
+        return level.players().stream()
+                .filter(player -> !player.isSpectator()
+                        && player.distanceToSqr(center) <= PAD_FINISH_EARN_RADIUS * PAD_FINISH_EARN_RADIUS)
+                .<Player>map(player -> player)
+                .toList();
+    }
+
     /**
      * The Keeper's mob-side abilities (keeper.md § Abilities). The hitbox follows the record's scale on both sides; the
      * rest are the server's: the damage tally, the leash (the first Keeper has its own, shorter radius), recovery (a
      * hurt Keeper heals like the Wither), the armor answer (a hit lands at 1/m when the players' armor beats what the
-     * Keeper's row expects), the health bar for a milestone Keeper, the Sentinels' defense, and the three rules that
-     * keep a live Keeper what it is (it never
-     * converts, takes no fire damage, and is left alone by allies).
+     * Keeper's row expects), the health bar for a milestone Keeper, the Sentinels' defense, the three rules that
+     * keep a live Keeper what it is (it never converts, takes no fire damage, and is left alone by allies), and the
+     * two Peaceful ones (it takes no target, and its pad's center is the heart).
      */
     @Override
     public void subscribeAbilities(Level level, Boss boss, DynamicTrinket host) {
@@ -319,6 +350,8 @@ public final class KeeperKind implements BossKind {
         host.subscribe(new NoConvert());
         host.subscribe(new FireAndSunProof());
         host.subscribe(new AllyTruce());
+        host.subscribe(new Harmless());
+        host.subscribe(new PadHeart(boss));
     }
 
     // Seconds a Keeper takes to recover from empty to full health: the Wither's own ratio, which heals 1 health a

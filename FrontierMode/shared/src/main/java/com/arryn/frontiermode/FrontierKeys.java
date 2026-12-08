@@ -250,8 +250,8 @@ public final class FrontierKeys {
     public static final IngressKey BOSS_INGRESS =
             new IngressKey("frontiermode:boss");
 
-    // The Keeper's ingress, which carries the consumer of Border's BorderChangeRequest and the two module events
-    // the Keeper's mob abilities hear.
+    // The Keeper's ingress, which carries the consumer of Border's BorderChangeRequest, the module events the Keeper's
+    // mob abilities hear, and the right-click on a pad heart.
 
     public static final IngressKey KEEPER_INGRESS =
             new IngressKey("frontiermode:keeper");

@@ -24,7 +24,8 @@ import java.util.function.Consumer;
  * this only does it. See sentinels.md's "MobSpawns".
  *
  * <p>It is also the one place the Peaceful rule is written: {@link #refuses} says no hostile is forced into a Peaceful
- * world, {@link #spawn} keeps it, and every module that would force one in some other way asks it first.
+ * world, {@link #spawn} keeps it for every setup but {@link Setup#BOSS}, and every module that would force one in some
+ * other way asks it first.
  */
 public final class MobSpawns {
 
@@ -36,7 +37,12 @@ public final class MobSpawns {
          */
         DISPATCHED,
         /** Vanilla's {@code Mob#finalizeSpawn} only: no loader event, so no module sees the spawn. */
-        VANILLA
+        VANILLA,
+        /**
+         * As {@code VANILLA}, and not refused on Peaceful: the body of a boss whose kind stays there, which the boss
+         * base keeps through Satchel's despawn check.
+         */
+        BOSS
     }
 
     // How far above and below a scatter candidate's center height to look for a standable floor.
@@ -58,11 +64,11 @@ public final class MobSpawns {
      * anything else sees the mob), runs {@code setup}, runs {@code postSetup} (a caller adjusting what
      * setup produced -- setup can change max health, so scaling belongs here), and adds it to the
      * level. Empty if {@link #refuses} says no (a hostile on Peaceful, checked before anything is created, with no
-     * log), the type isn't a {@link Mob}, it can't be created, or the level refuses it.
+     * log; never for {@link Setup#BOSS}), the type isn't a {@link Mob}, it can't be created, or the level refuses it.
      */
     public static Optional<Mob> spawn(ServerLevel level, EntityType<?> type, BlockPos pos, Setup setup,
                                       Consumer<Mob> preSetup, Consumer<Mob> postSetup) {
-        if (refuses(level, type)) {
+        if (setup != Setup.BOSS && refuses(level, type)) {
             return Optional.empty();
         }
         Entity created = type.create(level);

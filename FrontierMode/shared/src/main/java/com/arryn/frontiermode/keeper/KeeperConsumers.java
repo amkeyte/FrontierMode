@@ -3,11 +3,16 @@ package com.arryn.frontiermode.keeper;
 import com.arryn.frontiermode.border.BorderChangeRequest;
 import com.arryn.frontiermode.boss.Boss;
 import com.arryn.frontiermode.boss.BossAPI;
+import com.arryn.frontiermode.boss.common.DefeatOutcome;
 import com.arryn.frontiermode.boss.common.fixture.BossRecord;
 import com.arryn.frontiermode.core.InfoRequest;
+import com.arryn.frontiermode.keeper.common.fixture.KeeperFixture;
+import com.arryn.frontiermode.keeper.common.fixture.KeeperRecord;
 import com.arryn.satchel.common.ingress.GlobalConsumers;
 import com.arryn.satchel.common.util.Ids;
 import com.arryn.satchel.common.util.out.OUT;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 
@@ -16,9 +21,10 @@ import java.util.UUID;
 
 /**
  * The Keeper's global consumers (wiki/frontiermode/architecture/keeper.md § Class map), written once for both lines: one
- * consumer of Border's {@link BorderChangeRequest}, which refuses the removal of a Border that has a Keeper, and one of
- * the Info report's {@link InfoRequest}, which adds the {@code keeper:} line. The two events the Keeper's mob abilities
- * hear, {@link KeeperConversion} and {@link KeeperTargetChange}, are heard on the boss's own scope. Each line's
+ * consumer of Border's {@link BorderChangeRequest}, which refuses the removal of a Border that has a Keeper, one of
+ * the Info report's {@link InfoRequest}, which adds the {@code keeper:} line, and one of {@link PadHeartUse}, the click
+ * that finishes a Keeper on Peaceful. The events the Keeper's mob abilities hear, {@link KeeperConversion},
+ * {@link KeeperTargetChange} and {@link KeeperTakesTarget}, are heard on the boss's own scope. Each line's
  * {@code KeeperIngress} installs these.
  */
 public final class KeeperConsumers {
@@ -31,7 +37,37 @@ public final class KeeperConsumers {
         GlobalConsumers declared = new GlobalConsumers();
         declared.listenForAll(BorderChangeRequest.class, KeeperConsumers::onBorderChangeRequest);
         declared.listenForAll(InfoRequest.class, KeeperConsumers::onInfo);
+        declared.listenForAll(PadHeartUse.class, KeeperConsumers::onPadHeartUse);
         return declared;
+    }
+
+    /**
+     * A right-click on a pad heart (keeper.md § The click). On Peaceful, with a living Keeper behind it, the click is
+     * cancelled and the Keeper is finished where the heart is: a given defeat, which does not go through while the
+     * Keeper's body is not loaded. Off Peaceful, or with no living Keeper behind it, the heart turns to bedrock and the
+     * click goes on.
+     */
+    private static void onPadHeartUse(PadHeartUse use) {
+        Level level = use.player().level();
+        BlockPos heart = use.heart();
+        Optional<KeeperFixture> keepers = KeeperAPI.keepers(level);
+        if (keepers.isEmpty()) {
+            return;
+        }
+        Optional<UUID> living = keepers.get().all().stream()
+                .filter(keeper -> keeper.platformBuilt() && keeper.platformPos().equals(heart))
+                .map(KeeperRecord::bossId)
+                .filter(bossId -> BossAPI.isBossAlive(level, bossId))
+                .findFirst();
+
+        if (level.getDifficulty() != Difficulty.PEACEFUL || living.isEmpty()) {
+            PadHeart.toBedrock(level, heart);
+            return;
+        }
+        use.cancel();
+        DefeatOutcome outcome = BossAPI.giveDefeat(level, living.get(), use.player(), heart.above());
+        OUT.info("[Keeper] pad finish at " + heart + " by " + use.player().getScoreboardName() + ": "
+                + outcome.message());
     }
 
     /**

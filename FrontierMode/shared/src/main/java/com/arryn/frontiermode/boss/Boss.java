@@ -4,6 +4,8 @@ import com.arryn.frontiermode.boss.common.BossDeath;
 import com.arryn.frontiermode.boss.common.BossKind;
 import com.arryn.frontiermode.boss.common.BossKinds;
 import com.arryn.frontiermode.boss.common.DeathVerdict;
+import com.arryn.frontiermode.boss.common.DefeatCause;
+import com.arryn.frontiermode.boss.common.DefeatOutcome;
 import com.arryn.frontiermode.boss.common.LossOutcome;
 import com.arryn.frontiermode.boss.common.RespawnPoll;
 import com.arryn.frontiermode.boss.common.SiteOutcome;
@@ -65,6 +67,10 @@ public final class Boss implements Leaving {
     // Whether the death event for the current body has been settled, so a Leaving(KILLED) that follows it
     // does nothing.
     private boolean deathHandled;
+
+    // Set only while a given defeat's own kill runs: who gave it, and what the kind answered at the death.
+    private Player giver;
+    private DefeatOutcome givenOutcome;
 
     // Set by the project's own removals before they discard the body, so the generic rule never reads them
     // as a loss.
@@ -317,11 +323,28 @@ public final class Boss implements Leaving {
     // ------------------------------------------------------------------
 
     /**
+     * A given defeat (boss.md § What counts as a defeat): moves {@code body} to {@code at} and kills it through
+     * vanilla's own death, credited to {@code player}, so vanilla drops what the body drops to a player's kill. The
+     * death is settled by {@link #onDeath} inside the kill, which asks no judgement of it.
+     */
+    DefeatOutcome give(Mob body, Player player, BlockPos at) {
+        giver = player;
+        givenOutcome = null;
+        body.teleportTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
+        body.setLastHurtByPlayer(player);
+        body.kill();
+        DefeatOutcome outcome = givenOutcome;
+        giver = null;
+        givenOutcome = null;
+        return outcome != null ? outcome : new DefeatOutcome(false, "its body did not die.");
+    }
+
+    /**
      * A death is settled at the death, once, at the top of the combat path before {@code markDefeated}
      * (boss.md § Player credit and non-player death). The kind judges it: a defeat marks the record defeated,
      * schedules the flush and calls the kind's {@code onDefeat}, after which a transient boss drops its record; a
      * death that is not a defeat is a loss. A second death event for one death is a no-op ({@code markDefeated}
-     * and {@code dematerialize} refuse it).
+     * and {@code dematerialize} refuse it). A given defeat's death is not judged: the defeat is the kind's own.
      */
     void onDeath(Mob dying) {
         Level level = dying.level();
@@ -336,10 +359,11 @@ public final class Boss implements Leaving {
 
         // vanilla's own kill credit -- the player who last damaged the mob, still set only while
         // vanilla's 100-tick (5 s) window is open; a tamed pet's hit credits its online owner.
-        Player credited = dying.getKillCredit() instanceof Player player ? player : null;
+        boolean given = giver != null;
+        Player credited = given ? giver : dying.getKillCredit() instanceof Player player ? player : null;
 
         BossKind kind = BossKinds.get(kindKey).orElseThrow();
-        DeathVerdict verdict = kind.judgeDeath(level, bossId, new BossDeath(
+        DeathVerdict verdict = given ? DeathVerdict.DEFEAT : kind.judgeDeath(level, bossId, new BossDeath(
                 credited != null, playerDamage, dying.getMaxHealth(), dying.blockPosition()));
 
         if (verdict == DeathVerdict.LOSS) {
@@ -352,7 +376,11 @@ public final class Boss implements Leaving {
         }
         clearRespawnState();
         roster.scheduleFlush();
-        kind.onDefeat(level, bossId, dying.blockPosition(), Optional.of(dying), Optional.ofNullable(credited));
+        DefeatOutcome outcome = kind.onDefeat(level, bossId, dying.blockPosition(), Optional.of(dying),
+                Optional.ofNullable(credited), given ? DefeatCause.GIVEN : DefeatCause.DEATH);
+        if (given) {
+            givenOutcome = outcome;
+        }
         dropIfTransient(fixture, "was defeated");
     }
 
