@@ -5,6 +5,7 @@ plugins {
     id 'idea'
     id 'eclipse'
     id 'net.minecraftforge.gradle' version '[6.0,6.2)'
+    id 'org.spongepowered.mixin' version '0.7.38'
 }
 
 version = mod_version
@@ -93,6 +94,12 @@ sourceSets.test {
     resources.srcDir "${sharedDir}/src/test/resources"
 }
 
+// Mixins (SAT_207): the refmap translates names for a real install; config() also adds the config to the dev runs.
+mixin {
+    add sourceSets.main, "${mod_id}.refmap.json"
+    config "${mod_id}.mixins.json"
+}
+
 // Gradle silently skips a source folder that does not exist, so a wrong path would build a jar with no shared code.
 tasks.named('compileJava') {
     doFirst {
@@ -115,6 +122,7 @@ repositories {
 // ------------------------------------------------------------
 dependencies {
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
 }
 
 // ------------------------------------------------------------
@@ -158,7 +166,8 @@ tasks.named('jar', Jar).configure {
                 'Implementation-Title'    : project.name,
                 'Implementation-Version'  : project.version,
                 'Implementation-Vendor'   : mod_authors,
-                'Implementation-Timestamp': new Date().format("yyyy-MM-dd'T'HH:mm:ssZ")
+                'Implementation-Timestamp': new Date().format("yyyy-MM-dd'T'HH:mm:ssZ"),
+                'MixinConfigs'            : "${mod_id}.mixins.json"
         )
     }
 
