@@ -13,7 +13,6 @@ public final class AdvancementLogic {
     public static final String SOMETHING_ISNT_RIGHT = "something_isnt_right";
     public static final String RULE_3 = "rule_3";
     public static final String THE_FRONTIER_GROWS = "the_frontier_grows";
-    public static final String WORTH_THE_FIGHT = "worth_the_fight";
     public static final String BIG_FISH_BIGGER_POND = "big_fish_bigger_pond";
     public static final String PIONEER = "pioneer";
     public static final String BOLDLY_GO = "boldly_go";
@@ -22,10 +21,10 @@ public final class AdvancementLogic {
     public static final String NASTY_BIG_POINTY_TEETH = "nasty_big_pointy_teeth";
     public static final String GOOEY_GOODBYE = "gooey_goodbye";
 
-    private static final int BIG_FISH_LEVEL = 11;
-    private static final int PIONEER_LEVEL = 21;
-    private static final int BOLDLY_GO_LEVEL = 31;
-    private static final int I_WILL_SURVIVE_LEVEL = 51;
+    private static final int BIG_FISH_LEVEL = 10;
+    private static final int PIONEER_LEVEL = 20;
+    private static final int BOLDLY_GO_LEVEL = 30;
+    private static final int I_WILL_SURVIVE_LEVEL = 50;
 
     private static final String KILLER_BUNNY = "killer_bunny";
 
@@ -36,13 +35,10 @@ public final class AdvancementLogic {
      * The paths of the one-criterion advancements a counted defeat grants, in the page's order. Keepers Hunted is not
      * among them: it takes the body's name as its criterion.
      */
-    public static List<String> forDefeat(int level, boolean milestone, String body, boolean oozing, boolean peaceful) {
+    public static List<String> forDefeat(int level, String body, boolean oozing, boolean peaceful) {
         List<String> earned = new ArrayList<>();
         earned.add(SOMETHING_ISNT_RIGHT);
         earned.add(THE_FRONTIER_GROWS);
-        if (milestone) {
-            earned.add(WORTH_THE_FIGHT);
-        }
         if (level >= BIG_FISH_LEVEL) {
             earned.add(BIG_FISH_BIGGER_POND);
         }

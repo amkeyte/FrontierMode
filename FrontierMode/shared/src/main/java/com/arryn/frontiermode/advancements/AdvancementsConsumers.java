@@ -45,7 +45,7 @@ public final class AdvancementsConsumers {
         return declared;
     }
 
-    /** A hit credited to a player: Something Isn't Right goes to that player. */
+    /** A hit credited to a player: Finders Keepers goes to that player. */
     private static void onKeeperHit(KeeperHit hit) {
         grant(hit.player(), AdvancementIds.SOMETHING_ISNT_RIGHT);
     }
@@ -56,7 +56,7 @@ public final class AdvancementsConsumers {
     }
 
     /**
-     * Everything the credited player earns by this Keeper. Something Isn't Right is among them because a Keeper
+     * Everything the credited player earns by this Keeper. Finders Keepers is among them because a Keeper
      * killed by its first hit may never post {@link KeeperHit}.
      */
     private static void grantForDefeat(Player player, KeeperDefeated defeated) {
@@ -66,8 +66,8 @@ public final class AdvancementsConsumers {
                 "No Keeper record for the defeated boss " + defeated.bossId()));
         boolean oozing = defeated.body().map(body -> FrontierLine.hasEffect(body, OOZING)).orElse(false);
 
-        for (String path : AdvancementLogic.forDefeat(KeeperAPI.pathPositionOf(record),
-                KeeperAPI.isMilestone(record), record.body(), oozing, peaceful(level))) {
+        for (String path : AdvancementLogic.forDefeat(KeeperAPI.pathPositionOf(record), record.body(), oozing,
+                peaceful(level))) {
             grant(player, FrontierIds.of(path));
         }
         // The criterion is the body's name; a name the file does not list grants nothing.

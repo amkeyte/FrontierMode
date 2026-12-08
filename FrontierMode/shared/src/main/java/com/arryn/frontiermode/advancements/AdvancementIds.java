@@ -15,7 +15,6 @@ public final class AdvancementIds {
     public static final ResourceLocation SOMETHING_ISNT_RIGHT = FrontierIds.of(AdvancementLogic.SOMETHING_ISNT_RIGHT);
     public static final ResourceLocation RULE_3 = FrontierIds.of(AdvancementLogic.RULE_3);
     public static final ResourceLocation THE_FRONTIER_GROWS = FrontierIds.of(AdvancementLogic.THE_FRONTIER_GROWS);
-    public static final ResourceLocation WORTH_THE_FIGHT = FrontierIds.of(AdvancementLogic.WORTH_THE_FIGHT);
     public static final ResourceLocation BIG_FISH_BIGGER_POND = FrontierIds.of(AdvancementLogic.BIG_FISH_BIGGER_POND);
     public static final ResourceLocation PIONEER = FrontierIds.of(AdvancementLogic.PIONEER);
     public static final ResourceLocation BOLDLY_GO = FrontierIds.of(AdvancementLogic.BOLDLY_GO);
