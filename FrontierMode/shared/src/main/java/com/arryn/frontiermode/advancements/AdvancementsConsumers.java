@@ -47,7 +47,7 @@ public final class AdvancementsConsumers {
 
     /** A hit credited to a player: Finders Keepers goes to that player. */
     private static void onKeeperHit(KeeperHit hit) {
-        grant(hit.player(), AdvancementIds.SOMETHING_ISNT_RIGHT);
+        grant(hit.player(), AdvancementIds.FINDERS_KEEPERS);
     }
 
     /** A defeat: nothing without a credited player. */

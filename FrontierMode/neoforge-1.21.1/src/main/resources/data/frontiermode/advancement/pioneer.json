@@ -11,7 +11,7 @@
     "description": {
       "translate": "advancements.frontiermode.pioneer.description"
     },
-    "frame": "goal"
+    "frame": "challenge"
   },
   "criteria": {
     "granted": {

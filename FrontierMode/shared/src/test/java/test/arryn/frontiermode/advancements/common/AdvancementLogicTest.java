@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** What a counted defeat grants and when a hit can earn I Will Survive! (advancements.md § The set). */
 class AdvancementLogicTest {
 
-    private static final List<String> ALWAYS = List.of("something_isnt_right", "the_frontier_grows");
+    private static final List<String> ALWAYS = List.of("finders_keepers", "level_up");
 
     private static List<String> atLevel(int level) {
         return AdvancementLogic.forDefeat(level, "zombie", false, false);

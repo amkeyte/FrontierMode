@@ -6,10 +6,10 @@
       "count": 1
     },
     "title": {
-      "translate": "advancements.frontiermode.something_isnt_right.title"
+      "translate": "advancements.frontiermode.finders_keepers.title"
     },
     "description": {
-      "translate": "advancements.frontiermode.something_isnt_right.description"
+      "translate": "advancements.frontiermode.finders_keepers.description"
     },
     "frame": "task"
   },

@@ -10,9 +10,9 @@ import java.util.List;
  */
 public final class AdvancementLogic {
 
-    public static final String SOMETHING_ISNT_RIGHT = "something_isnt_right";
+    public static final String FINDERS_KEEPERS = "finders_keepers";
     public static final String RULE_3 = "rule_3";
-    public static final String THE_FRONTIER_GROWS = "the_frontier_grows";
+    public static final String LEVEL_UP = "level_up";
     public static final String BIG_FISH_BIGGER_POND = "big_fish_bigger_pond";
     public static final String PIONEER = "pioneer";
     public static final String BOLDLY_GO = "boldly_go";
@@ -37,8 +37,8 @@ public final class AdvancementLogic {
      */
     public static List<String> forDefeat(int level, String body, boolean oozing, boolean peaceful) {
         List<String> earned = new ArrayList<>();
-        earned.add(SOMETHING_ISNT_RIGHT);
-        earned.add(THE_FRONTIER_GROWS);
+        earned.add(FINDERS_KEEPERS);
+        earned.add(LEVEL_UP);
         if (level >= BIG_FISH_LEVEL) {
             earned.add(BIG_FISH_BIGGER_POND);
         }

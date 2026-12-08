@@ -1,5 +1,5 @@
 {
-  "parent": "frontiermode:the_frontier_grows",
+  "parent": "frontiermode:level_up",
   "display": {
     "icon": {
       "id": "minecraft:iron_sword",

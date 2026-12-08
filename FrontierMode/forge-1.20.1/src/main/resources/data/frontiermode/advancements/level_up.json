@@ -1,14 +1,14 @@
 {
-  "parent": "frontiermode:something_isnt_right",
+  "parent": "frontiermode:finders_keepers",
   "display": {
     "icon": {
       "item": "minecraft:map"
     },
     "title": {
-      "translate": "advancements.frontiermode.the_frontier_grows.title"
+      "translate": "advancements.frontiermode.level_up.title"
     },
     "description": {
-      "translate": "advancements.frontiermode.the_frontier_grows.description"
+      "translate": "advancements.frontiermode.level_up.description"
     },
     "frame": "task"
   },

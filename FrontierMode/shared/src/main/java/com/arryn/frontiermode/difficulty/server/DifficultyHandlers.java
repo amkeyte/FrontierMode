@@ -1,6 +1,7 @@
 package com.arryn.frontiermode.difficulty.server;
 
 import com.arryn.frontiermode.border.BorderAPI;
+import com.arryn.frontiermode.core.server.ServerTasks;
 import com.arryn.frontiermode.difficulty.DifficultyIngress;
 import com.arryn.frontiermode.difficulty.Ladder;
 import com.arryn.frontiermode.difficulty.LadderHit;
@@ -11,8 +12,6 @@ import com.arryn.frontiermode.difficulty.common.DifficultyRules;
 import com.arryn.frontiermode.difficulty.common.LadderMath;
 import com.arryn.satchel.common.util.out.OUT;
 import net.minecraft.core.BlockPos;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.TickTask;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.animal.Wolf;
@@ -84,13 +83,12 @@ public final class DifficultyHandlers {
         // Taming is still to come: vanilla then sets the wolf's base health and its health to 20, which
         // would leave a scaled wolf at 20 of a higher maximum -- claimed or not. One tick on, with the
         // tame done, heal it to its real maximum.
-        MinecraftServer server = level.getServer();
-        server.tell(new TickTask(server.getTickCount() + 1, () -> {
+        ServerTasks.nextTick(level, () -> {
             if (wolf.isAlive() && wolf.isTame()) {
                 wolf.setHealth(wolf.getMaxHealth());
                 OUT.debug("[Difficulty] tamed wolf healed to " + wolf.getMaxHealth() + " at " + wolf.blockPosition());
             }
-        }));
+        });
     }
 
     /**
