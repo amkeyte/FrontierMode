@@ -15,6 +15,9 @@ import net.minecraft.world.entity.Mob;
  * the body and dies with it, so no record outside the body can go stale. A new body has no namespace, and a body with
  * none reads as a zero tally. Armor is read at every hit and kept nowhere.
  *
+ * <p>It also holds {@code staysOnPeaceful}, written at materialize for a body whose kind stays on Peaceful, so the
+ * despawn check answers from the body itself, before the roster holds it after a load.
+ *
  * <p>Server-only: MobData is not synced. This class is the one place the tag is touched, so {@code Boss} and
  * {@code Recovery} see numbers and a record, never a tag.
  */
@@ -24,6 +27,8 @@ public final class BossData {
     public static final ResourceLocation NAMESPACE = FrontierIds.of("boss");
 
     private static final String KEY_PLAYER_DAMAGE = "playerDamage";
+
+    private static final String KEY_STAYS_ON_PEACEFUL = "staysOnPeaceful";
 
     private BossData() {
     }
@@ -37,6 +42,18 @@ public final class BossData {
     public static void writePlayerDamage(Mob mob, double playerDamage) {
         CompoundTag tag = MobData.read(mob, NAMESPACE);
         tag.putDouble(KEY_PLAYER_DAMAGE, playerDamage);
+        MobData.write(mob, NAMESPACE, tag);
+    }
+
+    /** Whether {@code mob} was marked at materialize as a body whose kind stays on Peaceful. */
+    public static boolean staysOnPeaceful(Mob mob) {
+        return MobData.read(mob, NAMESPACE).getBoolean(KEY_STAYS_ON_PEACEFUL);
+    }
+
+    /** Marks {@code mob} as a body whose kind stays on Peaceful, keeping the namespace's other keys. */
+    public static void markStaysOnPeaceful(Mob mob) {
+        CompoundTag tag = MobData.read(mob, NAMESPACE);
+        tag.putBoolean(KEY_STAYS_ON_PEACEFUL, true);
         MobData.write(mob, NAMESPACE, tag);
     }
 }

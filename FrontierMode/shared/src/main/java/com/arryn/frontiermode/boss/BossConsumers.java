@@ -8,12 +8,15 @@ import com.arryn.satchel.common.ingress.GlobalConsumers;
 import com.arryn.satchel.common.ingress.MobDespawnCheck;
 import com.arryn.satchel.common.util.Ids;
 import com.arryn.satchel.common.util.out.OUT;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 
+import java.util.HashSet;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -25,6 +28,9 @@ import java.util.UUID;
  * no global consumer. Each line's {@code BossIngress} installs these.
  */
 public final class BossConsumers {
+
+    // FRO_458 reload probe, temporary: the bodies whose despawn answer has been logged, so a line comes once a body.
+    private static final Set<UUID> PROBED = new HashSet<>();
 
     private BossConsumers() {
     }
@@ -40,18 +46,30 @@ public final class BossConsumers {
 
     /**
      * Keeps a body whose kind stays on Peaceful (boss.md § The Persistent ability). It comes for every mob every tick,
-     * so the type is asked first, and the answer is read from the roster: a body's first check comes before its mob
-     * scope exists.
+     * so the type is asked first. The answer is read from the body's own mark ({@link BossData#staysOnPeaceful}),
+     * written at materialize, so it holds on a body's first tick after a load, before the roster holds it; the
+     * roster answers for a body spawned before the mark existed.
      */
     private static void onDespawnCheck(MobDespawnCheck check) {
         Mob mob = check.mob();
         if (!BossMarkers.isEligible(mob)) {
             return;
         }
-        BossAPI.roster(mob.level()).flatMap(roster -> roster.bossFor(mob.getUUID()))
+        boolean marked = BossData.staysOnPeaceful(mob);
+        boolean byRoster = BossAPI.roster(mob.level()).flatMap(roster -> roster.bossFor(mob.getUUID()))
                 .flatMap(boss -> BossKinds.get(boss.kind()))
                 .filter(BossKind::staysOnPeaceful)
-                .ifPresent(kind -> check.keep());
+                .isPresent();
+        if (marked || byRoster) {
+            check.keep();
+        }
+        // FRO_458 reload probe, temporary: one line a body, on Peaceful, for a boss body or a body the roster lacks.
+        if (mob.level().getDifficulty() == Difficulty.PEACEFUL && (marked || byRoster || mob.isPersistenceRequired())
+                && PROBED.add(mob.getUUID())) {
+            OUT.debug("[Boss] despawn check on Peaceful for " + mob.getType().getDescriptionId() + " "
+                    + Ids.shortId(mob.getUUID()) + " at tick " + mob.tickCount + ": mark " + marked + ", roster "
+                    + byRoster + " -- " + (marked || byRoster ? "kept" : "NOT kept, vanilla removes it") + ".");
+        }
     }
 
     /**

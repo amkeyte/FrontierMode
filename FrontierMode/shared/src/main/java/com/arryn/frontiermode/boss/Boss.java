@@ -307,14 +307,18 @@ public final class Boss implements Leaving {
     }
 
     /**
-     * A new body materialized: its tally starts at zero, its death has not been settled, and a boss that has the
-     * {@code Persistent} ability makes the body persistent.
+     * A new body materialized: its tally starts at zero, its death has not been settled, a boss that has the
+     * {@code Persistent} ability makes the body persistent, and a body whose kind stays on Peaceful carries that
+     * mark, so the despawn check can answer from the body alone.
      */
     void onMaterialized(Mob mob) {
         playerDamage = 0.0;
         deathHandled = false;
         if (persistent != null) {
             persistent.onMaterialized(mob);
+        }
+        if (BossKinds.get(kindKey).map(BossKind::staysOnPeaceful).orElse(false)) {
+            BossData.markStaysOnPeaceful(mob);
         }
     }
 
@@ -425,6 +429,9 @@ public final class Boss implements Leaving {
     public void onAttach(ScopeInfo info) {
         MobScope scope = info.scopeAs();
         mob = scope.mob();
+        // FRO_458 reload probe, temporary: remove once testing is done.
+        OUT.debug("[Boss] body " + Ids.shortId(mob.getUUID()) + " attached for boss " + Ids.shortId(bossId)
+                + ", tick " + mob.tickCount + ", staysOnPeaceful mark " + BossData.staysOnPeaceful(mob) + ".");
         // The tally saved with the body, so a chunk unload, a quit and a restart keep it.
         playerDamage = BossData.playerDamage(mob);
 
@@ -463,6 +470,9 @@ public final class Boss implements Leaving {
         Mob leaving = ((MobScope) info.scope()).mob();
         Level level = leaving.level();
         UUID entityId = leaving.getUUID();
+        // FRO_458 reload probe, temporary: remove once testing is done.
+        OUT.debug("[Boss] body " + Ids.shortId(entityId) + " of boss " + Ids.shortId(bossId) + " leaves: " + reason
+                + ".");
 
         switch (reason) {
             case KILLED -> {
