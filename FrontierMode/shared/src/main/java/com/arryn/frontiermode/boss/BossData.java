@@ -16,7 +16,7 @@ import net.minecraft.world.entity.Mob;
  * none reads as a zero tally. Armor is read at every hit and kept nowhere.
  *
  * <p>It also holds {@code staysOnPeaceful}, written at materialize for a body whose kind stays on Peaceful, so the
- * despawn check answers from the body itself, before the roster holds it after a load.
+ * despawn check answers from the body alone.
  *
  * <p>Server-only: MobData is not synced. This class is the one place the tag is touched, so {@code Boss} and
  * {@code Recovery} see numbers and a record, never a tag.
