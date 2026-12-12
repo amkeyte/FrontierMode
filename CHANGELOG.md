@@ -11,6 +11,36 @@ Worlds are not guaranteed to carry over between versions. If an update misbehave
 ---
 
 ## FrontierMode
+### 0.3.1 Wilds Tools and Advancements
+**Satchel 0.3.1**
+- Requires Satchel 0.3.1. Update both.
+
+**New**
+- FrontierMode has its own advancement tab. Not everything in it shows at first.
+- New items to find and craft.
+- Peaceful worlds can now progress. Keepers stay in the world on Peaceful and won't attack, and there's a way to beat them without a fight.
+
+**Gameplay**
+- Keepers, their Sentinels and Feral mobs now respond to armor on every hit, and only to the armor of the player who landed it.
+- Keeper armor balance adjustments.
+- The Diorite Striker's sparks have a new meaning, and it works in more places.
+- Edge Stones have a new recipe.
+- Keeper reward adjustments.
+- Beds are dangerous in the Wilds.
+- New Borders always join up with the last one.
+
+**Fixes**
+- Feral mobs no longer crowd out other hostile mobs near the edge of the Wilds.
+- Monster spawners in the Wilds work while you're near them.
+- Feral mobs no longer flicker in and out on Peaceful.
+- Admin tool additions.
+
+**Known issues**
+- FrontierMode's recipes don't show in the recipe book yet.
+- Some Keepers may appear underground or in the air once the Frontier is large.
+- Some Keepers may have the wrong hitbox after a world is reopened.
+- Server admins: raising `BorderRules:pregenChunksPerBatch` well above its default of 8 can stall and stop a dedicated server.
+
 ### 0.3.0 NeoForge 1.21.1 Port Complete
 **Satchel 0.3.0**
 - Requires Satchel 0.3.0.
@@ -96,6 +126,18 @@ Worlds from earlier versions will crash when loaded; start a new world.
 ---
 
 ## Satchel
+
+### 0.3.1
+Nothing was removed. Mods built for 0.3.0 still load.
+
+*Added*
+- `MobDespawnCheck`, an event posted when the game decides whether a mob despawns. Call `keep()` to keep the mob, on Peaceful too. It comes for every mob on every tick, so keep your handler light.
+
+*Changed*
+- A client gets a synced bundle as soon as the server sends it. Your client code no longer has to ask for it first. A jig's coupler can still hold one back through its create hooks.
+
+*Building on Forge 1.20.1*
+- Satchel now ships a mixin. Your dev runs need `mixin.env.remapRefMap` and `mixin.env.refMapRemappingFile` set.
 
 ### 0.3.0
 Support added for NeoForge 1.21.1
