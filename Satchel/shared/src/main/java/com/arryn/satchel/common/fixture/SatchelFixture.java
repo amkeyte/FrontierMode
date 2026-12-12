@@ -17,8 +17,7 @@ import java.util.function.*;
  * Base class for a per-instance, deterministic unit of a {@link SatchelBundle}'s state --
  * the "Fixture" touch point named in SAT_053's ownership split. Unlike the coupler, this
  * is an established, actively-used pattern: {@link #isReady()} is the live,
- * consumer-facing "is this data trustworthy yet" signal (read by, among others,
- * FrontierMode's BorderAPI, RenderContext, BossMobFixture, and BordersInfoFacet), and it
+ * consumer-facing "is this data trustworthy yet" signal, read directly by modules, and it
  * is correct precisely because every real {@link #onLoaded()} override in the tree calls
  * {@code super.onLoaded()} first -- see that method's javadoc below for why that matters.
  *
@@ -115,9 +114,8 @@ public abstract class SatchelFixture {
      * Whether this fixture's data is currently trustworthy to read. The live,
      * consumer-facing readiness signal -- flips true the moment {@link #onLoaded()} runs
      * (or whatever this fixture's own override does instead, see that method's javadoc),
-     * false again once {@link #onRemoved()} runs. Read directly by real consumers today
-     * (FrontierMode's BorderAPI, RenderContext, BossMobFixture, BordersInfoFacet, among
-     * others) -- this is the working half of Satchel's two readiness concepts; see
+     * false again once {@link #onRemoved()} runs. Read directly by modules --
+     * this is the working half of Satchel's two readiness concepts; see
      * {@code ScopeCoupler#isReady} for the other, currently-unused half (scope-level
      * readiness, a different axis on a different clock).
      */

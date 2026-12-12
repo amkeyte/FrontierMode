@@ -429,9 +429,6 @@ public final class Boss implements Leaving {
     public void onAttach(ScopeInfo info) {
         MobScope scope = info.scopeAs();
         mob = scope.mob();
-        // FRO_458 reload probe, temporary: remove once testing is done.
-        OUT.debug("[Boss] body " + Ids.shortId(mob.getUUID()) + " attached for boss " + Ids.shortId(bossId)
-                + ", tick " + mob.tickCount + ", staysOnPeaceful mark " + BossData.staysOnPeaceful(mob) + ".");
         // The tally saved with the body, so a chunk unload, a quit and a restart keep it.
         playerDamage = BossData.playerDamage(mob);
 
@@ -470,10 +467,6 @@ public final class Boss implements Leaving {
         Mob leaving = ((MobScope) info.scope()).mob();
         Level level = leaving.level();
         UUID entityId = leaving.getUUID();
-        // FRO_458 reload probe, temporary: remove once testing is done.
-        OUT.debug("[Boss] body " + Ids.shortId(entityId) + " of boss " + Ids.shortId(bossId) + " leaves: " + reason
-                + ".");
-
         switch (reason) {
             case KILLED -> {
                 if (!deathHandled) {
