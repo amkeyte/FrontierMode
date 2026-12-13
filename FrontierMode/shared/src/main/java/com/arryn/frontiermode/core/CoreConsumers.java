@@ -1,17 +1,23 @@
 package com.arryn.frontiermode.core;
 
+import com.arryn.frontiermode.core.server.ServerTasks;
+import com.arryn.satchel.Satchel;
 import com.arryn.satchel.common.ingress.GlobalConsumers;
 import com.arryn.satchel.common.util.out.OUT;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
 
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
- * {@code core}'s global consumers, written once for both lines: the hitbox-scale consumer, which scales the new size of
- * an entity a {@link ScaleSource} claims (wiki/frontiermode/architecture/core.md § Registration). Each line's
- * {@code CoreIngress} translates the loader's event to {@link HitboxResize} and installs these. The render scale is not
- * here: it is a {@code PoseStack} scale around the vanilla render, a direct touch on the render events.
+ * {@code core}'s global consumers, written once for both lines (wiki/frontiermode/architecture/core.md § Registration):
+ * the hitbox-scale consumer, which scales the new size of an entity a {@link ScaleSource} claims, and the death-line
+ * consumer, which lends a mob a module added its name while a player's death line is built (§ Death lines). Each line's
+ * {@code CoreIngress} translates the loader's events to {@link HitboxResize} and {@link PlayerDying} and installs these.
+ * The render scale is not here: it is a {@code PoseStack} scale around the vanilla render, a direct touch on the render
+ * events.
  */
 public final class CoreConsumers {
 
@@ -26,7 +32,33 @@ public final class CoreConsumers {
         GlobalConsumers declared = new GlobalConsumers();
         AtomicBoolean logged = new AtomicBoolean();
         declared.listenForAll(HitboxResize.class, event -> onResize(event, logged));
+        declared.listenForAll(PlayerDying.class, CoreConsumers::onPlayerDying);
         return declared;
+    }
+
+    /**
+     * Asks about the two mobs vanilla's death line can name: what caused the damage (for an arrow or a thrown potion,
+     * the shooter or thrower) and the player's kill credit, which a fall or a burn line names.
+     */
+    private static void onPlayerDying(PlayerDying event) {
+        lendDeathName(event.source().getEntity());
+        lendDeathName(event.player().getKillCredit());
+    }
+
+    // A mob with a custom name keeps it, which also means a mob that is both of the two is asked about once. The name
+    // goes back to none once the tick's work is done, after vanilla has built the line.
+    private static void lendDeathName(Entity entity) {
+        if (!(entity instanceof Mob mob) || mob.hasCustomName()) {
+            return;
+        }
+        DeathNameRequest request = new DeathNameRequest(mob);
+        Satchel.require().eventBus().post(request);
+        request.answered().ifPresent(key -> {
+            mob.setCustomName(Component.translatable(key, mob.getType().getDescription()));
+            ServerTasks.nextTick(mob.level(), () -> mob.setCustomName(null));
+            OUT.debug("[Core] onPlayerDying(): " + EntityType.getKey(mob.getType()) + " named by " + key
+                    + " for the death line");
+        });
     }
 
     /**

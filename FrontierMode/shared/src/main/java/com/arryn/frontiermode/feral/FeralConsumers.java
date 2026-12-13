@@ -1,7 +1,9 @@
 package com.arryn.frontiermode.feral;
 
+import com.arryn.frontiermode.core.DeathNameRequest;
 import com.arryn.frontiermode.core.InfoRequest;
 import com.arryn.frontiermode.difficulty.server.DifficultyAPI;
+import com.arryn.frontiermode.sentinel.SentinelMarkers;
 import com.arryn.satchel.common.ingress.GlobalConsumers;
 import com.arryn.satchel.common.util.out.OUT;
 import net.minecraft.world.Difficulty;
@@ -33,7 +35,18 @@ public final class FeralConsumers {
         declared.listenForAll(FeralExperience.class, FeralLootHandlers::onFeralExperience);
         declared.listenForAll(FeralTakingDamage.class, FeralArmor::onFeralTakingDamage);
         declared.listenForAll(InfoRequest.class, FeralConsumers::onInfo);
+        declared.listenForAll(DeathNameRequest.class, FeralConsumers::onDeathName);
         return declared;
+    }
+
+    /**
+     * A mob that carries the Feral record is a "Feral Zombie" in a death line (core.md § Death lines). A Sentinel that
+     * joined in the Wilds carries the record too, and answers as a Sentinel.
+     */
+    private static void onDeathName(DeathNameRequest request) {
+        if (FeralData.has(request.mob()) && !SentinelMarkers.isSentinel(request.mob())) {
+            request.answer("frontiermode.death_name.feral");
+        }
     }
 
     /** Registers the Feral answer; the work happens in the supplier, once per report. */

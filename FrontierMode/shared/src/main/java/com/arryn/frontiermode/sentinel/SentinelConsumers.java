@@ -1,5 +1,6 @@
 package com.arryn.frontiermode.sentinel;
 
+import com.arryn.frontiermode.core.DeathNameRequest;
 import com.arryn.frontiermode.core.InfoRequest;
 import com.arryn.frontiermode.difficulty.server.DifficultyAPI;
 import com.arryn.frontiermode.keeper.KeeperAPI;
@@ -39,12 +40,20 @@ public final class SentinelConsumers {
         declared.listenForAll(KeeperHit.class, SentinelConsumers::onKeeperHit);
         declared.listenForAll(KeeperDefeated.class, SentinelConsumers::onKeeperDefeated);
         declared.listenForAll(InfoRequest.class, SentinelConsumers::onInfo);
+        declared.listenForAll(DeathNameRequest.class, SentinelConsumers::onDeathName);
         declared.listenForAll(SentinelTakingDamage.class, SentinelConsumers::onSentinelTakingDamage);
         declared.listenForAll(SentinelJoining.class, SentinelJigHandlers::onSentinelJoining);
         declared.listenForAll(SentinelPlacementCheck.class, SentinelJigHandlers::onSpawnPlacementCheck);
         declared.listenForAll(SentinelPositionCheck.class, SentinelJigHandlers::onSpawnPositionCheck);
         declared.listenForAll(SentinelConverting.class, SentinelJigHandlers::onSentinelConverting);
         return declared;
+    }
+
+    /** A mob that carries the Sentinel record is a "Sentinel Zombie" in a death line (core.md § Death lines). */
+    private static void onDeathName(DeathNameRequest request) {
+        if (SentinelData.has(request.mob())) {
+            request.answer("frontiermode.death_name.sentinel");
+        }
     }
 
     /**

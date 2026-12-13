@@ -1,14 +1,20 @@
 package com.arryn.frontiermode.border.server;
 
 import com.arryn.frontiermode.FrontierRegisters;
+import com.arryn.frontiermode.core.FrontierIds;
 import com.arryn.frontiermode.border.common.fixture.BorderPlayerStatus;
 import com.arryn.frontiermode.border.common.BorderConstants;
 import com.arryn.frontiermode.effects.server.EffectsAPI;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
 
 /**
  * Frontier Sickness on a player: the Entry Cue played on crossing out of the Frontier, the climbing tiered
@@ -18,6 +24,13 @@ import net.minecraft.world.entity.player.Player;
  */
 public final class FrontierSickness {
 
+    // The mode's own damage type, so a death to the sickness has its own line and is never taken for a potion.
+    private static final ResourceKey<DamageType> SICKNESS_DAMAGE =
+            ResourceKey.create(Registries.DAMAGE_TYPE, FrontierIds.of("frontier_sickness"));
+
+    // What the top tier's hit deals: the same as Instant Damage I.
+    private static final float SICKNESS_HIT = 6.0F;
+
     private FrontierSickness() {
     }
 
@@ -25,7 +38,7 @@ public final class FrontierSickness {
      * Entry Cue (an edge-triggered bass-drop tone, sent to {@code player} only) and the climbing debuff (tiered
      * vanilla {@link MobEffectInstance}s, refreshed on a short cadence and otherwise left to run out once no
      * longer refreshed; see {@link BorderConstants} for why that satisfies "each active effect runs down and clears
-     * independently" without any decay timer here).
+     * independently" without any decay timer here). The top tier also hurts the player at each refresh.
      */
     public static void onTick(ServerPlayer player, BorderPlayerStatus previous, BorderPlayerStatus next) {
         if (crossedOut(previous, next)) {
@@ -82,9 +95,16 @@ public final class FrontierSickness {
         }
         if (severity >= BorderConstants.SICKNESS_TIER_4_BLINDNESS_DAMAGE_NAUSEA) {
             player.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, duration, 0, false, true));
-            player.addEffect(new MobEffectInstance(MobEffects.HARM, 1, 0, false, true));
             player.addEffect(new MobEffectInstance(MobEffects.CONFUSION, duration, 0, false, true));
+            // Last, so every effect is on before a hit that may kill.
+            player.hurt(sicknessSource(player.level()), SICKNESS_HIT);
         }
+    }
+
+    // The sickness has no attacker, so the source holds the damage type alone.
+    private static DamageSource sicknessSource(Level level) {
+        return new DamageSource(level.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE)
+                .getHolderOrThrow(SICKNESS_DAMAGE));
     }
 
     /**
@@ -92,7 +112,7 @@ public final class FrontierSickness {
      * this is an explicit guarantee rather than a reliance on that, and it matters for a player whose respawn
      * point is still in the Wilds, who would otherwise have the effects re-granted within one refresh interval.
      * The severity reset ({@code BorderAPI.resetSicknessSeverity}) is the other half: it restarts the climb that
-     * drives the re-application. {@code HARM} is instantaneous and already consumed, so it needs no removal.
+     * drives the re-application. The top tier's hit is not an effect, so there is nothing of it to remove.
      * Removes unconditionally, whether or not sickness is enabled and whatever severity the new status computes.
      */
     public static void clearOnRespawn(Player player) {

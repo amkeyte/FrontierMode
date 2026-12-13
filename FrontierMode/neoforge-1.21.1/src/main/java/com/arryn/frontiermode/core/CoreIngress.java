@@ -3,16 +3,21 @@ package com.arryn.frontiermode.core;
 import com.arryn.frontiermode.FrontierKeys;
 import com.arryn.satchel.common.ingress.IngressConfig;
 import com.arryn.satchel.common.ingress.ModuleSignal;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
+import net.minecraft.world.entity.player.Player;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.event.entity.EntityEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 
 import java.util.Optional;
 
 /**
  * {@code neoforge-1.21.1}'s ingress for {@code core}: NeoForge's {@link EntityEvent.Size} translated to
- * {@link HitboxResize}, with {@link CoreConsumers} installed. The mod entry registers {@link #build()} through a
- * lambda, once for each side (Two Lines § Module events).
+ * {@link HitboxResize} and its {@link LivingDeathEvent} to {@link PlayerDying}, with {@link CoreConsumers} installed.
+ * The mod entry registers {@link #build()} through a lambda, once for each side (Two Lines § Module events).
  */
 public final class CoreIngress {
 
@@ -24,6 +29,9 @@ public final class CoreIngress {
         ingress.translate(EntityEvent.Size.class, HitboxResize.class, CoreIngress::resolveScalable,
                 ForgeHitboxResize::new);
         ingress.consumers(CoreConsumers.declare());
+        // Lowest, so a death another mod cancelled is not received.
+        ingress.priority(EventPriority.LOWEST).translate(LivingDeathEvent.class, PlayerDying.class,
+                CoreIngress::resolveDyingPlayer, ForgePlayerDying::new);
         return ingress;
     }
 
@@ -31,6 +39,23 @@ public final class CoreIngress {
     private static Optional<Entity> resolveScalable(EntityEvent.Size event) {
         Entity entity = event.getEntity();
         return EntityScales.canBeScaled(entity) ? Optional.of(entity) : Optional.empty();
+    }
+
+    private static Optional<Player> resolveDyingPlayer(LivingDeathEvent event) {
+        return event.getEntity() instanceof ServerPlayer ? Optional.of((Player) event.getEntity()) : Optional.empty();
+    }
+
+    /** {@link PlayerDying} over NeoForge's death event. */
+    static final class ForgePlayerDying extends ModuleSignal<LivingDeathEvent, Player> implements PlayerDying {
+
+        ForgePlayerDying(LivingDeathEvent forgeEvent, Player player) {
+            super(forgeEvent, player);
+        }
+
+        @Override
+        public DamageSource source() {
+            return nativeEvent().getSource();
+        }
     }
 
     /** {@link HitboxResize} over NeoForge's size event, named as Satchel names its own. */
