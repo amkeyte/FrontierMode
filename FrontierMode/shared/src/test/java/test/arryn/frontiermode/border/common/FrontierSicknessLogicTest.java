@@ -1,5 +1,6 @@
 package test.arryn.frontiermode.border.common;
 
+import com.arryn.frontiermode.border.common.BorderConstants;
 import com.arryn.frontiermode.border.common.FrontierSicknessLogic;
 import org.junit.jupiter.api.Test;
 
@@ -70,5 +71,23 @@ class FrontierSicknessLogicTest {
     void wildlifeDensityMultiplier_flattens_toward_the_max_multiplier_far_out() {
         double farOut = FrontierSicknessLogic.wildlifeDensityMultiplier(10_000, 10.0, 2.0);
         assertEquals(2.0, farOut, 1e-6);
+    }
+
+    @Test
+    void unease_runs_from_its_least_with_no_sickness_to_its_most_at_the_damage_tier() {
+        double full = BorderConstants.SICKNESS_TIER_4_BLINDNESS_DAMAGE_NAUSEA;
+        assertEquals(BorderConstants.WILDS_UNEASE_CHANCE_MIN, FrontierSicknessLogic.uneaseChance(0.0), DELTA);
+        assertEquals(BorderConstants.WILDS_UNEASE_CHANCE_MAX, FrontierSicknessLogic.uneaseChance(full), DELTA);
+        assertEquals(BorderConstants.WILDS_UNEASE_VOLUME_MIN, FrontierSicknessLogic.uneaseVolume(0.0), DELTA);
+        assertEquals(BorderConstants.WILDS_UNEASE_VOLUME_MAX, FrontierSicknessLogic.uneaseVolume(full), DELTA);
+    }
+
+    @Test
+    void unease_climbs_in_a_straight_line_and_stops_at_its_most() {
+        double full = BorderConstants.SICKNESS_TIER_4_BLINDNESS_DAMAGE_NAUSEA;
+        double middle = (BorderConstants.WILDS_UNEASE_CHANCE_MIN + BorderConstants.WILDS_UNEASE_CHANCE_MAX) / 2;
+        assertEquals(middle, FrontierSicknessLogic.uneaseChance(full / 2), DELTA);
+        assertEquals(BorderConstants.WILDS_UNEASE_CHANCE_MAX, FrontierSicknessLogic.uneaseChance(full * 5), DELTA);
+        assertEquals(BorderConstants.WILDS_UNEASE_VOLUME_MAX, FrontierSicknessLogic.uneaseVolume(full * 5), DELTA);
     }
 }

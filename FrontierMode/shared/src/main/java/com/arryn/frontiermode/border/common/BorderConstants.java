@@ -49,6 +49,21 @@ public final class BorderConstants {
     public static final double SICKNESS_TIER_3_HUNGER_SLOWNESS = 60.0;
     public static final double SICKNESS_TIER_4_BLINDNESS_DAMAGE_NAUSEA = 100.0;
 
+    // ------------------------------------------------------------------
+    // Ambient unease (wiki wilds.md § Ambient unease): a roll every interval for a player in the Wilds, its chance and
+    // volume following the sickness from the first number, with none, to the second, at the tier where it hurts.
+    // ------------------------------------------------------------------
+
+    public static final int WILDS_UNEASE_INTERVAL_TICKS = 200;
+    public static final double WILDS_UNEASE_CHANCE_MIN = 0.3;
+    public static final double WILDS_UNEASE_CHANCE_MAX = 0.9;
+    public static final double WILDS_UNEASE_VOLUME_MIN = 0.15;
+    public static final double WILDS_UNEASE_VOLUME_MAX = 0.6;
+    public static final float WILDS_UNEASE_PITCH_MIN = 0.9F;
+    public static final float WILDS_UNEASE_PITCH_MAX = 1.1F;
+    /** How far from the player, in blocks, a clip is placed. */
+    public static final double WILDS_UNEASE_DISTANCE = 6.0;
+
     /**
      * How often (in ticks) an active tier's effects get refreshed on the afflicted player.
      * Matches {@code BossTellFixture}'s {@code tellTickInterval} cadence-gate shape -- no need to touch

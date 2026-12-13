@@ -73,4 +73,24 @@ public final class FrontierSicknessLogic {
         double rise = 1.0 - Math.exp(-frontierDistance / falloffDistance);
         return 1.0 + (maxMultiplier - 1.0) * rise;
     }
+
+    // ------------------------------------------------------------------
+    // Ambient unease (wiki wilds.md § Ambient unease): how likely a clip is, and how loud, by the sickness.
+    // ------------------------------------------------------------------
+
+    /** The chance that one roll plays a clip, from the least with no sickness to the most where it starts to hurt. */
+    public static double uneaseChance(double severity) {
+        return byIntensity(severity, BorderConstants.WILDS_UNEASE_CHANCE_MIN, BorderConstants.WILDS_UNEASE_CHANCE_MAX);
+    }
+
+    /** The volume a clip plays at, on the same scale as {@link #uneaseChance}. */
+    public static double uneaseVolume(double severity) {
+        return byIntensity(severity, BorderConstants.WILDS_UNEASE_VOLUME_MIN, BorderConstants.WILDS_UNEASE_VOLUME_MAX);
+    }
+
+    // Linear in the intensity: severity over the severity the damage tier starts at, held between 0 and 1.
+    private static double byIntensity(double severity, double least, double most) {
+        double intensity = severity / BorderConstants.SICKNESS_TIER_4_BLINDNESS_DAMAGE_NAUSEA;
+        return least + (most - least) * Math.max(0.0, Math.min(1.0, intensity));
+    }
 }

@@ -45,6 +45,9 @@ public final class FrontierRegisters {
     public static final Supplier<SoundEvent> BOSS_TELL_4 = FrontierRegistrar.sound("boss_tell_4");
     public static final Supplier<SoundEvent> BOSS_TELL_5 = FrontierRegistrar.sound("boss_tell_5");
 
+    // Ambient unease in the Wilds, one event over several one-shot clips (wilds.md § Ambient unease).
+    public static final Supplier<SoundEvent> WILDS_UNEASE = FrontierRegistrar.sound("wilds_unease");
+
     // The Cairn pulse's ping.
     public static final Supplier<SoundEvent> CAIRN_PING = FrontierRegistrar.sound("cairn_ping");
 

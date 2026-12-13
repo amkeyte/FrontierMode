@@ -59,6 +59,15 @@
       "frontiermode:cairn_ping4"
     ]
   },
+  "wilds_unease": {
+    "subtitle": "subtitles.frontiermode.wilds_unease",
+    "sounds": [
+      "minecraft:ambient/cave/cave1",
+      "minecraft:ambient/cave/cave2",
+      "minecraft:ambient/cave/cave3",
+      "minecraft:ambient/cave/cave4"
+    ]
+  },
   "edge_stone": {
     "subtitle": "subtitles.frontiermode.edge_stone",
     "sounds": [

@@ -4,11 +4,13 @@ import com.arryn.frontiermode.FrontierRegisters;
 import com.arryn.frontiermode.core.FrontierIds;
 import com.arryn.frontiermode.border.common.fixture.BorderPlayerStatus;
 import com.arryn.frontiermode.border.common.BorderConstants;
+import com.arryn.frontiermode.border.common.FrontierSicknessLogic;
 import com.arryn.frontiermode.effects.server.EffectsAPI;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -17,10 +19,10 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 
 /**
- * Frontier Sickness on a player: the Entry Cue played on crossing out of the Frontier, the climbing tiered
- * effects, and the clear on respawn. Both the cue and the effects read off the
- * {@link BorderPlayerStatus} the player's tick already computed, so neither adds a second pass over the border
- * list. The debug switch is {@link SicknessSwitch}. Server side only.
+ * Frontier Sickness on a player: the Entry Cue played on crossing out of the Frontier, the ambient unease heard in
+ * the Wilds, the climbing tiered effects, and the clear on respawn. All of them read off the
+ * {@link BorderPlayerStatus} the player's tick already computed, so none adds a second pass over the border
+ * list. The debug switch, {@link SicknessSwitch}, turns off the effects and neither sound. Server side only.
  */
 public final class FrontierSickness {
 
@@ -41,14 +43,40 @@ public final class FrontierSickness {
      * independently" without any decay timer here). The top tier also hurts the player at each refresh.
      */
     public static void onTick(ServerPlayer player, BorderPlayerStatus previous, BorderPlayerStatus next) {
-        if (crossedOut(previous, next)) {
+        boolean crossed = crossedOut(previous, next);
+        if (crossed) {
             // FrontierRegisters.ENTRY_CUE: assets/frontiermode/sounds/entry_cue.ogg, already tuned, so full speed.
             EffectsAPI.sendSoundToPlayer(
                     player, FrontierRegisters.ENTRY_CUE.get(), SoundSource.AMBIENT,
                     player.getX(), player.getY(), player.getZ(), 0.6f, 1.0f);
         }
 
+        // The cue marks the crossing, and the unease follows it: never both on one tick.
+        if (!crossed) {
+            playUnease(player, next);
+        }
+
         applySicknessEffects(player, next.sicknessSeverity());
+    }
+
+    // One roll every interval for a player past the Frontier; the clip comes from a little way off, at the player's
+    // height, and only they hear it (wilds.md § Ambient unease).
+    private static void playUnease(ServerPlayer player, BorderPlayerStatus status) {
+        if (status.frontierDistance() <= 0 || player.tickCount % BorderConstants.WILDS_UNEASE_INTERVAL_TICKS != 0) {
+            return;
+        }
+        double severity = status.sicknessSeverity();
+        RandomSource random = player.getRandom();
+        if (random.nextDouble() >= FrontierSicknessLogic.uneaseChance(severity)) {
+            return;
+        }
+        double angle = random.nextDouble() * Math.PI * 2.0;
+        float pitch = BorderConstants.WILDS_UNEASE_PITCH_MIN + random.nextFloat()
+                * (BorderConstants.WILDS_UNEASE_PITCH_MAX - BorderConstants.WILDS_UNEASE_PITCH_MIN);
+        EffectsAPI.sendSoundToPlayer(player, FrontierRegisters.WILDS_UNEASE.get(), SoundSource.AMBIENT,
+                player.getX() + Math.cos(angle) * BorderConstants.WILDS_UNEASE_DISTANCE, player.getY(),
+                player.getZ() + Math.sin(angle) * BorderConstants.WILDS_UNEASE_DISTANCE,
+                (float) FrontierSicknessLogic.uneaseVolume(severity), pitch);
     }
 
     /**
