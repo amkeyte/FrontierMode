@@ -1,10 +1,5 @@
 package com.arryn.frontiermode.structure.common;
 
-import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.ChunkPos;
-
-import java.util.ArrayList;
-import java.util.List;
 import java.util.OptionalInt;
 
 /**
@@ -47,25 +42,5 @@ public final class CairnPlacement {
     /** The far edge of the placement band, in blocks from the boss. */
     public static int outerRadius(int borderRadius) {
         return (int) Math.round(borderRadius * OUTER_FRACTION);
-    }
-
-    /**
-     * The chunks a {@code size} x {@code size} footprint centered on {@code center} touches: one to
-     * four of them. Cairn loads exactly these before reading the ground (cairn.md § Placement).
-     */
-    public static List<ChunkPos> footprintChunks(BlockPos center, int size) {
-        int half = size / 2;
-        int minX = (center.getX() - half) >> 4;
-        int maxX = (center.getX() + half) >> 4;
-        int minZ = (center.getZ() - half) >> 4;
-        int maxZ = (center.getZ() + half) >> 4;
-
-        List<ChunkPos> chunks = new ArrayList<>();
-        for (int x = minX; x <= maxX; x++) {
-            for (int z = minZ; z <= maxZ; z++) {
-                chunks.add(new ChunkPos(x, z));
-            }
-        }
-        return chunks;
     }
 }

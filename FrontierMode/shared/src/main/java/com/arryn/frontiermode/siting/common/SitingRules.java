@@ -33,12 +33,21 @@ public final class SitingRules {
     private SitingRules() {
     }
 
+    /**
+     * The resolved ground of {@code pos}'s column, its chunk loaded first: a height read on a chunk that is not
+     * loaded answers the world floor and loads nothing.
+     */
+    public static BlockPos groundAt(Level level, BlockPos pos) {
+        level.getChunk(pos.getX() >> 4, pos.getZ() >> 4);
+        return level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos);
+    }
+
     /** 0 (steepest) to 1 (flat) for a column's immediate footprint. A baseline, not tuned against play. */
     public static double flatnessScore(Level level, BlockPos candidate) {
         // Compares candidate's own resolved height against its four cardinal
         // neighbors, FLATNESS_SAMPLE_DISTANCE blocks over -- a flat plateau scores near 1.0, a
         // sharp cliff edge scores near 0.0. Not a locked algorithm.
-        int centerY = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, candidate).getY();
+        int centerY = groundAt(level, candidate).getY();
 
         int maxDelta = 0;
         int[][] offsets = {
@@ -48,7 +57,7 @@ public final class SitingRules {
         for (int[] offset : offsets) {
             BlockPos neighbor = new BlockPos(
                     candidate.getX() + offset[0], candidate.getY(), candidate.getZ() + offset[1]);
-            int neighborY = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, neighbor).getY();
+            int neighborY = groundAt(level, neighbor).getY();
             maxDelta = Math.max(maxDelta, Math.abs(neighborY - centerY));
         }
 
@@ -118,7 +127,7 @@ public final class SitingRules {
         for (int dx = -half; dx <= half; dx++) {
             for (int dz = -half; dz <= half; dz++) {
                 BlockPos column = center.offset(dx, 0, dz);
-                BlockPos ground = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column);
+                BlockPos ground = groundAt(level, column);
 
                 if (disqualified(level, ground)) {
                     return false;

@@ -20,6 +20,11 @@ public final class SitingAPI {
     private SitingAPI() {
     }
 
+    /** The resolved ground of {@code pos}'s column, its chunk loaded first. A candidate's ground comes from here. */
+    public static BlockPos groundAt(Level level, BlockPos pos) {
+        return SitingRules.groundAt(level, pos);
+    }
+
     /** 0 (steepest) to 1 (flat) for {@code ground}'s immediate footprint. */
     public static double flatnessScore(Level level, BlockPos ground) {
         return SitingRules.flatnessScore(level, ground);

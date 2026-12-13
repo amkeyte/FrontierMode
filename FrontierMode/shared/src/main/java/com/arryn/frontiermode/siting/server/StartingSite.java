@@ -142,6 +142,7 @@ final class StartingSite {
         int y = chunkSource.getGenerator().getSpawnHeight(level);
         if (y < level.getMinBuildHeight()) {
             BlockPos world = start.getWorldPosition();
+            level.getChunk(start.x, start.z); // a height read on a chunk that is not loaded answers the world floor
             y = level.getHeight(Heightmap.Types.WORLD_SURFACE, world.getX() + 8, world.getZ() + 8);
         }
         BlockPos fallback = start.getWorldPosition().offset(8, y, 8);

@@ -15,10 +15,8 @@ import com.arryn.satchel.common.util.Ids;
 import com.arryn.satchel.common.util.out.OUT;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.levelgen.Heightmap;
 
 import java.util.Optional;
 
@@ -84,8 +82,9 @@ final class CairnPlacer {
     /**
      * The ground to build on at {@code candidate}, or empty if the spot fails a rule. In order, cheapest
      * first: it is claimed ground (a Border contains it -- never the Wilds) whose terrain is generated
-     * (a containing Border reports {@code isPregenReady}); then its footprint's chunks are loaded --
-     * from disk, since the terrain already exists -- and the shared terrain-suitability check runs.
+     * (a containing Border reports {@code isPregenReady}); then the shared terrain-suitability check runs,
+     * loading every column it reads -- from disk, since the terrain already exists. Unlike Boss's own
+     * materialization, a Cairn does not wait for a player: it can sit most of a Border radius from any.
      */
     private static Optional<BlockPos> suitableGround(Level level, BlockPos candidate) {
         boolean claimedAndGenerated = BorderAPI.bordersContaining(level, candidate).stream()
@@ -94,12 +93,7 @@ final class CairnPlacer {
             return Optional.empty();
         }
 
-        // Unlike Boss's own materialization, which waits on Level.isLoaded, a Cairn can sit most of a
-        // Border radius from any player: load the (at most four) chunks rather than wait for a visit.
-        for (ChunkPos chunk : CairnPlacement.footprintChunks(candidate, PAD_SIZE)) {
-            level.getChunk(chunk.x, chunk.z);
-        }
-        BlockPos ground = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, candidate);
+        BlockPos ground = SitingAPI.groundAt(level, candidate);
         return SitingAPI.footprintSuitable(level, ground, PAD_SIZE, FOOTPRINT_CLEARANCE)
                 ? Optional.of(ground)
                 : Optional.empty();

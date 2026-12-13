@@ -1,11 +1,8 @@
 package test.arryn.frontiermode.structure.common;
 
 import com.arryn.frontiermode.structure.common.CairnPlacement;
-import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.ChunkPos;
 import org.junit.jupiter.api.Test;
 
-import java.util.List;
 import java.util.OptionalInt;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -53,30 +50,5 @@ class CairnPlacementTest {
         for (int radius = 1; radius <= 64; radius++) {
             assertTrue(CairnPlacement.innerRadius(radius) <= CairnPlacement.outerRadius(radius), "radius " + radius);
         }
-    }
-
-    @Test
-    void a_footprint_inside_one_chunk_touches_only_that_chunk() {
-        assertEquals(List.of(new ChunkPos(0, 0)), CairnPlacement.footprintChunks(new BlockPos(8, 70, 8), 3));
-    }
-
-    @Test
-    void a_footprint_on_a_chunk_edge_touches_both_sides() {
-        assertEquals(List.of(new ChunkPos(0, 0), new ChunkPos(1, 0)),
-                CairnPlacement.footprintChunks(new BlockPos(16, 70, 5), 3));
-    }
-
-    @Test
-    void a_footprint_on_a_chunk_corner_touches_four_chunks() {
-        assertEquals(
-                List.of(new ChunkPos(0, 0), new ChunkPos(0, 1), new ChunkPos(1, 0), new ChunkPos(1, 1)),
-                CairnPlacement.footprintChunks(new BlockPos(15, 70, 15), 3));
-    }
-
-    @Test
-    void negative_coordinates_round_toward_the_chunk_below() {
-        assertEquals(
-                List.of(new ChunkPos(-1, -1), new ChunkPos(-1, 0), new ChunkPos(0, -1), new ChunkPos(0, 0)),
-                CairnPlacement.footprintChunks(new BlockPos(-1, 70, -1), 3));
     }
 }
