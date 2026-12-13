@@ -14,6 +14,17 @@ for this project.
 | entry_cue.ogg | "Couch Drop" | MegaBlasterRecordings | https://freesound.org/s/368641/ | CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/) | Re-timed and tuned (about 2.9 s); converted to OGG. |
 | boss_tell_1.ogg to boss_tell_5.ogg | "Little dark house soundscape" | szegvari | https://freesound.org/s/557191/ | CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/) | Cut into five variants and processed; converted to OGG. |
 | cairn_ping1.ogg to cairn_ping4.ogg | "chimes_bells.wav" | Alex_Vatr | https://freesound.org/s/578832/ | CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/) | Cut into four variants and edited; converted to mono OGG. |
+| wilds_unease1.ogg | "monster_scream.wav" | juanto9889 | https://freesound.org/s/696331/ | CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/) | Mixed and edited (about 12 s); converted to OGG. |
+| wilds_unease1.ogg | "Wave Sound Traveling Through the cave" | squteart | https://freesound.org/s/791291/ | CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/) | Mixed and edited (about 12 s); converted to OGG. |
+| wilds_unease2.ogg | "electric jungle.flac" | Batuhan | https://freesound.org/s/17736/ | Sampling Plus 1.0 (https://creativecommons.org/licenses/sampling+/1.0/) | Mixed and edited (about 15 s); converted to OGG. |
+| wilds_unease2.ogg | "Walking_Footsteps_Jungle_FlipFlops.wav" | uniuniversal | https://freesound.org/s/658926/ | CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/) | Mixed and edited (about 15 s); converted to OGG. |
+| wilds_unease3.ogg | "Flies in the Ointment" | Steven F Allen (audiomirage) | https://freesound.org/s/811281/ | CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) | Mixed and edited (about 15 s); converted to OGG. |
+| wilds_unease3.ogg | "Creature Angry Bug Monster Fantasy Sci-Fi SFX Sound-design Foley 201203_0086.wav" | szegvari | https://freesound.org/s/546891/ | CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/) | Mixed and edited (about 15 s); converted to OGG. |
+| wilds_unease3.ogg | "Cave Background sound" | niclarosa | https://freesound.org/s/570694/ | CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/) | Mixed and edited (about 15 s); converted to OGG. |
+| wilds_unease4.ogg | "Jungle 2.wav" | paulprit | https://freesound.org/s/507444/ | CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/) | Mixed and edited (about 18 s); converted to OGG. |
+| wilds_unease4.ogg | "Critters creeping" | jhumbucker | https://freesound.org/s/250540/ | CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/) | Mixed and edited (about 18 s); converted to OGG. |
+| wilds_unease5.ogg | "rocks falling in cave.wav" | 150134 | https://freesound.org/s/327085/ | CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) | Mixed and edited (about 20 s); converted to OGG. |
+| wilds_unease5.ogg | "Drop Ice Snow melting Cave ORTF" | Sacha.Julien | https://freesound.org/s/725341/ | CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/) | Mixed and edited (about 20 s); converted to OGG. |
 
 ## Textures and art
 

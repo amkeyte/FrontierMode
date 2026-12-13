@@ -62,10 +62,11 @@
   "wilds_unease": {
     "subtitle": "subtitles.frontiermode.wilds_unease",
     "sounds": [
-      "minecraft:ambient/cave/cave1",
-      "minecraft:ambient/cave/cave2",
-      "minecraft:ambient/cave/cave3",
-      "minecraft:ambient/cave/cave4"
+      "frontiermode:wilds_unease1",
+      "frontiermode:wilds_unease2",
+      "frontiermode:wilds_unease3",
+      "frontiermode:wilds_unease4",
+      "frontiermode:wilds_unease5"
     ]
   },
   "edge_stone": {
