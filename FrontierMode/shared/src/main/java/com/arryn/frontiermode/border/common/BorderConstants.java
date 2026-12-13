@@ -54,7 +54,7 @@ public final class BorderConstants {
     // volume following the sickness from the first number, with none, to the second, at the tier where it hurts.
     // ------------------------------------------------------------------
 
-    public static final int WILDS_UNEASE_INTERVAL_TICKS = 200;
+    public static final int WILDS_UNEASE_INTERVAL_TICKS = 350;
     public static final double WILDS_UNEASE_CHANCE_MIN = 0.3;
     public static final double WILDS_UNEASE_CHANCE_MAX = 0.9;
     public static final double WILDS_UNEASE_VOLUME_MIN = 0.15;

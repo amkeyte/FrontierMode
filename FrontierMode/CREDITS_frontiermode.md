@@ -21,8 +21,8 @@ for this project.
 | wilds_unease3.ogg | "Flies in the Ointment" | Steven F Allen (audiomirage) | https://freesound.org/s/811281/ | CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) | Mixed and edited (about 15 s); converted to OGG. |
 | wilds_unease3.ogg | "Creature Angry Bug Monster Fantasy Sci-Fi SFX Sound-design Foley 201203_0086.wav" | szegvari | https://freesound.org/s/546891/ | CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/) | Mixed and edited (about 15 s); converted to OGG. |
 | wilds_unease3.ogg | "Cave Background sound" | niclarosa | https://freesound.org/s/570694/ | CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/) | Mixed and edited (about 15 s); converted to OGG. |
-| wilds_unease4.ogg | "Jungle 2.wav" | paulprit | https://freesound.org/s/507444/ | CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/) | Mixed and edited (about 18 s); converted to OGG. |
-| wilds_unease4.ogg | "Critters creeping" | jhumbucker | https://freesound.org/s/250540/ | CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/) | Mixed and edited (about 18 s); converted to OGG. |
+| wilds_unease4.ogg | "Jungle 2.wav" | paulprit | https://freesound.org/s/507444/ | CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/) | Mixed and edited (about 24 s); converted to OGG. |
+| wilds_unease4.ogg | "Critters creeping" | jhumbucker | https://freesound.org/s/250540/ | CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/) | Mixed and edited (about 24 s); converted to OGG. |
 | wilds_unease5.ogg | "rocks falling in cave.wav" | 150134 | https://freesound.org/s/327085/ | CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) | Mixed and edited (about 20 s); converted to OGG. |
 | wilds_unease5.ogg | "Drop Ice Snow melting Cave ORTF" | Sacha.Julien | https://freesound.org/s/725341/ | CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/) | Mixed and edited (about 20 s); converted to OGG. |
 
