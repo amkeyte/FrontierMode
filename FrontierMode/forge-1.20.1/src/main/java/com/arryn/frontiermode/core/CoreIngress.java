@@ -7,8 +7,10 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
+import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.event.entity.EntityEvent;
+import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 
@@ -16,7 +18,8 @@ import java.util.Optional;
 
 /**
  * {@code forge-1.20.1}'s ingress for {@code core}: Forge's {@link EntityEvent.Size} translated to
- * {@link HitboxResize} and its {@link LivingDeathEvent} to {@link PlayerDying}, with {@link CoreConsumers} installed.
+ * {@link HitboxResize}, its {@link LivingDeathEvent} to {@link PlayerDying} and its {@link LivingDamageEvent} to
+ * {@link PetDying}, with {@link CoreConsumers} installed.
  * The mod entry registers {@link #build()} through a lambda, once for each side (Two Lines § Module events).
  */
 public final class CoreIngress {
@@ -32,6 +35,9 @@ public final class CoreIngress {
         // Lowest, so a death another mod cancelled is not received.
         ingress.priority(EventPriority.LOWEST).translate(LivingDeathEvent.class, PlayerDying.class,
                 CoreIngress::resolveDyingPlayer, ForgePlayerDying::new);
+        // The damage event, since a pet's message is built before its death event.
+        ingress.priority(EventPriority.LOWEST).translate(LivingDamageEvent.class, PetDying.class,
+                CoreIngress::resolveDyingPet, ForgePetDying::new);
         return ingress;
     }
 
@@ -43,6 +49,26 @@ public final class CoreIngress {
 
     private static Optional<Player> resolveDyingPlayer(LivingDeathEvent event) {
         return event.getEntity() instanceof ServerPlayer ? Optional.of((Player) event.getEntity()) : Optional.empty();
+    }
+
+    // Only the hit that kills a player's tame animal, the pet vanilla sends a message about. The amount is what is left after
+    // absorption, so it is measured against health alone.
+    private static Optional<TamableAnimal> resolveDyingPet(LivingDamageEvent event) {
+        return event.getEntity() instanceof TamableAnimal pet && pet.getOwner() instanceof ServerPlayer
+                && event.getAmount() >= pet.getHealth() ? Optional.of(pet) : Optional.empty();
+    }
+
+    /** {@link PetDying} over Forge's damage event. */
+    static final class ForgePetDying extends ModuleSignal<LivingDamageEvent, TamableAnimal> implements PetDying {
+
+        ForgePetDying(LivingDamageEvent forgeEvent, TamableAnimal pet) {
+            super(forgeEvent, pet);
+        }
+
+        @Override
+        public DamageSource source() {
+            return nativeEvent().getSource();
+        }
     }
 
     /** {@link PlayerDying} over Forge's death event. */
