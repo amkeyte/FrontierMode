@@ -2,6 +2,7 @@ package com.arryn.frontiermode.core;
 
 import com.arryn.satchel.common.platform.PlatformBound;
 import net.minecraft.commands.synchronization.ArgumentTypeInfo;
+import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -13,7 +14,7 @@ import java.util.function.Supplier;
 
 /**
  * The one seam for registering things (Two Lines § Registration). Shared code registers an item, a block, an entity
- * type, a sound or a command argument type here and holds the {@link Supplier} it gets back; it never names a
+ * type, a sound, a particle or a command argument type here and holds the {@link Supplier} it gets back; it never names a
  * loader's register or the holder type that register returns. Each line implements {@link Source} with its own
  * {@code DeferredRegister}s, and the line's mod entry installs it before any registers class loads and puts its
  * registers on the mod bus.
@@ -37,6 +38,8 @@ public final class FrontierRegistrar {
         Supplier<SoundEvent> sound(String name, Supplier<SoundEvent> factory);
 
         Supplier<ArgumentTypeInfo<?, ?>> argumentType(String name, Supplier<ArgumentTypeInfo<?, ?>> factory);
+
+        Supplier<SimpleParticleType> particle(String name, Supplier<SimpleParticleType> factory);
     }
 
     private static volatile Source source;
@@ -72,6 +75,11 @@ public final class FrontierRegistrar {
     /** Registers a sound under {@code frontiermode:name}, a variable-range event of the same id. */
     public static Supplier<SoundEvent> sound(String name) {
         return required().sound(name, () -> SoundEvent.createVariableRangeEvent(FrontierIds.of(name)));
+    }
+
+    /** Registers a particle type under {@code frontiermode:name}, its limiter not overridden. */
+    public static Supplier<SimpleParticleType> particle(String name) {
+        return required().particle(name, () -> new SimpleParticleType(false));
     }
 
     /** Registers a command argument type under {@code frontiermode:name}. */

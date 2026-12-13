@@ -1,6 +1,6 @@
 package com.arryn.frontiermode.structure.client;
 
-import com.arryn.frontiermode.effects.EffectsMod;
+import com.arryn.frontiermode.FrontierRegisters;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
@@ -8,7 +8,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 
 /**
- * The Cairn's ambient signal: a few motes of the shared amethyst dust around the cap, drawn by the
+ * The Cairn's ambient signal: a few shared amethyst particles around the cap, drawn by the
  * client for any cap it has loaded near the local player. Client-derived from the cap's own block
  * position -- vanilla calls {@code Block#animateTick} on the client for blocks near the player, at a
  * random rate, so no fixture, packet, or event is involved -- and hard range-limited so a Cairn is
@@ -44,7 +44,7 @@ public final class CairnAmbientClient {
             return;
         }
         for (int i = 0; i < MOTES; i++) {
-            level.addParticle(EffectsMod.AMETHYST_DUST,
+            level.addParticle(FrontierRegisters.AMETHYST_PARTICLE.get(),
                     x + (random.nextDouble() * 2.0 - 1.0) * SPREAD,
                     capPos.getY() + 1.0 + random.nextDouble() * RISE,
                     z + (random.nextDouble() * 2.0 - 1.0) * SPREAD,

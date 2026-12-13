@@ -5,12 +5,13 @@ import com.arryn.frontiermode.boss.server.commands.BossSelectorArgumentTypeInfo;
 import com.arryn.frontiermode.core.FrontierRegistrar;
 import com.arryn.satchel.common.platform.PlatformBound;
 import net.minecraft.commands.synchronization.ArgumentTypeInfo;
+import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.sounds.SoundEvent;
 
 import java.util.function.Supplier;
 
 /**
- * The mod's own registrations: the two command argument types and the sounds. Each is registered through
+ * The mod's own registrations: the two command argument types, the sounds and the amethyst particle. Each is registered through
  * {@link FrontierRegistrar}, and each line's mod entry installs that first.
  */
 @PlatformBound(reason = "registration")
@@ -29,6 +30,9 @@ public final class FrontierRegisters {
     // /boss's own selector argument type, same registration shape as BORDER_SELECTOR above.
     public static final Supplier<ArgumentTypeInfo<?, ?>> BOSS_SELECTOR =
             FrontierRegistrar.argumentType("boss_selector", BossSelectorArgumentTypeInfo::new);
+
+    // Everything purple that means a Keeper (effects.md § A shared amethyst particle).
+    public static final Supplier<SimpleParticleType> AMETHYST_PARTICLE = FrontierRegistrar.particle("amethyst");
 
     // Entry Cue's real sound.
     public static final Supplier<SoundEvent> ENTRY_CUE = FrontierRegistrar.sound("entry_cue");

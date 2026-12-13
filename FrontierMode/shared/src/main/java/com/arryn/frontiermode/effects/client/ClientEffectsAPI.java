@@ -94,7 +94,7 @@ public final class ClientEffectsAPI {
      * Spawns one client-local particle that lives {@code lifetimeTicks} ticks, not the particle's
      * own default, and stays exactly where it's dropped: its speed is zeroed, removing the small
      * random drift every particle starts with. (A particle with gravity still moves -- pass one
-     * without, such as the shared amethyst dust.) Not the parity-roll method: nothing here needs two
+     * without, such as the shared amethyst particle.) Not the parity-roll method: nothing here needs two
      * clients to agree tick for tick. A no-op if the particle engine declines to create it.
      */
     public static void spawnParticleWithLifetime(

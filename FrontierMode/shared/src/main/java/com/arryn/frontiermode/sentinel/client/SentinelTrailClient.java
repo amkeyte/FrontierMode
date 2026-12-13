@@ -1,6 +1,6 @@
 package com.arryn.frontiermode.sentinel.client;
 
-import com.arryn.frontiermode.effects.EffectsMod;
+import com.arryn.frontiermode.FrontierRegisters;
 import com.arryn.frontiermode.effects.client.ClientEffectsAPI;
 import com.arryn.frontiermode.sentinel.common.fixture.SentinelFixture;
 import net.minecraft.client.Minecraft;
@@ -21,7 +21,7 @@ import java.util.Map;
  * sentinel comes from the synced {@link SentinelFixture}, and a tracked mob's position is
  * already known to the client, so no packet is needed. A moving sentinel leaves a line; one standing
  * still stacks particles on its spot, so it's marked either way. Each particle stays exactly where it
- * is dropped: the shared amethyst dust has no gravity and its speed is zeroed.
+ * is dropped: the shared amethyst particle has no gravity and its speed is zeroed.
  *
  * <p>Short range and short lifetime are design constraints, not tuning accidents: a long-lived trail
  * would become a visible path to the boss. The three numbers are {@code Tunable}s on the server that
@@ -81,7 +81,8 @@ public final class SentinelTrailClient {
                 m -> fixture.isSentinel(m.getUUID()))) {
             if (mob.distanceToSqr(player) <= radiusSq) {
                 ClientEffectsAPI.spawnParticleWithLifetime(
-                        level, EffectsMod.AMETHYST_DUST, mob.getX(), mob.getY(), mob.getZ(), lifetime);
+                        level, FrontierRegisters.AMETHYST_PARTICLE.get(),
+                        mob.getX(), mob.getY(), mob.getZ(), lifetime);
             }
         }
     }

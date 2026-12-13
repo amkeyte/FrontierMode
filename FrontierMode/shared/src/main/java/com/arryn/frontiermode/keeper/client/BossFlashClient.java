@@ -1,7 +1,7 @@
 package com.arryn.frontiermode.keeper.client;
 
+import com.arryn.frontiermode.FrontierRegisters;
 import com.arryn.frontiermode.boss.BossMarkers;
-import com.arryn.frontiermode.effects.EffectsMod;
 import com.arryn.frontiermode.keeper.KeeperKind;
 import com.arryn.frontiermode.effects.client.ClientEffectsAPI;
 import net.minecraft.client.Minecraft;
@@ -13,7 +13,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 
 /**
- * The boss's close-range flash: a few motes of the shared amethyst dust hovering just outside a live
+ * The boss's close-range flash: a few shared amethyst particles hovering just outside a live
  * boss's surface, drawn by each client that is close to it -- the same particle Cairn and the
  * sentinel trail use, so a boss, its sentinels and its Cairn read as one system up close. Client-
  * derived: "this entity is a boss" is already synced through {@code BossPublicFixture}, so nothing
@@ -87,7 +87,7 @@ public final class BossFlashClient {
                 double[] p = pointOutside(box, random);
                 ClientEffectsAPI.spawnParticleOnParity(
                         clientLevel, boss.getUUID(), mote, CHECKPOINT_INTERVAL, PROBABILITY,
-                        EffectsMod.AMETHYST_DUST, p[0], p[1], p[2], 0.0, 0.0, 0.0);
+                        FrontierRegisters.AMETHYST_PARTICLE.get(), p[0], p[1], p[2], 0.0, 0.0, 0.0);
             }
         }
     }

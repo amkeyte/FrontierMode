@@ -2,6 +2,8 @@ package com.arryn.frontiermode.core;
 
 import com.arryn.satchel.common.platform.PlatformBound;
 import net.minecraft.commands.synchronization.ArgumentTypeInfo;
+import net.minecraft.core.particles.ParticleType;
+import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -29,6 +31,8 @@ public final class ForgeRegistrarSource implements FrontierRegistrar.Source {
             DeferredRegister.create(ForgeRegistries.SOUND_EVENTS, FrontierIds.MOD_ID);
     private final DeferredRegister<ArgumentTypeInfo<?, ?>> argumentTypes =
             DeferredRegister.create(ForgeRegistries.COMMAND_ARGUMENT_TYPES, FrontierIds.MOD_ID);
+    private final DeferredRegister<ParticleType<?>> particles =
+            DeferredRegister.create(ForgeRegistries.PARTICLE_TYPES, FrontierIds.MOD_ID);
 
     @Override
     public <T extends Item> Supplier<T> item(String name, Supplier<T> factory) {
@@ -55,6 +59,11 @@ public final class ForgeRegistrarSource implements FrontierRegistrar.Source {
         return argumentTypes.register(name, factory);
     }
 
+    @Override
+    public Supplier<SimpleParticleType> particle(String name, Supplier<SimpleParticleType> factory) {
+        return particles.register(name, factory);
+    }
+
     /** Puts every register on the mod bus. */
     public void register(IEventBus modBus) {
         items.register(modBus);
@@ -62,5 +71,6 @@ public final class ForgeRegistrarSource implements FrontierRegistrar.Source {
         entityTypes.register(modBus);
         sounds.register(modBus);
         argumentTypes.register(modBus);
+        particles.register(modBus);
     }
 }
