@@ -57,8 +57,8 @@ public final class BorderConstants {
     public static final int WILDS_UNEASE_INTERVAL_TICKS = 350;
     public static final double WILDS_UNEASE_CHANCE_MIN = 0.3;
     public static final double WILDS_UNEASE_CHANCE_MAX = 0.9;
-    public static final double WILDS_UNEASE_VOLUME_MIN = 0.15;
-    public static final double WILDS_UNEASE_VOLUME_MAX = 0.6;
+    public static final double WILDS_UNEASE_VOLUME_MIN = 0.25;
+    public static final double WILDS_UNEASE_VOLUME_MAX = 0.85;
     public static final float WILDS_UNEASE_PITCH_MIN = 0.9F;
     public static final float WILDS_UNEASE_PITCH_MAX = 1.1F;
     /** How far from the player, in blocks, a clip is placed. */
