@@ -172,8 +172,9 @@ public final class BorderMath {
     /**
      * Like {@link #randomPointInDisk}, but excludes everything inside {@code innerRadius} --
      * area-uniform across the annulus {@code [innerRadius, outerRadius]} rather than the whole
-     * disk. {@code innerRadius == 0} reduces to exactly {@link #randomPointInDisk}'s own
-     * distribution (same formula, degenerate inner bound).
+     * disk. {@code innerRadius == 0} draws by {@link #randomPointInDisk}'s own formula. X and Z are
+     * cut toward the center, not rounded, so no point is farther from {@code center} than
+     * {@code outerRadius}; one near the inner edge may land just inside it.
      *
      * <p>Added for Boss placement: {@code center}/{@code outerRadius} here are meant
      * to be one and the same border's own center and radius -- both bounds share one circle, so
@@ -202,8 +203,9 @@ public final class BorderMath {
         double outerSq = (double) outerRadius * outerRadius;
         double dist = Math.sqrt(innerSq + rng.nextDouble() * (outerSq - innerSq));
 
-        int dx = (int) Math.round(Math.cos(angle) * dist);
-        int dz = (int) Math.round(Math.sin(angle) * dist);
+        // Cut toward the center, not rounded: a draw at the rim must not land a block past it.
+        int dx = (int) (Math.cos(angle) * dist);
+        int dz = (int) (Math.sin(angle) * dist);
 
         return new BlockPos(
                 center.getX() + dx,

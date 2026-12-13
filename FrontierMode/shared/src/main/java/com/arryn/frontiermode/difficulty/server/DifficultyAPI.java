@@ -175,6 +175,14 @@ public final class DifficultyAPI {
     }
 
     /**
+     * True if {@code mob} holds the Keeper rung: a Keeper's body does from before it joins the level
+     * (feral.md § The spawn decision).
+     */
+    public static boolean holdsKeeperRung(Mob mob) {
+        return Ladder.RUNG_KEEPER.equals(Ladder.rungOf(mob));
+    }
+
+    /**
      * Puts {@code mob} on the Sentinel rung (difficulty.md § One formula, a rung for each kind of mob):
      * {@code n} is its Keeper's path position, and the growth is the ordinary growth plus a Sentinel
      * share rising with {@code difficultyIntensity}, 1 beside the boss. Called before the mob joins

@@ -31,6 +31,8 @@ public final class FeralTagging {
      *       re-queues for presence.</li>
      *   <li><b>A Slime</b> (which covers a Magma Cube) is never tagged: the split children a denied
      *       parent never produced, but a walked-in one can.</li>
+     *   <li><b>A Keeper's body</b> (it holds the Keeper rung before it joins) is never tagged: no record,
+     *       no rung, no presence.</li>
      *   <li><b>Any other fresh hostile</b> gets the record if it has none and stands past the Frontier,
      *       and takes the {@code feral} rung either way, then queues for presence.</li>
      * </ul>
@@ -51,7 +53,7 @@ public final class FeralTagging {
             }
             return;
         }
-        if (mob instanceof Slime) {
+        if (mob instanceof Slime || DifficultyAPI.holdsKeeperRung(mob)) {
             return;
         }
         if (tag(mob, level) == Adoption.ADOPT) {
