@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_diorite_dust": {
+      "conditions": {
+        "items": [
+          {
+            "items": "frontiermode:diorite_dust"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "frontiermode:diorite_wick"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_diorite_dust"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "frontiermode:diorite_wick"
+    ]
+  }
+}
