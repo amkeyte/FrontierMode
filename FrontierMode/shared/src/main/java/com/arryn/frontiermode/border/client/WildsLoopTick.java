@@ -5,6 +5,7 @@ import com.arryn.frontiermode.border.BorderAPI;
 import com.arryn.frontiermode.border.common.BorderConstants;
 import com.arryn.frontiermode.border.common.WildsLoopKind;
 import com.arryn.frontiermode.border.common.WildsLoopLogic;
+import com.arryn.frontiermode.border.common.fixture.WildsLoopMixFixture;
 import com.arryn.satchel.common.jig.guts.ScopeInfo;
 import com.arryn.satchel.common.jig.player.PlayerScope;
 import com.arryn.satchel.common.trinket.Ticking;
@@ -93,7 +94,7 @@ public final class WildsLoopTick implements Ticking {
             land = kind;
             OUT.debug("[Border] WildsLoopTick: land loop " + kind + ", " + distance + " block(s) past the Frontier");
         }
-        play(EnumSet.of(WildsLoopKind.SCOURGE, kind));
+        play(level, EnumSet.of(WildsLoopKind.SCOURGE, kind));
     }
 
     // Out in the Wilds the swell moves toward what the distance asks; back inside it falls in even steps.
@@ -111,13 +112,14 @@ public final class WildsLoopTick implements Ticking {
 
     // Fades the wanted loops in and every other one out, and starts a wanted one the sound engine is not playing: a
     // change of dimension or a resource reload stops every sound.
-    private void play(EnumSet<WildsLoopKind> wanted) {
+    private void play(Level level, EnumSet<WildsLoopKind> wanted) {
         for (WildsLoopKind kind : wanted) {
             if (!loops.containsKey(kind)) {
                 soundFor(kind).ifPresent(sound -> loops.put(kind, new Loop(new WildsLoopSound(sound))));
             }
         }
         SoundManager sounds = Minecraft.getInstance().getSoundManager();
+        Optional<WildsLoopMixFixture> mix = BorderAPI.LOOP_MIX(level);
         Iterator<Map.Entry<WildsLoopKind, Loop>> playing = loops.entrySet().iterator();
         while (playing.hasNext()) {
             Map.Entry<WildsLoopKind, Loop> entry = playing.next();
@@ -129,7 +131,8 @@ public final class WildsLoopTick implements Ticking {
                 playing.remove();
                 continue;
             }
-            loop.sound.setVolume((float) (swell * loop.fade));
+            float gain = mix.map(m -> m.gain(entry.getKey())).orElse(1.0F);
+            loop.sound.setVolume((float) (swell * loop.fade) * gain);
             if (!sounds.isActive(loop.sound)) {
                 sounds.play(loop.sound);
             }

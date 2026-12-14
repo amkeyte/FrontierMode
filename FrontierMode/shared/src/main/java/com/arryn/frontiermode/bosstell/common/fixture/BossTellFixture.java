@@ -237,6 +237,11 @@ public final class BossTellFixture extends SatchelFixture {
         return new Tunable("tellSoundCooldownTicks", 0, 6000, 600).intValue();
     }
 
+    /** Gain of the tell sound (effects.md § Sound gain). */
+    private static float tellSoundGain() {
+        return new Tunable("tellSoundGain", 0f, 4f, 1.0f).floatValue();
+    }
+
     private void tick(Level level, BossFixture bossFixture, BorderCurveFixture curveFixture) {
         Satchel.requireServer();
 
@@ -363,7 +368,7 @@ public final class BossTellFixture extends SatchelFixture {
                     // Broadcast to all nearby players (area broadcast, per discovery-systems
                     // spec), routed through EffectsAPI. Volume intentionally low; real tuning is playtest
                     // territory.
-                    EffectsAPI.broadcastSound(level, player.getX(), player.getY(), player.getZ(), tellSound, SoundSource.AMBIENT, 0.3f, 0.8f + RNG.nextFloat() * 0.4f);
+                    EffectsAPI.broadcastSound(level, player.getX(), player.getY(), player.getZ(), tellSound, SoundSource.AMBIENT, 0.3f * tellSoundGain(), 0.8f + RNG.nextFloat() * 0.4f);
 
                     lastTellSoundTick.put(tellBossId, nowTick);
                     tellSoundRotation.put(tellBossId, (soundIndex + 1) % tellSounds.size());

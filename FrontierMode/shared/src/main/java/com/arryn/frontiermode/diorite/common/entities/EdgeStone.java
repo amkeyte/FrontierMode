@@ -62,7 +62,7 @@ public final class EdgeStone extends ThrowableItemProjectile {
         EffectsAPI.broadcastParticle(level, ParticleTypes.POOF, getX(), getY(), getZ(),
                 DioriteRules.edgeStonePoofParticles(), 0.2, 0.2, 0.2, 0.02);
         EffectsAPI.broadcastSound(level, getX(), getY(), getZ(),
-                FrontierRegisters.EDGE_STONE.get(), SoundSource.NEUTRAL, 1.0F, 1.0F);
+                FrontierRegisters.EDGE_STONE.get(), SoundSource.NEUTRAL, 1.0F * DioriteRules.edgeStoneGain(), 1.0F);
         discard();
     }
 

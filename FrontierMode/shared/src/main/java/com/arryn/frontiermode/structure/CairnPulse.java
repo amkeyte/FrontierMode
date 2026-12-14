@@ -98,7 +98,7 @@ public final class CairnPulse {
         Vec3 start = new Vec3(capPos.getX() + 0.5, capPos.getY() + 1.0, capPos.getZ() + 0.5);
 
         EffectsAPI.broadcastSound(level, start.x, start.y, start.z, FrontierRegisters.CAIRN_PING.get(),
-                SoundSource.BLOCKS, CairnRules.pingVolume(), CairnRules.pingPitch());
+                SoundSource.BLOCKS, 0.25f * CairnRules.pingGain(), CairnRules.pingPitch());
 
         double launchHeight = roll(CairnRules.launchHeightMin(), CairnRules.launchHeightMax());
         double streamLength = roll(CairnRules.streamLengthMin(), CairnRules.streamLengthMax());

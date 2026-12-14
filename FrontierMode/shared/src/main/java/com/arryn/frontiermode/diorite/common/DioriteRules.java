@@ -56,6 +56,11 @@ public final class DioriteRules {
         return new Tunable("frontierLanternReach", 1, 64, 10).intValue();
     }
 
+    /** Gain of the Edge Stone's poof sound (effects.md § Sound gain). */
+    public static float edgeStoneGain() {
+        return new Tunable("edgeStoneGain", 0f, 4f, 1.0f).floatValue();
+    }
+
     /** White poof particles an Edge Stone makes where it crosses the Frontier line. */
     public static int edgeStonePoofParticles() {
         return new Tunable("edgeStonePoofParticles", 1, 64, 12).intValue();

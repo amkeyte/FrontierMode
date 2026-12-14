@@ -20,9 +20,9 @@ public final class CairnRules {
         return new Tunable("cairnMaxAttempts", 10, 2000, 200).intValue();
     }
 
-    /** Volume of the ping played at the cap when the pulse fires. */
-    public static float pingVolume() {
-        return new Tunable("pingVolume", 0f, 4f, 0.25f).floatValue();
+    /** Gain of the ping played at the cap when the pulse fires (effects.md § Sound gain). */
+    public static float pingGain() {
+        return new Tunable("pingGain", 0f, 4f, 1.0f).floatValue();
     }
 
     /** Pitch of the ping played at the cap when the pulse fires. */

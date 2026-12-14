@@ -4,6 +4,7 @@ import com.arryn.frontiermode.border.common.bundle.BordersBundle;
 import com.arryn.frontiermode.border.common.fixture.BordersFixture;
 import com.arryn.frontiermode.border.common.fixture.BorderCurveFixture;
 import com.arryn.frontiermode.border.common.fixture.BorderPregenFixture;
+import com.arryn.frontiermode.border.common.fixture.WildsLoopMixFixture;
 import com.arryn.frontiermode.border.common.bundle.BorderPlayerBundle;
 import com.arryn.frontiermode.border.common.fixture.BorderPlayerStatusFixture;
 import com.arryn.frontiermode.border.common.fixture.WildsTellFixture;
@@ -68,6 +69,15 @@ public final class FrontierKeys {
             new FixtureKey<>(
                     "frontiermode:pregen_fixture",
                     BorderPregenFixture.class
+            );
+
+    // The low loop's gains, synced to the client -- another sibling fixture inside BORDERS_BUNDLE
+    // (wilds.md § The low loop).
+
+    public static final FixtureKey<WildsLoopMixFixture> LOOP_MIX =
+            new FixtureKey<>(
+                    "frontiermode:loop_mix_fixture",
+                    WildsLoopMixFixture.class
             );
 
     // Per-player border evaluation, PlayerJig-scoped (see BorderPlayerJig.build()

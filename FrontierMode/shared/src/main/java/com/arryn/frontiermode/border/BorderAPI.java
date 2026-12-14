@@ -8,6 +8,7 @@ import com.arryn.frontiermode.border.common.BorderMath;
 import com.arryn.frontiermode.border.common.fixture.Border;
 import com.arryn.frontiermode.border.common.fixture.BorderCurve;
 import com.arryn.frontiermode.border.common.fixture.BorderCurveFixture;
+import com.arryn.frontiermode.border.common.fixture.WildsLoopMixFixture;
 import com.arryn.frontiermode.border.common.fixture.BorderPregenFixture;
 import com.arryn.frontiermode.border.common.fixture.BordersCrudFacet;
 import com.arryn.frontiermode.border.common.fixture.BordersFixture;
@@ -256,6 +257,11 @@ public final class BorderAPI {
      */
     public static Optional<BorderCurveFixture> CURVE(Level level) {
         return resolveBordersBundle(level).flatMap(BordersBundle::curve);
+    }
+
+    /** The low loop's gains as {@code level} carries them (safe on both sides). */
+    public static Optional<WildsLoopMixFixture> LOOP_MIX(Level level) {
+        return resolveBordersBundle(level).flatMap(BordersBundle::loopMix);
     }
 
     // ---------------------------------------------------------------------

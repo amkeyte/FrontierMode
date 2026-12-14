@@ -108,6 +108,34 @@ public final class BorderRules {
         return (int) Math.max(BorderConstants.MIN_RADIUS, Math.min(radius, Integer.MAX_VALUE));
     }
 
+    // ------------------------------------------------------------------
+    // Sound gains (effects.md § Sound gain): each multiplies the volume its sound is played at.
+    // ------------------------------------------------------------------
+
+    /** Gain of the Entry Cue. */
+    public static float entryCueGain() {
+        return new Tunable("entryCueGain", 0f, 4f, 1.0f).floatValue();
+    }
+
+    /** Gain of the Wilds' ambient unease. */
+    public static float uneaseGain() {
+        return new Tunable("uneaseGain", 0f, 4f, 1.0f).floatValue();
+    }
+
+    /** Gain of the low loop's file for {@code kind}; 1 for a kind with no file. */
+    public static float loopGain(WildsLoopKind kind) {
+        return switch (kind) {
+            case SCOURGE -> new Tunable("loopScourgeGain", 0f, 4f, 1.0f).floatValue();
+            case FOREST -> new Tunable("loopForestGain", 0f, 4f, 1.0f).floatValue();
+            case SWAMP -> new Tunable("loopSwampGain", 0f, 4f, 1.0f).floatValue();
+            case DESERT -> new Tunable("loopDesertGain", 0f, 4f, 1.0f).floatValue();
+            case SNOW -> new Tunable("loopSnowGain", 0f, 4f, 1.0f).floatValue();
+            case CAVES -> new Tunable("loopCavesGain", 0f, 4f, 1.0f).floatValue();
+            case OTHER -> new Tunable("loopOtherGain", 0f, 4f, 1.0f).floatValue();
+            case OCEAN, UNDERWATER -> 1.0f;
+        };
+    }
+
     /** Border's growth-wave length (border.md § Radius: growth in waves). */
     public static int borderWaveLength() {
         return new Tunable("borderWaveLength", 2, 20, 5).intValue();

@@ -4,6 +4,7 @@ import com.arryn.frontiermode.FrontierRegisters;
 import com.arryn.frontiermode.core.FrontierIds;
 import com.arryn.frontiermode.border.common.fixture.BorderPlayerStatus;
 import com.arryn.frontiermode.border.common.BorderConstants;
+import com.arryn.frontiermode.border.common.BorderRules;
 import com.arryn.frontiermode.border.common.FrontierSicknessLogic;
 import com.arryn.frontiermode.effects.server.EffectsAPI;
 import net.minecraft.core.registries.Registries;
@@ -48,7 +49,7 @@ public final class FrontierSickness {
             // FrontierRegisters.ENTRY_CUE: assets/frontiermode/sounds/entry_cue.ogg, already tuned, so full speed.
             EffectsAPI.sendSoundToPlayer(
                     player, FrontierRegisters.ENTRY_CUE.get(), SoundSource.AMBIENT,
-                    player.getX(), player.getY(), player.getZ(), 0.4f, 1.0f);
+                    player.getX(), player.getY(), player.getZ(), 0.4f * BorderRules.entryCueGain(), 1.0f);
         }
 
         // The cue marks the crossing, and the unease follows it: never both on one tick.
@@ -76,7 +77,7 @@ public final class FrontierSickness {
         EffectsAPI.sendSoundToPlayer(player, FrontierRegisters.WILDS_UNEASE.get(), SoundSource.AMBIENT,
                 player.getX() + Math.cos(angle) * BorderConstants.WILDS_UNEASE_DISTANCE, player.getY(),
                 player.getZ() + Math.sin(angle) * BorderConstants.WILDS_UNEASE_DISTANCE,
-                (float) FrontierSicknessLogic.uneaseVolume(severity), pitch);
+                (float) FrontierSicknessLogic.uneaseVolume(severity) * BorderRules.uneaseGain(), pitch);
     }
 
     /**

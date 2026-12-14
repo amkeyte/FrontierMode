@@ -4,6 +4,7 @@ import com.arryn.frontiermode.FrontierKeys;
 import com.arryn.frontiermode.border.common.fixture.BordersFixture;
 import com.arryn.frontiermode.border.common.fixture.BorderCurveFixture;
 import com.arryn.frontiermode.border.common.fixture.BorderPregenFixture;
+import com.arryn.frontiermode.border.common.fixture.WildsLoopMixFixture;
 import com.arryn.satchel.common.bundle.Capability;
 import com.arryn.satchel.common.bundle.SatchelBundle;
 import com.arryn.satchel.common.identity.BundleKey;
@@ -44,5 +45,9 @@ public final class BordersBundle extends SatchelBundle {
 
     public Optional<BorderPregenFixture> pregen() {
         return get(FrontierKeys.PREGEN);
+    }
+
+    public Optional<WildsLoopMixFixture> loopMix() {
+        return get(FrontierKeys.LOOP_MIX);
     }
 }
