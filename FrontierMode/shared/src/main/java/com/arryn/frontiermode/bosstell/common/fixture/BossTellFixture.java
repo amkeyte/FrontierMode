@@ -363,7 +363,7 @@ public final class BossTellFixture extends SatchelFixture {
                     // Broadcast to all nearby players (area broadcast, per discovery-systems
                     // spec), routed through EffectsAPI. Volume intentionally low; real tuning is playtest
                     // territory.
-                    EffectsAPI.broadcastSound(level, player.getX(), player.getY(), player.getZ(), tellSound, SoundSource.AMBIENT, 0.5f, 0.8f + RNG.nextFloat() * 0.4f);
+                    EffectsAPI.broadcastSound(level, player.getX(), player.getY(), player.getZ(), tellSound, SoundSource.AMBIENT, 0.3f, 0.8f + RNG.nextFloat() * 0.4f);
 
                     lastTellSoundTick.put(tellBossId, nowTick);
                     tellSoundRotation.put(tellBossId, (soundIndex + 1) % tellSounds.size());
