@@ -73,7 +73,7 @@
     "sounds": [
       {
         "name": "frontiermode:wilds_loop_scourge",
-        "volume": 0.812,
+        "volume": 1.0,
         "stream": false
       }
     ]

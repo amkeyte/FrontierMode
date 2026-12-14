@@ -48,7 +48,7 @@ public final class FrontierSickness {
             // FrontierRegisters.ENTRY_CUE: assets/frontiermode/sounds/entry_cue.ogg, already tuned, so full speed.
             EffectsAPI.sendSoundToPlayer(
                     player, FrontierRegisters.ENTRY_CUE.get(), SoundSource.AMBIENT,
-                    player.getX(), player.getY(), player.getZ(), 0.6f, 1.0f);
+                    player.getX(), player.getY(), player.getZ(), 0.4f, 1.0f);
         }
 
         // The cue marks the crossing, and the unease follows it: never both on one tick.
