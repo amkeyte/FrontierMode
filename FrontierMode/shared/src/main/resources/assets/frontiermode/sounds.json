@@ -82,7 +82,7 @@
     "sounds": [
       {
         "name": "frontiermode:wilds_loop_forest",
-        "volume": 0.157,
+        "volume": 0.496,
         "stream": false
       }
     ]
@@ -91,7 +91,7 @@
     "sounds": [
       {
         "name": "frontiermode:wilds_loop_swamp",
-        "volume": 0.138,
+        "volume": 0.436,
         "stream": false
       }
     ]
@@ -100,7 +100,7 @@
     "sounds": [
       {
         "name": "frontiermode:wilds_loop_desert",
-        "volume": 0.068,
+        "volume": 0.215,
         "stream": false
       }
     ]
@@ -109,7 +109,7 @@
     "sounds": [
       {
         "name": "frontiermode:wilds_loop_snow",
-        "volume": 0.076,
+        "volume": 0.24,
         "stream": false
       }
     ]
@@ -118,7 +118,7 @@
     "sounds": [
       {
         "name": "frontiermode:wilds_loop_caves",
-        "volume": 0.057,
+        "volume": 0.18,
         "stream": false
       }
     ]
@@ -127,7 +127,7 @@
     "sounds": [
       {
         "name": "frontiermode:wilds_loop_other",
-        "volume": 0.083,
+        "volume": 0.262,
         "stream": false
       }
     ]
