@@ -69,6 +69,62 @@
       "frontiermode:wilds_unease5"
     ]
   },
+  "wilds_loop_scourge": {
+    "sounds": [
+      {
+        "name": "frontiermode:wilds_loop_scourge",
+        "stream": false
+      }
+    ]
+  },
+  "wilds_loop_forest": {
+    "sounds": [
+      {
+        "name": "frontiermode:wilds_loop_forest",
+        "stream": false
+      }
+    ]
+  },
+  "wilds_loop_swamp": {
+    "sounds": [
+      {
+        "name": "frontiermode:wilds_loop_swamp",
+        "stream": false
+      }
+    ]
+  },
+  "wilds_loop_desert": {
+    "sounds": [
+      {
+        "name": "frontiermode:wilds_loop_desert",
+        "stream": false
+      }
+    ]
+  },
+  "wilds_loop_snow": {
+    "sounds": [
+      {
+        "name": "frontiermode:wilds_loop_snow",
+        "stream": false
+      }
+    ]
+  },
+  "wilds_loop_caves": {
+    "sounds": [
+      {
+        "name": "frontiermode:wilds_loop_caves",
+        "stream": false
+      }
+    ]
+  },
+  "wilds_loop_other": {
+    "sounds": [
+      {
+        "name": "frontiermode:wilds_loop_other",
+        "stream": false
+      }
+    ]
+  },
   "edge_stone": {
     "subtitle": "subtitles.frontiermode.edge_stone",
     "sounds": [

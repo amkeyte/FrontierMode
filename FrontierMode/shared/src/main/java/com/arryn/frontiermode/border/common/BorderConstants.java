@@ -64,6 +64,23 @@ public final class BorderConstants {
     /** How far from the player, in blocks, a clip is placed. */
     public static final double WILDS_UNEASE_DISTANCE = 6.0;
 
+    // ------------------------------------------------------------------
+    // The low loop (wiki wilds.md § The low loop): its volume follows the distance past the Frontier, on the client.
+    // ------------------------------------------------------------------
+
+    /** The least the swell is once past the Frontier. */
+    public static final double WILDS_LOOP_FLOOR = 0.3;
+    /** How many blocks past the Frontier the swell is full. */
+    public static final double WILDS_LOOP_FULL_DISTANCE = 30.0;
+    /** Ticks for a full fade, of one loop into another and of the swell toward the distance. */
+    public static final int WILDS_LOOP_FADE_TICKS = 40;
+    /** Ticks from any swell to silence once back inside the Frontier. */
+    public static final int WILDS_LOOP_HOME_TICKS = 60;
+    /** More than this many blocks under the surface, with no sky light, is underground. */
+    public static final int WILDS_LOOP_CAVE_DEPTH = 8;
+    /** A biome colder than this is snowy land. */
+    public static final float WILDS_LOOP_SNOW_TEMPERATURE = 0.15F;
+
     /**
      * How often (in ticks) an active tier's effects get refreshed on the afflicted player.
      * Matches {@code BossTellFixture}'s {@code tellTickInterval} cadence-gate shape -- no need to touch

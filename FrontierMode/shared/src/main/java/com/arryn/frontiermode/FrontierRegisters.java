@@ -48,6 +48,15 @@ public final class FrontierRegisters {
     // Ambient unease in the Wilds, one event over several one-shot clips (wilds.md § Ambient unease).
     public static final Supplier<SoundEvent> WILDS_UNEASE = FrontierRegistrar.sound("wilds_unease");
 
+    // The low loop under the Wilds, one looping event for each kind that has a file (wilds.md § The low loop).
+    public static final Supplier<SoundEvent> WILDS_LOOP_SCOURGE = FrontierRegistrar.sound("wilds_loop_scourge");
+    public static final Supplier<SoundEvent> WILDS_LOOP_FOREST = FrontierRegistrar.sound("wilds_loop_forest");
+    public static final Supplier<SoundEvent> WILDS_LOOP_SWAMP = FrontierRegistrar.sound("wilds_loop_swamp");
+    public static final Supplier<SoundEvent> WILDS_LOOP_DESERT = FrontierRegistrar.sound("wilds_loop_desert");
+    public static final Supplier<SoundEvent> WILDS_LOOP_SNOW = FrontierRegistrar.sound("wilds_loop_snow");
+    public static final Supplier<SoundEvent> WILDS_LOOP_CAVES = FrontierRegistrar.sound("wilds_loop_caves");
+    public static final Supplier<SoundEvent> WILDS_LOOP_OTHER = FrontierRegistrar.sound("wilds_loop_other");
+
     // The Cairn pulse's ping.
     public static final Supplier<SoundEvent> CAIRN_PING = FrontierRegistrar.sound("cairn_ping");
 

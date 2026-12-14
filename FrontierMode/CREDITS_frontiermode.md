@@ -25,6 +25,14 @@ for this project.
 | wilds_unease4.ogg | "Critters creeping" | jhumbucker | https://freesound.org/s/250540/ | CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/) | Mixed and edited (about 24 s); converted to OGG. |
 | wilds_unease5.ogg | "rocks falling in cave.wav" | 150134 | https://freesound.org/s/327085/ | CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) | Mixed and edited (about 20 s); converted to OGG. |
 | wilds_unease5.ogg | "Drop Ice Snow melting Cave ORTF" | Sacha.Julien | https://freesound.org/s/725341/ | CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/) | Mixed and edited (about 20 s); converted to OGG. |
+| wilds_loop_scourge.ogg | "Dark Cave Atmo Atmosphere Factory Fantasy Surround.WAV" | szegvari | https://freesound.org/s/609418/ | CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/) | Mixed and edited into a 30 s loop; converted to OGG. |
+| wilds_loop_forest.ogg | "SwampBirds1.wav" | nicStage | https://freesound.org/s/70989/ | CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) | Mixed and edited into a 30 s loop; converted to OGG. |
+| wilds_loop_swamp.ogg | "Waves, in cave gurgling, low frequencies, water, PEI, 2011.wav" | TRP | https://freesound.org/s/577328/ | CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/) | Mixed and edited into a 30 s loop; converted to OGG. |
+| wilds_loop_swamp.ogg | "frogs lake night spot 5.wav" | KrystianPawlowski | https://freesound.org/s/586937/ | CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) | Mixed and edited into a 30 s loop; converted to OGG. |
+| wilds_loop_desert.ogg | "dry ambience dust and crackle 01" | busabx | https://freesound.org/s/736976/ | CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) | Mixed and edited into a 30 s loop; converted to OGG. |
+| wilds_loop_snow.ogg | "Winter Wind Mash-Up fast 2" | a23spyro | https://freesound.org/s/329037/ | CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/) | Mixed and edited into a 30 s loop; converted to OGG. |
+| wilds_loop_caves.ogg | "horror nightmare ambience and laugh 5-1 150521_04 141007_00 133674 274224 555523" | klankbeeld | https://freesound.org/s/758439/ | CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) | Mixed and edited into a 30 s loop; converted to OGG. |
+| wilds_loop_other.ogg | "swamp 01.wav" | gezortenplotz | https://freesound.org/s/151830/ | CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/) | Reversed, mixed and edited into a 30 s loop; converted to OGG. |
 
 ## Textures and art
 
