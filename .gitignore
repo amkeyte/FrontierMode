@@ -88,3 +88,9 @@ backhaul/
 # Scratch space (diagrams, source art, generators): local working files, not part of the mods.
 /Scrapyard/
 .aider*
+
+# --------------------
+# Local dev tools
+# --------------------
+# The tunables slider page: a per-machine dev aid, not part of the mods.
+/tools/tunables/
