@@ -74,10 +74,9 @@ public final class BossTellFixture extends SatchelFixture {
     // round-robin ambient tell sounds,
     // per-boss (not one shared global rotation across every boss),
     // so two different bosses can be on different tracks at once. All 5 slots are real
-    // supplied clips (FrontierRegisters.BOSS_TELL_1..5) -- 1 was converted here via
-    // ffmpeg from a stereo source; 2-5 arrived as ready-to-use mono OGG Vorbis and were copied in
-    // byte-for-byte with no re-encoding (bitrate/sample rate deliberately left unstandardized
-    // across the 5: Minecraft's sound engine doesn't care).
+    // supplied clips (FrontierRegisters.BOSS_TELL_1..5), copied in byte-for-byte as mono OGG Vorbis.
+    // They must stay mono: Minecraft does not place a stereo sound in the world, so it would have no
+    // direction and no distance falloff. Bitrate and sample rate are not standardized across them.
     //
     // Lazily initialized rather than an eager static final field: mixing a mod-registered
     // RegistryObject into a field evaluated at class-load time risks the same class of bug
