@@ -17,8 +17,9 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * {@code core}'s global consumers, written once for both lines (wiki/frontiermode/architecture/core.md § Registration):
  * the hitbox-scale consumer, which scales the new size of an entity a {@link ScaleSource} claims, and the death-line
  * consumer, which lends a mob a module added its name while the death line of a player, or of a player's pet, is built
- * (§ Death lines). Each line's {@code CoreIngress} translates the loader's events to {@link HitboxResize},
- * {@link PlayerDying} and {@link PetDying} and installs these.
+ * (§ Death lines), and the arrow consumer, which refreshes a scaled arrow's size once it is in the level (§ Arrow
+ * scale). Each line's {@code CoreIngress} translates the loader's events to {@link HitboxResize}, {@link PlayerDying},
+ * {@link PetDying} and {@link ProjectileJoining} and installs these.
  * The render scale is not here: it is a {@code PoseStack} scale around the vanilla render, a direct touch on the render
  * events.
  */
@@ -37,6 +38,7 @@ public final class CoreConsumers {
         declared.listenForAll(HitboxResize.class, event -> onResize(event, logged));
         declared.listenForAll(PlayerDying.class, event -> lendDeathNames(event.source(), event.player()));
         declared.listenForAll(PetDying.class, event -> lendDeathNames(event.source(), event.pet()));
+        declared.listenForAll(ProjectileJoining.class, event -> event.arrow().refreshDimensions());
         return declared;
     }
 

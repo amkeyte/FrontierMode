@@ -9,8 +9,10 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.Arrow;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.event.entity.EntityEvent;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 
@@ -18,8 +20,9 @@ import java.util.Optional;
 
 /**
  * {@code neoforge-1.21.1}'s ingress for {@code core}: NeoForge's {@link EntityEvent.Size} translated to
- * {@link HitboxResize}, its {@link LivingDeathEvent} to {@link PlayerDying} and its {@link LivingDamageEvent.Pre} to
- * {@link PetDying}, with {@link CoreConsumers} installed.
+ * {@link HitboxResize}, its {@link EntityJoinLevelEvent} to {@link ProjectileJoining}, its {@link LivingDeathEvent} to
+ * {@link PlayerDying} and its {@link LivingDamageEvent.Pre} to {@link PetDying}, with {@link CoreConsumers}
+ * installed.
  * The mod entry registers {@link #build()} through a lambda, once for each side (Two Lines § Module events).
  */
 public final class CoreIngress {
@@ -31,6 +34,8 @@ public final class CoreIngress {
         IngressConfig ingress = new IngressConfig(FrontierKeys.CORE_INGRESS);
         ingress.translate(EntityEvent.Size.class, HitboxResize.class, CoreIngress::resolveScalable,
                 ForgeHitboxResize::new);
+        ingress.translate(EntityJoinLevelEvent.class, ProjectileJoining.class, CoreIngress::resolveScaledArrow,
+                ForgeProjectileJoining::new);
         ingress.consumers(CoreConsumers.declare());
         // Lowest, so a death another mod cancelled is not received.
         ingress.priority(EventPriority.LOWEST).translate(LivingDeathEvent.class, PlayerDying.class,
@@ -47,6 +52,15 @@ public final class CoreIngress {
         return EntityScales.canBeScaled(entity) ? Optional.of(entity) : Optional.empty();
     }
 
+    /** The cheap filter for a join, which fires for every entity: only a fresh server join of a scaled arrow passes. */
+    private static Optional<Arrow> resolveScaledArrow(EntityJoinLevelEvent event) {
+        if (!ProjectileJoining.passes(event.loadedFromDisk(), event.getLevel().isClientSide())
+                || !(event.getEntity() instanceof Arrow arrow)) {
+            return Optional.empty();
+        }
+        return EntityScales.scaleOf(arrow) != 1.0F ? Optional.of(arrow) : Optional.empty();
+    }
+
     private static Optional<Player> resolveDyingPlayer(LivingDeathEvent event) {
         return event.getEntity() instanceof ServerPlayer ? Optional.of((Player) event.getEntity()) : Optional.empty();
     }
@@ -56,6 +70,15 @@ public final class CoreIngress {
     private static Optional<TamableAnimal> resolveDyingPet(LivingDamageEvent.Pre event) {
         return event.getEntity() instanceof TamableAnimal pet && pet.getOwner() instanceof ServerPlayer
                 && event.getNewDamage() >= pet.getHealth() + pet.getAbsorptionAmount() ? Optional.of(pet) : Optional.empty();
+    }
+
+    /** {@link ProjectileJoining} over NeoForge's entity-join event. */
+    static final class ForgeProjectileJoining extends ModuleSignal<EntityJoinLevelEvent, Arrow>
+            implements ProjectileJoining {
+
+        ForgeProjectileJoining(EntityJoinLevelEvent forgeEvent, Arrow arrow) {
+            super(forgeEvent, arrow);
+        }
     }
 
     /** {@link PetDying} over NeoForge's damage event. */
