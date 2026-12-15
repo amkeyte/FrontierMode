@@ -11,8 +11,9 @@ import net.minecraft.world.entity.projectile.Arrow;
 /**
  * Draws an arrow at the size of the mob that shot it (wiki/frontiermode/architecture/core.md § Arrow scale): vanilla's
  * {@link TippableArrowRenderer} inside a {@code PoseStack} scaled by {@link EntityScales#scaleOf}, the same scale its
- * hitbox takes. An arrow whose owner is no scaled mob reads 1.0 and is drawn as vanilla draws it. {@link CoreClientEvents}
- * registers it for {@code EntityType.ARROW}, which replaces vanilla's renderer for arrows.
+ * hitbox takes. An arrow whose owner is no scaled mob reads 1.0 and is drawn as vanilla draws it. It names only vanilla
+ * calls that are the same on both lines, so it is shared; {@code CoreClientEvents}, in each line folder, registers it for
+ * {@code EntityType.ARROW}, which replaces vanilla's renderer for arrows.
  */
 @PlatformBound(reason = "render")
 public final class ScaledArrowRenderer extends TippableArrowRenderer {
