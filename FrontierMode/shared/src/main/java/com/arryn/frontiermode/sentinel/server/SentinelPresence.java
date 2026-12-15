@@ -275,7 +275,8 @@ public final class SentinelPresence implements Ticking {
         ServerLevel level = ready.get();
 
         SentinelMarkers.fixture(level).ifPresent(fixture -> fixture.setTrail(
-                SentinelRules.trailIntervalTicks(), SentinelRules.trailLifetimeTicks(), SentinelRules.trailRadius()));
+                SentinelRules.trailIntervalTicks(), SentinelRules.trailLifetimeTicks(), SentinelRules.trailRadius(),
+                SentinelRules.trailParticleCount()));
 
         if (!swept) {
             swept = true;

@@ -6,6 +6,8 @@ import com.arryn.frontiermode.sentinel.common.fixture.SentinelFixture;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.Level;
 
@@ -16,12 +18,14 @@ import net.minecraft.world.level.Level;
  * <p><b>The trail:</b> a short-lived line of the shared amethyst particle at the feet of every
  * sentinel near the local player, drawn by each client from state it already has. Whether a mob is a
  * sentinel comes from the synced {@link SentinelFixture}, and a tracked mob's position is
- * already known to the client, so no packet is needed. A moving sentinel leaves a line; one standing
- * still stacks particles on its spot, so it's marked either way. Each particle stays exactly where it
- * is dropped: the shared amethyst particle has no gravity and its speed is zeroed.
+ * already known to the client, so no packet is needed. Each drop is {@code trailParticleCount} particles, each at a
+ * random spot across the block the sentinel stands in, so a moving sentinel leaves a wide line and one standing
+ * still fills its block, marked either way. Each particle stays exactly where it
+ * is dropped: the shared amethyst particle has no gravity and its speed is zeroed. The particle's size is the shared
+ * particle's, not the trail's: it is the Cairn's and the Keeper's flash as well.
  *
  * <p>Short range and short lifetime are design constraints, not tuning accidents: a long-lived trail
- * would become a visible path to the boss. The three numbers are {@code Tunable}s on the server that
+ * would become a visible path to the boss. The four numbers are {@code Tunable}s on the server that
  * reach the client through the fixture.
  *
  * <p>Client-only; the Trinket that calls it guards on the client side, so this class never loads on
@@ -51,13 +55,20 @@ public final class SentinelTrailClient {
 
         int radius = fixture.trailRadius();
         int lifetime = fixture.trailLifetimeTicks();
+        int count = fixture.trailParticleCount();
+        RandomSource random = level.getRandom();
         double radiusSq = (double) radius * radius;
         for (Mob mob : level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(radius),
                 m -> fixture.isSentinel(m.getUUID()))) {
             if (mob.distanceToSqr(player) <= radiusSq) {
-                ClientEffectsAPI.spawnParticleWithLifetime(
-                        level, FrontierRegisters.AMETHYST_PARTICLE.get(),
-                        mob.getX(), mob.getY(), mob.getZ(), lifetime);
+                // Each at a random spot across the block column the sentinel stands in, at its feet.
+                double blockX = Mth.floor(mob.getX());
+                double blockZ = Mth.floor(mob.getZ());
+                for (int i = 0; i < count; i++) {
+                    ClientEffectsAPI.spawnParticleWithLifetime(
+                            level, FrontierRegisters.AMETHYST_PARTICLE.get(),
+                            blockX + random.nextDouble(), mob.getY(), blockZ + random.nextDouble(), lifetime);
+                }
             }
         }
     }

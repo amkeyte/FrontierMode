@@ -188,7 +188,7 @@ public final class SentinelRules {
         return new Tunable("sentinelAddScatterRadius", 1, 32, 4).intValue();
     }
 
-    // The trail's three numbers. Tunables are server-only, so SentinelPresence's tick copies them into
+    // The trail's four numbers. Tunables are server-only, so SentinelPresence's tick copies them into
     // SentinelFixture, the one channel from server to client for sentinels.
 
     /** Ticks between trail particles per sentinel. Reaches the client through the synced fixture. */
@@ -204,5 +204,10 @@ public final class SentinelRules {
     /** How close to the local player a sentinel must be to leave a trail. Reaches the client through the synced fixture. */
     public static int trailRadius() {
         return new Tunable("trailRadius", 1, 128, 24).intValue();
+    }
+
+    /** How many trail particles each sentinel drops at a time, each at its own spot. Reaches the client through the synced fixture. */
+    public static int trailParticleCount() {
+        return new Tunable("trailParticleCount", 1, 8, 3).intValue();
     }
 }

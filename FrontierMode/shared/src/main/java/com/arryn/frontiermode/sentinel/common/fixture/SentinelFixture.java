@@ -39,6 +39,7 @@ public final class SentinelFixture extends SatchelFixture {
     private int trailIntervalTicks = 4;
     private int trailLifetimeTicks = 30;
     private int trailRadius = 24;
+    private int trailParticleCount = 3;
 
     public SentinelFixture() {
         registerCustom(KEY_SENTINELS, this::saveEntries, this::loadEntries);
@@ -76,6 +77,7 @@ public final class SentinelFixture extends SatchelFixture {
         tag.putInt("interval", trailIntervalTicks);
         tag.putInt("lifetime", trailLifetimeTicks);
         tag.putInt("radius", trailRadius);
+        tag.putInt("count", trailParticleCount);
         root.put(KEY_TRAIL, tag);
     }
 
@@ -87,6 +89,7 @@ public final class SentinelFixture extends SatchelFixture {
         trailIntervalTicks = tag.getInt("interval");
         trailLifetimeTicks = tag.getInt("lifetime");
         trailRadius = tag.getInt("radius");
+        trailParticleCount = tag.getInt("count");
     }
 
     // ── server-side writes ────────────────────────────────────────────────────
@@ -109,13 +112,15 @@ public final class SentinelFixture extends SatchelFixture {
     }
 
     /** Copies the trail's tuning in; a push only when a value actually differs. */
-    public void setTrail(int intervalTicks, int lifetimeTicks, int radius) {
-        if (intervalTicks == trailIntervalTicks && lifetimeTicks == trailLifetimeTicks && radius == trailRadius) {
+    public void setTrail(int intervalTicks, int lifetimeTicks, int radius, int particleCount) {
+        if (intervalTicks == trailIntervalTicks && lifetimeTicks == trailLifetimeTicks && radius == trailRadius
+                && particleCount == trailParticleCount) {
             return;
         }
         trailIntervalTicks = intervalTicks;
         trailLifetimeTicks = lifetimeTicks;
         trailRadius = radius;
+        trailParticleCount = particleCount;
         changed();
     }
 
@@ -156,5 +161,9 @@ public final class SentinelFixture extends SatchelFixture {
 
     public int trailRadius() {
         return trailRadius;
+    }
+
+    public int trailParticleCount() {
+        return trailParticleCount;
     }
 }
