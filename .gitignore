@@ -85,9 +85,16 @@ backhaul/
 # --------------------
 # Scrapyard
 # --------------------
-# Scratch space (diagrams, source art, generators): local working files, not part of the mods.
+# Scratch space (diagrams, generators): local working files, not part of the mods.
 /Scrapyard/
 .aider*
+
+# --------------------
+# Art working files
+# --------------------
+# Source art and audio (large, local). Anchored on purpose: an unanchored `assets/` would
+# also hide every mod's src/main/resources/assets.
+/Assets/
 
 # --------------------
 # Local dev tools
