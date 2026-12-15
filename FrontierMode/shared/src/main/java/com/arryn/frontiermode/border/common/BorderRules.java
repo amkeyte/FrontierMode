@@ -114,24 +114,24 @@ public final class BorderRules {
 
     /** Gain of the Entry Cue. */
     public static float entryCueGain() {
-        return new Tunable("entryCueGain", 0f, 4f, 1.0f).floatValue();
+        return new Tunable("entryCueGain", 0f, 4f, 0.5f).floatValue();
     }
 
     /** Gain of the Wilds' ambient unease. */
     public static float uneaseGain() {
-        return new Tunable("uneaseGain", 0f, 4f, 1.0f).floatValue();
+        return new Tunable("uneaseGain", 0f, 4f, 3.48f).floatValue();
     }
 
     /** Gain of the low loop's file for {@code kind}; 1 for a kind with no file. */
     public static float loopGain(WildsLoopKind kind) {
         return switch (kind) {
-            case SCOURGE -> new Tunable("loopScourgeGain", 0f, 4f, 1.0f).floatValue();
-            case FOREST -> new Tunable("loopForestGain", 0f, 4f, 1.0f).floatValue();
-            case SWAMP -> new Tunable("loopSwampGain", 0f, 4f, 1.0f).floatValue();
+            case SCOURGE -> new Tunable("loopScourgeGain", 0f, 4f, 0.65f).floatValue();
+            case FOREST -> new Tunable("loopForestGain", 0f, 4f, 0.41f).floatValue();
+            case SWAMP -> new Tunable("loopSwampGain", 0f, 4f, 1.54f).floatValue();
             case DESERT -> new Tunable("loopDesertGain", 0f, 4f, 1.0f).floatValue();
             case SNOW -> new Tunable("loopSnowGain", 0f, 4f, 1.0f).floatValue();
-            case CAVES -> new Tunable("loopCavesGain", 0f, 4f, 1.0f).floatValue();
-            case OTHER -> new Tunable("loopOtherGain", 0f, 4f, 1.0f).floatValue();
+            case CAVES -> new Tunable("loopCavesGain", 0f, 4f, 0.61f).floatValue();
+            case OTHER -> new Tunable("loopOtherGain", 0f, 4f, 0.64f).floatValue();
             case OCEAN, UNDERWATER -> 1.0f;
         };
     }
