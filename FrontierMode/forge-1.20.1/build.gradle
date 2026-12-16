@@ -203,6 +203,9 @@ dependencies {
     // runtimeOnly fg.deobf("mezz.jei:jei-${mc_version}-forge:${jei_version}")
 
     compileOnly files(satchelJar)
+    // The unit tests of classes that implement a Satchel interface (Ticking, ModuleEvent) need Satchel to compile and
+    // to run; compileOnly does not reach the test classpath (FRO_491).
+    testImplementation files(satchelJar)
 
 
     // Example mod dependency using a mod jar from ./libs with a flat dir repository

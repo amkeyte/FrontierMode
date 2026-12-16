@@ -126,6 +126,9 @@ if (satchelJar == null) {
 // ------------------------------------------------------------
 dependencies {
     compileOnly files(satchelJar)
+    // The unit tests of classes that implement a Satchel interface (Ticking, ModuleEvent) need Satchel to compile and
+    // to run; compileOnly does not reach the test classpath (FRO_491).
+    testImplementation files(satchelJar)
 
     testImplementation platform('org.junit:junit-bom:5.10.2')
     testImplementation 'org.junit.jupiter:junit-jupiter'
