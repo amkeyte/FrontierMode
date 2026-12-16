@@ -6,8 +6,8 @@ import java.util.Optional;
 
 /**
  * The questions Satchel asks of the game's loader, so that no class meant to be shared reads the loader itself:
- * is this a dedicated server, where is the config folder, where is a file a mod ships, and which server run is
- * this. One {@link Source} answers them, installed once by the loader-bound code when the mod is constructed
+ * is this a dedicated server, where is the config folder, where is a file a mod ships, which server run is
+ * this, and how long until its next tick is due. One {@link Source} answers them, installed once by the loader-bound code when the mod is constructed
  * (on Forge, {@code SatchelMod} installs a {@code ForgeEnvironment}). A port to another loader supplies its own
  * source and changes no caller.
  *
@@ -38,6 +38,12 @@ public final class SatchelEnvironment {
          * inspected, so a caller can tell a new server from the same one without naming the server's type.
          */
         Object serverRun();
+
+        /**
+         * The milliseconds until the running server's next tick is due: below zero, how far behind it is. Asked on
+         * the server thread. Throws while no server runs.
+         */
+        long tickHeadroomMillis();
     }
 
     private static volatile Source source;
@@ -72,6 +78,14 @@ public final class SatchelEnvironment {
     /** The object standing for the server now running, or {@code null} while none runs. */
     public static Object serverRun() {
         return required().serverRun();
+    }
+
+    /**
+     * The milliseconds until the running server's next tick is due: below zero, how far behind it is. It counts
+     * everything a tick did, where the game's own tick time leaves out what runs on the end-of-tick event.
+     */
+    public static long tickHeadroomMillis() {
+        return required().tickHeadroomMillis();
     }
 
     private static Source required() {

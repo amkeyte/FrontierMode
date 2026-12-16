@@ -7,6 +7,7 @@ import com.arryn.satchel.common.jig.guts.LogicalSide;
 import com.arryn.satchel.common.jig.guts.LogicalSideContext;
 import com.arryn.satchel.common.jig.guts.ScopeEngine;
 import com.arryn.satchel.common.jig.config.CompiledJigConfig;
+import com.arryn.satchel.server.land.ServerLandBuilder;
 import com.arryn.satchel.server.lifecycle.ServerForgeEgress;
 import com.arryn.satchel.common.jig.config.JigConfigCompiler;
 
@@ -37,6 +38,7 @@ public class ServerFoundationBooter extends ASatchelFoundationBooter {
         Satchel.installFoundation(foundation);
         foundation.installBooter(this);
         foundation.installEgress(new ServerForgeEgress());
+        foundation.installLandBuilder(new ServerLandBuilder());
         foundation.installEventBus();
         foundation.installFoundationLifecycle();
         foundation.installScopeLifecycle();

@@ -1,5 +1,7 @@
 package com.arryn.satchel.common.platform;
 
+import net.minecraft.Util;
+import net.minecraft.server.MinecraftServer;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.fml.loading.FMLPaths;
@@ -8,6 +10,7 @@ import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
 import java.nio.file.Path;
 import java.util.Optional;
+import java.util.concurrent.TimeUnit;
 
 /**
  * NeoForge's answers to {@link SatchelEnvironment}'s questions, read from {@code FMLEnvironment}, {@code FMLPaths},
@@ -36,5 +39,15 @@ public final class ForgeEnvironment implements SatchelEnvironment.Source {
     @Override
     public Object serverRun() {
         return ServerLifecycleHooks.getCurrentServer();
+    }
+
+    /** 1.21.1 keeps the next tick time in nanoseconds. */
+    @Override
+    public long tickHeadroomMillis() {
+        MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
+        if (server == null) {
+            throw new IllegalStateException("The tick headroom was asked while no server runs");
+        }
+        return TimeUnit.NANOSECONDS.toMillis(server.getNextTickTime() - Util.getNanos());
     }
 }

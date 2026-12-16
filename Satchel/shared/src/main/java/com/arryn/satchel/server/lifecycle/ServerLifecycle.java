@@ -27,7 +27,7 @@ import java.util.UUID;
  * <ul>
  *   <li>Bootstrap the server foundation</li>
  *   <li>Introduce host sources to Satchel</li>
- *   <li>Drive execution pulses</li>
+ *   <li>Drive execution pulses, and the land builder after each</li>
  *   <li>Unload a mob's scope when the mob leaves its level</li>
  *   <li>Push a level's networked bundles to a player who arrives (login, dimension change, respawn)</li>
  *   <li>Re-read Tunables before each server starts, and save them as it stops (SAT_093)</li>
@@ -86,7 +86,10 @@ public final class ServerLifecycle {
         // a mob scope's Unloaded handlers and terminal flush run against a live world and nothing a
         // stopped world held reaches the next integrated session (SAT_122).
         BOOTER.bindFoundation();
-        Satchel.foundationFor(LogicalSide.SERVER).ifPresent(LogicalFoundation::reset);
+        Satchel.foundationFor(LogicalSide.SERVER).ifPresent(foundation -> {
+            foundation.reset();
+            foundation.landBuilder().reset();
+        });
     }
 
     /**
@@ -139,6 +142,7 @@ public final class ServerLifecycle {
         // name (same deterministic scope UUID) found the old scope's state still resident and
         // reused it instead of starting fresh.
         foundation.tryRemoveSource(level);
+        foundation.landBuilder().levelUnloaded(level);
     }
 
     /* =============================================================
@@ -265,6 +269,9 @@ public final class ServerLifecycle {
         // Drive Satchel-internal execution.
         // This is where readiness convergence and lifecycle promotion occur.
         foundation.foundationLifecycle().pulse();
+
+        // After the pulse, so land asked for during this tick is taken up in it.
+        foundation.landBuilder().tick();
     }
 
     /**

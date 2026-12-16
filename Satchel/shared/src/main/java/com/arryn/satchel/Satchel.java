@@ -11,14 +11,17 @@ import com.arryn.satchel.common.jig.config.JigConfigCompiler;
 import com.arryn.satchel.common.jig.config.JigPolicies;
 import com.arryn.satchel.common.jig.host.HostJigs;
 import com.arryn.satchel.common.jig.level.LevelJig;
+import com.arryn.satchel.common.land.LandRequest;
 import com.arryn.satchel.common.jig.mob.MobJig;
 import com.arryn.satchel.common.jig.player.PlayerJig;
 import com.arryn.satchel.common.trinket.Trinket;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 
 import java.util.EnumMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -164,6 +167,24 @@ public final class Satchel {
      */
     public static <E> void post(E event) {
         require().eventBus().post(event);
+    }
+
+    /**
+     * Builds {@code chunks} ahead of players, without ever making the server wait for one. Satchel finds which are
+     * built already, takes turns between requests, and goes as fast as the server has time for. A {@code LandProgress}
+     * on the server's bus says when the request moves on, the first one after this call has returned.
+     *
+     * <p>
+     * Send every chunk that should exist, built or not, in the order they are wanted. Neighbors together are cheapest.
+     * The list is copied, a chunk that appears twice counts once, and an empty list is a request that is done. Nothing
+     * is saved: after a restart, ask again for whatever was not finished.
+     *
+     * @throws SatchelException.BadLogicalSide on the client's side
+     * @throws IllegalStateException           on a thread no side is bound to
+     */
+    public static LandRequest requestLand(Level level, List<ChunkPos> chunks) {
+        requireServer();
+        return require().landBuilder().request(level, chunks);
     }
 
     /**

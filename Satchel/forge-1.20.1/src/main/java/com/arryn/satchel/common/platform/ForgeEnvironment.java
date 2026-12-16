@@ -1,5 +1,7 @@
 package com.arryn.satchel.common.platform;
 
+import net.minecraft.Util;
+import net.minecraft.server.MinecraftServer;
 import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.loading.FMLEnvironment;
 import net.minecraftforge.fml.loading.FMLPaths;
@@ -36,5 +38,15 @@ public final class ForgeEnvironment implements SatchelEnvironment.Source {
     @Override
     public Object serverRun() {
         return ServerLifecycleHooks.getCurrentServer();
+    }
+
+    /** Forge 1.20.1 keeps the next tick time in milliseconds. */
+    @Override
+    public long tickHeadroomMillis() {
+        MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
+        if (server == null) {
+            throw new IllegalStateException("The tick headroom was asked while no server runs");
+        }
+        return server.getNextTickTime() - Util.getMillis();
     }
 }

@@ -9,6 +9,7 @@ import com.arryn.satchel.common.ingress.IngressRegistry;
 import com.arryn.satchel.common.jig.config.JigConfigCompiler;
 import com.arryn.satchel.common.jig.level.LevelScope;
 import com.arryn.satchel.common.jig.mob.MobJig;
+import com.arryn.satchel.common.land.LandBuilder;
 import com.arryn.satchel.common.trinket.TrinketDecl;
 import com.arryn.satchel.common.trinket.TrinketTick;
 import com.arryn.satchel.common.util.out.OUT;
@@ -484,6 +485,21 @@ public final class LogicalFoundation {
     public ForgeEgress egress() {
         requireInstalled(egress, "ForgeEgress");
         return egress;
+    }
+
+    /* =============================================================
+     * Land builder (the server's foundation only)
+     * ========================================================== */
+    private LandBuilder landBuilder;
+
+    public void installLandBuilder(LandBuilder landBuilder) {
+        this.landBuilder = Objects.requireNonNull(landBuilder, "landBuilder");
+        OUT.debug("[LogicalFoundation] installLandBuilder(): installed for side " + side);
+    }
+
+    public LandBuilder landBuilder() {
+        requireInstalled(landBuilder, "LandBuilder");
+        return landBuilder;
     }
 
     /* =============================================================

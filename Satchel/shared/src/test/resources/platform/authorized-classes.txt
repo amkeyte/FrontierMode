@@ -62,3 +62,6 @@ net.minecraft.nbt.CompoundTag  # judgment call: the NBT API is where a version c
 
 net.minecraft.world.item.Item  # judgment call: plain subclasses with no per-stack data only; stack data goes through StackData; the import is free, and a subclass that overrides vanilla behaviour is still a platform class
 net.minecraft.world.level.block.Block  # judgment call: plain subclasses with no block entity only; the import is free, and a subclass that overrides vanilla behaviour is still a platform class
+net.minecraft.nbt.StringTag  # only its TYPE constant, to pick a string out of a saved chunk as it streams past; the same on both lines
+net.minecraft.nbt.TagType  # named in the signatures a stream visitor overrides; nothing is built from it
+net.minecraft.nbt.visitors.SkipAll  # a stream visitor that passes everything over; SavedStatus overrides what it wants, and no tag is ever made

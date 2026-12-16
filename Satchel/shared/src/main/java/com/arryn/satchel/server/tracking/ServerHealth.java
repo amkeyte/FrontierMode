@@ -15,5 +15,6 @@ public final class ServerHealth {
         if (!SatchelConfig.HEALTH_ENABLED.get()) return;
 
         CanaryCleanupHealthCheck.register();
+        LandHealthCheck.register();
     }
 }
