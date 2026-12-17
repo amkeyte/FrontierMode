@@ -24,12 +24,12 @@ import java.util.Optional;
 /**
  * The moment a Keeper falls (wiki/frontiermode/architecture/keeper.md, The fall: burst and chime): an amethyst shatter of
  * thrown shards, sparkle and a pale glow where the body stood, two vanilla break sounds, and three pings of the Cairn's
- * chime that follow. {@code KeeperKind.onDefeat} calls {@link #play} when a player is credited, in the same tick as the loot
+ * chime that follow. {@code KeeperKind.onDefeat} calls {@link DefeatMoment#play} when a player is credited, in the same tick as the loot
  * and the defeat line. It is for show only: nothing here damages, pushes, burns or breaks, and no entity is spawned.
  *
  * <p>It is server-broadcast through {@link EffectsAPI}, since the fall is a server event no client could derive. The numbers
  * are named constants of this class, set by the owner's eye, and nothing is synced. The one {@code Tunable} is
- * {@link #fallChimeGain}.
+ * {@link DefeatMoment#fallChimeGain}.
  */
 public final class DefeatMoment {
 
@@ -117,7 +117,7 @@ public final class DefeatMoment {
         });
     }
 
-    /** Plays one ping of the chime: the Cairn's ping at 1.0 times {@link #fallChimeGain}. */
+    /** Plays one ping of the chime: the Cairn's ping at 1.0 times {@link DefeatMoment#fallChimeGain}. */
     static void playPing(Level level, ChimeQueue.Ping ping) {
         EffectsAPI.broadcastSound(level, ping.x(), ping.y(), ping.z(), FrontierRegisters.CAIRN_PING.get(),
                 SoundSource.BLOCKS, 1.0f * fallChimeGain(), CHIME_PITCH);
@@ -125,13 +125,13 @@ public final class DefeatMoment {
 
     /**
      * How many particles a layer sends: {@code min(max, ceil(density x surface))}, the surface being at least
-     * {@link #MIN_SURFACE}.
+     * {@link DefeatMoment#MIN_SURFACE}.
      */
     public static int count(double density, int max, double surface) {
         return Math.min(max, (int) Math.ceil(density * Math.max(surface, MIN_SURFACE)));
     }
 
-    /** Half the size of the box along an axis, and never under {@link #MIN_HALF}. */
+    /** Half the size of the box along an axis, and never under {@link DefeatMoment#MIN_HALF}. */
     public static double half(double size) {
         return Math.max(MIN_HALF, size / 2.0);
     }
