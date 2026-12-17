@@ -7,6 +7,7 @@ import java.util.Optional;
 import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -98,5 +99,14 @@ class PlacementSearchTest {
         assertEquals(0, search.read());
         assertTrue(search.bestSafe().isEmpty());
         assertThrows(IllegalStateException.class, search::bestAny);
+    }
+
+    @Test
+    void a_key_is_new_only_the_first_time() {
+        PlacementSearch<String> search = new PlacementSearch<>();
+
+        assertTrue(search.isNew(7L));
+        assertFalse(search.isNew(7L));
+        assertTrue(search.isNew(8L));
     }
 }

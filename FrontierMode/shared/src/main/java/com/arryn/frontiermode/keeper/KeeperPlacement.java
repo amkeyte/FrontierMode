@@ -9,6 +9,7 @@ import com.arryn.satchel.common.util.Ids;
 import com.arryn.satchel.common.util.out.OUT;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 
 import java.util.Optional;
@@ -16,7 +17,7 @@ import java.util.Optional;
 /**
  * Where a Keeper goes (wiki/frontiermode/architecture/keeper.md § Placement): the annulus the candidates are
  * sampled in, the snap to a chunk center, the fixed-height fallback, and the call to Siting that scores each
- * candidate. {@link #searchStep} reads one candidate a call and is called by {@link KeeperKind#positionReady} only
+ * candidate. {@link KeeperPlacement#searchStep} reads one candidate a call and is called by {@link KeeperKind#positionReady} only
  * once the home Border's pregeneration is ready.
  */
 public final class KeeperPlacement {
@@ -48,7 +49,9 @@ public final class KeeperPlacement {
     // Each tick's read, a line of its own in the monitor's report (Code Conventions, Measure goes around a loop).
     private static final Measure PAD_SEARCH = Measure.named("frontiermode:pad search");
 
-    private static final RandomSource RNG = RandomSource.create();
+    // How many times a candidate that lands in a chunk this search already scored is drawn again. A draw is arithmetic and
+    // reads nothing, so it costs nothing. The bound is what lets a Border with fewer chunks than candidates still finish.
+    private static final int MAX_REDRAWS = 8;
 
     private KeeperPlacement() {
     }
@@ -58,12 +61,13 @@ public final class KeeperPlacement {
      * Samples one chunk-center candidate within {@code border}'s disk, resolves its real ground Y through
      * {@link SitingAPI#groundAt} (the terrain is generated, and the read loads the candidate's chunk from disk), scores it
      * with Siting's flatness and hazard scores, and offers it to {@code search}. Answers empty until the last of
-     * {@value #POSITION_CANDIDATES} candidates is read, then the winning full position (X, resolved Y, Z) -- already
+     * {@value KeeperPlacement#POSITION_CANDIDATES} candidates is read, then the winning full position (X, resolved Y, Z) -- already
      * validated, nothing left for materialization to check. One candidate a call, because a load waits in the game's
      * queue behind the chunks the Land Builder has on order for other Borders, and twenty of them in one tick could hold
      * the server for the sum of those waits.
      *
-     * <p>[Arryn] Review this. It may need reworked for NPE and algorithm robustness.
+     * <p>Robustness: no NPE is possible, since {@code bestAny} is only read after twenty offers. A candidate in a chunk the
+     * search already scored is drawn again, up to {@value KeeperPlacement#MAX_REDRAWS} times. The randomness is the level's own.
      */
     public static Optional<BlockPos> searchStep(Level level, Border border, PlacementSearch<BlockPos> search) {
         PAD_SEARCH.run(() -> readOne(level, border, search));
@@ -83,14 +87,23 @@ public final class KeeperPlacement {
         int innerRadius = Math.min(
                 border.radius(), (int) Math.round(border.radius() * EDGE_BIAS_INNER_FRACTION));
 
-        BlockPos sample = BorderAPI.MATH.randomPointInAnnulus(RNG, border.center(), innerRadius, border.radius());
-        BlockPos chunkCenter = chunkCenterOf(sample);
-        // snapping to a chunk center can move a candidate up to ~11 blocks, which on a
-        // tiny border (an admin-made one can be a chunk or less across) throws it outside the
-        // border entirely. Keep the unsnapped sample -- already inside the annulus -- when the
-        // snap would leave the border.
-        if (BorderAPI.MATH.distanceOutside(chunkCenter, border.center(), border.radius()) > 0) {
-            chunkCenter = sample;
+        RandomSource random = level.getRandom();
+        BlockPos chunkCenter = null;
+        for (int draw = 0; draw <= MAX_REDRAWS; draw++) {
+            BlockPos sample = BorderAPI.MATH.randomPointInAnnulus(random, border.center(), innerRadius, border.radius());
+            chunkCenter = chunkCenterOf(sample);
+            // snapping to a chunk center can move a candidate up to ~11 blocks, which on a
+            // tiny border (an admin-made one can be a chunk or less across) throws it outside the
+            // border entirely. Keep the unsnapped sample -- already inside the annulus -- when the
+            // snap would leave the border.
+            if (BorderAPI.MATH.distanceOutside(chunkCenter, border.center(), border.radius()) > 0) {
+                chunkCenter = sample;
+            }
+            // A chunk this search already scored is drawn again, up to MAX_REDRAWS times, so twenty reads are twenty chunks
+            // where the Border has them; the last draw is kept either way.
+            if (search.isNew(ChunkPos.asLong(chunkCenter.getX() >> 4, chunkCenter.getZ() >> 4))) {
+                break;
+            }
         }
         // The whole border disk is pregenerated by now (this method only runs once
         // BorderAPI.isPregenReady() has passed), but its chunks are not kept loaded: groundAt loads the

@@ -1,6 +1,8 @@
 package com.arryn.frontiermode.keeper.common;
 
+import java.util.HashSet;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * The bookkeeping of a Keeper's pad search (wiki/frontiermode/architecture/keeper.md § Placement): how many candidates
@@ -15,6 +17,7 @@ import java.util.Optional;
 public final class PlacementSearch<T> {
 
     private int read;
+    private final Set<Object> keys = new HashSet<>();
     private T bestSafe;
     private double bestSafeScore = Double.NEGATIVE_INFINITY;
     private T bestAny;
@@ -36,6 +39,14 @@ public final class PlacementSearch<T> {
             bestSafeScore = score;
             bestSafe = ground;
         }
+    }
+
+    /**
+     * Whether {@code key}, which names where a candidate is (its chunk), has not been seen before, and remembers it. The
+     * search asks before it reads, so a chunk it already scored is not read twice.
+     */
+    public boolean isNew(Object key) {
+        return keys.add(key);
     }
 
     /** How many candidates have been offered. */
