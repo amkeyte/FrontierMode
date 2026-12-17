@@ -29,8 +29,6 @@ import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockBehaviour;
-import net.minecraft.world.level.chunk.ChunkAccess;
-import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
@@ -42,11 +40,6 @@ import java.util.Optional;
 /** {@code neoforge-1.21.1}'s {@link FrontierLine.Source} and {@link FrontierServerLine.Source}: each call as Minecraft 1.21.1 and NeoForge 21.1 have it. */
 @PlatformBound(reason = "vanilla calls that differ by line")
 public final class NeoForgeLineSource implements FrontierLine.Source, FrontierServerLine.Source {
-
-    @Override
-    public ChunkAccess fullChunkIfLoaded(Level level, int chunkX, int chunkZ) {
-        return level.getChunkSource().getChunk(chunkX, chunkZ, ChunkStatus.FULL, false);
-    }
 
     @Override
     @SuppressWarnings("deprecation")

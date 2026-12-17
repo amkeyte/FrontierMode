@@ -11,7 +11,6 @@ import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockBehaviour;
-import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.storage.loot.LootParams;
 
 import java.util.Objects;
@@ -29,8 +28,6 @@ public final class FrontierLine {
 
     /** How a line makes each call. Implemented once per line. */
     public interface Source {
-
-        ChunkAccess fullChunkIfLoaded(Level level, int chunkX, int chunkZ);
 
         void raiseStepHeight(Entity entity, float height);
 
@@ -61,14 +58,6 @@ public final class FrontierLine {
             throw new IllegalStateException("The line is already installed (" + source.getClass().getName() + ")");
         }
         source = installed;
-    }
-
-    /**
-     * The chunk at {@code chunkX, chunkZ} if it is in memory at full status, else null. It never loads or generates
-     * one, and it does not consult the disk.
-     */
-    public static ChunkAccess fullChunkIfLoaded(Level level, int chunkX, int chunkZ) {
-        return required().fullChunkIfLoaded(level, chunkX, chunkZ);
     }
 
     /** Raises {@code entity}'s step height to at least {@code height}. It never lowers one. */

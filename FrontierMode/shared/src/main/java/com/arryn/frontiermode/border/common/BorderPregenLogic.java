@@ -3,93 +3,82 @@ package com.arryn.frontiermode.border.common;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Pure, Minecraft-type-free chunk-offset enumeration backing
- * {@code BorderPregenFixture}'s spiral-out generation order -- split out for the same
- * unit-testability reason {@link BorderMathLogic} exists (see its own doc). Offsets are relative
- * chunk-grid coordinates {@code {dcx, dcz}} from a border's own center chunk, ordered by
- * ascending distance from center ("spiraling out from center", per
- * wiki/frontiermode/architecture/border-pregeneration.md's "Persisted state stays small" section)
- * so a throttled, resumable pass covers the disk from the middle outward.
- *
- * <p>Deterministic order is load-bearing, not cosmetic: a persisted {@code cursor} is only a
- * valid resume point across a restart if the same {@code chunkRadius} always produces the exact
- * same sequence.
+ * Which chunks a Border's disk needs, and in what order Border hands them to Satchel's Land Builder (Border
+ * Pregeneration, Which chunks, and in what order). Pure logic with no Minecraft type, split out for the same
+ * unit-testability reason {@link BorderMathLogic} is; the fixture turns each pair into a {@code ChunkPos} at the edge.
  */
 public final class BorderPregenLogic {
 
-    private static final Map<Integer, List<int[]>> OFFSETS_BY_RADIUS = new ConcurrentHashMap<>();
+    /** Chunks along one side of a group. Building a chunk half-builds its surroundings, so a group is built together. */
+    private static final int GROUP = 4;
 
     private BorderPregenLogic() {}
 
     /**
-     * Every chunk offset within {@code chunkRadius} chunks of the center (inclusive), ordered by
-     * ascending squared distance from center, ties broken by {@code dcx} then {@code dcz} for a
-     * fully deterministic order.
+     * Every chunk that touches the closed disk of {@code radius} blocks around the middle of the block at
+     * {@code centerBlockX, centerBlockZ}, as {@code {chunkX, chunkZ}} pairs. A chunk is listed when any block of it has
+     * its middle within the radius of the center block's middle, which is {@code BorderMath}'s own "inside", so every
+     * block a Border calls inside lies on a listed chunk wherever in its chunk the center sits.
+     *
+     * <p>
+     * The order is the middle first, neighbors together: the chunks fall into groups of 4 by 4 chunks, the middle group
+     * holding the center chunk. Groups go ring by ring outward, walking round each ring from a corner, and the rows
+     * inside a group are walked back and forth. The order is the same every time for the same arguments.
+     *
+     * @throws IllegalArgumentException if {@code radius} is negative
      */
-    public static List<int[]> chunkOffsetsInDisk(int chunkRadius) {
-        if (chunkRadius < 0) {
-            throw new IllegalArgumentException("chunkRadius must not be negative: " + chunkRadius);
+    public static List<int[]> chunksFor(int centerBlockX, int centerBlockZ, int radius) {
+        if (radius < 0) {
+            throw new IllegalArgumentException("radius must not be negative: " + radius);
         }
 
-        List<int[]> offsets = new ArrayList<>();
-        long radiusSq = (long) chunkRadius * chunkRadius;
+        int centerChunkX = centerBlockX >> 4;
+        int centerChunkZ = centerBlockZ >> 4;
+        int reach = (radius >> 4) + 1;
+        double x = centerBlockX + 0.5;
+        double z = centerBlockZ + 0.5;
+        double radiusSquared = (double) radius * radius;
 
-        for (int dcx = -chunkRadius; dcx <= chunkRadius; dcx++) {
-            for (int dcz = -chunkRadius; dcz <= chunkRadius; dcz++) {
-                long distSq = (long) dcx * dcx + (long) dcz * dcz;
-                if (distSq <= radiusSq) {
-                    offsets.add(new int[] {dcx, dcz});
+        List<int[]> chunks = new ArrayList<>();
+        for (int chunkX = centerChunkX - reach; chunkX <= centerChunkX + reach; chunkX++) {
+            for (int chunkZ = centerChunkZ - reach; chunkZ <= centerChunkZ + reach; chunkZ++) {
+                // The nearest block middle of the chunk to the center: the center's own middle if it lies over the
+                // chunk, else the middle of the block at the chunk's near edge.
+                double dx = x - Math.max(chunkX * 16.0 + 0.5, Math.min(x, chunkX * 16.0 + 15.5));
+                double dz = z - Math.max(chunkZ * 16.0 + 0.5, Math.min(z, chunkZ * 16.0 + 15.5));
+                if (dx * dx + dz * dz <= radiusSquared) {
+                    chunks.add(new int[] {chunkX, chunkZ});
                 }
             }
         }
 
-        offsets.sort(
-                Comparator.<int[]>comparingLong(o -> (long) o[0] * o[0] + (long) o[1] * o[1])
-                        .thenComparingInt(o -> o[0])
-                        .thenComparingInt(o -> o[1])
-        );
-
-        return offsets;
+        chunks.sort(Comparator
+                .comparingInt((int[] c) -> ring(group(c[0], centerChunkX), group(c[1], centerChunkZ)))
+                .thenComparingInt(c -> stepsRound(group(c[0], centerChunkX), group(c[1], centerChunkZ)))
+                .thenComparingInt(c -> c[1])
+                .thenComparingInt(c -> (c[1] & 1) == 0 ? c[0] : -c[0]));
+        return chunks;
     }
 
-    /**
-     * Whether chunk {@code (chunkX, chunkZ)} lies inside the disk of {@code chunkRadius} chunks around
-     * {@code (centerChunkX, centerChunkZ)}, boundary included. The same {@code dx² + dz² <= r²} rule
-     * {@link #chunkOffsetsInDisk} enumerates by, so a chunk is inside exactly when its offset from the
-     * center is in that list.
-     */
-    public static boolean insideDisk(int chunkX, int chunkZ, int centerChunkX, int centerChunkZ, int chunkRadius) {
-        if (chunkRadius < 0) {
-            throw new IllegalArgumentException("chunkRadius must not be negative: " + chunkRadius);
-        }
-
-        long dx = (long) chunkX - centerChunkX;
-        long dz = (long) chunkZ - centerChunkZ;
-        return dx * dx + dz * dz <= (long) chunkRadius * chunkRadius;
+    /** Which group a chunk coordinate is in along one axis, the middle group being 0. */
+    private static int group(int chunk, int center) {
+        return Math.floorDiv(chunk - center + GROUP / 2, GROUP);
     }
 
-    /**
-     * {@link #chunkOffsetsInDisk} for a radius, built once and reused: the list is deterministic and a
-     * pregeneration pass asks for it every batch. The returned list is unmodifiable and shared; its
-     * {@code int[]} entries must not be written.
-     */
-    public static List<int[]> offsetsFor(int chunkRadius) {
-        return OFFSETS_BY_RADIUS.computeIfAbsent(chunkRadius, r -> List.copyOf(chunkOffsetsInDisk(r)));
+    private static int ring(int groupX, int groupZ) {
+        return Math.max(Math.abs(groupX), Math.abs(groupZ));
     }
 
-    /**
-     * Converts a border's radius in blocks to a chunk radius, rounding up -- any block radius
-     * that reaches partway into a chunk still needs that whole chunk generated.
-     */
-    public static int chunkRadiusFor(int blockRadius) {
-        if (blockRadius < 0) {
-            throw new IllegalArgumentException("blockRadius must not be negative: " + blockRadius);
-        }
-
-        return (blockRadius + 15) / 16;
+    /** How far round its ring a group is, walking from one corner along each side in turn. */
+    private static int stepsRound(int groupX, int groupZ) {
+        int ring = ring(groupX, groupZ);
+        int side = 2 * ring;
+        if (ring == 0) return 0;
+        if (groupZ == -ring && groupX < ring) return groupX + ring;
+        if (groupX == ring && groupZ < ring) return side + groupZ + ring;
+        if (groupZ == ring && groupX > -ring) return 2 * side + ring - groupX;
+        return 3 * side + ring - groupZ;
     }
 }

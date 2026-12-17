@@ -213,27 +213,4 @@ public final class BorderRules {
         }
         return OptionalInt.of(layerToDifficulty(relevant.layer()));
     }
-
-    // ------------------------------------------------------------------
-    // Border Pregeneration (wiki/frontiermode/architecture/border-pregeneration.md).
-    // Tuning numbers only, not architecture decisions, and not tuned against play: the same
-    // category as the growth-wave Tunables.
-    // ------------------------------------------------------------------
-
-    /**
-     * Real chunk-generation calls allowed per throttled batch, feeding
-     * {@code BorderPregenFixture}'s pacing {@code TickThrottler}.
-     */
-    public static int pregenChunksPerBatch() {
-        return new Tunable("pregenChunksPerBatch", 1, 64, 2).intValue();
-    }
-
-    /**
-     * Minimum ticks between allowed pregeneration batches -- the interval
-     * {@code BorderPregenFixture}'s pacing {@code TickThrottler} is built with.
-     */
-    public static long pregenThrottleIntervalTicks() {
-        // The range stops at 100 so the fixture's 200-tick stall check can never trip on a slow setting.
-        return new Tunable("pregenThrottleIntervalTicks", 1, 100, 4).intValue();
-    }
 }
