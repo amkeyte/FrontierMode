@@ -19,10 +19,10 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Border Pregeneration, Land is generated through Satchel: a source-text guard on {@code .getChunk(} in FrontierMode's
- * shared code. A call that generates holds the server thread until the chunk exists, so code that may reach a chunk
- * nobody has built asks the Land Builder first. Every {@code .getChunk(} call is on the authorized list below or fails
- * here. The guard cannot see an implicit load (a block read at a position nobody loaded), so it narrows the rule and
+ * Border Pregeneration, Land is generated through Satchel: a source-text guard on {@code .getChunk(} and
+ * {@code .getChunkAt(} in FrontierMode's shared code (the second is the first at a block position). A call that
+ * generates holds the server thread until the chunk exists, so code that may reach a chunk nobody has built asks the
+ * Land Builder first. Every such call is on the authorized list below or fails here. The guard cannot see an implicit load (a block read at a position nobody loaded), so it narrows the rule and
  * does not prove it.
  */
 class LandThroughSatchelTest {
@@ -31,21 +31,23 @@ class LandThroughSatchelTest {
      * The calls that may stay, each a file and, after a {@code #}, the one method it may be in (the whole file when
      * there is none): {@code SitingAPI.groundAt}'s own read, which loads a chunk its caller knows is on disk; the starting
      * site, the one place that generates in the call, measured before any player exists and before any request could be
-     * open; and forced materialization.
+     * open; forced materialization; and the used-ground read of a column {@code groundAt} has just loaded, which both
+     * of {@code hazardScore}'s callers pass it.
      */
     private static final List<String> AUTHORIZED = List.of(
             "SitingRules.java#groundAt",
+            "SitingRules.java#usedGroundPenalty",
             "StartingSite.java",
             "BossRoster.java#forceMaterialize");
 
-    private static final Pattern CALL = Pattern.compile("\\.getChunk\\(");
+    private static final Pattern CALL = Pattern.compile("\\.getChunk(?:At)?\\(");
     private static final Pattern METHOD = Pattern.compile(
             "^ {4}(?! )(?:(?:public|private|protected|static|final|synchronized|abstract)\\s+)*[\\w<>\\[\\],.? ]+\\s+(\\w+)\\s*\\(.*");
 
     @Test
     void no_getChunk_call_in_shared_is_off_the_authorized_list() {
         List<String> offenders = offenders(read(sharedRoot()));
-        assertTrue(offenders.isEmpty(), () -> "These call getChunk, which holds the server thread until the chunk is built. "
+        assertTrue(offenders.isEmpty(), () -> "These call getChunk or getChunkAt, which holds the server thread until the chunk is built. "
                 + "Ask Satchel for the land first (Border Pregeneration, Land is generated through Satchel):\n"
                 + String.join("\n", offenders));
     }
@@ -63,13 +65,20 @@ class LandThroughSatchelTest {
                     found |= method == null || method.equals(call.method());
                 }
             }
-            assertTrue(found, "the authorized entry " + entry + " has no getChunk call, so it comes off the list");
+            assertTrue(found, "the authorized entry " + entry + " has no getChunk or getChunkAt call, so it comes off the list");
         }
     }
 
     @Test
     void a_call_in_a_file_that_is_not_listed_is_found() {
         Map<String, String> sources = Map.of("x/Other.java", "class Other {\n    void f(Level l) {\n        l.getChunk(1, 2);\n    }\n}\n");
+        assertEquals(1, offenders(sources).size());
+    }
+
+    @Test
+    void a_getChunkAt_call_in_a_file_that_is_not_listed_is_found() {
+        Map<String, String> sources = Map.of("x/Other.java",
+                "class Other {\n    void f(Level l, BlockPos p) {\n        l.getChunkAt(p);\n    }\n}\n");
         assertEquals(1, offenders(sources).size());
     }
 
@@ -124,7 +133,7 @@ class LandThroughSatchelTest {
         return false;
     }
 
-    /** Every {@code .getChunk(} call in a file's code, comments left out, with the line and the method it is in. */
+    /** Every {@code .getChunk(} or {@code .getChunkAt(} call in a file's code, comments left out, with the line and the method it is in. */
     private static List<Call> calls(String source) {
         String code = withoutComments(source);
         String[] lines = code.split("\r?\n", -1);
