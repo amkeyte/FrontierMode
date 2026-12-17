@@ -3,6 +3,7 @@ package com.arryn.frontiermode.keeper.client;
 import com.arryn.frontiermode.FrontierRegisters;
 import com.arryn.frontiermode.boss.BossMarkers;
 import com.arryn.frontiermode.keeper.KeeperKind;
+import com.arryn.frontiermode.keeper.common.BodySurface;
 import com.arryn.frontiermode.effects.client.ClientEffectsAPI;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -13,8 +14,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 
 /**
- * The boss's close-range flash: a few shared amethyst particles hovering just outside a live
- * boss's surface, drawn by each client that is close to it -- the same particle Cairn and the
+ * The boss's close-range flash: shared amethyst particles hovering just outside a live
+ * boss's surface, more of them for a bigger body (keeper.md, The flash grows with the body), drawn by each client that is close to it -- the same particle Cairn and the
  * sentinel trail use, so a boss, its sentinels and its Cairn read as one system up close. Client-
  * derived: "this entity is a boss" is already synced through {@code BossPublicFixture}, so nothing
  * is sent. Fire/no-fire rides {@link ClientEffectsAPI#spawnParticleOnParity}, keyed off the boss's
@@ -33,8 +34,14 @@ public final class BossFlashClient {
     private static final long CHECKPOINT_INTERVAL = 4L;
     /** Chance a checkpoint fires, per mote. */
     private static final double PROBABILITY = 0.5;
-    /** Motes per checkpoint; each rolls independently (its own salt). */
-    private static final int MOTES = 2;
+    /**
+     * Motes per checkpoint for each square block of the body's surface ({@link BodySurface}); each rolls independently
+     * (its own salt). Set by the owner's eye: at 1.0 a Zombie-sized Keeper draws about 15 motes a second and a level 5
+     * Keeper about 52.
+     */
+    private static final double MOTE_DENSITY = 1.0;
+    /** The most motes a body gets per checkpoint, however big. */
+    private static final int MAX_MOTES = 48;
 
     // How far outside the body's surface a mote hovers.
     private static final double OFFSET = 0.25;
@@ -83,7 +90,8 @@ public final class BossFlashClient {
                 continue;
             }
             AABB box = boss.getBoundingBox();
-            for (int mote = 0; mote < MOTES; mote++) {
+            int motes = Math.min(MAX_MOTES, (int) Math.ceil(MOTE_DENSITY * BodySurface.of(box)));
+            for (int mote = 0; mote < motes; mote++) {
                 double[] p = pointOutside(box, random);
                 ClientEffectsAPI.spawnParticleOnParity(
                         clientLevel, boss.getUUID(), mote, CHECKPOINT_INTERVAL, PROBABILITY,
