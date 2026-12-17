@@ -876,6 +876,129 @@ class PlatformImportScannerTest {
     }
 
     /* ------------------------------------------------------------
+     * A module names only Measure from Satchel's monitor
+     * --------------------------------------------------------- */
+
+    private static ImportResult scanModuleTree(Path shared, Path line) {
+        return PlatformBoundScanner.scanImportRoots(List.of(new Root("shared", shared, Rule.MODULE_SHARED),
+                new Root("forge", line, Rule.LINE)), AUTHORIZED);
+    }
+
+    @Test
+    void a_module_may_name_measure_however_it_is_written(@TempDir Path dir) throws IOException {
+        Path shared = dir.resolve("shared"), line = dir.resolve("line");
+        write(shared, "m/A.java", """
+                package m;
+                import com.arryn.satchel.common.monitor.Measure;
+                class A { static final Measure SEARCH = Measure.named("m:search"); }
+                """);
+        write(shared, "m/B.java", """
+                package m;
+                import static com.arryn.satchel.common.monitor.Measure.named;
+                class B { Object o = named("m:other"); }
+                """);
+        write(line, "m/C.java", """
+                package m;
+                class C { com.arryn.satchel.common.monitor.Measure m; }
+                """);
+
+        ImportResult result = scanModuleTree(shared, line);
+
+        assertTrue(result.offenders().isEmpty(), result.offenders()::toString);
+        assertEquals(0, result.platformClasses(), "a monitor class is not a platform class");
+    }
+
+    @Test
+    void any_other_monitor_class_fails_in_a_modules_shared_and_in_its_line_folder(@TempDir Path dir)
+            throws IOException {
+        Path shared = dir.resolve("shared"), line = dir.resolve("line");
+        write(shared, "m/A.java", """
+                package m;
+                import com.arryn.satchel.common.monitor.Measure;
+                import com.arryn.satchel.common.monitor.Monitor;
+                class A { }
+                """);
+        write(shared, "m/B.java", """
+                package m;
+                import static com.arryn.satchel.common.monitor.GameSections.tickStarted;
+                class B { }
+                """);
+        write(shared, "m/C.java", """
+                package m;
+                import com.arryn.satchel.common.monitor.*;
+                class C { }
+                """);
+        write(line, "m/D.java", """
+                package m;
+                class D { Object o = com.arryn.satchel.common.monitor.MonitorRules.class; }
+                """);
+
+        ImportResult result = scanModuleTree(shared, line);
+
+        assertEquals(List.of(
+                "shared/m/A.java  com.arryn.satchel.common.monitor.Monitor",
+                "shared/m/B.java  com.arryn.satchel.common.monitor.GameSections",
+                "shared/m/C.java  com.arryn.satchel.common.monitor.*",
+                "forge/m/D.java  com.arryn.satchel.common.monitor.MonitorRules"), baseline(result));
+        assertEquals(3, result.offenders().get(0).line());
+    }
+
+    @Test
+    void no_marker_and_no_satchel_supertype_excuses_a_monitor_class_in_a_module(@TempDir Path dir)
+            throws IOException {
+        Path shared = dir.resolve("shared"), line = dir.resolve("line");
+        write(shared, "m/A.java", """
+                package m;
+                class A { }
+                """);
+        write(line, "m/B.java", """
+                package m;
+                import com.arryn.satchel.common.monitor.Monitor;
+                import com.arryn.satchel.common.monitor.MonitorHook;
+                @PlatformBound(reason = "monitor")
+                @MonitorHook(why = "a module cannot excuse itself")
+                class B extends com.arryn.satchel.common.trinket.Trinket { }
+                """);
+
+        assertEquals(List.of(
+                "forge/m/B.java  com.arryn.satchel.common.monitor.Monitor",
+                "forge/m/B.java  com.arryn.satchel.common.monitor.MonitorHook"),
+                baseline(scanModuleTree(shared, line)));
+    }
+
+    @Test
+    void a_mention_of_the_monitor_and_a_package_that_starts_the_same_are_not_the_monitor(@TempDir Path dir)
+            throws IOException {
+        Path shared = dir.resolve("shared"), line = dir.resolve("line");
+        write(shared, "m/A.java", """
+                package m;
+                import com.arryn.satchel.common.monitoring.Other;
+                /** See {@link com.arryn.satchel.common.monitor.Monitor}. */
+                class A { String s = "com.arryn.satchel.common.monitor.Monitor"; }
+                """);
+        write(line, "m/B.java", """
+                package m;
+                class B { }
+                """);
+
+        assertTrue(scanModuleTree(shared, line).offenders().isEmpty());
+    }
+
+    @Test
+    void satchels_own_tree_is_not_held_to_measure(@TempDir Path dir) throws IOException {
+        Path shared = dir.resolve("shared"), line = dir.resolve("line");
+        String source = """
+                package m;
+                import com.arryn.satchel.common.monitor.Monitor;
+                class A { }
+                """;
+        write(shared, "m/A.java", source);
+        write(line, "m/A.java", source);
+
+        assertTrue(scanRoots(shared, line).offenders().isEmpty());
+    }
+
+    /* ------------------------------------------------------------
      * Where a CompoundTag is imported
      * --------------------------------------------------------- */
 

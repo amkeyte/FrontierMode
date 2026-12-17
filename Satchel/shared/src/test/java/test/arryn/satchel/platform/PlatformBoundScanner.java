@@ -22,7 +22,8 @@ import java.util.stream.Stream;
 /**
  * Both rules of Platform-Bound Code § The check. The first: a class with a direct Forge listener carries
  * {@code @PlatformBound} with a non-empty reason. The second, further down ({@link #scanImports}): every platform
- * import is on the authorized list, or its file carries the marker or extends a Satchel type. The scanner reads a source tree as text and needs no
+ * import is on the authorized list, or its file carries the marker or extends a Satchel type. The same scan holds a
+ * module to one class of Satchel's monitor ({@link Rule#MODULE_SHARED}). The scanner reads a source tree as text and needs no
  * Forge classes and no parser library, so it runs under a plain {@code gradle test}. It is one file with
  * only JDK imports, so another project's build can compile it from this tree (FrontierMode's
  * {@code syncPlatformCheck} does) and point it at its own source. Keep it that way: no import outside the JDK.
@@ -538,10 +539,17 @@ public final class PlatformBoundScanner {
      * addition: a server class also passes in a kind package, where a module's subclasses of Minecraft types live,
      * since a signature a subclass inherits can name one.
      *
+     * <p>
+     * A tree with a {@code MODULE_SHARED} root is a module's, and one more rule is read on all of its roots, the line
+     * folders included: of Satchel's monitor a module names {@code Measure} and nothing else (Monitor § Keeping track
+     * of the exceptions). No marker, list or supertype excuses it. Satchel's own tree is not held to it here, since its
+     * classes that name more are marked and listed. The scan reads imports and names written out in full; a call
+     * chained through Satchel that writes no class name is not seen.
+     *
      * @param file    the source file, relative to the scanned root, with forward slashes
      * @param line     the line of the first import or use of the class
-     * @param imported the platform class ({@code net.minecraft.world.entity.Mob}), or the package import as written
-     *                 ({@code net.minecraft.world.entity.*})
+     * @param imported the platform or monitor class ({@code net.minecraft.world.entity.Mob}), or the package import as
+     *                 written ({@code net.minecraft.world.entity.*})
      * @param problem  why it is not allowed
      */
     public record ImportOffender(String file, int line, String imported, String problem) {
@@ -589,7 +597,8 @@ public final class PlatformBoundScanner {
      *   segment {@code items}, {@code blocks}, {@code entities}, {@code goals} or {@code enchantments}, and no
      *   {@code common}, {@code server} or {@code client} segment). Any other Minecraft class passes, on the list or off it and marked or not: whether
      *   it compiles on every line is for each line's compile to say, which is how a module's {@code shared} is
-     *   held (Port Strategy, Port Readiness Plan § What common means).</li>
+     *   held (Port Strategy, Port Readiness Plan § What common means). A root of this kind also says the tree is a
+     *   module's, so every root read with it names nothing of Satchel's monitor but {@code Measure}.</li>
      * </ul>
      */
     public enum Rule {
@@ -629,6 +638,14 @@ public final class PlatformBoundScanner {
     private static final String PACKAGE_IMPORT_PROBLEM =
             "a package import cannot be checked against the list; import the classes by name";
 
+    /** Satchel's monitor, and the one class of it a module may name. */
+    private static final String MONITOR_PACKAGE = SATCHEL_PACKAGE + "common.monitor.";
+    private static final String MEASURE = MONITOR_PACKAGE + "Measure";
+
+    private static final String MONITOR_PROBLEM =
+            "a module names Measure and nothing else from Satchel's monitor; to time a piece of work, wrap it in a "
+                    + "Measure";
+
     /** The Minecraft packages that hold the classes of one side. */
     private static final String SERVER_CLASSES = "net.minecraft.server.";
     private static final String CLIENT_CLASSES = "net.minecraft.client.";
@@ -645,6 +662,10 @@ public final class PlatformBoundScanner {
     /** A fully qualified platform class in code: lower-case package segments, then the first class. */
     private static final Pattern QUALIFIED_PLATFORM = Pattern.compile(
             "(?<![\\w$.])net\\.(?:minecraftforge|neoforged|minecraft)(?:\\.[a-z_]\\w*)*\\.[A-Z][\\w$]*");
+
+    /** A fully qualified class of Satchel's monitor in code. */
+    private static final Pattern QUALIFIED_MONITOR = Pattern.compile(
+            "(?<![\\w$.])" + Pattern.quote(MONITOR_PACKAGE) + "[A-Z][\\w$]*");
 
     private static final Pattern HEADER_KEYWORD = Pattern.compile("\\b(extends|implements|permits)\\b");
 
@@ -683,6 +704,7 @@ public final class PlatformBoundScanner {
 
     private static ImportResult scanUnits(List<Unit> units, Set<String> authorized) {
         Hierarchy hierarchy = new Hierarchy(units);
+        boolean moduleTree = units.stream().anyMatch(u -> u.rule == Rule.MODULE_SHARED);
 
         List<ImportOffender> offenders = new ArrayList<>();
         int platformClasses = 0;
@@ -719,6 +741,12 @@ public final class PlatformBoundScanner {
                 } else if (!authorized.contains(use.imported()) && !namesOwnSide(unit.pkg, use.imported())) {
                     offenders.add(new ImportOffender(unit.name, line, use.imported(), problem));
                 }
+            }
+            if (!moduleTree) continue;
+            for (PlatformUse use : unit.monitorUses) {
+                if (use.imported().equals(MEASURE)) continue;
+                offenders.add(new ImportOffender(unit.name, lineOf(unit.source, use.offset()), use.imported(),
+                        MONITOR_PROBLEM));
             }
         }
         return new ImportResult(offenders, platformClasses);
@@ -878,7 +906,7 @@ public final class PlatformBoundScanner {
     // One file, read for the second rule
     // -----------------------------------------------------------------
 
-    /** The first use of a platform class in a file: {@code imported} is the class, or the package import as written. */
+    /** The first use of a platform or monitor class in a file: {@code imported} is the class, or the package import as written. */
     private record PlatformUse(String imported, int offset, boolean packageImport) {
     }
 
@@ -895,6 +923,8 @@ public final class PlatformBoundScanner {
         /** Simple name to fully qualified name, for the file's single-type imports. */
         final Map<String, String> imports = new HashMap<>();
         final List<PlatformUse> uses = new ArrayList<>();
+        /** The classes of Satchel's monitor the file names, apart from {@link #uses}, which holds platform classes only. */
+        final List<PlatformUse> monitorUses = new ArrayList<>();
         final List<Declared> declared = new ArrayList<>();
         /** Some class in the file carries {@code @PlatformBound} with a reason. */
         boolean marked;
@@ -914,8 +944,9 @@ public final class PlatformBoundScanner {
         String code = stripped.code();
         Unit unit = new Unit(name, source, packageOf(code), rule);
 
-        // The first use of each platform class: an import, or a fully qualified name in the code.
-        Map<String, PlatformUse> uses = new LinkedHashMap<>();
+        // The first use of each platform or monitor class: an import, or a fully qualified name in the code.
+        Map<String, PlatformUse> platformUses = new LinkedHashMap<>();
+        Map<String, PlatformUse> monitorUses = new LinkedHashMap<>();
         List<int[]> importSpans = new ArrayList<>();
 
         Matcher imports = IMPORT.matcher(code);
@@ -927,7 +958,10 @@ public final class PlatformBoundScanner {
             if (!wildcard && !isStatic) {
                 unit.imports.put(imported.substring(imported.lastIndexOf('.') + 1), imported);
             }
-            if (!isPlatform(imported)) continue;
+            // The dot is added so a package import of the monitor's own package, read without its star, counts.
+            boolean monitor = (imported + ".").startsWith(MONITOR_PACKAGE);
+            if (!monitor && !isPlatform(imported)) continue;
+            Map<String, PlatformUse> uses = monitor ? monitorUses : platformUses;
 
             String owner = outermostClass(imported);
             if (owner != null) {
@@ -938,13 +972,12 @@ public final class PlatformBoundScanner {
             }
         }
 
-        Matcher qualified = QUALIFIED_PLATFORM.matcher(code);
-        while (qualified.find()) {
-            if (insideAny(importSpans, qualified.start())) continue;
-            uses.putIfAbsent(qualified.group(), new PlatformUse(qualified.group(), qualified.start(), false));
-        }
-        unit.uses.addAll(uses.values());
+        addQualified(QUALIFIED_PLATFORM.matcher(code), importSpans, platformUses);
+        addQualified(QUALIFIED_MONITOR.matcher(code), importSpans, monitorUses);
+        unit.uses.addAll(platformUses.values());
         unit.uses.sort(Comparator.comparingInt(PlatformUse::offset));
+        unit.monitorUses.addAll(monitorUses.values());
+        unit.monitorUses.sort(Comparator.comparingInt(PlatformUse::offset));
 
         List<Type> types = types(stripped);
         for (Type type : types) {
@@ -958,6 +991,14 @@ public final class PlatformBoundScanner {
             }
         }
         return unit;
+    }
+
+    /** Adds the fully qualified names {@code qualified} finds outside the imports. */
+    private static void addQualified(Matcher qualified, List<int[]> importSpans, Map<String, PlatformUse> uses) {
+        while (qualified.find()) {
+            if (insideAny(importSpans, qualified.start())) continue;
+            uses.putIfAbsent(qualified.group(), new PlatformUse(qualified.group(), qualified.start(), false));
+        }
     }
 
     private static String packageOf(String code) {
