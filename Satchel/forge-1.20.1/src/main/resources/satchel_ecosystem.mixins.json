@@ -5,7 +5,9 @@
   "compatibilityLevel": "JAVA_17",
   "refmap": "satchel_ecosystem.refmap.json",
   "mixins": [
-    "MobDespawnMixin"
+    "MobDespawnMixin",
+    "ServerTickMixin",
+    "ThreadWaitMixin"
   ],
   "injectors": {
     "defaultRequire": 1

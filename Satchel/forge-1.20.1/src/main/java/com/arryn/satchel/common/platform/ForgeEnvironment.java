@@ -49,4 +49,16 @@ public final class ForgeEnvironment implements SatchelEnvironment.Source {
         }
         return server.getNextTickTime() - Util.getMillis();
     }
+
+    /** Forge 1.20.1 ticks every 50 ms. */
+    @Override
+    public long tickBudgetNanos() {
+        return 50_000_000L;
+    }
+
+    /** Forge 1.20.1 has no sprint. */
+    @Override
+    public boolean isSprinting() {
+        return false;
+    }
 }

@@ -34,6 +34,11 @@ public final class ServerLandBuilder implements LandBuilder {
         return grounds.computeIfAbsent(level, key -> new ServerGround((ServerLevel) key));
     }
 
+    /** Chunks asked of the game and not yet collected. */
+    public int onOrder() {
+        return work.onOrder();
+    }
+
     @Override
     public void tick() {
         work.tick(System.nanoTime(), SatchelEnvironment.tickHeadroomMillis(), LandRules.maxOnOrder());

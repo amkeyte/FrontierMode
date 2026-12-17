@@ -20,6 +20,7 @@ import com.arryn.satchel.common.tunable.TunableManager;
 import com.arryn.satchel.common.util.MobDataStore;
 import com.arryn.satchel.common.util.out.OUT;
 import com.arryn.satchel.server.commands.MobTrackCommands;
+import com.arryn.satchel.server.commands.MonitorCommands;
 import com.arryn.satchel.server.commands.TrinketCommands;
 import com.arryn.satchel.server.commands.TunableCommands;
 import com.arryn.satchel.server.commands.TuningTableCommands;
@@ -76,6 +77,9 @@ public class SatchelMod {
 
         // /satchel trinkets -- lists every attached Trinket per jig and scope (SAT_097).
         MinecraftForge.EVENT_BUS.addListener(TrinketCommands::onRegisterCommands);
+
+        // /satchel monitor -- what has used the server's time.
+        MinecraftForge.EVENT_BUS.addListener(MonitorCommands::onRegisterCommands);
     }
 
     // ------------------------------------------------------------

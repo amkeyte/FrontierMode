@@ -10,6 +10,9 @@ import com.arryn.satchel.common.jig.config.JigConfigCompiler;
 import com.arryn.satchel.common.jig.level.LevelScope;
 import com.arryn.satchel.common.jig.mob.MobJig;
 import com.arryn.satchel.common.land.LandBuilder;
+import com.arryn.satchel.common.monitor.Monitor;
+import com.arryn.satchel.common.monitor.MonitorItem;
+import com.arryn.satchel.common.monitor.MonitorHook;
 import com.arryn.satchel.common.trinket.TrinketDecl;
 import com.arryn.satchel.common.trinket.TrinketTick;
 import com.arryn.satchel.common.util.out.OUT;
@@ -22,6 +25,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicLong;
 
+@MonitorHook(why = "holds the side's monitor and hands out items for Satchel's own work")
 public final class LogicalFoundation {
 
     /* =============================================================
@@ -236,8 +240,11 @@ public final class LogicalFoundation {
         return scopeSequence.getAndIncrement();
     }
 
+    /** What this side's thread spent its time on. Never null; it records only once a tick has started. */
+    private final Monitor monitor = Monitor.create(OUT::debug);
+
     /** The global, sorted list of every ready scope's ticking Trinkets. */
-    private final TrinketTick trinketTick = new TrinketTick();
+    private final TrinketTick trinketTick = new TrinketTick(monitor);
 
     public TrinketTick trinketTick() {
         return trinketTick;
@@ -396,7 +403,7 @@ public final class LogicalFoundation {
 
     public void installEventBus() {
         if (eventBus == null) {
-            eventBus = new SatchelEventBus();
+            eventBus = new SatchelEventBus(monitor);
             OUT.debug("EventBus installed");
         }
     }
@@ -500,6 +507,19 @@ public final class LogicalFoundation {
     public LandBuilder landBuilder() {
         requireInstalled(landBuilder, "LandBuilder");
         return landBuilder;
+    }
+
+    /* =============================================================
+     * Monitor
+     * ========================================================== */
+    /** This side's monitor. */
+    public Monitor monitor() {
+        return monitor;
+    }
+
+    /** The monitor's item for a piece of Satchel's own work, made on first use and kept. */
+    public MonitorItem item(String name) {
+        return monitor.item(MonitorItem.Kind.SATCHEL, name);
     }
 
     /* =============================================================

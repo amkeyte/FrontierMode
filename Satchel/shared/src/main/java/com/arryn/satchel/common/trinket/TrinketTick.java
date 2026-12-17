@@ -3,6 +3,9 @@ package com.arryn.satchel.common.trinket;
 import com.arryn.satchel.common.jig.guts.ScopeCoupler;
 import com.arryn.satchel.common.jig.guts.ScopeInfo;
 import com.arryn.satchel.common.jig.guts.ScopeInfoImpl;
+import com.arryn.satchel.common.monitor.Monitor;
+import com.arryn.satchel.common.monitor.MonitorItem;
+import com.arryn.satchel.common.monitor.MonitorHook;
 
 import java.util.Comparator;
 import java.util.Objects;
@@ -25,6 +28,7 @@ import java.util.concurrent.atomic.AtomicLong;
  * <p>
  * Thread-safe, though a foundation's adds, removals and ticks all run on its own side's thread.
  */
+@MonitorHook(why = "opens an item around each Trinket tick")
 public final class TrinketTick {
 
     /**
@@ -64,6 +68,7 @@ public final class TrinketTick {
         private final ScopeInfoImpl info;
         private final Ticking trinket;
         private final Key key;
+        private final MonitorItem item;
         private volatile boolean live = true;
 
         private Entry(TrinketTick owner, ScopeInfoImpl info, Ticking trinket, Key key) {
@@ -71,6 +76,8 @@ public final class TrinketTick {
             this.info = info;
             this.trinket = trinket;
             this.key = key;
+            this.item = owner.monitor.item(MonitorItem.Kind.SATCHEL,
+                    info.jigInfo().key.name + " " + Monitor.nameOf(trinket.getClass()));
         }
 
         public ScopeInfo info() {
@@ -108,10 +115,12 @@ public final class TrinketTick {
 
         private final long tickNumber;
         private final Entry[] entries;
+        private final Monitor monitor;
 
-        private Snapshot(long tickNumber, Entry[] entries) {
+        private Snapshot(long tickNumber, Entry[] entries, Monitor monitor) {
             this.tickNumber = tickNumber;
             this.entries = entries;
+            this.monitor = monitor;
         }
 
         /**
@@ -131,7 +140,9 @@ public final class TrinketTick {
         public void runBefore() {
             for (Entry e : entries) {
                 if (!e.live) continue;
+                monitor.open(e.item);
                 coupler(e).tickTrinketBefore(e.info, e.trinket);
+                monitor.close(e.item);
             }
         }
 
@@ -141,7 +152,9 @@ public final class TrinketTick {
         public void runAfter() {
             for (Entry e : entries) {
                 if (!e.live) continue;
+                monitor.open(e.item);
                 coupler(e).tickTrinketAfter(e.info, e.trinket);
+                monitor.close(e.item);
             }
         }
 
@@ -152,12 +165,17 @@ public final class TrinketTick {
 
     private static final Comparator<Entry> BY_KEY = Comparator.comparing(Entry::key);
 
+    private final Monitor monitor;
     private final TreeSet<Entry> sorted = new TreeSet<>(BY_KEY);
     private Entry[] cached = new Entry[0];
     private boolean dirty;
     private long tickNumber;
 
     private final AtomicLong subscriptionSequence = new AtomicLong();
+
+    public TrinketTick(Monitor monitor) {
+        this.monitor = Objects.requireNonNull(monitor, "monitor");
+    }
 
     /**
      * Adds a ticking Trinket of a ready scope. It first runs in the next tick.
@@ -204,7 +222,7 @@ public final class TrinketTick {
             cached = sorted.toArray(new Entry[0]);
             dirty = false;
         }
-        return new Snapshot(tickNumber, cached);
+        return new Snapshot(tickNumber, cached, monitor);
     }
 
     /**

@@ -4,6 +4,9 @@ import com.arryn.satchel.Satchel;
 import com.arryn.satchel.common.identity.WorldIdentityContext;
 import com.arryn.satchel.common.jig.guts.LogicalFoundation;
 import com.arryn.satchel.common.jig.guts.LogicalSide;
+import com.arryn.satchel.common.monitor.Monitor;
+import com.arryn.satchel.common.monitor.MonitorHook;
+import com.arryn.satchel.common.monitor.MonitorItem;
 import com.arryn.satchel.common.tracking.SatchelHealth;
 import com.arryn.satchel.common.tunable.TunableManager;
 import com.arryn.satchel.common.util.out.OUT;
@@ -41,6 +44,7 @@ import java.util.UUID;
  *   <li>Infer jig participation</li>
  * </ul>
  */
+@MonitorHook(why = "opens an item around each of Satchel's own game events and around the land builder")
 public final class ServerLifecycle {
 
     private static final ServerFoundationBooter BOOTER =
@@ -126,7 +130,10 @@ public final class ServerLifecycle {
 
         // Introduce the LEVEL as a source.
         // Each jig independently decides whether it recognizes this source.
+        MonitorItem item = foundation.item("levelLoaded");
+        foundation.monitor().open(item);
         foundation.introduceSource(level);
+        foundation.monitor().close(item);
     }
 
     public static void levelUnloaded(ServerLevel level) {
@@ -141,8 +148,11 @@ public final class ServerLifecycle {
         // scope get evicted from JigInfo. Without this, a new world reusing the same dimension
         // name (same deterministic scope UUID) found the old scope's state still resident and
         // reused it instead of starting fresh.
+        MonitorItem item = foundation.item("levelUnloaded");
+        foundation.monitor().open(item);
         foundation.tryRemoveSource(level);
         foundation.landBuilder().levelUnloaded(level);
+        foundation.monitor().close(item);
     }
 
     /* =============================================================
@@ -162,7 +172,11 @@ public final class ServerLifecycle {
         // gracefully when no jig recognizes the source (see LogicalFoundation.introduceSource),
         // same as it would for any other as-yet-unconsumed source type. Safe to wire now, ahead
         // of a real consumer, exactly as RM_SAT_020 calls for.
-        Satchel.require().introduceSource(player);
+        LogicalFoundation foundation = Satchel.require();
+        MonitorItem item = foundation.item("playerIntroduced");
+        foundation.monitor().open(item);
+        foundation.introduceSource(player);
+        foundation.monitor().close(item);
     }
 
     // Deliberately not called for a dimension change -- a PlayerScope has to survive a dimension change
@@ -172,7 +186,11 @@ public final class ServerLifecycle {
     public static void removePlayer(ServerPlayer player) {
         BOOTER.bindFoundation();
 
-        Satchel.require().tryRemoveSource(player);
+        LogicalFoundation foundation = Satchel.require();
+        MonitorItem item = foundation.item("playerRemoved");
+        foundation.monitor().open(item);
+        foundation.tryRemoveSource(player);
+        foundation.monitor().close(item);
     }
 
     /* =============================================================
@@ -208,7 +226,11 @@ public final class ServerLifecycle {
     private static void pushLevelBundles(ServerPlayer player) {
         if (!Satchel.isReady()) return;
 
-        Satchel.require().pushLevelBundlesTo(player);
+        LogicalFoundation foundation = Satchel.require();
+        MonitorItem item = foundation.item("levelBundlesPushed");
+        foundation.monitor().open(item);
+        foundation.pushLevelBundlesTo(player);
+        foundation.monitor().close(item);
     }
 
     /**
@@ -238,7 +260,11 @@ public final class ServerLifecycle {
     public static void mobLeft(Mob mob) {
         if (!Satchel.isReady()) return;
 
-        Satchel.require().mobLeft(mob);
+        LogicalFoundation foundation = Satchel.require();
+        MonitorItem item = foundation.item("mobLeft");
+        foundation.monitor().open(item);
+        foundation.mobLeft(mob);
+        foundation.monitor().close(item);
     }
 
     /* =============================================================
@@ -255,7 +281,12 @@ public final class ServerLifecycle {
         // don't depend on LogicalFoundation being ready, and pumping them from a call chain
         // genuinely later than whatever queued them is the entire point (see
         // SatchelHealth#pumpPendingHealthChecks for the full reasoning).
+        LogicalFoundation foundation = Satchel.require();
+        Monitor monitor = foundation.monitor();
+        MonitorItem health = foundation.item("health checks");
+        monitor.open(health);
         SatchelHealth.pumpPendingHealthChecks();
+        monitor.close(health);
 
         // isReady() gate: no-op the actual jig tick pulse until Satchel is ready for this side.
         // In practice this never actually skips server-side -- the token is bound synchronously
@@ -264,14 +295,15 @@ public final class ServerLifecycle {
         // client and as a real (not just documented) guarantee rather than an assumption.
         if (!Satchel.isReady()) return;
 
-        LogicalFoundation foundation = Satchel.require();
-
         // Drive Satchel-internal execution.
         // This is where readiness convergence and lifecycle promotion occur.
         foundation.foundationLifecycle().pulse();
 
         // After the pulse, so land asked for during this tick is taken up in it.
+        MonitorItem land = foundation.item("land builder");
+        monitor.open(land);
         foundation.landBuilder().tick();
+        monitor.close(land);
     }
 
     /**

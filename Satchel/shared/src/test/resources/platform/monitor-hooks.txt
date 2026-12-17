@@ -1,0 +1,27 @@
+# Monitor hooks
+#
+# Every class outside the monitor's package that imports anything from it but Measure carries @MonitorHook(why = "...")
+# and is listed here, one class to a line: the fully qualified name, then " | ", the row of the Monitor page's table
+# of exceptions that the class bends (copied from its left column; two rows are joined with " ; "), then " | " and what
+# the class does for the monitor.
+# Blank lines and lines that start with "#" are ignored. MonitorHooksTest fails when a class imports the monitor
+# without the marker, when a marked class is not listed, and when a listed class has no marker or does not exist.
+#
+# A new kind of exception is added to the table on the Monitor page first; the permission is the monitor's and does
+# not extend to what it measures.
+
+com.arryn.satchel.common.jig.guts.LogicalFoundation | A class does its own job and nothing else | holds the side's monitor and hands out items for Satchel's own work
+com.arryn.satchel.common.jig.guts.JigInfo | A class does its own job and nothing else | names and keeps the item for each kind of a jig's work
+com.arryn.satchel.common.jig.guts.ASatchelJig | A class does its own job and nothing else | opens an item around a scope's load and unload
+com.arryn.satchel.common.lifecycle.FoundationLifecycleDispatcher | A class does its own job and nothing else | opens an item around each jig's upkeep and execution pulse
+com.arryn.satchel.common.lifecycle.SatchelEventBus | A class does its own job and nothing else | opens an item around each event that is not a module's own
+com.arryn.satchel.common.ingress.SatchelEventHandler | A class does its own job and nothing else | opens an item around each module event, from its resolver to its last consumer
+com.arryn.satchel.common.ingress.Translation | A class does its own job and nothing else | names the item for the module event it raises
+com.arryn.satchel.common.trinket.TrinketTick | A class does its own job and nothing else | opens an item around each Trinket tick
+com.arryn.satchel.server.lifecycle.ServerLifecycle | A class does its own job and nothing else | opens an item around each of Satchel's own game events and around the land builder
+com.arryn.satchel.client.lifecycle.ClientLifecycle | A class does its own job and nothing else | opens an item around each of Satchel's own game events, and starts the client's tick
+com.arryn.satchel.client.jig.guts.ScopeEngine_Client | A class does its own job and nothing else | opens an item around each parcel a client reads
+com.arryn.satchel.mixin.ServerTickMixin | Mixins are for a behavior a line has no event for ; A call into Satchel reads the thread's side binding | tells the monitor a server tick started and adds its listener to the game's profiler
+com.arryn.satchel.mixin.ThreadWaitMixin | Mixins are for a behavior a line has no event for ; A call into Satchel reads the thread's side binding | tells the monitor when the server thread is held and when it sleeps
+com.arryn.satchel.common.tracking.MonitorHealthCheck | Outside the monitor's package, only Measure is imported | reads the monitor's window to check that its hooks were told what they should have been
+com.arryn.satchel.server.commands.MonitorCommands | Outside the monitor's package, only Measure is imported | shows what the monitor recorded, as /satchel monitor

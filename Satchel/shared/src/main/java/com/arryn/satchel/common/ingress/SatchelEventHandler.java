@@ -2,6 +2,9 @@ package com.arryn.satchel.common.ingress;
 
 import com.arryn.satchel.Satchel;
 import com.arryn.satchel.common.jig.guts.LogicalFoundation;
+import com.arryn.satchel.common.monitor.Monitor;
+import com.arryn.satchel.common.monitor.MonitorItem;
+import com.arryn.satchel.common.monitor.MonitorHook;
 
 import java.util.Objects;
 
@@ -39,10 +42,12 @@ import java.util.Objects;
  * @param <N> the native event type, unconstrained here; the registration layer binds it to Forge's
  *            {@code Event}
  */
+@MonitorHook(why = "opens an item around each module event, from its resolver to its last consumer")
 public abstract class SatchelEventHandler<N> {
 
     private final Class<N> nativeType;
     private LogicalFoundation foundation;
+    private MonitorItem item;
 
     protected SatchelEventHandler(Class<N> nativeType) {
         this.nativeType = Objects.requireNonNull(nativeType, "nativeType");
@@ -75,7 +80,16 @@ public abstract class SatchelEventHandler<N> {
         if (own == null) return;
         if (Satchel.peekFoundation() != own || !own.isReady()) return;
 
+        if (item == null) item = own.item(itemName());
+        Monitor monitor = own.monitor();
+        monitor.open(item);
         handle(event);
+        monitor.close(item);
+    }
+
+    /** The name of this handler's item in the monitor: the module event it raises, or else the event it hears. */
+    protected String itemName() {
+        return Monitor.nameOf(nativeType);
     }
 
     /**

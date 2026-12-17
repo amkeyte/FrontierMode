@@ -12,6 +12,10 @@ credits="See CREDITS_satchel_ecosystem.md"
 displayURL="https://www.curseforge.com/minecraft/mc-mods/satchel"
 description="${mod_description}"
 
+# The monitor's two game hooks (SAT_213). The config file sits in this line's resources, with no refmap.
+[[mixins]]
+config="satchel_ecosystem.mixins.json"
+
 [[dependencies.satchel_ecosystem]]
 modId="neoforge"
 type="required"

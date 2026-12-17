@@ -2,6 +2,8 @@ package com.arryn.satchel.common.jig.guts;
 
 import com.arryn.satchel.common.identity.JigKey;
 import com.arryn.satchel.common.jig.config.*;
+import com.arryn.satchel.common.monitor.MonitorItem;
+import com.arryn.satchel.common.monitor.MonitorHook;
 import com.arryn.satchel.common.trinket.TrinketDecl;
 import com.arryn.satchel.common.trinket.TrinketTick;
 
@@ -27,6 +29,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * as its back-reference by {@link #addScope} right after construction -- the only place a
  * {@link ScopeInfoImpl} is ever created.
  */
+@MonitorHook(why = "names and keeps the item for each kind of a jig's work")
 public final class JigInfo implements IJigConfigurable {
 
     public final JigKey<?> key;
@@ -35,6 +38,19 @@ public final class JigInfo implements IJigConfigurable {
     private final ScopeCoupler coupler;
     private final int registrationIndex;
     private final LogicalFoundation foundation;
+
+    /** The kinds of one jig's work the monitor gives an item each. */
+    public enum Work {
+        UPKEEP("upkeep"), PULSE("pulse"), LOAD("load"), UNLOAD("unload"), PARCEL("parcel read");
+
+        private final String label;
+
+        Work(String label) {
+            this.label = label;
+        }
+    }
+
+    private final MonitorItem[] items = new MonitorItem[Work.values().length];
 
     private final Map<SatchelScope, ScopeInfoImpl> scopeInfos =
             new ConcurrentHashMap<>();
@@ -83,6 +99,13 @@ public final class JigInfo implements IJigConfigurable {
      */
     public LogicalFoundation foundation() {
         return foundation;
+    }
+
+    /** The monitor's item for this jig's {@code work}, made on first use and kept. */
+    public MonitorItem item(Work work) {
+        MonitorItem item = items[work.ordinal()];
+        if (item == null) items[work.ordinal()] = item = foundation.item(key.name + " " + work.label);
+        return item;
     }
 
     /**

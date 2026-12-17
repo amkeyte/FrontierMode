@@ -1,6 +1,9 @@
 package com.arryn.satchel.common.lifecycle;
 
 import com.arryn.satchel.common.ingress.ModuleSignal;
+import com.arryn.satchel.common.monitor.Monitor;
+import com.arryn.satchel.common.monitor.MonitorItem;
+import com.arryn.satchel.common.monitor.MonitorHook;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -35,6 +38,7 @@ import java.util.function.Consumer;
  *   the dispatch stops. The bus catches nothing.</li>
  * </ul>
  */
+@MonitorHook(why = "opens an item around each event that is not a module's own")
 public final class SatchelEventBus {
 
     /**
@@ -101,8 +105,21 @@ public final class SatchelEventBus {
     private final ConcurrentHashMap<Class<?>, Subs> byType = new ConcurrentHashMap<>();
     private final Object lock = new Object();
 
+    private final Monitor monitor;
+    private final ConcurrentHashMap<Class<?>, MonitorItem> items = new ConcurrentHashMap<>();
+
     private long nextSequence;
     private int depth;
+
+    /** A bus whose posts are not timed. */
+    public SatchelEventBus() {
+        this(Monitor.unwatched());
+    }
+
+    /** A bus that gives each kind of event, other than a module's own, an item in {@code monitor}. */
+    public SatchelEventBus(Monitor monitor) {
+        this.monitor = Objects.requireNonNull(monitor, "monitor");
+    }
 
     /* =============================================================
      * Subscription
@@ -270,6 +287,10 @@ public final class SatchelEventBus {
                             + " -- a consumer is triggering its own event recursively.");
         }
         depth++;
+        // A module's own event is timed by the ingress that raised it, from its resolver to its last consumer.
+        MonitorItem item = signal == null
+                ? items.computeIfAbsent(type, t -> monitor.item(MonitorItem.Kind.SATCHEL, Monitor.nameOf(t))) : null;
+        if (item != null) monitor.open(item);
         try {
             if (noScoped) {
                 for (Sub s : global) deliver(s, event, signal);
@@ -289,6 +310,7 @@ public final class SatchelEventBus {
             }
         } finally {
             depth--;
+            if (item != null) monitor.close(item);
         }
     }
 

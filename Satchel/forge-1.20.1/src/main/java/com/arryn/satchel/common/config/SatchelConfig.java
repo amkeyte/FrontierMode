@@ -29,5 +29,13 @@ public final class SatchelConfig {
                     )
                     .define("healthEnabled", true);
 
+    public static final ForgeConfigSpec.BooleanValue MONITOR_ENABLED =
+            BUILDER.comment(
+                            "Whether the monitor, the always-on record of what uses server time, runs. "
+                                    + "It watches and changes nothing; with false its hooks return at once "
+                                    + "and no line is written. Read as each tick starts."
+                    )
+                    .define("monitorEnabled", true);
+
     public static final ForgeConfigSpec SPEC = BUILDER.build();
 }

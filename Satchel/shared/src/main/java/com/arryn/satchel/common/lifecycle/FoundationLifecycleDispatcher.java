@@ -1,7 +1,11 @@
 package com.arryn.satchel.common.lifecycle;
 
 import com.arryn.satchel.common.jig.guts.LogicalFoundation;
+import com.arryn.satchel.common.jig.guts.JigInfo;
 import com.arryn.satchel.common.jig.guts.ScopeInfoImpl;
+import com.arryn.satchel.common.monitor.Monitor;
+import com.arryn.satchel.common.monitor.MonitorHook;
+import com.arryn.satchel.common.monitor.MonitorItem;
 import com.arryn.satchel.common.trinket.TrinketTick;
 
 import java.util.Objects;
@@ -23,6 +27,7 @@ import java.util.Objects;
  * <p>
  * Transitions occur during {@link #pulse()} based on observable conditions.
  */
+@MonitorHook(why = "opens an item around each jig's upkeep and execution pulse")
 public final class FoundationLifecycleDispatcher {
 
     private final LogicalFoundation foundation;
@@ -68,15 +73,25 @@ public final class FoundationLifecycleDispatcher {
 
             // 2. Internal walk. jigInfos() is registration order, so the walk is the same on every
             // run. All internal work finishes before any Trinket runs its after step.
+            Monitor monitor = foundation.monitor();
             for (var jInfo:foundation.jigInfos()){
+                MonitorItem upkeep = jInfo.item(JigInfo.Work.UPKEEP);
+                MonitorItem pulse = jInfo.item(JigInfo.Work.PULSE);
+
                 // RM_SAT_021: scope reconciliation, ahead of the per-ScopeInfo walk
                 // below. No-op for every jig kind except MobJig -- see SatchelJig.reconcile's
                 // docs.
+                monitor.open(upkeep);
                 jInfo.jig.reconcile(jInfo);
+                monitor.close(upkeep);
 
                 for (ScopeInfoImpl sInfo : jInfo.scopeInfos()) {
+                    monitor.open(pulse);
                     jInfo.jig.handleExecutionPulse(sInfo);
+                    monitor.close(pulse);
+                    monitor.open(upkeep);
                     jInfo.jig.onTick(sInfo);
+                    monitor.close(upkeep);
                 }
             }
 

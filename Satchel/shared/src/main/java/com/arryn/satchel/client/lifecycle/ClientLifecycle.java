@@ -5,6 +5,10 @@ import com.arryn.satchel.client.jig.guts.ClientFoundationBooter;
 import com.arryn.satchel.common.identity.WorldIdentityContext;
 import com.arryn.satchel.common.jig.guts.LogicalFoundation;
 import com.arryn.satchel.common.jig.guts.LogicalSide;
+import com.arryn.satchel.common.config.SatchelConfig;
+import com.arryn.satchel.common.monitor.Monitor;
+import com.arryn.satchel.common.monitor.MonitorHook;
+import com.arryn.satchel.common.monitor.MonitorItem;
 import com.arryn.satchel.common.net.ParcelInbox;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -25,6 +29,7 @@ import java.util.UUID;
  * - tolerant of "no jigs installed / no jigs recognize this source"
  * - drives client-side foundation lifecycle pulses
  */
+@MonitorHook(why = "opens an item around each of Satchel's own game events, and starts the client's tick")
 public final class ClientLifecycle {
 
     private static final ClientFoundationBooter BOOTER =
@@ -61,7 +66,10 @@ public final class ClientLifecycle {
 
         // Introduce the LEVEL as a source.
         // Each jig independently decides whether it recognizes this source.
+        MonitorItem item = foundation.item("levelLoaded");
+        foundation.monitor().open(item);
         foundation.introduceSource(level);
+        foundation.monitor().close(item);
     }
 
     public static void levelUnloaded(ClientLevel level) {
@@ -73,7 +81,10 @@ public final class ClientLifecycle {
         // no-op re-announcement, not a teardown. tryRemoveSource drives jig.onUnload(info) for
         // every jig that recognizes this source, tearing the scope down for real (FRO_016 was a
         // symptom of the missing call: a client jig's subscription survived past disconnect).
+        MonitorItem item = foundation.item("levelUnloaded");
+        foundation.monitor().open(item);
         foundation.tryRemoveSource(level);
+        foundation.monitor().close(item);
     }
 
     /* =============================================================
@@ -126,13 +137,20 @@ public final class ClientLifecycle {
         // No readiness defer window needed here -- see PlayerResolver.resolveScope's own doc
         // for why player-identity resolution doesn't depend on the world-identity token the way
         // LevelScope's does.
+        MonitorItem item = foundation.item("playerIntroduced");
+        foundation.monitor().open(item);
         foundation.introduceSource(player);
+        foundation.monitor().close(item);
     }
 
     public static void removePlayer(LocalPlayer player) {
         BOOTER.bindFoundation();
 
-        Satchel.require().tryRemoveSource(player);
+        LogicalFoundation foundation = Satchel.require();
+        MonitorItem item = foundation.item("playerRemoved");
+        foundation.monitor().open(item);
+        foundation.tryRemoveSource(player);
+        foundation.monitor().close(item);
     }
 
     /* =============================================================
@@ -148,7 +166,11 @@ public final class ClientLifecycle {
     public static void mobLeft(Mob mob) {
         if (!Satchel.isReady()) return;
 
-        Satchel.require().mobLeft(mob);
+        LogicalFoundation foundation = Satchel.require();
+        MonitorItem item = foundation.item("mobLeft");
+        foundation.monitor().open(item);
+        foundation.mobLeft(mob);
+        foundation.monitor().close(item);
     }
 
     /* =============================================================
@@ -163,15 +185,22 @@ public final class ClientLifecycle {
         // Exception path, per the isReady() gate below: this is what MAKES the client ready --
         // it must run every tick regardless, since it's the thing that detects the token
         // transitioning from absent to present and reacts to it.
+        LogicalFoundation foundation = Satchel.require();
+        Monitor monitor = foundation.monitor();
+
+        // A client tick is never slow: its length is the frame rate's business, not the monitor's.
+        if (SatchelConfig.MONITOR_ENABLED.get()) monitor.tickStarted(Long.MAX_VALUE, 0, false);
+
+        MonitorItem reannounce = foundation.item("levelReannounced");
+        monitor.open(reannounce);
         reannounceLevelIfTokenJustArrived();
+        monitor.close(reannounce);
 
         // isReady() gate: no-op the actual jig tick pulse until Satchel is ready for this side.
         // Nothing meaningful would happen anyway (no scope has been registered yet if we're not
         // ready), but this makes "nothing ticks until Satchel is good" a real, enforced
         // guarantee rather than something that happens to be true because nothing's registered.
         if (!Satchel.isReady()) return;
-
-        LogicalFoundation foundation = Satchel.require();
 
         // Drive Satchel-internal execution.
         // This is where readiness convergence and lifecycle promotion occur.

@@ -12,10 +12,14 @@ import com.arryn.satchel.common.net.S2cBundleParcel;
 import com.arryn.satchel.common.persistence.NbtFixtureHydrationSource;
 import com.arryn.satchel.common.jig.config.JigBundles;
 import com.arryn.satchel.common.jig.config.*;
+import com.arryn.satchel.common.monitor.Monitor;
+import com.arryn.satchel.common.monitor.MonitorHook;
+import com.arryn.satchel.common.monitor.MonitorItem;
 import com.arryn.satchel.common.util.out.OUT;
 
 import java.util.*;
 
+@MonitorHook(why = "opens an item around each parcel a client reads")
 public final class ScopeEngine_Client implements ScopeEngine {
 
     public ScopeEngine_Client() {
@@ -255,6 +259,9 @@ public final class ScopeEngine_Client implements ScopeEngine {
                 ParcelInbox.drainForScope(info.scopeId(), ownedBundleIds);
         if (parcels == null || parcels.isEmpty()) return;
 
+        Monitor monitor = Satchel.require().monitor();
+        MonitorItem read = info.jigInfo().item(JigInfo.Work.PARCEL);
+        monitor.open(read);
         for (S2cBundleParcel parcel : parcels) {
             SatchelBundle bundle = findBundleById(map, parcel.bundleId());
             if (bundle == null) {
@@ -290,6 +297,7 @@ public final class ScopeEngine_Client implements ScopeEngine {
                         .signalBundleLoaded(info, bundle);
             }
         }
+        monitor.close(read);
     }
 
     private static SatchelBundle findBundleById(Map<BundleKey<?>, SatchelBundle> map, UUID bundleId) {

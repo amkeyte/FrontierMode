@@ -44,6 +44,18 @@ public final class SatchelEnvironment {
          * the server thread. Throws while no server runs.
          */
         long tickHeadroomMillis();
+
+        /**
+         * How long the running server's tick should take, in nanoseconds: 50 ms on a line with a fixed tick rate. Asked
+         * on the server thread. Throws while no server runs.
+         */
+        long tickBudgetNanos();
+
+        /**
+         * Whether the running server runs ticks back to back, with no budget, as a sprint does. False on a line that has
+         * no sprint. Asked on the server thread. Throws while no server runs.
+         */
+        boolean isSprinting();
     }
 
     private static volatile Source source;
@@ -86,6 +98,16 @@ public final class SatchelEnvironment {
      */
     public static long tickHeadroomMillis() {
         return required().tickHeadroomMillis();
+    }
+
+    /** How long the running server's tick should take, in nanoseconds. */
+    public static long tickBudgetNanos() {
+        return required().tickBudgetNanos();
+    }
+
+    /** Whether the running server runs ticks back to back, as a sprint does. */
+    public static boolean isSprinting() {
+        return required().isSprinting();
     }
 
     private static Source required() {

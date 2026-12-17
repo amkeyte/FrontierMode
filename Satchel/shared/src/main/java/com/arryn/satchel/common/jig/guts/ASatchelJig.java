@@ -5,6 +5,9 @@ import com.arryn.satchel.common.bundle.SatchelBundle;
 import com.arryn.satchel.common.identity.BundleKey;
 import com.arryn.satchel.common.identity.JigKey;
 import com.arryn.satchel.common.jig.config.*;
+import com.arryn.satchel.common.monitor.Monitor;
+import com.arryn.satchel.common.monitor.MonitorHook;
+import com.arryn.satchel.common.monitor.MonitorItem;
 import com.arryn.satchel.common.util.out.OUT;
 import com.arryn.satchel.common.util.schedule.SchedulerClock;
 
@@ -27,6 +30,7 @@ import java.util.Optional;
  * persistence flush or client sync must opt in independently of tick participation, since
  * both ride this pulse, not {@link #onTick}).
  */
+@MonitorHook(why = "opens an item around a scope's load and unload")
 public abstract class ASatchelJig<S extends SatchelScope>
         implements SatchelJig<S> {
 
@@ -116,8 +120,12 @@ public abstract class ASatchelJig<S extends SatchelScope>
         Objects.requireNonNull(info, "info");
         requireConfig();
 
+        Monitor monitor = foundation().monitor();
+        MonitorItem item = info.jigInfo().item(JigInfo.Work.LOAD);
+        monitor.open(item);
         coupler().onScopeLoad(info);
         foundation().scopeLifecycle().signalScopeLoaded(info);
+        monitor.close(item);
     }
 
     @Override
@@ -191,8 +199,12 @@ public abstract class ASatchelJig<S extends SatchelScope>
         Objects.requireNonNull(info, "info");
         requireConfig();
 
+        Monitor monitor = foundation().monitor();
+        MonitorItem item = info.jigInfo().item(JigInfo.Work.UNLOAD);
+        monitor.open(item);
         foundation().scopeLifecycle().signalScopeUnloaded(info);
         coupler().onScopeUnload(info);
+        monitor.close(item);
     }
 
     /* ---------------------------------------------------------------------

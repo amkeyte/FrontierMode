@@ -65,3 +65,5 @@ net.minecraft.world.level.block.Block  # judgment call: plain subclasses with no
 net.minecraft.nbt.StringTag  # only its TYPE constant, to pick a string out of a saved chunk as it streams past; the same on both lines
 net.minecraft.nbt.TagType  # named in the signatures a stream visitor overrides; nothing is built from it
 net.minecraft.nbt.visitors.SkipAll  # a stream visitor that passes everything over; SavedStatus overrides what it wants, and no tag is ever made
+net.minecraft.util.profiling.ProfilerFiller  # judgment call: implemented by the monitor's GameSections alone, to hear the game's sections and counts; the same interface on both lines, and a later version may change how the game reaches it
+net.minecraft.util.profiling.metrics.MetricCategory  # named in one signature GameSections implements and read by nothing; the same on both lines

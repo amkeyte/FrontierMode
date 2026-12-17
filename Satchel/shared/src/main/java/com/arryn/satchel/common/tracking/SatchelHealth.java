@@ -215,6 +215,7 @@ public final class SatchelHealth {
         RealEventHealthCheck.register();
         InterestHealthCheck.register();
         MobDespawnHealthCheck.register();
+        MonitorHealthCheck.register();
     }
 
     // =================================================================

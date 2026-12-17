@@ -38,7 +38,9 @@ public class ServerFoundationBooter extends ASatchelFoundationBooter {
         Satchel.installFoundation(foundation);
         foundation.installBooter(this);
         foundation.installEgress(new ServerForgeEgress());
-        foundation.installLandBuilder(new ServerLandBuilder());
+        ServerLandBuilder land = new ServerLandBuilder();
+        foundation.installLandBuilder(land);
+        foundation.monitor().gauge("chunks on order", land::onOrder);
         foundation.installEventBus();
         foundation.installFoundationLifecycle();
         foundation.installScopeLifecycle();

@@ -1,6 +1,8 @@
 package com.arryn.satchel.common.ingress;
 
 import com.arryn.satchel.common.lifecycle.ContextKeyed;
+import com.arryn.satchel.common.monitor.Monitor;
+import com.arryn.satchel.common.monitor.MonitorHook;
 import com.arryn.satchel.common.platform.PlatformBound;
 import net.neoforged.bus.api.Event;
 import net.neoforged.bus.api.ICancellableEvent;
@@ -28,6 +30,7 @@ import java.util.function.Function;
  * {@link ModuleSignal#bindResult}.
  */
 @PlatformBound(reason = "ingress")
+@MonitorHook(why = "names the item for the module event it raises")
 final class Translation<N extends Event, C, S extends ModuleSignal<N, C>> extends SatchelEventHandler<N> {
 
     private final Function<N, Optional<C>> resolver;
@@ -59,6 +62,11 @@ final class Translation<N extends Event, C, S extends ModuleSignal<N, C>> extend
         this.resolver = null;
         this.scopedCtor = null;
         this.unscopedCtor = ctor;
+    }
+
+    @Override
+    protected String itemName() {
+        return declaredType != null ? Monitor.nameOf(declaredType) : super.itemName();
     }
 
     @Override

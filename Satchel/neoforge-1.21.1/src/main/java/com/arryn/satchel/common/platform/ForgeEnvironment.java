@@ -50,4 +50,23 @@ public final class ForgeEnvironment implements SatchelEnvironment.Source {
         }
         return TimeUnit.NANOSECONDS.toMillis(server.getNextTickTime() - Util.getNanos());
     }
+
+    /** 1.21.1 has a tick rate that a command changes: a tick is as long as it asks. */
+    @Override
+    public long tickBudgetNanos() {
+        return required().tickRateManager().nanosecondsPerTick();
+    }
+
+    @Override
+    public boolean isSprinting() {
+        return required().tickRateManager().isSprinting();
+    }
+
+    private static MinecraftServer required() {
+        MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
+        if (server == null) {
+            throw new IllegalStateException("The tick rate was asked while no server runs");
+        }
+        return server;
+    }
 }

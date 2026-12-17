@@ -245,7 +245,8 @@ public final class LandWork {
         found = 0;
     }
 
-    private int onOrder() {
+    /** Chunks asked of the game and not yet collected, over every dimension. */
+    public int onOrder() {
         int onOrder = 0;
         for (LandDimension dimension : dimensions.values()) onOrder += dimension.orders.size();
         return onOrder;
