@@ -265,7 +265,14 @@ public final class Monitor {
     /** The thread has work again. */
     public void idleEnd() {
         if (!isOwnThread() || idleStart < 0) return;
-        idleNanos += clock.getAsLong() - idleStart;
+        takeIdle(clock.getAsLong());
+    }
+
+    /** Counts the sleep that began at {@code idleStart} as idle time, and not as the time of the item it slept in. */
+    private void takeIdle(long now) {
+        long slept = now - idleStart;
+        idleNanos += slept;
+        if (depth > 0) own[depth - 1] -= slept;
         idleStart = -1;
     }
 
@@ -285,11 +292,8 @@ public final class Monitor {
         if (started) {
             if (Thread.currentThread() != owner) return;
             charge(now);
+            if (idleStart >= 0) takeIdle(now);
             while (depth > 0) closeTop();
-            if (idleStart >= 0) {
-                idleNanos += now - idleStart;
-                idleStart = -1;
-            }
             finishTick(now, budgetNanos, sprinting ? 0 : Math.max(0, behindNanos), sprinting);
         } else {
             started = true;

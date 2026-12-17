@@ -18,8 +18,11 @@ import java.util.function.Supplier;
  *
  * <p>
  * The static methods are what the mixins call, one line each. They find the server's monitor themselves, since a mixin
- * runs on the game's thread before any side is bound to it, and do nothing while the monitor is switched off or the
- * server has no foundation yet. The game's own profiler goes on working: what it was given it is still given.
+ * runs on the game's thread before any side is bound to it, and do nothing while the server has no foundation yet.
+ * The wait hooks run on every thread of the game's task loops, the sound thread among them, from before the config is
+ * loaded, so they read nothing but the foundation and throw nothing: the monitor itself ignores any thread but the
+ * server's. Only {@link #tickStarted} reads the switch, on the server thread, so a monitor switched off is one that is
+ * never told a tick started. The game's own profiler goes on working: what it was given it is still given.
  */
 public final class GameSections implements ProfilerFiller {
 
@@ -38,6 +41,7 @@ public final class GameSections implements ProfilerFiller {
      * {@code game} and a listener for the monitor.
      */
     public static ProfilerFiller tickStarted(ProfilerFiller game) {
+        if (!SatchelConfig.MONITOR_ENABLED.get()) return game;
         Monitor monitor = serverMonitor();
         if (monitor == null) return game;
         long budget = SatchelEnvironment.tickBudgetNanos();
@@ -70,10 +74,9 @@ public final class GameSections implements ProfilerFiller {
         if (monitor != null) monitor.idleEnd();
     }
 
-    /** The server's monitor, or null while the monitor is switched off or the server has no foundation yet. */
+    /** The server's monitor, or null while the server has no foundation yet. Reads no config: see the class comment. */
     @SuppressWarnings("deprecation")
     private static Monitor serverMonitor() {
-        if (!SatchelConfig.MONITOR_ENABLED.get()) return null;
         Optional<LogicalFoundation> foundation = Satchel.foundationFor(LogicalSide.SERVER);
         return foundation.isPresent() ? foundation.get().monitor() : null;
     }

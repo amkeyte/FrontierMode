@@ -193,6 +193,35 @@ class MonitorTest {
     }
 
     @Test
+    void idle_time_is_not_the_time_of_the_game_section_it_slept_in() {
+        monitor.pushSection("tick");
+        spend(5);
+        monitor.popPushSection(MonitorRules.GAP_SECTION);
+        spend(2);
+        monitor.idleBegin();
+        spend(30);
+        monitor.idleEnd();
+        spend(1);
+        monitor.popSection();
+        TickNumbers n = endTick();
+
+        assertEquals(30 * MS, n.idle());
+        assertEquals(3 * MS, total(MonitorRules.GAP_SECTION).nanos());
+    }
+
+    @Test
+    void a_sleep_still_running_when_the_next_tick_starts_is_idle_and_not_the_sections_time() {
+        monitor.pushSection("tick");
+        monitor.popPushSection(MonitorRules.GAP_SECTION);
+        monitor.idleBegin();
+        spend(30);
+        TickNumbers n = endTick();
+
+        assertEquals(30 * MS, n.idle());
+        assertEquals(0, total(MonitorRules.GAP_SECTION).nanos());
+    }
+
+    @Test
     void sleeping_inside_a_tick_is_part_of_the_wait_and_not_idle() {
         MonitorItem item = monitor.item(MonitorItem.Kind.SATCHEL, "example:t");
         monitor.pushSection("tick");
