@@ -227,7 +227,8 @@ public final class KeeperKind implements BossKind {
      * body, the credited player), a pad finish (a given defeat, on its pad, with the clicker as the credited player) and
      * a forced one, {@code /boss defeat} (the record's own position, no body, no player). It posts
      * {@link KeeperDefeated} first, for the Sentinel module to queue its Sentinels' kill and the Advancements module to
-     * grant its earners; the pad's heart, if there is one, poofs back to bedrock whatever follows; the defeat
+     * grant its earners; a defeat with a credited player plays {@link DefeatMoment}'s burst and queues its chime; the
+     * pad's heart, if there is one, poofs back to bedrock whatever follows; the defeat
      * loot is paid at the last-standing point, to a credited player only; and an on-path Keeper that is the last
      * standing on its Border grows the Frontier from its home, the boss record's position where its pad is built (not
      * {@code where}, which the Keeper does not read: a home is inside its own Border and the next radius is never
@@ -245,6 +246,10 @@ public final class KeeperKind implements BossKind {
                 .map(KeeperRecord::platformPos);
         Satchel.require().eventBus().post(new KeeperDefeated(level, bossId, credited, body,
                 earners(level, heart, credited, cause)));
+        // The fall's burst and chime (keeper.md § The fall) play when a player is credited, whether or not growth waits.
+        if (credited.isPresent()) {
+            DefeatMoment.play(level, where, body);
+        }
         heart.ifPresent(center -> PadHeart.poof(level, center));
 
         Optional<BossFixture> bossesOpt = BossAPI.bosses(level);

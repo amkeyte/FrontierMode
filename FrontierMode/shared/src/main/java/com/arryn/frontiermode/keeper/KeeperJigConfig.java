@@ -16,8 +16,8 @@ import java.util.List;
  * Builds {@code KEEPER_JIG}: a {@code LevelJigConfig} holding {@link KeeperFixture} in {@link KeeperBundle},
  * persisted and networked as {@code BOSS_JIG} is (wiki/frontiermode/architecture/keeper.md § The Keeper
  * record). Registered as a {@code BOTH} factory from {@code KeeperModule.init()}, so each side builds its own
- * config and the registration supplies the side. Its tick runs the path reconciliation and, on the client, the
- * flash; the creation trigger is its handler for {@code BORDERS_JIG}'s load.
+ * config and the registration supplies the side. Its tick runs the path reconciliation, the pings of a Keeper's
+ * fall that are due and, on the client, the flash; the creation trigger is its handler for {@code BORDERS_JIG}'s load.
  */
 public final class KeeperJigConfig {
 
@@ -58,6 +58,7 @@ public final class KeeperJigConfig {
         // The factory runs once per side, and a Trinket exists on both: each acts on its own side only.
         config.trinkets().declare(PathReconciliation.class, PathReconciliation::new);
         config.trinkets().declare(KeeperFlash.class, KeeperFlash::new);
+        config.trinkets().declare(DefeatChime.class, DefeatChime::new);
         return config;
     }
 }

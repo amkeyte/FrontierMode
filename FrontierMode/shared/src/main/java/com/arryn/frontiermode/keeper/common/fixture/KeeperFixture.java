@@ -4,6 +4,7 @@ import com.arryn.frontiermode.boss.common.fixture.BossFixture;
 import com.arryn.frontiermode.boss.common.fixture.BossRecord;
 import com.arryn.frontiermode.core.RecordChange;
 import com.arryn.frontiermode.core.SetChange;
+import com.arryn.frontiermode.keeper.common.ChimeQueue;
 import com.arryn.frontiermode.keeper.common.PlacementSearch;
 import com.arryn.satchel.Satchel;
 import com.arryn.satchel.common.fixture.SatchelFixture;
@@ -52,6 +53,10 @@ public final class KeeperFixture extends SatchelFixture {
     // The pad search of each Keeper record with no position yet (keeper.md § Placement). In memory only and not
     // networked: it is dropped when the position commits, and a restart starts the search again.
     private final Map<UUID, PlacementSearch<BlockPos>> searches = new HashMap<>();
+
+    // The pings of a Keeper's fall not yet played (keeper.md § The fall). Neither saved nor networked: a ping still
+    // waiting when the level unloads or the world stops is lost, and nothing owes it.
+    private final ChimeQueue chimes = new ChimeQueue();
 
     // The last mismatch reportMismatch() logged, so it logs only on a real transition and not every tick the
     // same mismatch persists. KeeperFixture is one per level, so a plain field carries it.
@@ -238,6 +243,20 @@ public final class KeeperFixture extends SatchelFixture {
         Satchel.requireServer();
 
         searches.remove(bossId);
+    }
+
+    /** Queues a ping of a Keeper's fall at ({@code x}, {@code y}, {@code z}), due at level game time {@code dueTick}. */
+    public void queueChime(double x, double y, double z, long dueTick) {
+        Satchel.requireServer();
+
+        chimes.queue(x, y, z, dueTick);
+    }
+
+    /** Takes the pings due at level game time {@code gameTime} or earlier, in the order they were queued. */
+    public List<ChimeQueue.Ping> takeDue(long gameTime) {
+        Satchel.requireServer();
+
+        return chimes.takeDue(gameTime);
     }
 
     /** Drops the record for {@code bossId}, and its pad search; returns the record, or empty if there was none. */
