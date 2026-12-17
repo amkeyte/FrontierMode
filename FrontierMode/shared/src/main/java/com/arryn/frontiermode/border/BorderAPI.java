@@ -687,7 +687,7 @@ public final class BorderAPI {
 
         /**
          * area-uniform sample in the annulus {@code [innerRadius, outerRadius]} around
-         * {@code center} -- {@code KeeperPlacement.choosePosition}'s edge-biased boss placement
+         * {@code center} -- {@code KeeperPlacement.searchStep}'s edge-biased boss placement
          * uses it.
          */
         public static BlockPos randomPointInAnnulus(RandomSource rng, BlockPos center, int innerRadius, int outerRadius) {

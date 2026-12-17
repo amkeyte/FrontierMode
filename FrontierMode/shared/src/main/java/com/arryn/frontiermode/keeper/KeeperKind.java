@@ -137,11 +137,17 @@ public final class KeeperKind implements BossKind {
 
     /**
      * The home Border by {@code layer}, once it exists and its pregeneration is ready, then the position
-     * Siting scores best in it (keeper.md § Placement). Empty until then.
+     * Siting scores best in it (keeper.md § Placement). Empty until then, and while the search is under way: it reads one
+     * candidate a call and answers once the last is read, when its bookkeeping on the fixture is dropped.
      */
     @Override
     public Optional<BlockPos> positionReady(Level level, UUID bossId) {
-        Optional<KeeperRecord> keeperOpt = keeper(level, bossId);
+        Optional<KeeperFixture> keepersOpt = KeeperAPI.keepers(level);
+        if (keepersOpt.isEmpty()) {
+            return Optional.empty();
+        }
+        KeeperFixture keepers = keepersOpt.get();
+        Optional<KeeperRecord> keeperOpt = keepers.get(bossId);
         if (keeperOpt.isEmpty()) {
             return Optional.empty();
         }
@@ -149,7 +155,12 @@ public final class KeeperKind implements BossKind {
         if (borderOpt.isEmpty() || !BorderAPI.isPregenReady(level, borderOpt.get().id())) {
             return Optional.empty();
         }
-        return Optional.of(KeeperPlacement.choosePosition(level, borderOpt.get()));
+
+        Optional<BlockPos> found = KeeperPlacement.searchStep(level, borderOpt.get(), keepers.searchFor(bossId));
+        if (found.isPresent()) {
+            keepers.endSearch(bossId);
+        }
+        return found;
     }
 
     /**

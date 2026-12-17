@@ -179,7 +179,7 @@ public final class BorderMath {
      * <p>Added for Boss placement: {@code center}/{@code outerRadius} here are meant
      * to be one and the same border's own center and radius -- both bounds share one circle, so
      * (unlike trying to exclude a *different*, differently-centered border's disk) this is a
-     * real, exact closed-form region. See {@code KeeperPlacement.choosePosition}'s own
+     * real, exact closed-form region. See {@code KeeperPlacement}'s own
      * {@code EDGE_BIAS_INNER_FRACTION} for why: each new border centers on its boss's home, where
      * that boss was placed, so a boss placed near its own border's center barely moves the next border's center
      * either -- biasing placement toward this same border's outer edge is what makes the whole

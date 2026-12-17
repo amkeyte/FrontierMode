@@ -33,7 +33,7 @@ public final class KeeperSetup {
     /**
      * Materialization -- called only once the caller ({@code BossRoster}) has already confirmed
      * {@code Level.isLoaded(position)}. {@code position} is already validated, real terrain by this point (chosen and
-     * scored by {@link KeeperPlacement#choosePosition}) -- no in-place Y-resolution or liquid-column check happens
+     * scored by {@link KeeperPlacement#searchStep}) -- no in-place Y-resolution or liquid-column check happens
      * here, per border-pregeneration.md's "What this changes in Boss" section. Spawns the Keeper's body and puts it on
      * the Keeper rung of the stat ladder from the Keeper stat tables. Returns empty only if the entity itself couldn't
      * be created or added (not a terrain problem anymore) -- the caller retries next tick, same fixed

@@ -4,6 +4,7 @@ import com.arryn.frontiermode.boss.common.fixture.BossFixture;
 import com.arryn.frontiermode.boss.common.fixture.BossRecord;
 import com.arryn.frontiermode.core.RecordChange;
 import com.arryn.frontiermode.core.SetChange;
+import com.arryn.frontiermode.keeper.common.PlacementSearch;
 import com.arryn.satchel.Satchel;
 import com.arryn.satchel.common.fixture.SatchelFixture;
 import com.arryn.satchel.common.util.Ids;
@@ -16,6 +17,7 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.world.level.Level;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -46,6 +48,10 @@ public final class KeeperFixture extends SatchelFixture {
 
     private final List<KeeperRecord> records = new ArrayList<>();
     private final Set<UUID> pendingAttach = new HashSet<>();
+
+    // The pad search of each Keeper record with no position yet (keeper.md § Placement). In memory only and not
+    // networked: it is dropped when the position commits, and a restart starts the search again.
+    private final Map<UUID, PlacementSearch<BlockPos>> searches = new HashMap<>();
 
     // The last mismatch reportMismatch() logged, so it logs only on a real transition and not every tick the
     // same mismatch persists. KeeperFixture is one per level, so a plain field carries it.
@@ -219,10 +225,26 @@ public final class KeeperFixture extends SatchelFixture {
         changed();
     }
 
-    /** Drops the record for {@code bossId}; returns it, or empty if there was none. */
+    /** The pad search of the record for {@code bossId}, a new one if it has not started. Server only. */
+    public PlacementSearch<BlockPos> searchFor(UUID bossId) {
+        Satchel.requireServer();
+        Objects.requireNonNull(bossId, "bossId");
+
+        return searches.computeIfAbsent(bossId, id -> new PlacementSearch<>());
+    }
+
+    /** Drops the pad search of {@code bossId}, once its position has committed. */
+    public void endSearch(UUID bossId) {
+        Satchel.requireServer();
+
+        searches.remove(bossId);
+    }
+
+    /** Drops the record for {@code bossId}, and its pad search; returns the record, or empty if there was none. */
     public Optional<KeeperRecord> remove(UUID bossId) {
         Satchel.requireServer();
 
+        searches.remove(bossId);
         Optional<KeeperRecord> existing = get(bossId);
         if (existing.isPresent()) {
             records.remove(existing.get());
