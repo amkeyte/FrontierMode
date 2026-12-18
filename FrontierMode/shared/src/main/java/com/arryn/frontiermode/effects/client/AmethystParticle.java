@@ -22,10 +22,8 @@ public final class AmethystParticle extends TextureSheetParticle {
     private static final double BASE_LIFE_TICKS = 8.0D;
     // How fast it grows in: 32 means over the first thirty-second of its life.
     private static final float GROW_IN = 32.0F;
-    // The frames are vanilla's grey dust, so the tint is amethyst. Frames in their own colour take white.
-    private static final float TINT_RED = 0.65F;
-    private static final float TINT_GREEN = 0.45F;
-    private static final float TINT_BLUE = 0.9F;
+    // The frames are in their own colour, so the tint is white and every particle shows them as drawn.
+    private static final float TINT = 1.0F;
 
     private static final float FRICTION = 0.96F;
     // The share of its starting speed a particle keeps.
@@ -42,18 +40,12 @@ public final class AmethystParticle extends TextureSheetParticle {
         this.xd *= SPEED_KEPT;
         this.yd *= SPEED_KEPT;
         this.zd *= SPEED_KEPT;
-        float shade = this.random.nextFloat() * 0.4F + 0.6F;
-        this.rCol = shaded(TINT_RED, shade);
-        this.gCol = shaded(TINT_GREEN, shade);
-        this.bCol = shaded(TINT_BLUE, shade);
+        this.rCol = TINT;
+        this.gCol = TINT;
+        this.bCol = TINT;
         this.quadSize *= SIZE;
         this.lifetime = Math.max((int) (BASE_LIFE_TICKS / (this.random.nextDouble() * 0.8D + 0.2D)), 1);
         this.setSpriteFromAge(sprites);
-    }
-
-    // One channel of one particle's colour, a random shade of the tint as dust varies.
-    private float shaded(float channel, float shade) {
-        return (this.random.nextFloat() * 0.2F + 0.8F) * channel * shade;
     }
 
     @Override
