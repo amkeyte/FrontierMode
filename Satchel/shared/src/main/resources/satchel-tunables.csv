@@ -42,7 +42,6 @@ CairnRules:cairnMaxAttempts,INT,10,2000,200,199,199
 CairnRules:launchHeightMax,FLOAT,0.0,32.0,7.0,7.0,7.0
 CairnRules:launchHeightMin,FLOAT,0.0,32.0,3.0,3.0,3.0
 CairnRules:pingPitch,FLOAT,0.5,2.0,1.0,1.0,1.0
-CairnRules:pingVolume,FLOAT,0.0,4.0,0.25,0.25,0.25
 CairnRules:streamLengthMax,FLOAT,0.0,64.0,15.0,15.0,15.0
 CairnRules:streamLengthMin,FLOAT,0.0,64.0,5.0,5.0,5.0
 SentinelRules:sentinelAddScatterRadius,INT,1,32,4,4,4
@@ -82,7 +81,6 @@ DioriteRules:strikerSparkSize,FLOAT,0.25,4.0,2.0,2.0,2.0
 DifficultyRules:keeperVexDamage,FLOAT,0.0,100.0,12.0,12.0,12.0
 DioriteRules:strikerBlastDurability,INT,1,64,16,16,16
 DioriteRules:strikerBlastPower,FLOAT,0.1,4.0,1.0,1.0,1.0
-DioriteRules:strikerColorOnlySparks,INT,1,10,3,3,3
 FeralRules:densityCountScale,FLOAT,0.0,1.0,0.08,0.08,0.08
 FeralRules:densityMaxPerEvent,INT,0,50,8,8,8
 FeralRules:despawnLingerTicks,INT,0,6000,1200,1200,1200
@@ -91,8 +89,6 @@ FeralRules:maxAliveFeral,INT,0,70,40,40,40
 KeeperBodies:keeperCapabilityAtTwenty,FLOAT,0.0,1.0,0.8,0.8,0.8
 DifficultyRules:armorReferenceHit,FLOAT,1.0,100.0,10.0,10.0,10.0
 KeeperKind:keeperArmorCounter,FLOAT,1.0,20.0,4.0,4.0,4.0
-BorderRules:pregenChunksPerBatch,INT,1,64,2,8,8
-BorderRules:pregenThrottleIntervalTicks,INT,1,100,4,4,4
 FeralRules:feralSapChance,FLOAT,0.0,1.0,0.03,0.03,0.03
 DioriteRules:strikerSparksMax,INT,1,10,5,5,5
 DioriteRules:strikerSparksMin,INT,1,10,3,3,3
@@ -105,7 +101,7 @@ BorderRules:loopCavesGain,FLOAT,0.0,4.0,0.61,0.61,0.61
 BorderRules:loopDesertGain,FLOAT,0.0,4.0,1.0,1.0,1.0
 BorderRules:loopForestGain,FLOAT,0.0,4.0,0.41,0.41,0.41
 BorderRules:loopOtherGain,FLOAT,0.0,4.0,0.64,0.64,0.64
-BorderRules:loopScourgeGain,FLOAT,0.0,4.0,0.65,0.65,0.64
+BorderRules:loopScourgeGain,FLOAT,0.0,4.0,0.65,0.65,0.65
 BorderRules:loopSnowGain,FLOAT,0.0,4.0,1.0,1.0,1.0
 BorderRules:loopSwampGain,FLOAT,0.0,4.0,1.54,1.54,1.54
 BorderRules:uneaseGain,FLOAT,0.0,4.0,3.48,3.48,3.48
@@ -113,4 +109,6 @@ BossTellFixture:tellSoundGain,FLOAT,0.0,4.0,1.0,1.0,1.0
 KeeperBodies:keeperCapabilityStepPast20,FLOAT,0.0,0.1,0.02,0.02,0.02
 SentinelRules:trailParticleCount,INT,1,8,3,3,3
 LandRules:maxOnOrder,INT,0,32,8,8,8
-DefeatMoment:fallChimeGain,FLOAT,0.0,4.0,1.0,1.0,
+DefeatMoment:fallChimeGain,FLOAT,0.0,4.0,1.0,1.0,1.0
+CairnRules:pingGain,FLOAT,0.0,4.0,1.0,1.0,1.0
+DioriteRules:edgeStoneGain,FLOAT,0.0,4.0,1.0,1.0,1.0
