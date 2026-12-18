@@ -7,7 +7,6 @@ import com.arryn.frontiermode.border.common.fixture.Border;
 import com.arryn.frontiermode.boss.BossMarkers;
 import com.arryn.frontiermode.sentinel.SentinelMarkers;
 import com.arryn.satchel.common.platform.PlatformBound;
-import com.arryn.satchel.common.util.out.OUT;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.BoolArgumentType;
 import net.minecraft.client.Minecraft;
@@ -174,7 +173,6 @@ public final class AdminView {
             if (source != null && source.getEntity() == player) {
                 float amount = before - health;
                 hits.put(living, new DebugViewTick.Hit(amount, HIT_TICKS));
-                OUT.debug("[Admin] hit number " + living.getType() + " " + String.format(java.util.Locale.ROOT, "%.1f", amount));
             }
         }
     }

@@ -104,8 +104,6 @@ public final class SentinelConsumers {
         KeeperAPI.armorReadingFor(level, hit.bossId(), hitter).ifPresent(reading -> {
             if (reading.multiplier() > 1.0) {
                 hit.setAmount((float) (hit.amount() / reading.multiplier()));
-                OUT.debug("[Sentinel] hit scaled capability=" + reading.capability() + " multiplier="
-                        + reading.multiplier());
             }
         });
     }

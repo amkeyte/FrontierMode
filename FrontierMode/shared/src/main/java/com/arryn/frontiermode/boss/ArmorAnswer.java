@@ -3,7 +3,6 @@ package com.arryn.frontiermode.boss;
 import com.arryn.satchel.common.jig.guts.ScopeInfo;
 import com.arryn.satchel.common.jig.mob.MobScope;
 import com.arryn.satchel.common.trinket.Trinket;
-import com.arryn.satchel.common.util.out.OUT;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
@@ -62,8 +61,6 @@ public final class ArmorAnswer implements Trinket {
         ArmorReading reading = readFor(hitter);
         if (reading.multiplier() > 1.0) {
             event.setAmount((float) (event.amount() / reading.multiplier()));
-            OUT.debug("[Boss] armor read capability=" + reading.capability() + " multiplier="
-                    + reading.multiplier());
         }
     }
 

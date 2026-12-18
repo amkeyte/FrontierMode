@@ -4,7 +4,6 @@ import com.arryn.frontiermode.border.BorderAPI;
 import com.arryn.frontiermode.core.server.MobSpawns;
 import com.arryn.frontiermode.feral.common.FeralRules;
 import com.arryn.frontiermode.feral.server.FeralPresence;
-import com.arryn.satchel.common.util.out.OUT;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
@@ -63,8 +62,6 @@ final class FeralSpawnGateHandlers {
             if (nearest != null) {
                 if (BorderAPI.frontierDistanceAt(level, nearest.blockPosition()) > 0) {
                     event.deny();
-                    OUT.debug("[Feral] placement gate denied " + EntityType.getKey(event.entityType()) + " at "
-                            + pos.toShortString() + ": a player is out in the Wilds");
                     return;
                 }
                 if (denyAmbient(level, nearest, pos)) {
@@ -78,7 +75,6 @@ final class FeralSpawnGateHandlers {
         EntityType<? extends Mob> mobType = (EntityType<? extends Mob>) event.entityType();
         if (MobSpawns.surfaceAllows(level, mobType, event.spawnType(), pos)) {
             event.allow();
-            OUT.debug("[Feral] placement gate allowed " + EntityType.getKey(mobType) + " at " + pos.toShortString());
         }
     }
 
@@ -117,8 +113,6 @@ final class FeralSpawnGateHandlers {
         }
         if (MobSpawns.obstructionClear(event.level(), mob)) {
             event.allow();
-            OUT.debug("[Feral] position gate allowed " + EntityType.getKey(mob.getType()) + " at "
-                    + mob.blockPosition().toShortString());
         }
     }
 }

@@ -1,8 +1,5 @@
 package com.arryn.frontiermode.feral;
 
-import com.arryn.satchel.common.util.out.OUT;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.Mob;
 
 /**
  * Feral's no-free-loot rule (feral.md § No free loot): a Feral mob drops nothing, however it dies. Both
@@ -20,14 +17,10 @@ final class FeralLootHandlers {
     }
 
     static void onFeralDrops(FeralDrops event) {
-        Mob mob = event.mob();
         event.suppress();
-        OUT.debug("[Feral] vetoed the drops of " + EntityType.getKey(mob.getType()));
     }
 
     static void onFeralExperience(FeralExperience event) {
-        Mob mob = event.mob();
         event.suppress();
-        OUT.debug("[Feral] vetoed the experience of " + EntityType.getKey(mob.getType()));
     }
 }

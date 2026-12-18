@@ -104,12 +104,9 @@ public final class DifficultyHandlers {
         }
 
         int n = difficulty.getAsInt();
-        RungOutcome applied = Ladder.apply(mob, rung, n,
+        Ladder.apply(mob, rung, n,
                 LadderMath.multiplier(DifficultyRules.ordinaryHealthGrowth(), n),
                 LadderMath.multiplier(DifficultyRules.ordinaryDamageGrowth(), n));
-        if (applied == RungOutcome.APPLIED) {
-            OUT.debug("[Difficulty] " + rung + " rung n=" + n + " on " + mob.getType() + " at " + mob.blockPosition());
-        }
     }
 
     /**
@@ -121,7 +118,6 @@ public final class DifficultyHandlers {
     public static void onLadderHit(LadderHit hit) {
         double multiplier = hit.multiplier();
         hit.setAmount((float) (hit.amount() * multiplier));
-        OUT.debug("[Difficulty] hit scaled x" + multiplier);
     }
 
     /**

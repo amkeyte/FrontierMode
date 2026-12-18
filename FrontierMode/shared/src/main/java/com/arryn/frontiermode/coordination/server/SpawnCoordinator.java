@@ -7,12 +7,8 @@ import com.arryn.frontiermode.feral.server.FeralAPI;
 import com.arryn.frontiermode.sentinel.server.SentinelPresence;
 import com.arryn.satchel.Satchel;
 import com.arryn.satchel.common.jig.config.JigPolicies;
-import com.arryn.satchel.common.util.out.OUT;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.MobSpawnType;
-import net.minecraft.world.level.Level;
 
 /**
  * The one consumer of {@link MobSpawnFinalizing}, fanning out to the modules that each need a turn on
@@ -45,7 +41,6 @@ public final class SpawnCoordinator {
         }
         Mob mob = spawn.mob();
 
-        OUT.debug("[SpawnCoordinator] finalizing " + describe(mob, spawn.spawnType(), level));
 
         if (FeralAPI.shouldDenySpawn(mob, level)) {
             spawn.denySpawn();
@@ -55,12 +50,5 @@ public final class SpawnCoordinator {
         SentinelPresence.finalizing(mob, level);
         SickWildlife.onMobSpawnFinalize(mob, level);
         FeralAPI.onMobSpawnFinalize(mob, level);
-    }
-
-    private static String describe(Mob mob, MobSpawnType spawnType, Level level) {
-        return "mob=" + EntityType.getKey(mob.getType())
-                + " spawnType=" + spawnType
-                + " level=" + level.dimension().location()
-                + " thread=" + Thread.currentThread().getName();
     }
 }

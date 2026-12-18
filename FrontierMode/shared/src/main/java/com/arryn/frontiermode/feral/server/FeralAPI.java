@@ -2,9 +2,7 @@ package com.arryn.frontiermode.feral.server;
 
 import com.arryn.frontiermode.border.BorderAPI;
 import com.arryn.frontiermode.feral.FeralTagging;
-import com.arryn.satchel.common.util.out.OUT;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.Slime;
 import net.minecraft.world.level.Level;
@@ -28,12 +26,7 @@ public final class FeralAPI {
      * {@code Mob#finalizeSpawn}'s initialization and still lets the entity spawn.
      */
     public static boolean shouldDenySpawn(Mob mob, Level level) {
-        boolean deny = mob instanceof Slime && BorderAPI.frontierDistanceAt(level, mob.blockPosition()) > 0;
-        if (deny) {
-            OUT.debug("[Feral] Wilds spawn of " + EntityType.getKey(mob.getType()) + " at "
-                    + mob.blockPosition().toShortString() + " is denied");
-        }
-        return deny;
+        return mob instanceof Slime && BorderAPI.frontierDistanceAt(level, mob.blockPosition()) > 0;
     }
 
     /**

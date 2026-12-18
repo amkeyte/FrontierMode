@@ -4,7 +4,6 @@ import com.arryn.frontiermode.boss.ArmorReading;
 import com.arryn.frontiermode.difficulty.server.DifficultyAPI;
 import com.arryn.frontiermode.feral.common.FeralRules;
 import com.arryn.frontiermode.keeper.KeeperAPI;
-import com.arryn.satchel.common.util.out.OUT;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
@@ -35,8 +34,6 @@ final class FeralArmor {
         readFor(hit.mob(), hitter).ifPresent(reading -> {
             if (reading.multiplier() > 1.0) {
                 hit.setAmount((float) (hit.amount() / reading.multiplier()));
-                OUT.debug("[Feral] hit scaled capability=" + reading.capability() + " multiplier="
-                        + reading.multiplier());
             }
         });
     }
