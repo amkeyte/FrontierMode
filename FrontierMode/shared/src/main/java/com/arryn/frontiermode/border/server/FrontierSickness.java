@@ -61,9 +61,14 @@ public final class FrontierSickness {
     }
 
     // One roll every interval for a player past the Frontier; the clip comes from a little way off, at the player's
-    // height, and only they hear it (wilds.md § Ambient unease).
+    // height, and only they hear it (wilds.md § Ambient unease). No roll with the head under water or while flying,
+    // gliding or in creative flight: footsteps and creatures in the air do not fit. A jump or a fall is not flying, so
+    // the ground is not asked. A clip already playing runs to its end.
     private static void playUnease(ServerPlayer player, BorderPlayerStatus status) {
         if (status.frontierDistance() <= 0 || player.tickCount % BorderConstants.WILDS_UNEASE_INTERVAL_TICKS != 0) {
+            return;
+        }
+        if (player.isUnderWater() || player.isFallFlying() || player.getAbilities().flying) {
             return;
         }
         double severity = status.sicknessSeverity();
