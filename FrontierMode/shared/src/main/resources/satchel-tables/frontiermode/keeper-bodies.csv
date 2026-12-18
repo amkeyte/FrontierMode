@@ -1,6 +1,6 @@
 body,entityType,referenceHit,sizePast20,sizeGrowth,poolWeight,eggChance
 rabbit,minecraft:rabbit,0.0,1.0,,1.0,
-killer_bunny,minecraft:rabbit,8.0,1.0,,1.0,
+killer_bunny,minecraft:rabbit,8.0,1.0,,,0.05
 spider,minecraft:spider,2.0,1.5,,1.0,
 zombie,minecraft:zombie,3.0,2.0,0.1,1.0,
 skeleton,minecraft:skeleton,4.0,2.3,,1.0,
