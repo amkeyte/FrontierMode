@@ -107,30 +107,27 @@ public final class BossSelector {
         return List.of(all.get(index));
     }
 
-    /**
-     * nearest *active* boss to the command source, not raw nearest
-     * -- distance is measured against each record's own stored {@code position()}, not a
-     * live-entity search. Unlike {@code MobTrackCommands}' generic nearest-mob convention, we
-     * already have the data set (every boss record); no reason to re-derive it from a world scan.
-     *
-     * <p>{@code BossRecord} has no dedicated "active" flag -- checked against the real data model
-     * (this class's own doc, {@code BossRecord}'s doc), the two fields that actually capture it
-     * are {@link BossRecord#materialized()} (a real entity has been placed for this record) and
-     * {@link BossRecord#alive()} (not yet defeated -- {@code false} once
-     * {@code BossModule.onLivingDeath}/{@code BossAPI.forceDefeat} runs, and the record stays in
-     * the fixture rather than being removed). "Active" is the conjunction of both: filtering
-     * only {@code materialized()} would let a defeated-but-still-recorded boss win nearest --
-     * "usually the path tip" describes the common case
-     * this produces (the frontier path's own tip is ordinarily the one boss still alive), not a
-     * literal path lookup this selector needs to perform itself.
-     */
     private static List<BossRecord> resolveNearest(List<BossRecord> all, Player player) {
-        double px = player.getX();
-        double py = player.getY();
-        double pz = player.getZ();
+        return nearestTo(all, player.getX(), player.getY(), player.getZ());
+    }
 
+    /**
+     * The nearest living boss to a point, by each record's own stored {@code position()}, not a live-entity search: the
+     * data set is every boss record, so there is nothing to derive from a world scan. A boss that has not appeared yet
+     * counts, since its position is known and the player reaches it by the index's route: {@code /boss debug goto} lands
+     * at the stored position and the body is built as its chunk loads around the player. A far Keeper's chunk is not
+     * loaded until someone comes near, so keeping only {@link BossRecord#materialized()} bosses left {@code @nearest}
+     * matching nothing from about level 16 on.
+     *
+     * <p>Two things keep a record out. A defeated one ({@link BossRecord#alive()} is false once
+     * {@code BossAPI.forceDefeat} or a real death runs, and the record stays in the fixture), which would otherwise
+     * win while it lies nearest. And one with no position yet ({@link BossRecord#positioned()}), which has nothing to
+     * measure from, as {@code /boss debug goto} refuses it. "Usually the path tip" describes the common result: the
+     * frontier path's own tip is ordinarily the one boss still alive.
+     */
+    public static List<BossRecord> nearestTo(List<BossRecord> all, double px, double py, double pz) {
         return all.stream()
-                .filter(BossRecord::materialized)
+                .filter(BossRecord::positioned)
                 .filter(BossRecord::alive)
                 .min(Comparator.comparingDouble(r -> {
                     var p = r.position();
