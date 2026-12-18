@@ -11,6 +11,29 @@ Worlds are not guaranteed to carry over between versions. If an update misbehave
 ---
 
 ## FrontierMode
+### 0.3.2 Smoother Borders
+**Satchel 0.3.2**
+- Requires Satchel 0.3.2. Update both.
+
+**New**
+- The Wilds can be heard.
+- A Keeper's fall has a moment of its own.
+- Death messages say more about what killed you, and what killed your pets.
+
+**Gameplay**
+- A new look for the Keeper's particles.
+- A Sentinel's trail is easier to follow.
+- Bigger mobs shoot bigger arrows.
+- Some rare Keepers are now as rare as intended.
+
+**Fixes**
+- Building the land for a new Border no longer freezes or stops a server.
+- Keepers on a large Frontier stand on the ground, not in it or in the air.
+- A Keeper's hitbox is right after a world is reopened.
+- FrontierMode's recipes show in the recipe book.
+- A Keeper near the edge of its Border no longer dies over and over or loses its drops.
+- Server admins: `BorderRules:pregenChunksPerBatch` and `BorderRules:pregenThrottleIntervalTicks` are gone. Satchel's land builder does that work now.
+
 ### 0.3.1 Wilds Tools and Advancements
 **Satchel 0.3.1**
 - Requires Satchel 0.3.1. Update both.
@@ -126,6 +149,15 @@ Worlds from earlier versions will crash when loaded; start a new world.
 ---
 
 ## Satchel
+
+### 0.3.2
+Nothing was removed. Mods built for 0.3.1 still load.
+
+*Added*
+- `Satchel.requestLand(level, chunks)` builds a list of chunks ahead of players without making the server wait for any of them. It skips chunks already built, takes turns between requests, and goes as fast as the server has time for. The `LandRequest` it returns gives its state, how many chunks are done, an estimate, and pause, resume and cancel. A `LandProgress` event on the server's bus says when a request moves on. Nothing is saved across a restart, so ask again for whatever wasn't finished.
+- `LandRules:maxOnOrder`, a Tunable for how many chunks the land builder has on order at once. The default is 8.
+- The monitor, an always-on record of what uses server time. `/satchel monitor` shows the last minute, `/satchel monitor all` writes every item to the log, and a slow tick writes a line to the debug log. `monitorEnabled` in Satchel's config turns it off.
+- `Measure` gives one part of a mod's work its own line in the monitor's report. It's optional: without it, that time counts under the Trinket or event that ran the work.
 
 ### 0.3.1
 Nothing was removed. Mods built for 0.3.0 still load.
