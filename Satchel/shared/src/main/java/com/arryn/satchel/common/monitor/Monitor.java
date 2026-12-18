@@ -18,7 +18,8 @@ import java.util.function.Supplier;
  * <p>
  * Every moment is charged once, to the innermost item or section open. A section the game opens inside an item belongs
  * to the item. The monitor watches and changes nothing it measures. It is used by one thread, the one that calls
- * {@link #tickStarted}, and does nothing on any other; it is given its clock, so a test controls time.
+ * {@link #tickStarted}, and does nothing on any other, until {@link #stopped} lets that thread go; it is given its clock,
+ * so a test controls time.
  */
 public final class Monitor {
 
@@ -308,6 +309,30 @@ public final class Monitor {
         idleNanos = 0;
         gap = false;
         holdDepth = 0;
+    }
+
+    /**
+     * The thread it watches has stopped, as a server's does when the server stops. A single-player game opens each world
+     * on a new server thread and keeps the one foundation, so without this the monitor would go on waiting for the old
+     * thread. The tick that was running is dropped with what was open in it, and the next {@link #tickStarted}, on
+     * whichever thread calls it, starts again. The window keeps what it holds, so a report still covers the last minute.
+     * Does nothing on any thread but the one it watches.
+     */
+    public void stopped() {
+        if (!isOwnThread()) return;
+        while (depth > 0) stack[--depth] = null;
+        satchelOpen = 0;
+        sectionsOpen = 0;
+        for (MonitorItem item : touched) {
+            item.tick.clear();
+            item.touched = false;
+        }
+        touched.clear();
+        gap = false;
+        idleStart = -1;
+        holdDepth = 0;
+        started = false;
+        owner = null;
     }
 
     private void finishTick(long now, long budget, long behind, boolean sprinting) {

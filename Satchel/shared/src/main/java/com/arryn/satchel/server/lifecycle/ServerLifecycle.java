@@ -93,6 +93,8 @@ public final class ServerLifecycle {
         Satchel.foundationFor(LogicalSide.SERVER).ifPresent(foundation -> {
             foundation.reset();
             foundation.landBuilder().reset();
+            // The next world in a single-player game ticks on a new server thread, which the monitor must take up.
+            foundation.monitor().stopped();
         });
     }
 

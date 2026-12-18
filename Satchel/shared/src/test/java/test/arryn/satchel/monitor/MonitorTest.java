@@ -300,6 +300,60 @@ class MonitorTest {
         assertNull(monitor.lastTick());
     }
 
+    /** Runs {@code work} on a new thread, as a second single-player world's server thread, and rethrows its failure. */
+    private static void onNewThread(Runnable work) throws InterruptedException {
+        Throwable[] failure = new Throwable[1];
+        Thread thread = new Thread(() -> {
+            try {
+                work.run();
+            } catch (Throwable t) {
+                failure[0] = t;
+            }
+        });
+        thread.start();
+        thread.join();
+        assertNull(failure[0]);
+    }
+
+    @Test
+    void after_a_stop_the_next_tick_on_a_new_thread_is_watched() throws InterruptedException {
+        MonitorItem item = monitor.item(MonitorItem.Kind.SATCHEL, "example:t");
+        monitor.open(item);
+        spend(5);
+        monitor.stopped();
+        assertNull(monitor.lastTick(), "the tick that was running when the server stopped is dropped");
+
+        onNewThread(() -> {
+            monitor.tickStarted(BUDGET, 0, false);
+            monitor.open(item);
+            spend(3);
+            monitor.close(item);
+            monitor.countOn(item, 2);
+            spend(1);
+            monitor.tickStarted(BUDGET, 0, false);
+        });
+
+        TickNumbers tick = monitor.lastTick();
+        assertNotNull(tick, "the new thread's tick was recorded");
+        assertEquals(3 * MS, tick.satchel());
+        ItemTotal t = total("example:t");
+        assertEquals(1, t.runs());
+        assertEquals(3 * MS, t.nanos());
+        assertEquals(2, t.counted());
+        assertTrue(!monitor.isOwnThread(), "the test's own thread is no longer the one watched");
+    }
+
+    @Test
+    void without_a_stop_a_new_thread_is_ignored_and_a_stop_on_it_changes_nothing() throws InterruptedException {
+        onNewThread(() -> {
+            monitor.stopped();
+            monitor.tickStarted(BUDGET, 0, false);
+        });
+        assertNull(monitor.lastTick());
+        assertTrue(monitor.isOwnThread());
+        assertNotNull(endTick());
+    }
+
     @Test
     void a_slow_tick_writes_one_line_and_the_next_says_how_many_had_none() {
         MonitorItem item = monitor.item(MonitorItem.Kind.SATCHEL, "example:patrol PatrolTrinket");

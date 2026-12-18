@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Particle preview</title>
+<meta name="claude:search" content="A particle effect previewer for Minecraft Java Edition modders and resource pack artists. Drop in PNG frames or a strip and watch them as a burst or as a ground trail behind a walking mob, at 20 ticks per second. Adjust size, speed, lifetime and tint, step by tick or numbered frame, and reload edited files. It writes the matching command, particle JSON and Java. A large 3D scene with a block grid floor sits beside sliders. Also called a particle viewer or sprite animation tester.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Pixelify+Sans:wght@600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17161a);--ink:light-dark(#1b1a1f,#f1eff4);--soft:light-dark(#5c5963,#b3afbb);--line:light-dark(#d5d2da,#3b3942);--field:light-dark(#f2f0f4,#25232a);--hot:light-dark(#b81d56,#ff8fbd);--onhot:light-dark(#fff,#2a0715)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Pixelify Sans",Figtree,sans-serif;font-weight:600;line-height:1.05;margin:0}
+h1{font-size:36px}h2{font-size:24px}p{margin:0}
+main{display:grid;grid-template-columns:minmax(0,1fr) 380px}
+#left{display:flex;flex-direction:column}
+#stage{position:relative;height:clamp(340px,62vh,680px);background:#141a33}
+canvas#view{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:crosshair;touch-action:manipulation}
+#stage.over::after{content:"Drop to load these frames";position:absolute;inset:12px;border:3px dashed #fff;display:grid;place-items:center;color:#fff;background:#000a;font-size:22px;font-weight:600;pointer-events:none}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 20px;border-bottom:1px solid var(--line)}
+.bar .end{margin-left:auto;color:var(--soft);font-size:14px;font-variant-numeric:tabular-nums}
+button,select,input[type=text],input[type=number]{font:inherit;color:inherit;background:var(--field);border:1px solid var(--line);border-radius:6px;min-height:44px;padding:0 14px}
+button{cursor:pointer;font-weight:600;display:inline-flex;align-items:center;justify-content:center}
+button:hover{border-color:var(--ink)}
+.main{background:var(--hot);color:var(--onhot);border-color:transparent}
+[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.sec{padding:20px;display:grid;gap:14px;align-content:start}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#frames{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 8px}
+.fr{flex:none;width:112px;border:1px solid var(--line);border-radius:6px;padding:8px;display:grid;gap:6px;text-align:center;font-size:13px}
+.fr canvas{width:72px;height:72px;margin:auto;image-rendering:pixelated;background:repeating-conic-gradient(#4a4852 0 25%,#5d5b66 0 50%) 0 0/18px 18px}
+.fr b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fr{position:relative;padding-top:38px}.fr.off{opacity:.55}.fr.now{border-color:var(--hot);box-shadow:0 0 0 2px var(--hot)}
+.num{position:absolute;top:6px;left:6px;min-width:26px;padding:1px 6px;border-radius:5px;background:var(--ink);color:var(--bg);font-size:15px;font-weight:600;line-height:24px}.fr.now .num{background:var(--hot);color:var(--onhot)}
+#sbox{position:relative;width:fit-content;max-width:100%}
+#sv{display:block;image-rendering:pixelated;border:0;outline:1px solid var(--line);cursor:crosshair;background:repeating-conic-gradient(#4a4852 0 25%,#5d5b66 0 50%) 0 0/24px 24px}
+#sq{position:absolute;pointer-events:none;border:2px solid #fff;box-shadow:0 0 0 1px #000,inset 0 0 0 1px #000}
+#sinfo{white-space:pre-line;color:var(--soft);font-size:15px;font-variant-numeric:tabular-nums;min-height:3em}
+#fit{font-size:15px;color:var(--soft);font-variant-numeric:tabular-nums}#fit.warn{color:var(--hot);font-weight:600}
+#now{flex:1 0 100%;font-weight:600;font-variant-numeric:tabular-nums}.seg{display:flex;gap:2px}.seg button{border-radius:0;padding:0 12px}.seg button:first-child{border-radius:6px 0 0 6px}.seg button:last-child{border-radius:0 6px 6px 0}button:disabled{opacity:.4;cursor:default}
+.fr div{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}.fr button{padding:0;min-height:44px;font-size:15px}
+#msg{color:var(--soft);font-size:15px;min-height:1.5em}#msg.warn{color:var(--hot);font-weight:600}
+aside{border-left:1px solid var(--line)}
+aside .sec+.sec{border-top:1px solid var(--line)}
+.ctl{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:0 12px;align-items:center}
+.ctl label{grid-column:1/-1;font-size:15px}
+.ctl label small{color:var(--soft);font-size:13px}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--hot)}
+input[type=number],input[type=text],select{width:100%;padding:0 10px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:end}
+.two label,.tick{font-size:15px}.tick{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}
+.tick input{width:22px;height:22px;accent-color:var(--hot);flex:none}
+input[type=color]{width:100%;height:44px;padding:4px;border:1px solid var(--line);border-radius:6px;background:var(--field)}
+#out{border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;padding:32px 20px}
+#out>header{grid-column:1/-1;display:grid;gap:8px}
+#out>header p{color:var(--soft);max-width:70ch}
+#out label.name{display:grid;gap:4px;max-width:340px;font-size:15px}
+.code{display:grid;gap:8px;align-content:start}.code .row{justify-content:space-between}
+.code h3{margin:0;font-size:16px;font-weight:600}
+pre{margin:0;padding:14px;background:var(--field);border-radius:6px;overflow-x:auto;font:14px/1.5 ui-monospace,Consolas,monospace}
+.wide{grid-column:1/-1}
+@media(max-width:1000px){main{grid-template-columns:minmax(0,1fr)}aside{border-left:0;border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}aside .sec:first-child,#g2{grid-column:1/-1}#g2{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px 40px;align-items:end}#g2 h2{grid-column:1/-1}#stage{height:clamp(320px,52vh,520px)}}
+@media(max-width:620px){aside,#out,#g2{grid-template-columns:minmax(0,1fr)}.bar{padding-inline:16px}.sec,#out{padding-inline:16px}}
+</style></head><body>
+<main>
+<div id="left">
+  <div class="bar"><h1>Particle preview</h1><span class="end" id="stat"></span></div>
+  <div id="stage"><canvas id="view" role="img" aria-label="Particles playing above a floor marked in one-block squares"></canvas></div>
+  <div class="bar">
+    <div id="now"></div>
+    <button class="main" id="burst">Burst</button>
+    <button id="play">Pause</button>
+    <span class="seg" role="group" aria-label="Step"><button id="bf" aria-label="Back one frame" title="Shift + Left arrow">‹ Frame</button><button id="bt" aria-label="Back one tick" title="Left arrow">‹ Tick</button><button id="nt" aria-label="Forward one tick" title="Right arrow">Tick ›</button><button id="nf" aria-label="Forward one frame" title="Shift + Right arrow">Frame ›</button></span>
+    <button id="slow" aria-pressed="false">Slow motion</button>
+    <span class="row" id="bgs" role="group" aria-label="Backdrop"></span>
+  </div>
+  <section class="sec" id="spr">
+    <div class="row"><h2 style="margin-right:auto">Single sprite</h2>
+      <label class="row" for="spin">Show <select id="spin" style="width:auto"></select></label>
+      <label class="tick"><input type="checkbox" id="sgrid" checked>Pixel grid</label>
+      <label class="tick"><input type="checkbox" id="sgame">As drawn in the game</label></div>
+    <div id="sbox"><canvas id="sv" role="img" aria-label="One sprite frame enlarged, one square per pixel"></canvas><i id="sq" hidden></i></div>
+    <p id="sinfo" role="status"></p>
+  </section>
+  <section class="sec">
+    <div class="row"><h2 style="margin-right:auto">Frames</h2>
+      <button class="main" id="load">Load PNGs</button>
+      <button id="reload" title="Read the same files again after you export them">Reload</button>
+      <button id="add">Add more</button>
+      <button id="sample">Sample</button>
+      <input type="file" id="file" accept="image/png" multiple hidden aria-label="PNG frames"></div>
+    <div id="frames"></div>
+    <p id="msg" role="status"></p>
+  </section>
+</div>
+<aside id="side">
+  <section class="sec"><h2>Start from</h2><div class="row" id="presets"></div></section>
+  <section class="sec" id="g0"><h2>Spawning</h2>
+    <div class="two" role="group" aria-label="How particles appear"><button id="emitB">Burst</button><button id="emitT">Walking trail</button></div>
+    <p id="fit" data-for="trail"></p>
+    <div data-for="trail"><label for="path">Mob path</label><select id="path"><option value="wander">Wander and pause</option><option value="circle">Circle</option><option value="line">Straight line</option></select></div></section>
+  <section class="sec" id="g1"><h2>Movement</h2></section>
+  <section class="sec" id="g2"><h2>Look</h2>
+    <div><label for="mode">Animation</label><select id="mode">
+      <option value="once">Play once over lifetime</option><option value="loop">Loop from spawn (mod only)</option>
+      <option value="clock">Loop on shared clock (.mcmeta)</option><option value="random">One random frame</option></select></div>
+    <div class="two"><div><label for="tint">Tint (white = none)</label><input type="color" id="tint"></div>
+      <div><label for="blend">See-through pixels</label><select id="blend"><option value="solid">Drawn solid</option><option value="blend">Blended</option></select></div></div>
+    <label class="tick"><input type="checkbox" id="flat">Lie flat on the ground (needs custom render code)</label>
+    <label class="tick"><input type="checkbox" id="fade">Fade out over lifetime (needs Blended)</label>
+  </section>
+</aside>
+</main>
+<section id="out">
+  <header><h2>Use these settings in the game</h2><p>The command controls where particles appear and how many. Everything else is set by the particle's own code, so it needs a mod. Java names are Mojang's and can differ between versions.</p>
+  <label class="name" for="pname">Particle name<input type="text" id="pname" spellcheck="false" autocomplete="off"></label></header>
+  <div class="code wide" data-for="trail"><div class="row"><h3>Java for the mob</h3><button data-copy="mobj">Copy</button></div><pre id="mobj" tabindex="0"></pre></div>
+  <div class="code wide"><div class="row"><h3 id="cmdh">Command</h3><button data-copy="cmd">Copy</button></div><pre id="cmd" tabindex="0"></pre></div>
+  <div class="code"><div class="row"><h3 id="jsonh">Particle JSON</h3><button data-copy="json">Copy</button></div><pre id="json" tabindex="0"></pre></div>
+  <div class="code"><div class="row"><h3>Java for the particle</h3><button data-copy="java">Copy</button></div><pre id="java" tabindex="0"></pre></div>
+  <p class="wide" style="color:var(--soft);font-size:15px">This is a close approximation: movement follows the game's default particle rules, with a 70° field of view. Bursts are seen from a standing player's eyes, 1.62 blocks up. World lighting, collisions with walls and any custom particle code are not included.</p>
+</section>
+<script>
+{
+const $=i=>document.getElementById(i),rnd=Math.random;
+const CTL=[ // group,id,label,hint,min,max,step
+[0,'count','Particles per burst','',1,200,1,'burst'],[0,'every','Repeat every','ticks, 0 = off',0,100,1,'burst'],
+[0,'tw','Trail width','blocks',.1,2,.05,'trail'],[0,'th','Trail height','blocks above the ground',.01,1,.01,'trail'],[0,'tspeed','Walking speed','blocks per tick',.01,.4,.01,'trail'],[0,'tev','Drop every','ticks',1,20,1,'trail'],[0,'tcount','Particles per drop','',1,20,1,'trail'],[0,'tback','Start behind the mob','blocks from its centre',0,2,.05,'trail'],
+[0,'sh','Spread sideways','blocks',0,2,.05,'burst'],[0,'sv','Spread up and down','blocks',0,2,.05,'burst'],[0,'speed','Random speed','blocks per tick',0,.5,.01],[0,'dist','Distance from you','blocks',1,12,.5,'burst'],[0,'tdist','Camera distance','blocks',1.5,15,.5,'trail'],[0,'tang','Camera angle','degrees, 89 = straight down',3,89,1,'trail'],
+[1,'life','Lifetime','ticks, 20 = 1 second',1,200,1],[1,'up','Upward push','blocks per tick',-.3,.5,.01],[1,'grav','Gravity','negative rises',-1,2,.05],[1,'fric','Speed kept each tick','friction',.7,1,.01],
+[2,'size','Size','quadSize, half the width in blocks',.02,1,.01],[2,'vary','Vary size and lifetime','± %',0,50,5],[2,'ft','Ticks per frame when looping','',1,20,1]];
+const BASE={count:20,every:25,sh:.3,sv:.3,speed:.02,dist:3,life:20,up:.02,grav:0,fric:.98,size:.15,vary:20,ft:2,mode:'once',tint:'#ffffff',blend:'solid',fade:false,floor:true,bg:'Night',name:'mymod:sparkle',emit:'burst',path:'wander',tw:1,th:.25,tspeed:.08,tev:1,tcount:3,tback:.3,tdist:4.5,tang:32,flat:false,guide:true,mob:true};
+const PRE={Sparkle:{},'Ground trail':{emit:'trail',life:60,size:.08,speed:0,up:0,blend:'blend',fade:true},'Smoke puff':{count:14,every:35,sh:.15,sv:.1,speed:.02,life:30,up:.03,grav:-.1,fric:.94,size:.25,tint:'#9a98a3',blend:'blend',fade:true},
+'Falling dust':{count:30,every:12,sh:.8,sv:.15,speed:.01,life:45,up:0,grav:.35,size:.09,mode:'random',tint:'#d8d6da'},'Rising embers':{count:10,every:8,sh:.5,sv:.05,speed:.015,life:50,up:.05,grav:-.05,fric:.97,size:.08,mode:'loop',ft:3,tint:'#ff9a4d'}};
+const BG={Night:['#141a33','#34406e','#26332f'],Day:['#7fb4e6','#cfe6f7','#6f8b50'],Dusk:['#4b3157','#e58a6b','#453a40'],Cave:['#141317','#1f1e23','#35333a'],Checker:null};
+let S={...BASE},F=[],parts=[],tick=0,acc=0,last=0,slow=false,wait=0,play=!matchMedia('(prefers-reduced-motion:reduce)').matches;
+const cv=$('view'),cx=cv.getContext('2d');
+
+// ---- frames
+const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+function sample(){
+  const Q=['....|....|....|...a','....|....|...b|..ba','....|...b|...a|.baa','...c|...b|..ba|cbaa','...c|.c.b|..ba|cba.','...c|.b..|....|c...','....|.c..|....|....','c...|....|....|....'],C={a:'#ffffff',b:'#ffd3e5',c:'#ff7eb6'};
+  return Q.map((q,i)=>{const c=mk(8,8),g=c.getContext('2d'),r=q.split('|');for(let y=0;y<8;y++)for(let x=0;x<8;x++){const k=r[y<4?y:7-y][x<4?x:7-x];if(C[k]){g.fillStyle=C[k];g.fillRect(x,y,1,1)}}return{name:'sparkle_'+i,c,base:'',i:0,n:1}});
+}
+function bake(){ // apply tint and cut-out rule once per frame
+  const t=[1,3,5].map(i=>parseInt(S.tint.slice(i,i+2),16)/255);
+  for(const f of F){const w=f.c.width,h=f.c.height,d=f.c.getContext('2d').getImageData(0,0,w,h),a=d.data;
+    for(let i=0;i<a.length;i+=4){for(let k=0;k<3;k++)a[i+k]*=t[k];if(a[i+3]<26)a[i+3]=0;else if(S.blend==='solid')a[i+3]=255}
+    f.t=mk(w,h);f.t.getContext('2d').putImageData(d,0,0)}
+}
+const clean=s=>s.replace(/\.png$/i,'').toLowerCase().replace(/[^a-z0-9_.-]+/g,'_')||'frame';
+// a frame is {name,c,base,i,n,h}: base is its file, i of n its place in a strip, h a handle that can read the file again
+async function decode({f,h}){
+  if(!/\.png$/i.test(f.name))throw 0;
+  const b=await createImageBitmap(f),w=b.width,H=b.height,n=H>w&&H%w===0?H/w:1,fh=H/n,base=clean(f.name);
+  if(w>1024||n>256)throw 1;
+  return Array.from({length:n},(_,i)=>{const c=mk(w,fh);c.getContext('2d').drawImage(b,0,i*fh,w,fh,0,0,w,fh);return{name:n>1?base+'_'+i:base,c,base,i,n,h}});
+}
+async function load(list,add){
+  list.sort((a,b)=>a.f.name.localeCompare(b.f.name,undefined,{numeric:true}));
+  const got=[],notes=[];let bad=0;
+  for(const o of list){
+    const nm=o.f.name;let g;try{g=await decode(o)}catch{bad++;continue}
+    const{c,n,base}=g[0];got.push(...g);
+    if(n>1)notes.push(`${nm} was split into ${n} frames for this preview. In the game a strip only works with the shared clock loop. For any other animation, save each frame as its own PNG.`);else if(c.width!==c.height)notes.push(`${nm} is ${c.width}×${c.height}. It will be stretched to a square.`);
+    if(base!==nm.replace(/\.png$/i,''))notes.push(`Rename ${nm} to ${base}.png: the game needs lowercase names without spaces.`);
+  }
+  if(bad)notes.push(`${bad} file${bad>1?'s were':' was'} skipped. Only PNG images up to 1024 pixels wide work.`);
+  if(got.length){F=add?F.concat(got):got;framesChanged()}
+  if(notes.length)say(notes.join(' '),bad>0);
+}
+async function swap(list,failed=[]){ // new pixels, same order and numbers
+  const by=new Map,spare=[],out=[],diff=[];
+  for(const o of list){const base=clean(o.f.name);if(!F.some(f=>f.base===base)){spare.push(o.f.name);continue}try{by.set(base,await decode(o))}catch{failed.push(o.f.name)}}
+  F.forEach((f,j)=>{const g=by.get(f.base);if(!g)return out.push(f);
+    const x=g[f.i];if(x){if(x.c.toDataURL()!==f.c.toDataURL())diff.push(out.length);out.push(x)}
+    if(!F.slice(j+1).some(q=>q.base===f.base))for(const e of g.slice(f.n)){diff.push(out.length);out.push(e)}});
+  const cut=F.length>out.length;if(out.length)F=out;framesChanged();
+  const t=new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit',second:'2-digit'}),m=[];
+  if(by.size)m.push(diff.length?`Reloaded at ${t}. Changed: frame${diff.length>1?'s':''} ${diff.join(', ')}.`:cut?`Reloaded at ${t}.`:`Reloaded at ${t}, but nothing has changed. In GIMP, Save only updates the .xcf file. Use File, Overwrite or Export to update the PNG.`);
+  if(failed.length)m.push(`Could not read ${failed.join(', ')}, so the old version stays.`);
+  if(spare.length)m.push(`Ignored ${spare.join(', ')}: no loaded frame comes from a file with that name.`);
+  say(m.join(' '),failed.length+spare.length>0);
+}
+let canPick='showOpenFilePicker'in window&&self===top;
+async function choose(kind){
+  if(canPick)try{const hs=await showOpenFilePicker({multiple:true,types:[{description:'PNG images',accept:{'image/png':['.png']}}]});return take(await Promise.all(hs.map(async h=>({f:await h.getFile(),h}))),kind)}catch(e){if(e.name==='AbortError')return;canPick=false}
+  $('file').dataset.kind=kind;$('file').click();
+}
+const take=(list,kind)=>kind==='re'?swap(list):load(list,kind==='add');
+async function reload(){
+  if(F.every(f=>f.base===''))return say('These are the built-in sample frames. Load your own PNGs first, then Reload picks up your edits.',true);
+  const hs=new Map(F.filter(f=>f.base).map(f=>[f.base,f.h]));
+  if(![...hs.values()].every(Boolean)){say('This browser page cannot reopen those files by itself. Choose the same files again: they keep their order and numbers.');return choose('re')}
+  const list=[],failed=[];
+  for(const[b,h]of hs)try{let f;try{f=await h.getFile()}catch(e){if(await h.requestPermission?.({mode:'read'})!=='granted')throw e;f=await h.getFile()}list.push({f,h})}catch{failed.push(b+'.png')}
+  return swap(list,failed);
+}
+const pick=(age,life)=>Math.floor(age*(F.length-1)/life);
+function shown(){const n=F.map(()=>0);if(S.mode==='once')for(let a=0;a<=S.life;a++)n[pick(a,S.life)]++;return n}
+function say(t,w){$('msg').textContent=t;$('msg').className=w?'warn':''}
+function drawFrames(){
+  const n=shown(),box=$('frames'),sl=box.scrollLeft;box.textContent='';
+  F.forEach((f,i)=>{const d=document.createElement('div'),c=mk(f.t.width,f.t.height),b=document.createElement('b'),s=document.createElement('span'),r=document.createElement('div'),id=document.createElement('span');id.className='num';id.textContent=i;
+    c.getContext('2d').drawImage(f.t,0,0);b.textContent=b.title=f.name;
+    s.textContent=S.mode==='once'?(n[i]?n[i]+(n[i]>1?' ticks':' tick'):'Never shown'):S.mode==='random'?'Random pick':S.ft+(S.ft>1?' ticks':' tick');
+    d.className='fr'+(S.mode==='once'&&!n[i]?' off':'');
+    [['‹','Move earlier',i>0,()=>F.splice(i-1,0,F.splice(i,1)[0])],['›','Move later',i<F.length-1,()=>F.splice(i+1,0,F.splice(i,1)[0])],['×','Remove',F.length>1,()=>F.splice(i,1)]].forEach(([t,l,on,go])=>{const x=document.createElement('button');x.textContent=t;x.setAttribute('aria-label',l+' '+f.name);x.disabled=!on;x.style.opacity=on?1:.3;x.onclick=()=>{go();framesChanged()};r.append(x)});
+    d.append(id,c,b,s,r);box.append(d)});lit=-2;box.scrollLeft=sl;pins();
+  const gone=S.mode==='once'?n.flatMap((x,i)=>x?[]:[i]):[],miss=gone.length;
+  if(miss)say(`${miss>1?'Frames':'Frame'} ${gone.join(', ')} ${miss>1?'are':'is'} never shown, because the lifetime is only ${S.life} tick${S.life>1?'s':''}.`,true);
+  else say(`${F.length} frame${F.length>1?'s':''}, ${F[0].c.width}×${F[0].c.height} pixels. Drop PNG files or one vertical strip anywhere on the page to replace them.`);
+}
+let touched=false; // set once the person changes frames, so a late restore cannot undo it
+function framesChanged(){touched=true;bake();drawFrames();output();save()}
+
+// ---- simulation, one call per game tick
+let hist=[],hp=-1,lb=0,nb=0,lit=-2; // recorded ticks, position in them, start of the burst being followed, start of the newest, highlighted card
+function record(){hist.length=hp+1;hist.push({tick,wait,lb,nb,mob:{...mob},path,parts:parts.map(p=>({...p}))});hp++;
+  let n=hist.reduce((a,h)=>a+h.parts.length,0);while(hist.length>1&&(hist.length>400||n>60000)){n-=hist.shift().parts.length;hp--}}
+function restore(i){const h=hist[hp=i];tick=h.tick;wait=h.wait;lb=h.lb;nb=h.nb;mob={...h.mob};path=h.path;parts=h.parts.map(p=>({...p}))}
+const ahead=()=>hp<hist.length-1?restore(hp+1):step(),back=()=>hp>0&&(restore(hp-1),true);
+function ref(){const a=tick-lb;if(S.mode==='random')return{a,f:null};if(a>S.life)return{a,f:null};
+  const c=Math.floor((S.mode==='clock'?tick:a)/S.ft);return S.mode==='once'?{a,f:pick(a,S.life),k:lb+':'+pick(a,S.life)}:{a,f:c%F.length,k:lb+':'+c}}
+const key=()=>ref().k??null;
+function move(d,byFrame){
+  play=false;acc=1;
+  if(!byFrame||S.mode==='random')d>0?ahead():back();
+  else{const k=key();let n=0;
+    if(d>0)do ahead();while(++n<400&&(key()===k||key()===null)&&(parts.length||again()));
+    else{while(back())if(key()!==k&&key()!==null)break;const j=key();while(back())if(key()!==j){ahead();break}}}
+  sync();draw();const c=$('frames').children[lit],b=$('frames');if(c)b.scrollLeft=c.offsetLeft-b.offsetLeft-(b.clientWidth-c.clientWidth)/2}
+const trail=()=>S.emit==='trail',again=()=>trail()||S.every;
+let mob={},path=[],gen=0; // gen marks particles made since the last settings change; path: [x,z,forward x,forward z,starts a new line]
+function place(){const l=S.path==='line',c=S.path==='circle',x=l?-3:0,z=c?-1.5:0;mob={x,z,a:0,ox:x,oz:z,oa:0,moved:0,tx:2,tz:1,rest:0,t:0};path=[]}
+function walk(){
+  const m=mob,v=S.tspeed;let cut=!path.length;m.ox=m.x;m.oz=m.z;m.oa=m.a;m.moved=v;
+  if(S.path==='circle'){m.a+=v/1.5;m.x=1.5*Math.sin(m.a);m.z=-1.5*Math.cos(m.a)}
+  else if(S.path==='line'){m.x+=v;if(m.x>3){m.x=m.ox=-3;cut=true}}
+  else{
+    if(m.rest>0){m.rest--;m.moved=0;return}
+    if(Math.hypot(m.tx-m.x,m.tz-m.z)<.35||++m.t>80){const q=rnd()*2*Math.PI,d=1.9*Math.sqrt(rnd());m.tx=d*Math.cos(q);m.tz=d*Math.sin(q);m.t=0;if(rnd()<.35)m.rest=10+Math.floor(rnd()*25)}
+    const d=Math.atan2(m.tz-m.z,m.tx-m.x)-m.a;m.a+=Math.max(-.16,Math.min(.16,Math.atan2(Math.sin(d),Math.cos(d))));m.x+=Math.cos(m.a)*v;m.z+=Math.sin(m.a)*v}
+  path=path.concat([[m.x,m.z,Math.cos(m.a),Math.sin(m.a),cut]]).slice(-400);
+}
+// where a particle's centre may start so that all of it stays inside the strip
+const room=()=>{const m=S.size*(1+S.vary/100);return{m,w:Math.max(0,S.tw-2*m),lo:S.flat?.01:m,h:Math.max(0,S.th-(S.flat?.01:2*m))}};
+function drop(){const m=mob;if(!m.moved)return;const q=room(),fx=Math.cos(m.a),fz=Math.sin(m.a);
+  for(let i=0;i<S.tcount&&parts.length<3000;i++){const side=(rnd()-.5)*q.w,b=S.tback+rnd()*m.moved*S.tev,x=m.x-fx*b-fz*side,z=m.z-fz*b+fx*side;spawn(x,q.lo+rnd()*q.h,z,{side:Math.abs(side),sx:x,sz:z})}nb=tick}
+const gauss=()=>Math.sqrt(-2*Math.log(1-rnd()))*Math.cos(2*Math.PI*rnd());
+function spawn(x,y,z,more){const v=()=>1+(rnd()*2-1)*S.vary/100;
+  parts.push({x,y,z,ox:x,oy:y,oz:z,vx:gauss()*S.speed,vy:gauss()*S.speed+S.up,vz:gauss()*S.speed,age:0,life:Math.max(1,Math.round(S.life*v())),size:S.size*v(),r:rnd(),gen,...more})}
+function burst(){for(let i=0;i<S.count&&parts.length<3000;i++)spawn(gauss()*S.sh,1.5+gauss()*S.sv,S.dist+gauss()*S.sh);nb=tick}
+function step(){
+  tick++;if(trail())walk();
+  parts=parts.filter(p=>{
+    p.ox=p.x;p.oy=p.y;p.oz=p.z;
+    if(p.age++>=p.life)return false;
+    p.vy-=.04*S.grav;
+    if(!p.stop){let dy=p.vy;p.ground=false;
+      if(S.floor&&p.y>=0&&p.y+dy<0){dy=-p.y;p.ground=true;if(Math.abs(dy)<1e-5)p.stop=true}
+      p.x+=p.vx;p.y+=dy;p.z+=p.vz}
+    p.vx*=S.fric;p.vy*=S.fric;p.vz*=S.fric;if(p.ground){p.vx*=.7;p.vz*=.7}
+    return true});
+  if(trail()){if(++wait>=S.tev){wait=0;drop()}}else if(S.every&&++wait>=S.every){wait=0;burst()}
+  if(tick-lb>S.life&&tick-nb<=S.life)lb=nb; // follow one burst to its end, then the newest
+  record();
+}
+const frameOf=p=>S.mode==='once'?pick(p.age,p.life):S.mode==='loop'?Math.floor(p.age/S.ft)%F.length:S.mode==='clock'?Math.floor(tick/S.ft)%F.length:Math.floor(p.r*F.length);
+
+// ---- drawing
+function draw(){
+  const k=Math.min(devicePixelRatio||1,2),W=cv.clientWidth,H=cv.clientHeight;if(!W||!H)return;
+  if(cv.width!==Math.round(W*k)||cv.height!==Math.round(H*k)){cv.width=Math.round(W*k);cv.height=Math.round(H*k)}
+  cx.setTransform(k,0,0,k,0,0);cx.globalAlpha=1;
+  const T=trail(),an=T?S.tang*Math.PI/180:0,sn=Math.sin(an),cs=Math.cos(an),cy=T?.15+S.tdist*sn:1.62,cz=T?-S.tdist*cs:0; // camera pitch and place
+  const L=H/2/Math.tan(35*Math.PI/180),rd=v=>Math.round(v*k)/k,hz=Math.max(0,rd(H/2-sn/cs*L)),b=BG[S.bg];
+  const P=(x,y,z)=>{const u=y-cy,f=z-cz,d=f*cs-u*sn;return[W/2+x/d*L,H/2-(u*cs+f*sn)/d*L,d]};
+  if(b){cx.fillStyle=b[2];cx.fillRect(0,0,W,H);if(hz){const g=cx.createLinearGradient(0,0,0,hz);g.addColorStop(0,b[0]);g.addColorStop(1,b[1]);cx.fillStyle=g;cx.fillRect(0,0,W,hz)}}
+  else{cx.fillStyle='#5d5b66';cx.fillRect(0,0,W,H);cx.fillStyle='#4a4852';for(let y=0;y<H;y+=16)for(let x=(y/16%2)*16;x<W;x+=32)cx.fillRect(x,y,16,16)}
+  const line=(...q)=>q.forEach((c,i)=>{const t=P(...c);i?cx.lineTo(t[0],t[1]):cx.moveTo(t[0],t[1])}),near=cz+Math.max(-40,(.3-cy*sn)/cs),far=cz+24+(T?8:0);
+  cx.strokeStyle=S.bg==='Day'?'#0003':'#ffffff2b';cx.lineWidth=1;cx.beginPath();
+  for(let z=Math.ceil(near);z<=far;z++){const y=P(0,0,z)[1];cx.moveTo(0,y);cx.lineTo(W,y)}
+  for(let x=-40;x<=40;x++)line([x+.5,0,near],[x+.5,0,far]);
+  cx.stroke();
+  const mix=(a,c)=>a+(c-a)*acc,mx=mix(mob.ox,mob.x),mz=mix(mob.oz,mob.z),ma=mix(mob.oa,mob.a),fx=Math.cos(ma),fz=Math.sin(ma);
+  const at=(f,w,y)=>[mx+fx*f-fz*w,y,mz+fz*f+fx*w]; // forward, sideways, up from the mob
+  if(T&&S.guide){cx.strokeStyle=S.bg==='Day'?'#000a':'#fffa';cx.setLineDash([5,5]);cx.beginPath();
+    for(const e of[-1,1])path.slice(-Math.ceil(S.life*(1+S.vary/100))).forEach((q,i)=>{const t=P(q[0]-q[3]*e*S.tw/2,0,q[1]+q[2]*e*S.tw/2);i&&!q[4]?cx.lineTo(t[0],t[1]):cx.moveTo(t[0],t[1])});
+    cx.stroke();cx.setLineDash([])}
+  cx.imageSmoothingEnabled=false;
+  const q=parts.map(p=>{const x=mix(p.ox,p.x),y=mix(p.oy,p.y),z=mix(p.oz,p.z),t=P(x,y,z);return{p,x,y,z,X:t[0],Y:t[1],d:t[2]}});
+  if(T&&S.mob)q.push({d:P(mx,.1,mz)[2]});
+  for(const{p,x,y,z,X,Y,d}of q.filter(o=>o.d>.15).sort((a,c)=>c.d-a.d)){
+    if(!p){cx.globalAlpha=1;drawMob(at,P,fx*-mx+fz*(cz-mz)>.45);continue}
+    const f=F[frameOf(p)]?.t;if(!f)continue;
+    cx.globalAlpha=S.fade&&S.blend==='blend'?Math.max(0,1-p.age/p.life):1;
+    if(S.flat){if(y<0)continue;const n=Math.min(f.height,16),h=f.height/n,e=2*p.size/n; // one strip per row of pixels
+      for(let j=0;j<n;j++){const a=P(x-p.size,y,z+p.size-j*e),c=P(x-p.size,y,z+p.size-(j+1)*e),m=P(x-p.size,y,z+p.size-(j+.5)*e),Y0=rd(a[1]),Y1=rd(c[1]);if(c[2]>.15&&Y1>Y0)cx.drawImage(f,0,j*h,f.width,h,m[0],Y0,2*p.size/m[2]*L,Y1-Y0)}}
+    else{const s=p.size*2/d*L,cut=Math.min(1,.5+y/Math.max(cs,.01)/(2*p.size));if(cut>0)cx.drawImage(f,0,0,f.width,f.height*cut,X-s/2,Y-s/2,s,s*cut)}}
+  cx.globalAlpha=1;
+  if(T&&S.guide){const g=-Math.max(S.tback,.5),e=S.tw/2;cx.strokeStyle='#ff8fbd';cx.lineWidth=2;cx.beginPath();line(at(g,-e,0),at(g,e,0),at(g,e,S.th),at(g,-e,S.th),at(g,-e,0));cx.stroke();
+    const t=S.mob?P(mx,.95,mz):P(...at(g,0,S.th)),w=`${S.tw} wide, ${S.th} high`;cx.font='600 14px Figtree,system-ui,sans-serif';cx.textAlign='center';cx.lineWidth=4;cx.strokeStyle='#000b';cx.strokeText(w,t[0],t[1]-8);cx.fillStyle='#fff';cx.fillText(w,t[0],t[1]-8)}
+  $('stat').textContent=`${parts.length} on screen · 20 ticks per second${slow?', slowed to a quarter':''}`;
+  const o=ref();$('now').textContent=(S.mode==='random'?'Each particle keeps one random frame':o.f===null?(T?'Waiting for the next drop':'Burst finished'):'Frame '+o.f)+(o.a<=S.life?` · tick ${o.a} of ${S.life}`:'')+(!play&&hp===0?' · earliest recorded tick':'');
+  const l=o.f===null?-1:o.f;if(l!==lit){lit=l;[...$('frames').children].forEach((c,i)=>c.classList.toggle('now',i===l))}
+  sprite(l);
+  if(T)fit();
+}
+// ---- single sprite view: one frame at a whole-number zoom, to check the pixels as it animates
+let pin=-1,sfr=0,spaint=[],hov=null,hcache=[],sold=''; // pinned frame (-1 follows playback), frame last shown, what is painted, pixel under the pointer
+const sv=$('sv'),sg=sv.getContext('2d'),sq=$('sq');
+function pins(){const s=$('spin');if(pin>=F.length)pin=-1;s.textContent='';s.append(new Option('Follow playback',-1),...F.map((f,i)=>new Option(i+' · '+f.name,i)));s.value=pin}
+function sprite(l){
+  const i=pin>=0?pin:l>=0?l:Math.min(sfr,F.length-1),f=F[i];if(!f)return;sfr=i;
+  const src=$('sgame').checked?f.t:f.c,w=src.width,h=src.height,grid=$('sgrid').checked,k=devicePixelRatio>=1.5?2:1,
+    sc=Math.max(1,Math.floor(Math.max(64,Math.min($('spr').clientWidth-40,520,Math.round(innerHeight*.6)))/Math.max(w,h)));
+  if(spaint[0]!==src||spaint[1]!==sc||spaint[2]!==grid||spaint[3]!==k){
+    spaint=[src,sc,grid,k];sv.style.width=w*sc+'px';sv.style.height=h*sc+'px';sv.width=w*sc*k;sv.height=h*sc*k;
+    sg.imageSmoothingEnabled=false;sg.drawImage(src,0,0,sv.width,sv.height);
+    if(grid&&sc>=6){for(let x=1;x<w;x++){sg.fillStyle='#0008';sg.fillRect(x*sc*k,0,1,sv.height);sg.fillStyle='#fff4';sg.fillRect(x*sc*k+1,0,1,sv.height)}
+      for(let y=1;y<h;y++){sg.fillStyle='#0008';sg.fillRect(0,y*sc*k,sv.width,1);sg.fillStyle='#fff4';sg.fillRect(0,y*sc*k+1,sv.width,1)}}}
+  const hv=hov&&hov.x<w&&hov.y<h?hov:null;let px='Point at a pixel to read its colour in the file.';
+  sq.hidden=!hv;
+  if(hv){sq.style.cssText=`left:${hv.x*sc}px;top:${hv.y*sc}px;width:${sc}px;height:${sc}px`;
+    if(hcache[0]!==f.c||hcache[1]!==hv.x||hcache[2]!==hv.y){const d=f.c.getContext('2d').getImageData(hv.x,hv.y,1,1).data;
+      hcache=[f.c,hv.x,hv.y,`x ${hv.x}, y ${hv.y} · #${[0,1,2].map(j=>d[j].toString(16).padStart(2,'0')).join('')} · alpha ${d[3]}${d[3]<26?' (hidden in the game)':''}`]}
+    px=hcache[3]}
+  const st=pin>=0?' · pinned':S.mode==='random'?' · each particle keeps its own random frame, so pin one to inspect it':l<0?' · nothing showing now, holding the last frame':'',
+    t=`Frame ${i} · ${f.name} · ${w}×${h} pixels · ${sc}× zoom${st}\n${px}`;
+  if(t!==sold){sold=t;$('sinfo').textContent=t}
+}
+sv.onpointermove=e=>{const f=F[sfr],r=sv.getBoundingClientRect();if(!f)return;const c=(v,n)=>Math.min(n-1,Math.max(0,Math.floor(v*n)));hov={x:c((e.clientX-r.left)/r.width,f.c.width),y:c((e.clientY-r.top)/r.height,f.c.height)}};
+sv.onpointerleave=()=>hov=null;
+$('spin').onchange=e=>{pin=+e.target.value;spaint=[]};
+function drawMob(at,P,front){ // a plain stand-in, 0.7 wide, 0.9 long and 0.65 tall
+  const face=(c,...v)=>{const t=v.map(a=>P(...at(...a)));return{c,t,d:t.reduce((a,i)=>a+i[2],0)/t.length}},w=.35,l=.45,h=.65;
+  const fill=({c,t})=>{cx.fillStyle=c;cx.strokeStyle=c;cx.lineWidth=.5;cx.beginPath();t.forEach((v,i)=>i?cx.lineTo(v[0],v[1]):cx.moveTo(v[0],v[1]));cx.closePath();cx.fill();cx.stroke()};
+  [face('#a9a3b8',[l,-w,0],[l,w,0],[l,w,h],[l,-w,h]),face('#6d687a',[-l,-w,0],[-l,w,0],[-l,w,h],[-l,-w,h]),face('#837d92',[-l,w,0],[l,w,0],[l,w,h],[-l,w,h]),face('#837d92',[-l,-w,0],[l,-w,0],[l,-w,h],[-l,-w,h]),face('#c2bdd0',[-l,-w,h],[l,-w,h],[l,w,h],[-l,w,h])].sort((a,c)=>c.d-a.d).forEach(fill);
+  if(front)for(const e of[-.18,.18])fill(face('#221f2b',[l,e-.05,.36],[l,e+.05,.36],[l,e+.05,.5],[l,e-.05,.5]));
+}
+const size=()=>{let w=0,h=0;for(const p of parts)if(p.gen===gen){w=Math.max(w,2*(p.side+p.size+Math.hypot(p.x-p.sx,p.z-p.sz)));h=Math.max(h,p.y+(S.flat?0:p.size))}return{w,h}};
+function fit(){
+  const{m}=room(),a=size(),f=v=>v.toFixed(2),big=S.flat?S.tw:Math.min(S.th,S.tw),over=2*m>big+1e-9,out=a.w>S.tw+.005||a.h>S.th+.005;
+  const t=over?`Each particle is up to ${f(2*m)} blocks across, which is more than ${big} allows. Set Size to ${f(Math.max(.01,Math.floor(big/2/(1+S.vary/100)*100+1e-9)/100))} or less${S.flat||S.tw<S.th?'':', or turn on Lie flat'}.`
+    :out?`Particles are drifting outside the strip: now ${f(a.w)} wide and ${f(a.h)} high. Lower Random speed or Upward push.`
+    :`${a.w?`Inside the strip: now ${f(a.w)} wide and ${f(a.h)} high. `:''}The trail is about ${(S.life*S.tspeed).toFixed(1)} blocks long (lifetime × walking speed).`;
+  if($('fit').textContent!==t){$('fit').textContent=t;$('fit').className=over||out?'warn':''}
+}
+function loop(t){
+  const dt=Math.min(.25,(t-last)/1000||0);last=t;
+  if(play){acc+=dt*20*(slow?.25:1);while(acc>=1){step();acc--}}
+  draw();requestAnimationFrame(loop)}
+
+// ---- generated text
+const n2=v=>String(+(+v).toFixed(3)),fl=v=>n2(v)+'F';
+function output(){
+  const nm=S.name.trim()||'mymod:sparkle',[ns,id]=nm.includes(':')?nm.split(':'):['minecraft',nm],lo=1-S.vary/100,va=S.vary*2/100;
+  const q=room(),n3=v=>String(+v.toFixed(3));
+  $('cmdh').textContent=trail()?'Command for a repeating command block':'Command';
+  if(trail())$('mobj').textContent=`// in your mob's class; MY_PARTICLE is your registered particle type
+@Override
+public void aiStep() {
+    super.aiStep();
+    if (!level().isClientSide() || !onGround()${S.tev>1?` || tickCount % ${S.tev} != 0`:''}) return;
+    double dx = getX() - xo, dz = getZ() - zo;
+    double moved = Math.sqrt(dx * dx + dz * dz);
+    if (moved < 0.003) return; // standing still
+    double fx = dx / moved, fz = dz / moved;
+    for (int i = 0; i < ${S.tcount}; i++) {
+        double side = (random.nextDouble() - 0.5) * ${n3(q.w)}; // ${S.tw} wide, less the particle's own size
+        double back = ${n3(S.tback)} + random.nextDouble() * moved${S.tev>1?' * '+S.tev:''};
+        double up = ${n3(q.lo)} + random.nextDouble() * ${n3(q.h)}; // top edge stays under ${S.th}
+        level().addParticle(MY_PARTICLE,
+                getX() - fx * back - fz * side, getY() + up, getZ() - fz * back + fx * side,
+                ${S.speed?Array(3).fill(`random.nextGaussian() * ${n3(S.speed)}`).join(', '):'0, 0, 0'});
+    }
+}`;
+  $('cmd').textContent=trail()?`execute at @e[type=${ns}:my_mob] run particle ${nm} ~ ~${n3(q.lo+q.h/2)} ~ ${n3(q.w/5)} ${n3(q.h/5)} ${n3(q.w/5)} ${n2(S.speed)} ${S.tcount}`:`/particle ${nm} ^ ^1.5 ^${n2(S.dist)} ${n2(S.sh)} ${n2(S.sv)} ${n2(S.sh)} ${n2(S.speed)} ${S.count}`;
+  const clock=S.mode==='clock';
+  $('jsonh').textContent=clock?'Particle JSON and .mcmeta':'Particle JSON';
+  $('json').textContent=(clock?`// assets/${ns}/particles/${id}.json\n`:'')+JSON.stringify({textures:clock?[`${ns}:${id}`]:F.map(f=>`${ns}:${f.name}`)},null,2)+(clock?`\n\n// textures/particle/${id}.png.mcmeta\n// beside one vertical strip, first frame on top\n`+JSON.stringify({animation:{frametime:S.ft}},null,2):'');
+  const t=[1,3,5].map(i=>fl(parseInt(S.tint.slice(i,i+2),16)/255)).join(', '),R=S.vary?` * (${fl(lo)} + random.nextFloat() * ${fl(va)})`:'';
+  $('java').textContent=['// constructor, after super(...)','this.xd = xSpeed;',`this.yd = ySpeed${S.up?(S.up<0?' - ':' + ')+n2(Math.abs(S.up)):''};`,'this.zd = zSpeed;',
+    S.vary?`this.lifetime = Math.max(1, Math.round(${S.life}${R}));`:`this.lifetime = ${S.life};`,`this.gravity = ${fl(S.grav)};`,`this.friction = ${fl(S.fric)};`,`this.quadSize = ${fl(S.size)}${R};`,`this.hasPhysics = ${S.floor};`,
+    S.tint!=='#ffffff'&&`this.setColor(${t});`,S.mode==='once'?'this.setSpriteFromAge(sprites);':S.mode==='loop'?`this.setSprite(sprites.get(0, ${Math.max(1,F.length-1)}));`:'this.pickSprite(sprites);',
+    (S.mode==='once'||S.mode==='loop'||S.fade&&S.blend==='blend')&&'\n// tick(), after super.tick()',S.mode==='once'&&'this.setSpriteFromAge(sprites);',S.mode==='loop'&&`this.setSprite(sprites.get((age / ${S.ft}) % ${F.length}, ${Math.max(1,F.length-1)}));`,
+    S.fade&&S.blend==='blend'&&'this.alpha = Math.max(0F, 1F - (float) age / lifetime);',S.blend==='blend'&&'\n// also use the translucent particle render type',S.flat&&`\n// lie flat; if it is invisible from above, flip the sign\n@Override\npublic SingleQuadParticle.FacingCameraMode getFacingCameraMode() {\n    return (rotation, camera, partialTick) -> rotation.rotationX(-Mth.HALF_PI);\n}`].filter(Boolean).join('\n');
+}
+
+// ---- controls
+for(const[g,id,l,h,a,b,s,on]of CTL){const d=document.createElement('div');d.className='ctl';if(on)d.dataset.for=on;d.innerHTML=`<label for="${id}">${l} <small>${h}</small></label><input type="range" id="${id}" min="${a}" max="${b}" step="${s}"><input type="number" id="${id}N" aria-label="${l}, exact value" min="${a}" max="${b}" step="${s}">`;
+  g===2?$('g2').insertBefore(d,id==='ft'?$('g2').children[2]:$('g2').querySelector('.two')):$('g'+g).append(d);
+  $(id).oninput=e=>set(id,+e.target.value);$(id+'N').onchange=e=>set(id,Math.min(b,Math.max(a,Number.isFinite(e.target.valueAsNumber)?(s===1?Math.round(+e.target.value):+e.target.value):BASE[id])))}
+$('g1').insertAdjacentHTML('beforeend','<label class="tick"><input type="checkbox" id="floor">Lands on the floor</label>');
+$('g0').insertAdjacentHTML('beforeend','<label class="tick" data-for="trail"><input type="checkbox" id="guide">Show the width and height limits</label><label class="tick" data-for="trail"><input type="checkbox" id="mob">Show the mob</label>');
+$('bgs').innerHTML=Object.keys(BG).map(b=>`<button data-bg="${b}">${b}</button>`).join('');
+$('presets').innerHTML=Object.keys(PRE).map(p=>`<button data-pre="${p}">${p}</button>`).join('');
+const TICKS=['fade','floor','flat','guide','mob'];
+function sync(){for(const[,id]of CTL)$(id).value=$(id+'N').value=S[id];for(const i of['mode','tint','blend','path'])$(i).value=S[i];for(const i of TICKS)$(i).checked=S[i];
+  document.querySelectorAll('[data-for]').forEach(e=>e.hidden=e.dataset.for!==S.emit);$('emitB').setAttribute('aria-pressed',!trail());$('emitT').setAttribute('aria-pressed',trail());$('burst').textContent=trail()?'Restart':'Burst';
+  $('pname').value=S.name;
+  document.querySelectorAll('[data-bg]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.bg===S.bg));$('play').textContent=play?'Pause':'Play';$('bf').disabled=$('nf').disabled=S.mode==='random'}
+function set(k,v){S[k]=v;gen++;hist.length=hp+1;if(k==='fade'&&v)S.blend='blend';if(k==='blend'&&v==='solid')S.fade=false;sync();if(k==='tint'||k==='blend'||k==='fade')bake();if(['life','mode','ft','tint','blend','fade'].includes(k))drawFrames();output();if(k==='emit'||k==='path')restart();save()}
+for(const i of['mode','blend','path'])$(i).onchange=e=>set(i,e.target.value);
+$('tint').oninput=e=>set('tint',e.target.value);for(const i of TICKS)$(i).onchange=e=>set(i,e.target.checked);
+$('emitB').onclick=()=>set('emit','burst');$('emitT').onclick=()=>set('emit','trail');
+$('pname').oninput=e=>{S.name=e.target.value;output();save()};
+$('bgs').onclick=e=>{const b=e.target.dataset.bg;if(b)set('bg',b)};
+function restart(){parts=[];wait=0;hist=[];hp=-1;place();if(trail())nb=tick-S.life-1;else burst();lb=nb;record();for(let i=trail()?Math.min(S.life,60):8;i--;)step()}
+$('presets').onclick=e=>{const p=PRE[e.target.dataset.pre];if(!p)return;S={...BASE,bg:S.bg,name:S.name,...p};sync();bake();drawFrames();output();restart();save()};
+$('burst').onclick=cv.onclick=()=>{if(trail())return restart();burst();lb=nb;wait=0;hp--;record()};
+$('play').onclick=()=>{play=!play;acc=1;sync()};
+$('bf').onclick=()=>move(-1,true);$('bt').onclick=()=>move(-1);$('nt').onclick=()=>move(1);$('nf').onclick=()=>move(1,true);
+addEventListener('keydown',e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(!d||e.ctrlKey||e.altKey||e.metaKey||e.target.closest?.('input,select,pre'))return;e.preventDefault();move(d,e.shiftKey)});
+$('slow').onclick=()=>{slow=!slow;$('slow').setAttribute('aria-pressed',slow)};
+$('load').onclick=()=>choose('load');$('add').onclick=()=>choose('add');$('reload').onclick=reload;
+$('file').onchange=e=>{take([...e.target.files].map(f=>({f})),e.target.dataset.kind);e.target.value=''};
+$('sample').onclick=()=>{F=sample();framesChanged()};
+let depth=0;const over=v=>$('stage').classList.toggle('over',v);
+addEventListener('dragenter',e=>{e.preventDefault();depth++;over(true)});addEventListener('dragleave',()=>{if(--depth<=0){depth=0;over(false)}});addEventListener('dragover',e=>e.preventDefault());
+addEventListener('drop',e=>{e.preventDefault();depth=0;over(false);
+  const it=[...e.dataTransfer.items].filter(i=>i.kind==='file').map(i=>({f:i.getAsFile(),h:i.getAsFileSystemHandle?.().catch(()=>null)})).filter(o=>o.f);
+  if(it.length)Promise.all(it.map(async o=>{const h=await o.h;return{f:o.f,h:h?.kind==='file'?h:null}})).then(l=>load(l,false))});
+$('out').onclick=async e=>{const i=e.target.dataset.copy;if(!i)return;const b=e.target;try{await navigator.clipboard.writeText($(i).textContent);b.textContent='Copied'}catch{getSelection().selectAllChildren($(i));b.textContent='Selected, press Ctrl+C'}setTimeout(()=>b.textContent='Copy',1800)};
+
+// ---- remember work in this browser
+const KEY='particle-preview-1',pack=()=>({S,F:F.map(f=>[f.name,f.c.toDataURL(),f.base,f.i,f.n])});let timer;
+function save(){clearTimeout(timer);timer=setTimeout(()=>{try{const d=JSON.stringify(pack());if(d.length<2e6)localStorage.setItem(KEY,d)}catch{}},400)}
+async function start(d){
+  if(!d?.S)try{d=JSON.parse(localStorage.getItem(KEY))}catch{}
+  F=sample();
+  if(d?.S){for(const k in BASE)if(typeof d.S[k]===typeof BASE[k])S[k]=d.S[k];if(!(S.bg in BG))S.bg='Night';if(S.emit!=='trail')S.emit='burst';if(!['wander','circle','line'].includes(S.path))S.path='wander';
+    try{const got=await Promise.all(d.F.map(async([name,u,base=name,i0=0,n=1])=>{const i=new Image();await new Promise((ok,no)=>{i.onload=ok;i.onerror=no;i.src=u});const c=mk(i.width,i.height);c.getContext('2d').drawImage(i,0,0);return{name:String(name),c,base:String(base),i:+i0,n:+n}}));if(got.length&&!touched)F=got}catch{}}
+  sync();bake();drawFrames();output();restart();if(!play)acc=1;requestAnimationFrame(loop)}
+const hot=window.claude?.hot;hot?.snapshot?.(pack);
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script></body></html>
