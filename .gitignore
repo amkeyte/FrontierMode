@@ -101,3 +101,5 @@ backhaul/
 # --------------------
 # The tunables slider page: a per-machine dev aid, not part of the mods.
 /tools/tunables/
+# The log filter's per-machine run numbers (its script and rules stay tracked).
+/tools/logfilter/*.stats.json

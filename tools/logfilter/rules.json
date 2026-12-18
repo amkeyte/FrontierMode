@@ -1,0 +1,49 @@
+{
+  "about": "Rules for tools/logfilter/logfilter.py. See its --help. Edit by hand or with its add, enable, disable and remove commands.",
+  "rules": [
+    {
+      "id": "platform-debug",
+      "match": "^(net\\.minecraftforge|cpw\\.mods|io\\.netty|mixin)(\\.|$)",
+      "regex": true,
+      "field": "logger",
+      "levels": ["TRACE", "DEBUG"],
+      "keep": false,
+      "enabled": true,
+      "note": "Forge, ModLauncher, Netty and Mixin startup, registry and handshake chatter; none of it is ours",
+      "added": "2026-12-17"
+    },
+    {
+      "id": "spawn-finalizing",
+      "match": "[SpawnCoordinator] finalizing",
+      "regex": false,
+      "field": "message",
+      "levels": ["DEBUG"],
+      "keep": false,
+      "enabled": true,
+      "note": "one line per mob spawned, the loudest line in a server log; switch off to debug spawning",
+      "added": "2026-12-17"
+    },
+    {
+      "id": "difficulty-debug",
+      "match": "^\\[Difficulty\\]",
+      "regex": true,
+      "field": "message",
+      "levels": ["DEBUG"],
+      "keep": false,
+      "enabled": true,
+      "note": "scope attach and detach lines per level; switch off to debug difficulty",
+      "added": "2026-12-17"
+    },
+    {
+      "id": "feral-debug",
+      "match": "^\\[Feral\\]",
+      "regex": true,
+      "field": "message",
+      "levels": ["DEBUG"],
+      "keep": false,
+      "enabled": true,
+      "note": "scope attach and pack lines; switch off to debug the Feral module",
+      "added": "2026-12-17"
+    }
+  ]
+}

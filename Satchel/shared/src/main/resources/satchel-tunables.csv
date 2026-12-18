@@ -105,11 +105,12 @@ BorderRules:loopCavesGain,FLOAT,0.0,4.0,0.61,0.61,0.61
 BorderRules:loopDesertGain,FLOAT,0.0,4.0,1.0,1.0,1.0
 BorderRules:loopForestGain,FLOAT,0.0,4.0,0.41,0.41,0.41
 BorderRules:loopOtherGain,FLOAT,0.0,4.0,0.64,0.64,0.64
-BorderRules:loopScourgeGain,FLOAT,0.0,4.0,0.65,0.64,0.64
+BorderRules:loopScourgeGain,FLOAT,0.0,4.0,0.65,0.65,0.64
 BorderRules:loopSnowGain,FLOAT,0.0,4.0,1.0,1.0,1.0
 BorderRules:loopSwampGain,FLOAT,0.0,4.0,1.54,1.54,1.54
 BorderRules:uneaseGain,FLOAT,0.0,4.0,3.48,3.48,3.48
 BossTellFixture:tellSoundGain,FLOAT,0.0,4.0,1.0,1.0,1.0
 KeeperBodies:keeperCapabilityStepPast20,FLOAT,0.0,0.1,0.02,0.02,0.02
 SentinelRules:trailParticleCount,INT,1,8,3,3,3
-LandRules:maxOnOrder,INT,0,32,8,8,
+LandRules:maxOnOrder,INT,0,32,8,8,8
+DefeatMoment:fallChimeGain,FLOAT,0.0,4.0,1.0,1.0,
