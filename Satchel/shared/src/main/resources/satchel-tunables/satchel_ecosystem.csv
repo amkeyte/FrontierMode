@@ -1,0 +1,2 @@
+name,type,min,max,default,value,shipped
+LandRules:maxOnOrder,INT,0,32,8,8,8
