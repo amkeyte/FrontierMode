@@ -44,6 +44,9 @@ public class SatchelMod {
         // shipped files, the running server) finds an answer.
         SatchelEnvironment.install(new ForgeEnvironment());
 
+        // Satchel's own Tunables. Every mod registers from its constructor, before the files load in common setup.
+        TunableManager.registerMod(MODID, SatchelMod.class);
+
         container.registerConfig(ModConfig.Type.COMMON, SatchelConfig.SPEC);
 
         // Satchel's payloads (the bundle parcel and the world-identity token). Without this no client

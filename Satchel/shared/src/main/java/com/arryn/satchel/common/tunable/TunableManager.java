@@ -3,109 +3,162 @@ package com.arryn.satchel.common.tunable;
 import com.arryn.satchel.common.platform.SatchelEnvironment;
 import com.arryn.satchel.common.util.out.OUT;
 
-import java.io.BufferedReader;
 import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
 import java.io.UncheckedIOException;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.TreeSet;
+import java.util.function.Function;
 
 /**
- * Registry + persistence for {@link Tunable}. Touches no Forge event itself (SAT_093): {@link
- * #load} runs from Satchel's common setup -- once per game, before any world exists, so a {@code
- * Tunable} read during world creation sees the CSV -- and again from {@code ServerLifecycle}
- * just before each server starts, so a CSV edited between two worlds of one game isn't overwritten;
- * {@code ServerLifecycle} calls {@link #save} as each server stops. The file is instance-wide
- * ({@code config/}), not per world.
+ * Registry and persistence for {@link Tunable}. Each mod that has Tunables says so once, through {@link
+ * #registerMod}, and owns a file of its own. Touches no Forge event itself: {@link #load} runs from Satchel's common
+ * setup, once per game and before any world exists, so a {@code Tunable} read during world creation sees the files,
+ * and again from {@code ServerLifecycle} just before each server starts, so a file edited between two worlds of one
+ * game isn't overwritten. {@code ServerLifecycle} calls {@link #save} as each server stops. The files are
+ * instance-wide ({@code config/}), not per world.
  *
  * <p>
- * Single global registry, not side-scoped like {@code LogicalFoundation} -- balance numbers have
- * no legitimate client-side value. A plain, unsynchronized {@link LinkedHashMap}, deliberately: the
- * first load runs on the main thread during common setup, before any server thread exists, and
- * everything after it runs on the server thread (the same assumption the rest of Satchel's
- * gameplay-facing code makes).
+ * Single global registry, not side-scoped like {@code LogicalFoundation} -- balance numbers have no client-side
+ * value. The maps are plain and unsynchronized: the first load runs on the main thread during common setup, before
+ * any server thread exists, and everything after it runs on the server thread. Only {@link #registerMod} is
+ * synchronized, because the loader may construct mods in parallel.
  *
  * <p>
- * <b>The running registry is the truth (SAT_090).</b> Values load as above and the whole registry
- * is written back as each server stops; in between, the {@code
- * /satchel tunables} commands change it: {@link #tune} sets one value, {@link #reset} returns one
- * row or one class's rows to their defaults, {@link #reload} replaces values (all, one row, or one
- * class's rows) from the live file, and {@link #write} saves it without stopping. A change is seen by the next {@link Tunable} construction -- every consumer
- * constructs fresh at each read -- and never by a value already consumed. Mid-session, a bad value
- * or file row is refused and nothing changes; only {@link #load} treats a bad row as a crash.
+ * <b>The running registry is the truth.</b> Values are loaded and the whole registry is written back as each server
+ * stops; in between, the {@code /satchel tunables} commands change it: {@link #tune} sets one value, {@link #reset}
+ * returns one row or one class's rows to their defaults, {@link #reload} replaces values (all, one row, or one
+ * class's rows) from the live files, and {@link #write} saves them without stopping. A change is seen by the next
+ * {@link Tunable} construction -- every consumer constructs fresh at each read -- and never by a value already
+ * consumed. Mid-session, a bad value or file row is refused and nothing changes; only {@link #load} treats a bad row
+ * as a crash.
  *
  * <p>
- * <b>Seed + live file (SAT_082).</b> Two files share one name, {@value #FILE_NAME}. The
- * <em>live file</em> in the config directory is the one this class reads and writes at runtime.
- * The <em>seed</em> is a read-only copy in Satchel's own resources, shipped in Satchel's jar --
- * tunables are a Satchel facility, and consuming modules contribute rows, not files.
- * If the live file is missing, the seed rows become the live file. If it exists, each key merges
- * by this rule: seed-only rows are added; live-only rows are kept; a row in both whose live value
- * still equals its {@code shipped} column (never hand-edited) adopts the whole seed row; a
- * hand-edited row (or one with no recorded {@code shipped}) keeps the live row. Either way {@code
- * shipped} is then set to the seed's value.
+ * <b>Shipped file and live file.</b> A mod's two files share one relative path, {@code satchel-tunables/<modid>.csv}.
+ * The <em>live file</em> under the config folder is the one this class reads and writes at runtime. The <em>shipped
+ * file</em> is a read-only copy in that mod's own resources, carried in its jar. If the live file is missing, the
+ * shipped rows become the live file. If it exists, each key merges by this rule: shipped-only rows are added;
+ * live-only rows are kept; a row in both whose live value still equals its {@code shipped} column (never
+ * hand-edited) adopts the whole shipped row; a hand-edited row (or one with no recorded {@code shipped}) keeps the
+ * live row. Either way {@code shipped} is then set to the shipped file's value.
  *
  * <p>
- * Producers: {@code SAT_074}, {@code SAT_082}, {@code SAT_090}, {@code SAT_093}.
+ * The key space is shared by every mod, so a command names a row without naming its mod. One key belongs to one mod.
  */
 public final class TunableManager {
 
-    private static final String FILE_NAME = "satchel-tunables.csv";
+    private static final String DIR = "satchel-tunables";
     private static final String HEADER = "name,type,min,max,default,value,shipped";
+    private static final int COLUMNS = 7;
 
-    /** Insertion-ordered: rows loaded at start keep their order automatically; a name first
-     * registered this session is appended (see {@link #loadedKeys}, used to sort only the
-     * newly-appended subset at write time). */
+    /** Mod id to the mod's root package with a trailing dot, so that a prefix test is a package test. */
+    private static final Map<String, String> MODS = new TreeMap<>();
+
+    /** Insertion-ordered: rows loaded at start keep their file's order; a name first registered this session is
+     * appended (see {@link #loadedKeys}, used to sort only the newly-appended rows at write time). */
     private static final Map<String, TunableRecord> REGISTRY = new LinkedHashMap<>();
 
-    /** Snapshot of {@link #REGISTRY}'s keys right after load -- distinguishes "was in the file"
-     * from "registered fresh this session" for write-time ordering. */
+    /** Each row's mod id, the file the row is written to. A row constructed before the first load has none. */
+    private static final Map<String, String> OWNERS = new HashMap<>();
+
+    /** Snapshot of {@link #REGISTRY}'s keys right after load -- tells "was in a file" from "registered this
+     * session" for write-time ordering. */
     private static Set<String> loadedKeys = Set.of();
 
-    private static Path csvPath;
+    /** The folder holding the live files. {@code null} until the first load. */
+    private static Path liveDir;
 
-    /** Keys changed by {@link #tune} since the last start, {@link #write}, or reload of that key --
+    /** Keys changed by {@link #tune} or {@link #reset} since the last load, {@link #write}, or reload of that key --
      * what a reload of that key would discard. */
     private static final Set<String> UNSAVED = new HashSet<>();
 
-    /** Keys some {@link Tunable} has been constructed for since the last start -- the rows whose
-     * {@code def} is the running code's own default. Any other row's {@code def} is the file's
-     * record of it, which may predate the current code. */
+    /** Keys some {@link Tunable} has been constructed for since the last load -- the rows whose {@code def} is the
+     * running code's own default. Any other row's {@code def} is the file's record of it, which may predate the
+     * current code. */
     private static final Set<String> CONSTRUCTED = new HashSet<>();
 
     private TunableManager() {}
 
     /* =============================================================
+     * Mods
+     * ========================================================== */
+
+    /**
+     * Says that the mod {@code modId} has Tunables: every class in the package of {@code root}, or below it, belongs
+     * to that mod. Call once, from the mod's constructor. A registration after the first load, a second one of a mod
+     * id, and a root package that is, holds or sits inside another mod's are programming errors and throw.
+     */
+    public static synchronized void registerMod(String modId, Class<?> root) {
+        Objects.requireNonNull(modId, "modId");
+        Objects.requireNonNull(root, "root");
+        if (liveDir != null) {
+            throw new IllegalStateException("Tunables: mod '" + modId + "' registered after the files were loaded."
+                    + " Register from the mod's constructor.");
+        }
+        if (MODS.containsKey(modId)) {
+            throw new IllegalStateException("Tunables: mod '" + modId + "' is already registered.");
+        }
+        String prefix = root.getPackageName() + ".";
+        MODS.forEach((otherId, otherPrefix) -> {
+            if (prefix.startsWith(otherPrefix) || otherPrefix.startsWith(prefix)) {
+                throw new IllegalStateException("Tunables: the root package of mod '" + modId + "' ("
+                        + root.getPackageName() + ") overlaps that of mod '" + otherId + "'.");
+            }
+        });
+        MODS.put(modId, prefix);
+    }
+
+    /** The mod whose root package holds {@code className}. */
+    private static String modOf(String className, String key) {
+        for (Map.Entry<String, String> mod : MODS.entrySet()) {
+            if (className.startsWith(mod.getValue())) return mod.getKey();
+        }
+        throw new IllegalStateException("Tunable '" + key + "': no registered mod holds " + className
+                + ". Call TunableManager.registerMod from the mod's constructor.");
+    }
+
+    /* =============================================================
      * Registration (called from Tunable's constructors)
      * ========================================================== */
 
-    static Object register(String namespacedName, TunableType type, Object min, Object max, Object def) {
+    static Object register(String className, String name, TunableType type, Object min, Object max, Object def) {
+        String key = className.substring(className.lastIndexOf('.') + 1) + ":" + name;
         if (type != TunableType.STRING && !inRange(type, min, max, def)) {
             throw new IllegalStateException(
-                    "Tunable '" + namespacedName + "': default " + def + " outside [" + min + "," + max + "]"
+                    "Tunable '" + key + "': default " + def + " outside [" + min + "," + max + "]"
             );
         }
 
-        CONSTRUCTED.add(namespacedName);
-        TunableRecord existing = REGISTRY.get(namespacedName);
+        // Before the first load a construction belongs to no file, and needs no mod.
+        String modId = liveDir == null ? null : modOf(className, key);
+
+        CONSTRUCTED.add(key);
+        TunableRecord existing = REGISTRY.get(key);
         if (existing == null) {
-            REGISTRY.put(namespacedName, new TunableRecord(type, min, max, def, def, null));
+            REGISTRY.put(key, new TunableRecord(type, min, max, def, def, null));
+            if (modId != null) OWNERS.put(key, modId);
             return def;
+        }
+
+        String owner = OWNERS.get(key);
+        if (modId != null && owner != null && !owner.equals(modId)) {
+            throw new IllegalStateException("Tunable '" + key + "' is claimed by two mods: '" + owner + "' and '"
+                    + modId + "'. Rename one of the classes or one of the values.");
         }
 
         if (!existing.sameShape(new TunableRecord(type, min, max, def, def, null))) {
             throw new IllegalStateException(
-                    "Tunable '" + namespacedName + "' redeclared with a different shape -- recorded "
+                    "Tunable '" + key + "' redeclared with a different shape -- recorded "
                             + existing.type() + " [" + existing.min() + "," + existing.max() + "], code declared "
                             + type + " [" + min + "," + max + "]. Fix the code to match the csv's intent, "
                             + "or fix/delete the csv row."
@@ -113,8 +166,7 @@ public final class TunableManager {
         }
 
         // Shape matches -- refresh the reference-only default, keep the resolved value.
-        REGISTRY.put(namespacedName,
-                new TunableRecord(type, min, max, def, existing.value(), existing.shipped()));
+        REGISTRY.put(key, new TunableRecord(type, min, max, def, existing.value(), existing.shipped()));
         return existing.value();
     }
 
@@ -131,80 +183,91 @@ public final class TunableManager {
      * ========================================================== */
 
     /**
-     * Reads the seed and the live file into a fresh registry, merging per the rule above, and
-     * writes the live file at once if there wasn't one. A bad row throws, naming its line -- at
-     * common setup that is a mod-loading error. Nothing is lost by re-reading before a server
-     * starts: the previous server's stop already wrote the registry.
+     * Reads every registered mod's shipped and live file into a fresh registry, merging per the rule above, and
+     * writes at once any live file that wasn't there. A bad row, or a key two mods claim, throws -- at common setup
+     * that is a mod-loading error. Nothing is lost by re-reading before a server starts: the previous server's stop
+     * already wrote the registry.
      */
     public static void load() {
+        load(SatchelEnvironment.configDir(),
+                modId -> SatchelEnvironment.modResource(modId, DIR, modId + ".csv"));
+    }
+
+    /** {@link #load()} against a given config folder and source of shipped files. */
+    static void load(Path configDir, Function<String, Optional<Path>> shippedFiles) {
         REGISTRY.clear();
+        OWNERS.clear();
         UNSAVED.clear();
         CONSTRUCTED.clear();
-        csvPath = SatchelEnvironment.configDir().resolve(FILE_NAME);
+        liveDir = configDir.resolve(DIR);
 
-        Map<String, TunableRecord> seed = readSeeds();
-        boolean liveExists = Files.exists(csvPath);
-        Map<String, TunableRecord> live = liveExists ? readFile(csvPath) : Map.of();
+        List<String> missingLive = new ArrayList<>();
+        for (String modId : MODS.keySet()) {
+            Optional<Path> shippedPath = shippedFiles.apply(modId).filter(Files::exists);
+            Map<String, TunableRecord> shipped = shippedPath.map(TunableManager::readFile).orElseGet(Map::of);
+            boolean liveExists = Files.exists(livePath(modId));
+            Map<String, TunableRecord> live = liveExists ? readFile(livePath(modId)) : Map.of();
+            if (!liveExists) missingLive.add(modId);
 
-        // Live rows first, in their own file order.
-        for (Map.Entry<String, TunableRecord> entry : live.entrySet()) {
-            TunableRecord liveRow = entry.getValue();
-            TunableRecord seedRow = seed.get(entry.getKey());
-            if (seedRow == null) {
-                REGISTRY.put(entry.getKey(), liveRow);
-                continue;
-            }
-            boolean untouched = liveRow.shipped() != null && Objects.equals(liveRow.value(), liveRow.shipped());
-            REGISTRY.put(entry.getKey(), (untouched ? seedRow : liveRow).withShipped(seedRow.value()));
-        }
-
-        // Then seed-only rows: file order when there's no live file to sort against, alphabetical
-        // when appending to an existing one, matching the write-time rule for new rows.
-        List<String> seedOnly = new ArrayList<>();
-        for (String key : seed.keySet()) if (!live.containsKey(key)) seedOnly.add(key);
-        if (liveExists) seedOnly.sort(null);
-        for (String key : seedOnly) {
-            TunableRecord seedRow = seed.get(key);
-            REGISTRY.put(key, seedRow.withShipped(seedRow.value()));
+            merge(shipped, live, liveExists).forEach((key, row) -> {
+                String owner = OWNERS.putIfAbsent(key, modId);
+                if (owner != null) {
+                    throw new IllegalStateException("Tunable '" + key + "' is claimed by the files of two mods: '"
+                            + owner + "' and '" + modId + "'.");
+                }
+                REGISTRY.put(key, row);
+            });
+            OUT.info("[Tunables] load(): " + modId + " -- " + (liveExists ? "merged " : "seeded live file from ")
+                    + shipped.size() + " shipped row(s)");
         }
 
         loadedKeys = Set.copyOf(REGISTRY.keySet());
-        OUT.info("[Tunables] " + (liveExists ? "merged " : "seeded live file from ") + seed.size()
-                + " shipped row(s); registry now holds " + REGISTRY.size());
+        OUT.info("[Tunables] load(): " + MODS.size() + " mod(s), registry now holds " + REGISTRY.size() + " row(s)");
 
-        // A fresh live file is written straight away so it exists even if this run never stops
-        // cleanly.
-        if (!liveExists) writeLive();
+        // A fresh live file is written straight away so it exists even if this run never stops cleanly.
+        missingLive.forEach(TunableManager::writeLive);
     }
 
-    /** The one seed: {@value #FILE_NAME} in Satchel's own resources, shipped in Satchel's jar.
-     * Tunables are a Satchel facility -- consuming modules contribute rows, not files -- so there
-     * is exactly one seed and no classpath scan. Absent (a fresh repo before the first Gradle
-     * copy-back) means an empty seed, not an error. */
-    private static Map<String, TunableRecord> readSeeds() {
-        try (InputStream in = TunableManager.class.getResourceAsStream("/" + FILE_NAME)) {
-            if (in == null) {
-                OUT.info("[Tunables] no shipped seed found");
-                return Map.of();
+    /** One mod's rows: the live rows in their own file order, then the shipped-only rows. */
+    private static Map<String, TunableRecord> merge(
+            Map<String, TunableRecord> shipped, Map<String, TunableRecord> live, boolean liveExists) {
+        Map<String, TunableRecord> merged = new LinkedHashMap<>();
+        live.forEach((key, liveRow) -> {
+            TunableRecord shippedRow = shipped.get(key);
+            if (shippedRow == null) {
+                merged.put(key, liveRow);
+                return;
             }
-            List<String> lines = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8))
-                    .lines().toList();
-            return parseRows(lines);
-        } catch (IOException ex) {
-            throw new UncheckedIOException("Failed reading tunable seed", ex);
+            boolean untouched = liveRow.shipped() != null && Objects.equals(liveRow.value(), liveRow.shipped());
+            merged.put(key, (untouched ? shippedRow : liveRow).withShipped(shippedRow.value()));
+        });
+
+        // Shipped file order when there's no live file to sort against, alphabetical when appending to an existing
+        // one, matching the write-time rule for new rows.
+        List<String> shippedOnly = new ArrayList<>();
+        for (String key : shipped.keySet()) if (!live.containsKey(key)) shippedOnly.add(key);
+        if (liveExists) shippedOnly.sort(null);
+        for (String key : shippedOnly) {
+            TunableRecord shippedRow = shipped.get(key);
+            merged.put(key, shippedRow.withShipped(shippedRow.value()));
         }
+        return merged;
+    }
+
+    private static Path livePath(String modId) {
+        return liveDir.resolve(modId + ".csv");
     }
 
     private static Map<String, TunableRecord> readFile(Path path) {
         try {
-            return parseRows(Files.readAllLines(path));
+            return parseRows(Files.readAllLines(path), String.valueOf(path.getFileName()));
         } catch (IOException ex) {
             throw new UncheckedIOException("Failed reading " + path, ex);
         }
     }
 
-    /** Skips the header line; blank lines ignored. A bad row throws, naming its line. */
-    private static Map<String, TunableRecord> parseRows(List<String> lines) {
+    /** Skips the header line; blank lines ignored. A bad row throws, naming its file and line. */
+    private static Map<String, TunableRecord> parseRows(List<String> lines, String fileName) {
         Map<String, TunableRecord> rows = new LinkedHashMap<>();
         for (int i = 1; i < lines.size(); i++) {
             String line = lines.get(i);
@@ -214,17 +277,19 @@ public final class TunableManager {
                 rows.put(cols[0], parseRow(cols));
             } catch (RuntimeException ex) {
                 throw new IllegalStateException(
-                        "Tunable csv line " + (i + 1) + " ('" + cols[0] + "'): " + ex.getMessage(), ex);
+                        "Tunable csv " + fileName + " line " + (i + 1) + " ('" + cols[0] + "'): " + ex.getMessage(), ex);
             }
         }
         return rows;
     }
 
-    /** Accepts both the current 7-column layout and the pre-{@code shipped} 6-column one. */
     private static TunableRecord parseRow(String[] cols) {
+        if (cols.length != COLUMNS) {
+            throw new IllegalStateException("expected " + COLUMNS + " columns (" + HEADER + "), found " + cols.length);
+        }
         String name = cols[0];
         TunableType type = TunableType.valueOf(cols[1]);
-        String shippedText = cols.length > 6 ? cols[6] : "";
+        String shippedText = cols[6];
 
         Object min, max, def, value, shipped;
         switch (type) {
@@ -261,7 +326,7 @@ public final class TunableManager {
     }
 
     /* =============================================================
-     * Runtime -- the /satchel tunables commands (SAT_090)
+     * Runtime -- the /satchel tunables commands
      * ========================================================== */
 
     /** Every registered name: each row loaded at start, plus any code registered since. */
@@ -271,7 +336,7 @@ public final class TunableManager {
 
     /** One row's current state, for chat. */
     public static TunableOutcome describe(String name) {
-        if (csvPath == null) return TunableOutcome.notRunning();
+        if (liveDir == null) return TunableOutcome.notRunning();
         TunableRecord r = REGISTRY.get(name);
         if (r == null) return TunableOutcome.unknownName(name);
 
@@ -287,7 +352,7 @@ public final class TunableManager {
      * its shape is known from the file.
      */
     public static TunableOutcome tune(String name, String rawValue) {
-        if (csvPath == null) return TunableOutcome.notRunning();
+        if (liveDir == null) return TunableOutcome.notRunning();
         TunableRecord r = REGISTRY.get(name);
         if (r == null) return TunableOutcome.unknownName(name);
 
@@ -315,33 +380,41 @@ public final class TunableManager {
         UNSAVED.add(name);
         OUT.info("[Tunables] tune(): " + name + " = " + value + " (was " + previous + ")");
         return TunableOutcome.ok(name + " = " + value + " (was " + previous + "). Unsaved: kept until"
-                + " /satchel tunables write or server stop, and a saved value ships in the next jar's seed.");
+                + " /satchel tunables write or server stop, and a saved value ships in the mod's next jar.");
     }
 
     /**
-     * Re-reads the live file and applies the rows {@code target} selects: {@code null} for every
-     * row, {@code "Class:*"} for one class's rows, or one exact name. The whole file must parse,
-     * and every selected row must keep its registered type and range; otherwise nothing changes.
-     * Only values are taken from the file -- a row's shape is fixed for the session. Rows the file
-     * doesn't hold (registered by code this session) are left as they are. Unsaved tunes on the
-     * selected rows are discarded.
+     * Re-reads the live files and applies the rows {@code target} selects: {@code null} for every row,
+     * {@code "Class:*"} for one class's rows, or one exact name. Every mod's file must parse, and every selected row
+     * must keep its mod, type and range; otherwise nothing changes. Only values are taken from a file -- a row's
+     * shape is fixed for the session. Rows no file holds (registered by code this session) are left as they are.
+     * Unsaved tunes on the selected rows are discarded.
      */
     public static TunableOutcome reload(String target) {
-        if (csvPath == null) return TunableOutcome.notRunning();
-
-        Map<String, TunableRecord> file;
-        try {
-            file = readFile(csvPath);
-        } catch (RuntimeException ex) {
-            return TunableOutcome.rejected("Couldn't read " + csvPath.getFileName() + ": " + ex.getMessage() + ".");
-        }
+        if (liveDir == null) return TunableOutcome.notRunning();
 
         Map<String, TunableRecord> selected = new LinkedHashMap<>();
-        for (Map.Entry<String, TunableRecord> entry : file.entrySet()) {
-            if (selects(target, entry.getKey())) selected.put(entry.getKey(), entry.getValue());
+        Map<String, String> selectedOwners = new HashMap<>();
+        for (String modId : MODS.keySet()) {
+            Map<String, TunableRecord> file;
+            try {
+                file = readFile(livePath(modId));
+            } catch (RuntimeException ex) {
+                return TunableOutcome.rejected("Couldn't read " + modId + ".csv: " + ex.getMessage() + ".");
+            }
+            for (Map.Entry<String, TunableRecord> entry : file.entrySet()) {
+                String key = entry.getKey();
+                if (!selects(target, key)) continue;
+                String owner = OWNERS.getOrDefault(key, selectedOwners.get(key));
+                if (owner != null && !owner.equals(modId)) {
+                    return TunableOutcome.rejected(key + " is in " + modId + ".csv and belongs to mod '" + owner + "'.");
+                }
+                selected.put(key, entry.getValue());
+                selectedOwners.put(key, modId);
+            }
         }
         if (selected.isEmpty()) {
-            return TunableOutcome.notInFile(csvPath.getFileName() + " holds no row matching '" + target + "'.");
+            return TunableOutcome.notInFile("No live file holds a row matching '" + target + "'.");
         }
 
         List<String> misshapen = new ArrayList<>();
@@ -350,7 +423,7 @@ public final class TunableManager {
             if (existing != null && !existing.sameShape(entry.getValue())) misshapen.add(entry.getKey());
         }
         if (!misshapen.isEmpty()) {
-            return TunableOutcome.rejected(misshapen.size() + " row(s) changed type or range in the file ("
+            return TunableOutcome.rejected(misshapen.size() + " row(s) changed type or range in the files ("
                     + String.join(", ", misshapen.subList(0, Math.min(3, misshapen.size())))
                     + (misshapen.size() > 3 ? ", ..." : "") + "); a shape change needs a restart.");
         }
@@ -364,6 +437,7 @@ public final class TunableManager {
             TunableRecord existing = REGISTRY.get(key);
             if (existing == null) {
                 REGISTRY.put(key, fileRow);
+                OWNERS.put(key, selectedOwners.get(key));
                 added++;
                 continue;
             }
@@ -375,8 +449,8 @@ public final class TunableManager {
             UNSAVED.remove(key);
         }
 
-        String summary = "Reloaded " + selected.size() + " row(s) from " + csvPath.getFileName() + ": "
-                + changed + " changed, " + added + " added, " + discarded + " unsaved tune(s) discarded.";
+        String summary = "Reloaded " + selected.size() + " row(s): " + changed + " changed, " + added + " added, "
+                + discarded + " unsaved tune(s) discarded.";
         OUT.info("[Tunables] reload(" + (target == null ? "all" : target) + "): " + summary);
         return TunableOutcome.ok(summary);
     }
@@ -389,7 +463,7 @@ public final class TunableManager {
      * outside its row's range (a hand-edited file) refuses the whole reset.
      */
     public static TunableOutcome reset(String target) {
-        if (csvPath == null) return TunableOutcome.notRunning();
+        if (liveDir == null) return TunableOutcome.notRunning();
         Objects.requireNonNull(target, "target");
 
         List<String> keys = new ArrayList<>();
@@ -432,18 +506,18 @@ public final class TunableManager {
         return key.equals(target);
     }
 
-    /** Writes the whole registry to the live file now, as server stop would. */
+    /** Writes the whole registry to the live files now, as server stop would. */
     public static TunableOutcome write() {
-        if (csvPath == null) return TunableOutcome.notRunning();
+        if (liveDir == null) return TunableOutcome.notRunning();
         try {
-            writeLive();
+            save();
         } catch (UncheckedIOException ex) {
-            return TunableOutcome.rejected("Couldn't write " + csvPath.getFileName() + ": " + ex.getMessage() + ".");
+            return TunableOutcome.rejected("Couldn't write the live files: " + ex.getMessage() + ".");
         }
         int saved = UNSAVED.size();
         UNSAVED.clear();
-        String summary = "Wrote " + REGISTRY.size() + " row(s) to " + csvPath.getFileName()
-                + " (" + saved + " unsaved tune(s) saved).";
+        String summary = "Wrote " + REGISTRY.size() + " row(s) to " + MODS.size() + " file(s) in " + DIR + " ("
+                + saved + " unsaved tune(s) saved).";
         OUT.info("[Tunables] write(): " + summary);
         return TunableOutcome.ok(summary);
     }
@@ -452,30 +526,34 @@ public final class TunableManager {
      * Write -- as each server stops
      * ========================================================== */
 
-    /** Writes the whole registry back to the live file. */
+    /** Writes the whole registry back, each row to its own mod's live file. */
     public static void save() {
-        if (csvPath == null) return;
-        writeLive();
+        if (liveDir == null) return;
+        MODS.keySet().forEach(TunableManager::writeLive);
     }
 
-    private static void writeLive() {
+    private static void writeLive(String modId) {
         List<String> lines = new ArrayList<>();
         lines.add(HEADER);
 
         for (Map.Entry<String, TunableRecord> entry : REGISTRY.entrySet()) {
-            if (loadedKeys.contains(entry.getKey())) {
+            if (loadedKeys.contains(entry.getKey()) && modId.equals(OWNERS.get(entry.getKey()))) {
                 lines.add(formatRow(entry.getKey(), entry.getValue()));
             }
         }
 
         for (String key : new TreeSet<>(REGISTRY.keySet())) {
-            if (!loadedKeys.contains(key)) lines.add(formatRow(key, REGISTRY.get(key)));
+            if (!loadedKeys.contains(key) && modId.equals(OWNERS.get(key))) {
+                lines.add(formatRow(key, REGISTRY.get(key)));
+            }
         }
 
+        Path live = livePath(modId);
         try {
-            Files.write(csvPath, lines);
+            Files.createDirectories(liveDir);
+            Files.write(live, lines);
         } catch (IOException ex) {
-            throw new UncheckedIOException("Failed writing " + csvPath, ex);
+            throw new UncheckedIOException("Failed writing " + live, ex);
         }
     }
 
@@ -484,5 +562,16 @@ public final class TunableManager {
         String max = r.max() == null ? "" : String.valueOf(r.max());
         String shipped = r.shipped() == null ? "" : String.valueOf(r.shipped());
         return String.join(",", name, r.type().name(), min, max, String.valueOf(r.def()), String.valueOf(r.value()), shipped);
+    }
+
+    /** Forgets every mod and row, so a test starts as a game does before any mod is constructed. */
+    static synchronized void resetForTest() {
+        MODS.clear();
+        REGISTRY.clear();
+        OWNERS.clear();
+        UNSAVED.clear();
+        CONSTRUCTED.clear();
+        loadedKeys = Set.of();
+        liveDir = null;
     }
 }

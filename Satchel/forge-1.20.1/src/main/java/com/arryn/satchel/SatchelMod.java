@@ -46,6 +46,9 @@ public class SatchelMod {
         // shipped files, the running server) finds an answer.
         SatchelEnvironment.install(new ForgeEnvironment());
 
+        // Satchel's own Tunables. Every mod registers from its constructor, before the files load in common setup.
+        TunableManager.registerMod(MODID, SatchelMod.class);
+
         ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, SatchelConfig.SPEC);
 
         // SatchelNetwork.register() adds S2cBundleParcel's encoder/decoder/handler to CHANNEL --

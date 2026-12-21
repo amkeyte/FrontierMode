@@ -5,9 +5,10 @@ import java.lang.StackWalker.StackFrame;
 /**
  * A dev-only balance-tuning value -- not a long-lived object to hold onto. Construct one fresh
  * wherever you need the current value (a cheap map lookup underneath); self-registers with {@link
- * TunableManager} at construction, backed by a CSV a developer hand-edits and diffs across saves
+ * TunableManager} at construction, backed by its mod's CSV, which a developer hand-edits and diffs across saves
  * (loaded at game start and before each server, written as each server stops, and changed at
  * runtime only through the {@code /satchel tunables} commands -- see {@link TunableManager}).
+ * A mod whose classes construct these says so once, through {@link TunableManager#registerMod}.
  *
  * <p>
  * <b>Convention, not enforced here:</b> a {@code Tunable} should be constructed inside a module's
@@ -37,17 +38,17 @@ public final class Tunable {
 
     public Tunable(String name, float min, float max, float def) {
         this.type = TunableType.FLOAT;
-        this.resolvedValue = TunableManager.register(deriveKey(name), type, min, max, def);
+        this.resolvedValue = TunableManager.register(callerClass(name), name, type, min, max, def);
     }
 
     public Tunable(String name, int min, int max, int def) {
         this.type = TunableType.INT;
-        this.resolvedValue = TunableManager.register(deriveKey(name), type, min, max, def);
+        this.resolvedValue = TunableManager.register(callerClass(name), name, type, min, max, def);
     }
 
     public Tunable(String name, String def) {
         this.type = TunableType.STRING;
-        this.resolvedValue = TunableManager.register(deriveKey(name), type, null, null, def);
+        this.resolvedValue = TunableManager.register(callerClass(name), name, type, null, null, def);
     }
 
     public float floatValue() {
@@ -71,14 +72,11 @@ public final class Tunable {
         }
     }
 
-    /** {@code CallingClassName:name} -- see this class's own doc for why the caller's class is
-     * folded into the key rather than tracked as a separate comparison. */
-    private static String deriveKey(String name) {
-        String callerClass = WALKER.walk(frames -> frames.skip(2).findFirst())
+    /** The full name of the class that called the constructor: its simple name goes into the key, its package
+     * says which mod the row belongs to. */
+    private static String callerClass(String name) {
+        return WALKER.walk(frames -> frames.skip(2).findFirst())
                 .map(StackFrame::getClassName)
                 .orElseThrow(() -> new IllegalStateException("Tunable '" + name + "': couldn't resolve calling class"));
-
-        String simpleName = callerClass.substring(callerClass.lastIndexOf('.') + 1);
-        return simpleName + ":" + name;
     }
 }
