@@ -1,8 +1,8 @@
 // ------------------------------------------------------------
-// Tunables dev sync (FRO_165): after a run stops, copy that run's live tunables CSV over the seed in
-// Satchel's resources so the next Satchel jar ships it. Spec: wiki satchel/architecture/tunables.md.
+// Tunables dev sync (FRO_165, SAT_210): after a run stops, copy that run's live tunables CSV over the seed in
+// FrontierMode's resources so the next FrontierMode jar ships it. Spec: wiki satchel/architecture/tunables.md.
 // One copy task per run task, each copying only its own live file; last run to stop wins.
-// The seed path is relative to forge-1.20.1 (Satchel is a sibling of FrontierMode); the seed lives in Satchel's shared folder.
+// The seed path is relative to forge-1.20.1; the seed lives in FrontierMode's shared folder.
 // Applied from forge-1.20.1/build.gradle ONLY (tunables are tuned on forge-1.20.1; PORT_008), via `apply from:`, so
 // file()/tasks/logger resolve against forge-1.20.1.
 // When the copy happens (FRO_389): a run through Gradle copies when the run task ends; an IntelliJ launch
@@ -10,11 +10,10 @@
 // syncTunablesFromClient / syncTunablesFromServer. Satchel writes the live file on a clean server stop and on
 // `/satchel tunables write`, so a killed run leaves only what was last written.
 // ------------------------------------------------------------
-def tunablesSeedFile = file("${projectDir}/../../Satchel/shared/src/main/resources/satchel-tunables.csv")
+def tunablesSeedFile = file("${projectDir}/../shared/src/main/resources/satchel-tunables/frontiermode.csv")
 def tunablesHeader = 'name,type,min,max,default,value,shipped'
-def tunablesLegacyHeader = 'name,type,min,max,default,value'
 
-// Rows by name, each as its seven columns (a legacy six-column row gets a blank `shipped`).
+// Rows by name, each as its seven columns (a short row is padded with blanks).
 def tunablesRows = { String text ->
     def rows = [:]
     text.readLines().drop(1).findAll { !it.trim().isEmpty() }.each { String line ->
@@ -42,7 +41,7 @@ def syncTunablesToSeed = { File live ->
     String text = new String(bytes, 'UTF-8')
     def lines = text.readLines()
     def first = lines ? lines[0].trim() : ''
-    if (first != tunablesHeader && first != tunablesLegacyHeader) {
+    if (first != tunablesHeader) {
         logger.warn("Tunables sync skipped: ${live} has an unexpected header line.")
         return
     }
@@ -87,14 +86,14 @@ def syncTunablesToSeed = { File live ->
 
 tasks.register('syncTunablesFromServer') {
     group = 'frontiermode'
-    description = 'Copies run-server/config/satchel-tunables.csv over the seed in Satchel resources (guarded).'
-    doLast { syncTunablesToSeed(project.file('run-server/config/satchel-tunables.csv')) }
+    description = 'Copies run-server/config/satchel-tunables/frontiermode.csv over the seed in FrontierMode resources (guarded).'
+    doLast { syncTunablesToSeed(project.file('run-server/config/satchel-tunables/frontiermode.csv')) }
 }
 
 tasks.register('syncTunablesFromClient') {
     group = 'frontiermode'
-    description = 'Copies run/config/satchel-tunables.csv over the seed in Satchel resources (guarded).'
-    doLast { syncTunablesToSeed(project.file('run/config/satchel-tunables.csv')) }
+    description = 'Copies run/config/satchel-tunables/frontiermode.csv over the seed in FrontierMode resources (guarded).'
+    doLast { syncTunablesToSeed(project.file('run/config/satchel-tunables/frontiermode.csv')) }
 }
 
 tasks.matching { it.name == 'runServer' }.configureEach { finalizedBy tasks.named('syncTunablesFromServer') }
@@ -103,12 +102,12 @@ tasks.matching { it.name == 'runClient' }.configureEach { finalizedBy tasks.name
 // IntelliJ launches (FRO_389). The IDE's runClient / runServer configurations are Application configurations: they
 // run only :prepareRun<Side>Compile before the game and nothing in Gradle after it, so the finalizers above never
 // fire. The same guarded copy therefore also runs on the prepare step, picking up what the PREVIOUS run of that
-// side wrote, ahead of the jar build so the new jar carries it. These are separate tasks because one task cannot
+// side wrote, ahead of processResources so the new build carries it. These are separate tasks because one task cannot
 // be both a prerequisite of a launch and its finalizer.
 ['Client': 'run', 'Server': 'run-server'].each { side, dir ->
     def beforeLaunch = tasks.register("syncTunablesBefore${side}Launch") {
         description = "Copy-back of the previous ${side.toLowerCase()} run's tunables, before an IDE launch (guarded)."
-        doLast { syncTunablesToSeed(project.file("${dir}/config/satchel-tunables.csv")) }
+        doLast { syncTunablesToSeed(project.file("${dir}/config/satchel-tunables/frontiermode.csv")) }
     }
     tasks.matching { it.name == "prepareRun${side}Compile" }.configureEach { dependsOn beforeLaunch }
     tasks.matching { it.name == 'buildSatchel' || it.name == 'processResources' }.configureEach {
