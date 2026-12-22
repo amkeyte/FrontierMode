@@ -21,19 +21,22 @@ public final class BorderDisplay {
 
         return b.displayName()
                 + " | id=" + b.id()
-                + " | C: " + c.getX() + ", " + c.getY() + ", " + c.getZ() + ")"
+                + " | C: " + c.getX() + ", " + c.getY() + ", " + c.getZ()
                 + " | R:" + b.radius()
                 + " | " + levLay(pathIndex, b.layer());
     }
 
     /**
+     * One {@code /border info} line. It leads with the number the index commands take, in place of the name.
+     *
+     * @param index     this border's position in the level's list, which {@code /border delete <number>} takes.
      * @param pathIndex see {@link #fullInfo(Border, int)}.
      */
-    public static String shortInfo(Border b, int pathIndex) {
+    public static String shortInfo(Border b, int index, int pathIndex) {
         BlockPos c = b.center();
 
-        return b.displayName()
-                + " | C: " + c.getX() + ", " + c.getY() + ", " + c.getZ() + ")"
+        return "idx=" + index
+                + " | C: " + c.getX() + ", " + c.getY() + ", " + c.getZ()
                 + " | R:" + b.radius()
                 + " | " + levLay(pathIndex, b.layer());
     }

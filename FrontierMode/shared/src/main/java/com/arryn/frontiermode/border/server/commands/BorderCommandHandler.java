@@ -129,8 +129,12 @@ public final class BorderCommandHandler {
                     int pathIndex = BorderAPI.PATH(level)
                             .map(p -> p.indexOf(id))
                             .orElse(-1);
+                    // The same list /border delete <number> counts into (BorderSelector.resolveIndex).
+                    int index = BorderAPI.CRUD(level)
+                            .map(crud -> crud.all().stream().map(Border::id).toList().indexOf(id))
+                            .orElseThrow();
                     ctx.getSource().sendSuccess(
-                            () -> msg(BorderDisplay.shortInfo(b, pathIndex)),
+                            () -> msg(BorderDisplay.shortInfo(b, index, pathIndex)),
                             false
                     );
                 },
