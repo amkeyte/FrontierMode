@@ -370,6 +370,7 @@ public final class KeeperKind implements BossKind {
         host.subscribe(new AllyTruce());
         host.subscribe(new Harmless());
         host.subscribe(new PadHeart(boss));
+        host.subscribe(new GalenaPaths());
     }
 
     // Seconds a Keeper takes to recover from empty to full health: the Wither's own ratio, which heals 1 health a

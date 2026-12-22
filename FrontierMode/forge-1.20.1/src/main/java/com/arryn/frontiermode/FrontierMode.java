@@ -1,5 +1,7 @@
 package com.arryn.frontiermode;
 
+import com.arryn.frontiermode.keeper.KeeperLine;
+import com.arryn.frontiermode.keeper.KeeperLineSource;
 import com.arryn.frontiermode.admin.AdminIngress;
 import com.arryn.frontiermode.advancements.AdvancementsIngress;
 import com.arryn.frontiermode.border.BorderIngress;
@@ -53,6 +55,7 @@ public final class FrontierMode {
         // The calls into Minecraft whose form differs by line.
         ForgeLineSource line = new ForgeLineSource();
         FrontierLine.install(line);
+        KeeperLine.install(new KeeperLineSource());
         FrontierServerLine.install(line);
 
         // The enchantments are registered apart from the registrar: a register needs the mod bus instance, which

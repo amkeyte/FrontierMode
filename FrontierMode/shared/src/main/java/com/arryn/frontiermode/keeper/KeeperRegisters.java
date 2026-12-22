@@ -48,17 +48,16 @@ public final class KeeperRegisters {
     public static final Supplier<GalenaBlock> PAD_FLOOR =
             FrontierRegistrar.block("pad_floor", () -> new GalenaBlock(galenaProperties(), false));
 
-    public static final Supplier<GalenaBlock> GALENA = FrontierRegistrar.block("galena", () -> new GalenaBlock(
+    public static final Supplier<GalenaBlock> GALENA = FrontierRegistrar.block("galena", () -> KeeperLine.galena(
             galenaProperties()
                     .isSuffocating((state, level, pos) -> false)
-                    .isViewBlocking((state, level, pos) -> false),
-            true));
+                    .isViewBlocking((state, level, pos) -> false)));
 
     public static final Supplier<GalenaPostBlock> GALENA_POST =
-            FrontierRegistrar.block("galena_post", () -> new GalenaPostBlock(galenaProperties()));
+            FrontierRegistrar.block("galena_post", () -> KeeperLine.post(galenaProperties()));
 
     public static final Supplier<GalenaStairsBlock> GALENA_STAIRS = FrontierRegistrar.block("galena_stairs",
-            () -> new GalenaStairsBlock(GALENA.get().defaultBlockState(), galenaProperties()));
+            () -> KeeperLine.stairs(GALENA.get().defaultBlockState(), galenaProperties()));
 
     public static final Supplier<Item> PAD_FLOOR_ITEM = blockItem("pad_floor", PAD_FLOOR);
     public static final Supplier<Item> GALENA_ITEM = blockItem("galena", GALENA);
