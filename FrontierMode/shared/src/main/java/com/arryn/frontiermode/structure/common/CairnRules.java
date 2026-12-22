@@ -43,6 +43,14 @@ public final class CairnRules {
     }
 
     /**
+     * The most the pulse stream leans to one side as it leaves the cap, in degrees from straight up. Rolled
+     * fresh every trigger, to either side of the bearing; 0 launches straight up.
+     */
+    public static float launchTiltMax() {
+        return new Tunable("launchTiltMax", 0f, 90f, 69.0f).floatValue();
+    }
+
+    /**
      * The pulse stream's length range after the bend, in blocks: how far it travels along the bearing
      * before ending. Well short of the boss's real distance -- enough to read the direction, not a
      * beam to the target. Rolled fresh every trigger.
