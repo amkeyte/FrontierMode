@@ -291,17 +291,22 @@ public class AmethystCompassItem extends CompassItem {
                                 .orElse(false))
                         .findFirst())));
         if (recordOpt.isEmpty()) {
+            OUT.debug("[Compass] pad click at " + clicked + " locked nothing, pad center "
+                    + center.map(BlockPos::toString).orElse("none") + ", no living Keeper on it");
             return InteractionResult.PASS;
         }
 
         Optional<BlockPos> posOpt = BossAPI.resolveLivePosition(level, recordOpt.get().bossId());
         Optional<Integer> bossLevelOpt = bossLevel(level, recordOpt.get().bossId());
         if (posOpt.isEmpty() || bossLevelOpt.isEmpty()) {
+            OUT.debug("[Compass] pad click at " + clicked + " locked nothing, position " + posOpt.isPresent()
+                    + ", level " + bossLevelOpt.isPresent());
             return InteractionResult.PASS;
         }
 
         CompassAttunement.setFrozen(stack, posOpt.get(), player.getUUID(), bossLevelOpt.get());
         writeLodestoneFields(stack, level, posOpt.get());
+        OUT.debug("[Compass] pad click at " + clicked + " locked onto " + posOpt.get());
         return InteractionResult.CONSUME;
     }
 
