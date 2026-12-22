@@ -1,6 +1,7 @@
 {
-  "parent": "minecraft:block/cube_all",
+  "parent": "minecraft:block/cube_column",
   "textures": {
-    "all": "frontiermode:block/cairn_cap"
+    "end": "frontiermode:block/galena",
+    "side": "frontiermode:block/cairn_cap"
   }
 }
