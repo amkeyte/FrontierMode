@@ -3,8 +3,25 @@
     "lit=false": {
       "model": "frontiermode:block/galena"
     },
-    "lit=true": {
-      "model": "frontiermode:block/galena_lit"
-    }
+    "lit=true": [
+      {
+        "model": "frontiermode:block/galena_lit"
+      },
+      {
+        "model": "frontiermode:block/galena_lit_2"
+      },
+      {
+        "model": "frontiermode:block/galena_lit_3"
+      },
+      {
+        "model": "frontiermode:block/galena_lit_4"
+      },
+      {
+        "model": "frontiermode:block/galena_lit_5"
+      },
+      {
+        "model": "frontiermode:block/galena_lit_6"
+      }
+    ]
   }
 }
