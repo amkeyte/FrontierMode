@@ -14,8 +14,9 @@ import org.joml.Vector3f;
 import java.util.List;
 
 /**
- * The debug view's border rings: a flat band at each Border's radius, colored by its layer, at the height of its
- * center. Draws the cache {@link AdminView#rings()} reads, which is empty while the view is off. Called from
+ * The debug view's border rings: at each Border's radius, colored by its layer, at the height of its center, a flat
+ * band and an upright one crossing it, a "+" in section, so a ring shows from level with it as well as from above or
+ * below. Draws the cache {@link AdminView#rings()} reads, which is empty while the view is off. Called from
  * {@code Rendering}'s {@code RenderLevelStageEvent} subscriber, beside {@code AdminViewMarkers}.
  */
 @PlatformBound(reason = "render")
@@ -23,7 +24,7 @@ public final class AdminViewRings {
 
     private static final int SEGMENTS = 128;
 
-    /** Total radial thickness = 0.3m */
+    /** Half the width of each band: both are 0.3m wide. */
     private static final float RING_HALF_THICKNESS = 0.15f;
 
     private AdminViewRings() {
@@ -73,7 +74,7 @@ public final class AdminViewRings {
         Matrix4f matrix = pose.pose();
 
         VertexConsumer vc =
-                buffers.getBuffer(RenderType.debugFilledBox());
+                buffers.getBuffer(RenderType.debugSectionQuads());
 
         float radius = border.radius();
         Vector3f color = RingColorPalette.get(border.layer());
@@ -90,8 +91,7 @@ public final class AdminViewRings {
                 (float) cx,
                 (float) cy,
                 (float) cz,
-                radius - RING_HALF_THICKNESS,
-                radius + RING_HALF_THICKNESS,
+                radius,
                 color
         );
     }
@@ -106,8 +106,7 @@ public final class AdminViewRings {
             float centerX,
             float centerY,
             float centerZ,
-            float innerRadius,
-            float outerRadius,
+            float radius,
             Vector3f color
     ) {
         float step = (float) (Math.PI * 2.0 / SEGMENTS);
@@ -121,39 +120,57 @@ public final class AdminViewRings {
             float cos2 = (float) Math.cos(a2);
             float sin2 = (float) Math.sin(a2);
 
-            // Inner
-            float ix1 = centerX + cos1 * innerRadius;
-            float iz1 = centerZ + sin1 * innerRadius;
-            float ix2 = centerX + cos2 * innerRadius;
-            float iz2 = centerZ + sin2 * innerRadius;
+            // The flat band, from just inside the radius to just outside it.
+            float inner = radius - RING_HALF_THICKNESS;
+            float outer = radius + RING_HALF_THICKNESS;
+            face(vc, matrix, color,
+                    new Vector3f(centerX + cos1 * inner, centerY, centerZ + sin1 * inner),
+                    new Vector3f(centerX + cos1 * outer, centerY, centerZ + sin1 * outer),
+                    new Vector3f(centerX + cos2 * outer, centerY, centerZ + sin2 * outer),
+                    new Vector3f(centerX + cos2 * inner, centerY, centerZ + sin2 * inner));
 
-            // Outer
-            float ox1 = centerX + cos1 * outerRadius;
-            float oz1 = centerZ + sin1 * outerRadius;
-            float ox2 = centerX + cos2 * outerRadius;
-            float oz2 = centerZ + sin2 * outerRadius;
-
-            // Two triangles
-            vertex(vc, matrix, ix1, centerY, iz1, color);
-            vertex(vc, matrix, ox1, centerY, oz1, color);
-            vertex(vc, matrix, ox2, centerY, oz2, color);
-
-            vertex(vc, matrix, ix1, centerY, iz1, color);
-            vertex(vc, matrix, ox2, centerY, oz2, color);
-            vertex(vc, matrix, ix2, centerY, iz2, color);
+            // The upright band, on the radius.
+            float x1 = centerX + cos1 * radius;
+            float z1 = centerZ + sin1 * radius;
+            float x2 = centerX + cos2 * radius;
+            float z2 = centerZ + sin2 * radius;
+            face(vc, matrix, color,
+                    new Vector3f(x1, centerY - RING_HALF_THICKNESS, z1),
+                    new Vector3f(x1, centerY + RING_HALF_THICKNESS, z1),
+                    new Vector3f(x2, centerY + RING_HALF_THICKNESS, z2),
+                    new Vector3f(x2, centerY - RING_HALF_THICKNESS, z2));
         }
+    }
+
+    // The render type draws a face from one side only, so each is given both ways round.
+    private static void face(
+            VertexConsumer vc,
+            Matrix4f matrix,
+            Vector3f color,
+            Vector3f a,
+            Vector3f b,
+            Vector3f c,
+            Vector3f d
+    ) {
+        vertex(vc, matrix, a, color);
+        vertex(vc, matrix, b, color);
+        vertex(vc, matrix, c, color);
+        vertex(vc, matrix, d, color);
+
+        vertex(vc, matrix, d, color);
+        vertex(vc, matrix, c, color);
+        vertex(vc, matrix, b, color);
+        vertex(vc, matrix, a, color);
     }
 
     private static void vertex(
             VertexConsumer vc,
             Matrix4f matrix,
-            float x,
-            float y,
-            float z,
+            Vector3f p,
             Vector3f color
     ) {
         // 1.21's vertex builder: addVertex and setColor, with no endVertex.
-        vc.addVertex(matrix, x, y, z)
+        vc.addVertex(matrix, p.x(), p.y(), p.z())
                 .setColor(color.x(), color.y(), color.z(), 1.0f);
     }
 }
