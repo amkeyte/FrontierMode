@@ -11,6 +11,7 @@ import com.arryn.frontiermode.bosstell.BossTellModule;
 import com.arryn.frontiermode.bosstell.BossTellRegisters;
 import com.arryn.frontiermode.coordination.server.SpawnCoordinator;
 import com.arryn.frontiermode.core.CoreModule;
+import com.arryn.frontiermode.core.FrontierIds;
 import com.arryn.frontiermode.difficulty.DifficultyModule;
 import com.arryn.frontiermode.diorite.DioriteRegisters;
 import com.arryn.frontiermode.effects.EffectsMod;
@@ -22,6 +23,7 @@ import com.arryn.frontiermode.siting.SitingModule;
 import com.arryn.frontiermode.structure.StructureModule;
 import com.arryn.frontiermode.structure.StructureRegisters;
 import com.arryn.satchel.common.platform.PlatformBound;
+import com.arryn.satchel.common.tunable.TunableManager;
 import com.arryn.satchel.common.util.out.OUT;
 import net.minecraft.commands.synchronization.ArgumentTypeInfo;
 import net.minecraft.commands.synchronization.ArgumentTypeInfos;
@@ -44,6 +46,9 @@ public final class FrontierBoot {
      */
     public static void init() {
         OUT.info("[FrontierMode] FrontierBoot.init(): Module initialization started.");
+
+        // FrontierMode ships its own tunables file. Said before anything else loads, so no Tunable comes first.
+        TunableManager.registerMod(FrontierIds.MOD_ID, FrontierBoot.class);
 
         // A registers class registers as it loads, so each is loaded here, before the loader fires its registry events.
         FrontierRegisters.load();
