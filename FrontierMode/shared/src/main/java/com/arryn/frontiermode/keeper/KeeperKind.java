@@ -28,12 +28,13 @@ import com.arryn.frontiermode.boss.common.fixture.BossFixture;
 import com.arryn.frontiermode.boss.common.fixture.BossRecord;
 import com.arryn.frontiermode.difficulty.server.DifficultyAPI;
 import com.arryn.frontiermode.keeper.common.BossMobTypes;
-import com.arryn.frontiermode.keeper.common.BossPlatform;
 import com.arryn.frontiermode.keeper.common.fixture.KeeperCreation;
 import com.arryn.frontiermode.keeper.common.fixture.KeeperFixture;
 import com.arryn.frontiermode.keeper.common.fixture.KeeperRecord;
+import com.arryn.frontiermode.keeper.common.fixture.PadRecord;
 import com.arryn.frontiermode.keeper.server.KeeperLoot;
 import com.arryn.frontiermode.keeper.server.KeeperSetup;
+import com.arryn.frontiermode.keeper.server.PadBuilder;
 import com.arryn.satchel.Satchel;
 import com.arryn.satchel.common.trinket.DynamicTrinket;
 import com.arryn.satchel.common.tunable.Tunable;
@@ -164,10 +165,9 @@ public final class KeeperKind implements BossKind {
     }
 
     /**
-     * Carves the Keeper's bedrock spawn platform, sized to its scale, so the entity never materializes over
-     * nothing. Built once per record: a respawned Keeper returns onto the platform already there rather than
-     * re-carving it, which would delete anything a player built around the spot. Bedrock isn't breakable in
-     * survival. The caller has confirmed the chunk is loaded. It waits only while the Keeper has no record: on Peaceful
+     * Builds the Keeper's pad of Galena (keeper/pad.md), so the entity never materializes over nothing. Built once
+     * per record: a respawned Keeper returns onto the pad already there rather than building it again, which would
+     * delete anything a player built around the spot. The caller has confirmed the chunk is loaded. It waits only while the Keeper has no record: on Peaceful
      * too the Keeper is spawned, since it stays there.
      */
     @Override
@@ -180,10 +180,12 @@ public final class KeeperKind implements BossKind {
         if (keeperOpt.get().platformBuilt()) {
             return SiteOutcome.READY;
         }
-        BossPlatform.place(level, position, KeeperBodies.keeperScale(keeperOpt.get()));
-        keepersOpt.get().setPlatform(bossId, position.below());
-        OUT.info("[Keeper] prepareSite(): built bedrock platform for bossId=" + Ids.shortId(bossId)
-                + " centered at " + position.below());
+        BlockPos center = position.below();
+        PadRecord pad = PadBuilder.build(level, center, keeperOpt.get());
+        keepersOpt.get().setPlatform(bossId, center);
+        keepersOpt.get().addPad(pad);
+        OUT.info("[Keeper] prepareSite(): built a pad " + pad.width() + " wide for bossId=" + Ids.shortId(bossId)
+                + " centered at " + center);
         return SiteOutcome.READY;
     }
 
@@ -228,7 +230,7 @@ public final class KeeperKind implements BossKind {
      * a forced one, {@code /boss defeat} (the record's own position, no body, no player). It posts
      * {@link KeeperDefeated} first, for the Sentinel module to queue its Sentinels' kill and the Advancements module to
      * grant its earners; a defeat with a credited player plays {@link DefeatMoment}'s burst and queues its chime; the
-     * pad's heart, if there is one, poofs back to bedrock whatever follows; the defeat
+     * pad's heart, if there is one, poofs back to pad floor whatever follows; the defeat
      * loot is paid at the last-standing point, to a credited player only; and an on-path Keeper that is the last
      * standing on its Border grows the Frontier from its home, the boss record's position where its pad is built (not
      * {@code where}, which the Keeper does not read: a home is inside its own Border and the next radius is never

@@ -2,7 +2,9 @@ package com.arryn.frontiermode.keeper;
 
 import com.arryn.frontiermode.boss.Boss;
 import com.arryn.frontiermode.boss.BossAPI;
+import com.arryn.frontiermode.keeper.blocks.GalenaBlock;
 import com.arryn.frontiermode.keeper.common.fixture.KeeperRecord;
+import com.arryn.frontiermode.keeper.common.fixture.PadRecord;
 import com.arryn.satchel.common.jig.guts.ScopeInfo;
 import com.arryn.satchel.common.jig.mob.MobScope;
 import com.arryn.satchel.common.trinket.Ticking;
@@ -11,14 +13,12 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * While a Keeper lives and the level is Peaceful, the center of its pad is the pad heart, and bedrock otherwise
- * (wiki/frontiermode/architecture/keeper.md § The pad heart). A Keeper ability the Keeper kind subscribes on the
- * server. It looks once a second, once the platform is built and the center's block is loaded, and changes only a
- * center that is bedrock or the heart, never a block a player put there.
+ * While a Keeper lives and the level is Peaceful, the center of its pad is the pad heart, and pad floor otherwise
+ * (wiki/frontiermode/architecture/keeper/pad.md § The pad heart). A Keeper ability the Keeper kind subscribes on the
+ * server. It looks once a second, once the pad is built and the center's block is loaded.
  */
 public final class PadHeart implements Ticking {
 
@@ -50,27 +50,33 @@ public final class PadHeart implements Ticking {
                 .ifPresent(center -> match(level, center));
     }
 
-    // A dead Keeper's body ticks on through its death, so the record is asked and not the mob.
+    // A dead Keeper's body ticks on through its death, so the record is asked and not the mob. Only a center that is the
+    // heart, pad floor or replaceable is changed, never a block a player put there.
     private void match(Level level, BlockPos center) {
-        boolean wantsHeart = level.getDifficulty() == Difficulty.PEACEFUL
-                && BossAPI.isBossAlive(level, boss.bossId());
+        boolean alive = BossAPI.isBossAlive(level, boss.bossId());
         BlockState state = level.getBlockState(center);
-        if (wantsHeart && state.is(Blocks.BEDROCK)) {
-            level.setBlock(center, KeeperRegisters.PAD_HEART.get().defaultBlockState(), Block.UPDATE_ALL);
-            OUT.debug("[Keeper] PadHeart: heart set at " + center);
-        } else if (!wantsHeart && state.is(KeeperRegisters.PAD_HEART.get())) {
-            toBedrock(level, center);
-            OUT.debug("[Keeper] PadHeart: bedrock back at " + center);
+        boolean heart = state.is(KeeperRegisters.PAD_HEART.get());
+        boolean floor = state.is(KeeperRegisters.PAD_FLOOR.get());
+        if (alive && level.getDifficulty() == Difficulty.PEACEFUL) {
+            if (floor || state.canBeReplaced()) {
+                level.setBlock(center, KeeperRegisters.PAD_HEART.get().defaultBlockState(), Block.UPDATE_ALL);
+                OUT.debug("[Keeper] PadHeart: heart set at " + center);
+            }
+        } else if (heart || (alive && state.canBeReplaced())) {
+            toFloor(level, center);
+            OUT.debug("[Keeper] PadHeart: pad floor back at " + center);
         }
     }
 
-    /** Turns the heart at {@code center} back to bedrock, quietly. */
-    static void toBedrock(Level level, BlockPos center) {
-        level.setBlock(center, Blocks.BEDROCK.defaultBlockState(), Block.UPDATE_ALL);
+    /** Puts pad floor at {@code center}, quietly, lit as the pad's record says. */
+    static void toFloor(Level level, BlockPos center) {
+        boolean lit = KeeperAPI.padAt(level, center).map(PadRecord::lit).orElse(false);
+        level.setBlock(center, KeeperRegisters.PAD_FLOOR.get().defaultBlockState().setValue(GalenaBlock.LIT, lit),
+                Block.UPDATE_ALL);
     }
 
     /**
-     * What every defeat does to its pad: a heart in a loaded block poofs and leaves bedrock. Anything else at the
+     * What every defeat does to its pad: a heart in a loaded block poofs and leaves pad floor. Anything else at the
      * center is left alone.
      */
     static void poof(Level level, BlockPos center) {
@@ -80,7 +86,7 @@ public final class PadHeart implements Ticking {
         BlockState state = level.getBlockState(center);
         if (state.is(KeeperRegisters.PAD_HEART.get())) {
             level.levelEvent(BREAK_EFFECT, center, Block.getId(state));
-            toBedrock(level, center);
+            toFloor(level, center);
         }
     }
 }

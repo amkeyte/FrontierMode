@@ -120,7 +120,7 @@ final class CairnPlacer {
      * flatness tolerance allows real height variation across the 3x3 area -- so on uneven terrain,
      * a non-center cell's original, taller ground can leave solid leftover blocks sitting right
      * above the new pad surface, which a debug-teleported player standing on an edge cell would
-     * suffocate in. Matches {@code BossPlatform.place} (Environmental Tells' own 3x3 platform),
+     * suffocate in. Matches {@code PadBuilder} (the Keeper's pad),
      * which clears air above every cell for the identical reason, not just the one the pillar
      * sits on.
      */

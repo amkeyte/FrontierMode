@@ -44,7 +44,7 @@ public final class KeeperConsumers {
     /**
      * A right-click on a pad heart (keeper.md § The click). On Peaceful, with a living Keeper behind it, the click is
      * cancelled and the Keeper is finished where the heart is: a given defeat, which does not go through while the
-     * Keeper's body is not loaded. Off Peaceful, or with no living Keeper behind it, the heart turns to bedrock and the
+     * Keeper's body is not loaded. Off Peaceful, or with no living Keeper behind it, the heart turns to pad floor and the
      * click goes on.
      */
     private static void onPadHeartUse(PadHeartUse use) {
@@ -61,7 +61,7 @@ public final class KeeperConsumers {
                 .findFirst();
 
         if (level.getDifficulty() != Difficulty.PEACEFUL || living.isEmpty()) {
-            PadHeart.toBedrock(level, heart);
+            PadHeart.toFloor(level, heart);
             return;
         }
         use.cancel();

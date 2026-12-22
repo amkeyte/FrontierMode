@@ -9,10 +9,10 @@ import com.arryn.frontiermode.boss.BossAPI;
 import com.arryn.frontiermode.boss.common.fixture.BossFixture;
 import com.arryn.frontiermode.boss.common.fixture.BossRecord;
 import com.arryn.frontiermode.difficulty.server.DifficultyAPI;
-import com.arryn.frontiermode.keeper.common.BossPlatform;
 import com.arryn.frontiermode.keeper.common.fixture.KeeperCreation;
 import com.arryn.frontiermode.keeper.common.fixture.KeeperFixture;
 import com.arryn.frontiermode.keeper.common.fixture.KeeperRecord;
+import com.arryn.frontiermode.keeper.common.fixture.PadRecord;
 import com.arryn.satchel.Satchel;
 import com.arryn.satchel.common.jig.guts.SatchelException;
 import com.arryn.satchel.common.jig.level.LevelJig;
@@ -106,12 +106,9 @@ public final class KeeperAPI {
                 : KeeperKind.reading(keeper, DifficultyAPI.armorCapability(player)));
     }
 
-    /**
-     * Half the width, in blocks, of the square bedrock platform under {@code record}'s Keeper (keeper.md § Spawn
-     * platform): the platform's footprint for the Keeper's size.
-     */
-    public static int platformHalfWidth(KeeperRecord record) {
-        return BossPlatform.halfWidth(KeeperBodies.keeperScale(record));
+    /** The pad whose box holds {@code pos} (keeper/pad.md § The pad record). */
+    public static Optional<PadRecord> padAt(Level level, BlockPos pos) {
+        return keepers(level).flatMap(fixture -> fixture.padAt(pos));
     }
 
     /**

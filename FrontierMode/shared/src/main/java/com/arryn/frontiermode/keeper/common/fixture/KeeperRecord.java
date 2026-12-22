@@ -16,7 +16,7 @@ import java.util.UUID;
  * Border's 1-based position on the path, and is empty for a Keeper with no path position (hand-placed, or
  * attached to an off-path Border). {@code body} is the body name, chosen once at creation, so a respawned
  * Keeper keeps it. {@code borderId} is empty for a hand-placed off-path Keeper. {@code platformPos} is the
- * base of the bedrock spawn platform, null until it is built.
+ * center of the Keeper's pad, null until it is built.
  */
 public final class KeeperRecord {
 
@@ -75,7 +75,7 @@ public final class KeeperRecord {
     }
 
     /**
-     * The base of the bedrock spawn platform (one below the standing position); nullable -- null until the
+     * The center of the Keeper's pad (the floor block below the standing position); nullable -- null until the
      * platform is built. Check {@link #platformBuilt()} first.
      */
     public BlockPos platformPos() {

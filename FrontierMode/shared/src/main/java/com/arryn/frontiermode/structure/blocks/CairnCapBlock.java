@@ -2,7 +2,12 @@ package com.arryn.frontiermode.structure.blocks;
 
 import com.arryn.frontiermode.structure.CairnPulse;
 import com.arryn.frontiermode.structure.client.CairnAmbientClient;
+import com.arryn.frontiermode.keeper.blocks.KeeperPassage;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -38,6 +43,16 @@ public class CairnCapBlock extends Block {
     public CairnCapBlock(Properties props) {
         super(props);
         registerDefaultState(defaultBlockState().setValue(POWERED, Boolean.FALSE));
+    }
+
+    /** A Keeper passes through the cap as it does a pad's Galena (keeper/pad.md § Passing through). */
+    @Override
+    public @NotNull VoxelShape getCollisionShape(@NotNull BlockState state, @NotNull BlockGetter level,
+                                                 @NotNull BlockPos pos, @NotNull CollisionContext context) {
+        if (KeeperPassage.passes(context)) {
+            return Shapes.empty();
+        }
+        return super.getCollisionShape(state, level, pos, context);
     }
 
     @Override

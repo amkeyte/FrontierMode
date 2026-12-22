@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "frontiermode:block/galena"
+    },
+    "lit=true": {
+      "model": "frontiermode:block/galena_lit"
+    }
+  }
+}

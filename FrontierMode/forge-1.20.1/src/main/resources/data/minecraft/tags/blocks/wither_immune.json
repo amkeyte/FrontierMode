@@ -1,6 +1,10 @@
 {
   "replace": false,
   "values": [
-    "frontiermode:pad_heart"
+    "frontiermode:pad_heart",
+    "frontiermode:pad_floor",
+    "frontiermode:galena",
+    "frontiermode:galena_post",
+    "frontiermode:galena_stairs"
   ]
 }

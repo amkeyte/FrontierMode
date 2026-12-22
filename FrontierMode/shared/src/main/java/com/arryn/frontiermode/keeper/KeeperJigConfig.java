@@ -59,6 +59,7 @@ public final class KeeperJigConfig {
         config.trinkets().declare(PathReconciliation.class, PathReconciliation::new);
         config.trinkets().declare(KeeperFlash.class, KeeperFlash::new);
         config.trinkets().declare(DefeatChime.class, DefeatChime::new);
+        config.trinkets().declare(PadVeins.class, PadVeins::new);
         return config;
     }
 }

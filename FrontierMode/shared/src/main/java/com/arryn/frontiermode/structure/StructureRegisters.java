@@ -25,5 +25,6 @@ public final class StructureRegisters {
 
     public static final Supplier<Block> CAIRN_CAP =
             FrontierRegistrar.block("cairn_cap", () -> new CairnCapBlock(
-                    FrontierLine.copyProperties(Blocks.CHISELED_STONE_BRICKS).noLootTable()));
+                    FrontierLine.copyProperties(Blocks.CHISELED_STONE_BRICKS).noLootTable()
+                    .isSuffocating((state, level, pos) -> false)));
 }

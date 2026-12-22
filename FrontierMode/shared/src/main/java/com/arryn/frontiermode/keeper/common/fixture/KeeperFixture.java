@@ -20,6 +20,7 @@ import net.minecraft.world.level.Level;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -46,9 +47,11 @@ public final class KeeperFixture extends SatchelFixture {
 
     private static final String KEY_KEEPERS = "keepers";
     private static final String KEY_PENDING_ATTACH = "pendingAttach";
+    private static final String KEY_PADS = "pads";
 
     private final List<KeeperRecord> records = new ArrayList<>();
     private final Set<UUID> pendingAttach = new HashSet<>();
+    private final Map<BlockPos, PadRecord> pads = new LinkedHashMap<>();
 
     // The pad search of each Keeper record with no position yet (keeper.md § Placement). In memory only and not
     // networked: it is dropped when the position commits, and a restart starts the search again.
@@ -65,6 +68,7 @@ public final class KeeperFixture extends SatchelFixture {
     public KeeperFixture() {
         registerCustom(KEY_KEEPERS, this::saveRecords, this::loadRecords);
         registerCustom(KEY_PENDING_ATTACH, this::savePendingAttach, this::loadPendingAttach);
+        registerCustom(KEY_PADS, this::savePads, this::loadPads);
     }
 
     private void saveRecords(CompoundTag root) {
@@ -144,6 +148,37 @@ public final class KeeperFixture extends SatchelFixture {
         }
     }
 
+    private void savePads(CompoundTag root) {
+        Satchel.requireServer();
+
+        ListTag list = new ListTag();
+        for (PadRecord pad : pads.values()) {
+            CompoundTag tag = new CompoundTag();
+            tag.putLong("center", pad.center().asLong());
+            tag.putLong("min", pad.min().asLong());
+            tag.putLong("max", pad.max().asLong());
+            tag.putInt("core", pad.core());
+            tag.putInt("width", pad.width());
+            tag.putBoolean("lit", pad.lit());
+            list.add(tag);
+        }
+        root.put(KEY_PADS, list);
+    }
+
+    private void loadPads(CompoundTag root) {
+        pads.clear();
+        if (!root.contains(KEY_PADS, Tag.TAG_LIST)) {
+            return;
+        }
+
+        for (Tag t : root.getList(KEY_PADS, Tag.TAG_COMPOUND)) {
+            CompoundTag tag = (CompoundTag) t;
+            PadRecord pad = new PadRecord(BlockPos.of(tag.getLong("center")), BlockPos.of(tag.getLong("min")),
+                    BlockPos.of(tag.getLong("max")), tag.getInt("core"), tag.getInt("width"), tag.getBoolean("lit"));
+            pads.put(pad.center(), pad);
+        }
+    }
+
     @Override
     public void onLoaded() {
         super.onLoaded();
@@ -201,6 +236,36 @@ public final class KeeperFixture extends SatchelFixture {
         return records.stream()
                 .filter(r -> r.borderId().map(borderId::equals).orElse(false))
                 .findFirst();
+    }
+
+    /** A snapshot of every pad built, a Keeper's or not. */
+    public List<PadRecord> pads() {
+        return List.copyOf(pads.values());
+    }
+
+    /** The pad whose box holds {@code pos}. */
+    public Optional<PadRecord> padAt(BlockPos pos) {
+        return pads.values().stream().filter(pad -> pad.holds(pos)).findFirst();
+    }
+
+    /** Records a pad just built, in place of any at the same center. */
+    public void addPad(PadRecord pad) {
+        Satchel.requireServer();
+        Objects.requireNonNull(pad, "pad");
+
+        pads.put(pad.center(), pad);
+        changed();
+    }
+
+    /** Records that the veins of the pad at {@code center} are dark. */
+    public void darkenPad(BlockPos center) {
+        Satchel.requireServer();
+
+        PadRecord pad = pads.get(center);
+        if (pad != null && pad.lit()) {
+            pads.put(center, pad.dark());
+            changed();
+        }
     }
 
     /** Read-only snapshot, the same defensive-copy discipline {@link #all()} follows. */

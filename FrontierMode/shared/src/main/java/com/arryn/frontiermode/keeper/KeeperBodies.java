@@ -110,10 +110,11 @@ public final class KeeperBodies {
                 .column("sizePast20", CellType.FLOAT)
                 .optionalColumn("sizeGrowth", CellType.FLOAT)
                 .optionalColumn("poolWeight", CellType.FLOAT)
-                .optionalColumn("eggChance", CellType.FLOAT);
+                .optionalColumn("eggChance", CellType.FLOAT)
+                .optionalColumn("padScale", CellType.FLOAT);
         for (BodyDefault d : BODY_DEFAULTS) {
             builder.defaultRow(d.name(), EntityType.getKey(d.type()).toString(), Float.toString(d.referenceHit()),
-                    Float.toString(d.sizePast20()), d.sizeGrowth(), d.poolWeight(), d.eggChance());
+                    Float.toString(d.sizePast20()), d.sizeGrowth(), d.poolWeight(), d.eggChance(), d.name().equals("spider") ? "0.65" : "");
         }
         return builder.build();
     }
@@ -162,6 +163,16 @@ public final class KeeperBodies {
     // What the expectation rises by for each path position past the table's last row; 0 holds that row.
     private static float capabilityStepPastTwenty() {
         return new Tunable("keeperCapabilityStepPast20", 0f, 0.1f, 0.02f).floatValue();
+    }
+
+    /**
+     * How many blocks of pad {@code keeper}'s body counts for (keeper/pad.md § Shape): its hitbox width, times its size,
+     * times its body's {@code padScale}.
+     */
+    public static float footprint(KeeperRecord keeper) {
+        TuningTable.Row body = KEEPER_BODIES.row(keeper.body());
+        float padScale = body.has("padScale") ? body.getFloat("padScale") : 1.0F;
+        return body.getEntityType("entityType").getWidth() * keeperScale(keeper) * padScale;
     }
 
     /** The {@code keeper-bodies} row for {@code bodyName}. */

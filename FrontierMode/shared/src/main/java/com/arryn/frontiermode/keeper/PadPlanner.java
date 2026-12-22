@@ -1,0 +1,116 @@
+package com.arryn.frontiermode.keeper;
+
+import com.arryn.satchel.common.platform.PlatformBound;
+import net.minecraft.util.RandomSource;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+/**
+ * Rolls a pad's shape (keeper/pad.md § Shape): the core's side and which kit, if any, stands at each corner. It reads
+ * no world, so tests roll it with no level.
+ */
+@PlatformBound(reason = "random source")
+public final class PadPlanner {
+
+    /** No pad is wider. */
+    public static final int MAX_WIDTH = 13;
+
+    public enum Corner { NORTH_WEST, NORTH_EAST, SOUTH_WEST, SOUTH_EAST }
+
+    /** A kit by name, with its size across as it was built, at the north-west corner. */
+    public record Kit(String name, int xSize, int zSize) {
+    }
+
+    /** What a tier rolls: the weights for 0 to 4 posts, and the smallest core. */
+    public record Tier(List<Integer> postWeights, int coreMin) {
+    }
+
+    public record Placed(Corner corner, Kit kit) {
+
+        private boolean west() {
+            return corner == Corner.NORTH_WEST || corner == Corner.SOUTH_WEST;
+        }
+
+        private boolean north() {
+            return corner == Corner.NORTH_WEST || corner == Corner.NORTH_EAST;
+        }
+    }
+
+    /** A pad's plan. Each side's reach is counted from the center, so opposite sides may differ. */
+    public record Plan(int core, List<Placed> kits) {
+
+        public int west() {
+            return core / 2 + kits.stream().filter(Placed::west).mapToInt(p -> p.kit().xSize()).max().orElse(0);
+        }
+
+        public int east() {
+            return core / 2 + kits.stream().filter(p -> !p.west()).mapToInt(p -> p.kit().xSize()).max().orElse(0);
+        }
+
+        public int north() {
+            return core / 2 + kits.stream().filter(Placed::north).mapToInt(p -> p.kit().zSize()).max().orElse(0);
+        }
+
+        public int south() {
+            return core / 2 + kits.stream().filter(p -> !p.north()).mapToInt(p -> p.kit().zSize()).max().orElse(0);
+        }
+
+        /** The width the pad was built to: the core plus twice the deepest kit rolled. */
+        public int width() {
+            return core + 2 * kits.stream()
+                    .mapToInt(p -> Math.max(p.kit().xSize(), p.kit().zSize())).max().orElse(0);
+        }
+    }
+
+    private PadPlanner() {
+    }
+
+    /**
+     * The core's side: the smallest odd number at least {@code footprint + 1}, never below {@code coreMin} and never
+     * above {@link #MAX_WIDTH}.
+     */
+    public static int coreSide(float footprint, int coreMin) {
+        // The tolerance keeps a float's noise from pushing a whole number up to the next one.
+        int side = Math.max((int) Math.ceil(footprint + 1.0F - 1.0e-4F), coreMin);
+        if (side % 2 == 0) {
+            side++;
+        }
+        return Math.min(side, MAX_WIDTH);
+    }
+
+    public static Plan plan(int core, Tier tier, List<Kit> bank, RandomSource random) {
+        int deepest = (MAX_WIDTH - core) / 2;
+        List<Kit> fitting = bank.stream()
+                .filter(kit -> kit.xSize() <= deepest && kit.zSize() <= deepest)
+                .toList();
+        int posts = rollPosts(tier.postWeights(), random);
+
+        List<Corner> corners = new ArrayList<>(List.of(Corner.values()));
+        for (int i = corners.size() - 1; i > 0; i--) {
+            Collections.swap(corners, i, random.nextInt(i + 1));
+        }
+        List<Placed> placed = new ArrayList<>();
+        if (!fitting.isEmpty()) {
+            for (Corner corner : corners.subList(0, posts)) {
+                placed.add(new Placed(corner, fitting.get(random.nextInt(fitting.size()))));
+            }
+        }
+        return new Plan(core, List.copyOf(placed));
+    }
+
+    private static int rollPosts(List<Integer> weights, RandomSource random) {
+        int total = weights.stream().mapToInt(Integer::intValue).sum();
+        if (total <= 0) {
+            throw new IllegalStateException("A pad tier needs a post weight above 0: " + weights);
+        }
+        int roll = random.nextInt(total);
+        int posts = 0;
+        while (roll >= weights.get(posts)) {
+            roll -= weights.get(posts);
+            posts++;
+        }
+        return posts;
+    }
+}

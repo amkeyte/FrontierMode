@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/stairs",
+  "textures": {
+    "bottom": "frontiermode:block/galena",
+    "top": "frontiermode:block/galena",
+    "side": "frontiermode:block/galena"
+  }
+}

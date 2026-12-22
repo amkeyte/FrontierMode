@@ -36,7 +36,7 @@ import java.util.UUID;
  * The Tell module's fixture, in {@link TellBundle} on {@code TELL_JIG} -- drives the per-boss
  * environmental tells (particle and sound), per
  * wiki/frontiermode/architecture/discovery-systems.md#environmental-tells. Tells only: the boss's
- * spawn platform is the Keeper's own ({@link com.arryn.frontiermode.keeper.common.BossPlatform}).
+ * spawn platform is the Keeper's own ({@code keeper/pad.md}).
  *
  * <p><b>Tell pass (cadence-gated via {@link #tellTickInterval()}):</b>
  * for each server player on this level, finds the nearest alive+positioned boss with a

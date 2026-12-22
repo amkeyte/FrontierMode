@@ -1,0 +1,29 @@
+package com.arryn.frontiermode.keeper.common.fixture;
+
+import com.arryn.satchel.common.platform.PlatformBound;
+import net.minecraft.core.BlockPos;
+
+/**
+ * One pad that was built (keeper/pad.md § The pad record). It outlives its Keeper.
+ *
+ * @param center the floor block under the Keeper's standing position
+ * @param min    the low corner of the box the pad's blocks are in
+ * @param max    the high corner, up to the top of its tallest post
+ * @param core   the core's side
+ * @param width  the core plus twice the deepest kit rolled
+ * @param lit    whether the veins are lit
+ */
+@PlatformBound(reason = "block position")
+public record PadRecord(BlockPos center, BlockPos min, BlockPos max, int core, int width, boolean lit) {
+
+    /** Whether {@code pos} is inside the pad's box. */
+    public boolean holds(BlockPos pos) {
+        return pos.getX() >= min.getX() && pos.getX() <= max.getX()
+                && pos.getY() >= min.getY() && pos.getY() <= max.getY()
+                && pos.getZ() >= min.getZ() && pos.getZ() <= max.getZ();
+    }
+
+    public PadRecord dark() {
+        return new PadRecord(center, min, max, core, width, false);
+    }
+}

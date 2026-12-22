@@ -22,7 +22,7 @@ import java.util.UUID;
  *
  * <p>Two cases, per special-compass.md's own table: a <b>live</b> case (a boss UUID -- the admin
  * path, and later Resonance) and a <b>frozen</b> case (a raw {@code BlockPos}, no boss
- * reference at all -- the bedrock pad and Intuition). Exactly one is set at a time; setting one
+ * reference at all -- the Keeper's pad and Intuition). Exactly one is set at a time; setting one
  * clears the other, since a stack is never both.
  *
  * <p>{@link #lockedEnchantLevel}/{@link #setLockedEnchantLevel} back the detection
@@ -68,7 +68,7 @@ public final class CompassAttunement {
 
     /**
      * sets (or replaces) this stack's attunement to a frozen raw position -- the
-     * bedrock pad (Tier 1) and Intuition (Tiers 2-4) both resolve to a stored coordinate once
+     * Keeper's pad (Tier 1) and Intuition (Tiers 2-4) both resolve to a stored coordinate once
      * and never touch a boss reference again afterward, per special-compass.md's "One shared
      * core" table. Never {@code admin} -- the Admin Compass is always the live case.
      * {@code bossLevel} as for {@link #setLive}: the level of the boss the position was taken from.

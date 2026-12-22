@@ -6,6 +6,8 @@ import com.arryn.frontiermode.boss.BossAPI;
 import com.arryn.frontiermode.boss.common.fixture.BossRecord;
 import com.arryn.frontiermode.bosstell.BossTellRegisters;
 import com.arryn.frontiermode.keeper.KeeperAPI;
+import com.arryn.frontiermode.keeper.KeeperRegisters;
+import com.arryn.frontiermode.keeper.common.fixture.PadRecord;
 import com.arryn.satchel.common.util.StackData;
 import com.arryn.satchel.common.util.out.OUT;
 import net.minecraft.core.BlockPos;
@@ -19,7 +21,7 @@ import net.minecraft.world.item.CompassItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Map;
@@ -143,11 +145,11 @@ public class AmethystCompassItem extends CompassItem {
         int currentCode = resonanceLevel > 0 ? RESONANCE_CODE : intuitionLevel;
 
         // A completely fresh, never-attuned compass enchanted directly with Intuition/Resonance
-        // must still be acted on: each tier (bedrock pad, Intuition, Resonance) is its own
+        // must still be acted on: each tier (Keeper's pad, Intuition, Resonance) is its own
         // independent way to set the lock, per special-compass.md's "One shared core" table, so
         // enchanting a fresh compass is sufficient on its own, not conditional on some other path
         // having attuned it first. Only skip when there's neither a real enchant *nor* any prior
-        // attunement (e.g. a bedrock-pad lock with no enchant) to act on.
+        // attunement (e.g. a pad lock with no enchant) to act on.
         if (currentCode == 0 && !CompassAttunement.isAttuned(stack)) {
             return;
         }
@@ -164,7 +166,7 @@ public class AmethystCompassItem extends CompassItem {
             // frozen point, per special-compass.md's "Live position resolution" section.
             refreshTarget(stack, level);
         }
-        // Tier 1 (bedrock pad, code 0 but frozen via useOn) and Intuition (1-3) never refresh
+        // Tier 1 (Keeper's pad, code 0 but frozen via useOn) and Intuition (1-3) never refresh
         // further once locked -- that's the whole point of "frozen."
     }
 
@@ -212,7 +214,7 @@ public class AmethystCompassItem extends CompassItem {
      */
     private static void relock(ItemStack stack, Level level, Player holder, int newCode) {
         if (newCode == 0) {
-            // Enchant removed (or never applied, and this isn't a bedrock-pad lock either) --
+            // Enchant removed (or never applied, and this isn't a pad lock either) --
             // nothing to lock onto. Leave whatever the stack already carries untouched; only
             // the bookkeeping itself needs to catch up so this stops re-triggering every tick.
             CompassAttunement.setLockedEnchantLevel(stack, 0);
@@ -252,12 +254,9 @@ public class AmethystCompassItem extends CompassItem {
      * Two jobs, branched by variant. Admin: no-op ({@code InteractionResult.PASS}) -- vanilla's
      * own right-click-a-Lodestone behavior would otherwise let a player overwrite the admin
      * attunement with an ordinary Lodestone lock (not specified on special-compass.md, a build
-     * decision). Amethyst (non-admin): bedrock-pad detection (Tier 1) -- per
-     * special-compass.md's own "no new index needed" ruling, resolves whether the clicked block
-     * belongs to some boss's own Environmental-Tells platform (the 3x3 bedrock area at
-     * {@code boss.position().below()}, per discovery-systems.md) by comparing the clicked
-     * position directly against every boss's own recorded {@code position()} -- no new
-     * persisted index, just a runtime scan (bounded by however many bosses exist on the level).
+     * decision). Amethyst (non-admin): pad detection (Tier 1) -- a click on a pad's Galena asks
+     * {@code KeeperAPI.padAt} for the pad's record and finds the living Keeper whose pad center it is
+     * (special-compass.md § Pad detection).
      */
     @Override
     public @NotNull InteractionResult useOn(UseOnContext context) {
@@ -272,7 +271,9 @@ public class AmethystCompassItem extends CompassItem {
         }
 
         BlockPos clicked = context.getClickedPos();
-        if (!level.getBlockState(clicked).is(Blocks.BEDROCK)) {
+        BlockState struck = level.getBlockState(clicked);
+        if (!struck.is(KeeperRegisters.PAD_FLOOR.get()) && !struck.is(KeeperRegisters.GALENA.get())
+                && !struck.is(KeeperRegisters.GALENA_POST.get()) && !struck.is(KeeperRegisters.GALENA_STAIRS.get())) {
             return InteractionResult.PASS;
         }
 
@@ -281,14 +282,14 @@ public class AmethystCompassItem extends CompassItem {
             return InteractionResult.PASS;
         }
 
-        // A boss whose entry has no Keeper record yet is not whole, so it has no platform to match.
-        Optional<BossRecord> recordOpt = BossAPI.bosses(level).flatMap(fixture ->
+        // The pad's own record says which center was struck; a pad with no living Keeper locks nothing.
+        Optional<BlockPos> center = KeeperAPI.padAt(level, clicked).map(PadRecord::center);
+        Optional<BossRecord> recordOpt = center.flatMap(pad -> BossAPI.bosses(level).flatMap(fixture ->
                 KeeperAPI.keepers(level).flatMap(keepers -> fixture.all().stream()
-                        .filter(record -> record.positioned() && keepers.get(record.bossId())
-                                .map(keeper -> matchesPlatform(record.position(), clicked,
-                                        KeeperAPI.platformHalfWidth(keeper)))
+                        .filter(record -> record.positioned() && record.alive() && keepers.get(record.bossId())
+                                .map(keeper -> keeper.platformBuilt() && keeper.platformPos().equals(pad))
                                 .orElse(false))
-                        .findFirst()));
+                        .findFirst())));
         if (recordOpt.isEmpty()) {
             return InteractionResult.PASS;
         }
@@ -310,17 +311,6 @@ public class AmethystCompassItem extends CompassItem {
                 .map(KeeperAPI::pathPositionOf);
     }
 
-    /**
-     * Is {@code clicked} inside the square bedrock cell centered at {@code bossPos.below()}?
-     * {@code halfWidth} is 1 for the base 3x3 and grows with the boss's size -- see
-     * {@code KeeperAPI.platformHalfWidth}.
-     */
-    private static boolean matchesPlatform(BlockPos bossPos, BlockPos clicked, int halfWidth) {
-        BlockPos platformCenter = bossPos.below();
-        return clicked.getY() == platformCenter.getY()
-                && Math.abs(clicked.getX() - platformCenter.getX()) <= halfWidth
-                && Math.abs(clicked.getZ() - platformCenter.getZ()) <= halfWidth;
-    }
 
     /**
      * {@code CompassItem.getDescriptionId(ItemStack)} overrides the display name to
