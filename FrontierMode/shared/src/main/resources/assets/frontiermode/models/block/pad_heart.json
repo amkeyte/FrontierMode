@@ -5,7 +5,8 @@
     "top": "frontiermode:block/pad_heart_top",
     "base": "frontiermode:block/galena",
     "veins": "frontiermode:block/galena_veins",
-    "particle": "frontiermode:block/galena"
+    "particle": "frontiermode:block/galena",
+    "glow": "frontiermode:block/pad_heart_glow"
   },
   "elements": [
     {
@@ -77,6 +78,10 @@
         "east": {
           "texture": "#veins",
           "cullface": "east"
+        },
+        "up": {
+          "texture": "#glow",
+          "cullface": "up"
         }
       },
       "forge_data": {
