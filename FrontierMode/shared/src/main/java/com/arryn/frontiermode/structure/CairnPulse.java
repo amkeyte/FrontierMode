@@ -97,8 +97,7 @@ public final class CairnPulse {
     static void fire(Level level, BlockPos capPos, BlockPos target) {
         Vec3 start = new Vec3(capPos.getX() + 0.5, capPos.getY() + 1.0, capPos.getZ() + 0.5);
 
-        EffectsAPI.broadcastSound(level, start.x, start.y, start.z, FrontierRegisters.CAIRN_PING.get(),
-                SoundSource.BLOCKS, 0.25f * CairnRules.pingGain(), CairnRules.pingPitch());
+        ping(level, capPos);
 
         double launchHeight = roll(CairnRules.launchHeightMin(), CairnRules.launchHeightMax());
         double streamLength = roll(CairnRules.streamLengthMin(), CairnRules.streamLengthMax());
@@ -119,6 +118,13 @@ public final class CairnPulse {
             EffectsAPI.broadcastParticle(level, FrontierRegisters.AMETHYST_PARTICLE.get(),
                     point.x, point.y, point.z, 1, 0, 0, 0, 0);
         }
+    }
+
+    /** The Cairn's voice, at its cap: a pulse opens with it, and {@link CairnChime} sounds it alone. */
+    static void ping(Level level, BlockPos capPos) {
+        EffectsAPI.broadcastSound(level, capPos.getX() + 0.5, capPos.getY() + 1.0, capPos.getZ() + 0.5,
+                FrontierRegisters.CAIRN_PING.get(), SoundSource.BLOCKS, 0.25f * CairnRules.pingGain(),
+                CairnRules.pingPitch());
     }
 
     /**

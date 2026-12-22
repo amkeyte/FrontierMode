@@ -19,7 +19,7 @@ import net.minecraft.commands.CommandSourceStack;
  *
  * <p>The module is a root: the jig and ingress registrations, and command
  * registration. The Cairn cap is registered in {@link StructureRegisters}. Placement is {@link CairnPlacementTick} and {@link CairnPlacer}, the pulse is
- * {@link CairnPulse}, the cap-break reaction is {@link CairnHandlers}, the boss-positioned reaction is
+ * {@link CairnPulse}, the unprompted ping {@link CairnChime}, the cap-break reaction is {@link CairnHandlers}, the boss-positioned reaction is
  * {@link StructureBossHandlers}, and the Cairn records are read through {@link StructureAPI}.
  */
 public final class StructureModule {

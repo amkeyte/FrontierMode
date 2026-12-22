@@ -25,6 +25,14 @@ public final class CairnRules {
         return new Tunable("pingGain", 0f, 4f, 1.0f).floatValue();
     }
 
+    /**
+     * The average wait between a Cairn's unprompted pings, in seconds: each second it has one chance in this many.
+     * 0 turns them off.
+     */
+    public static int chimeSeconds() {
+        return new Tunable("chimeSeconds", 0, 600, 30).intValue();
+    }
+
     /** Pitch of the ping played at the cap when the pulse fires. */
     public static float pingPitch() {
         return new Tunable("pingPitch", 0.5f, 2f, 1.0f).floatValue();

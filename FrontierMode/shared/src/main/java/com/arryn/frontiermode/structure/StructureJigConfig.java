@@ -13,8 +13,8 @@ import java.util.List;
 /**
  * Builds {@code STRUCTURE_JIG}: a {@code SERVER}-only {@code LevelJigConfig} holding {@link CairnFixture} in
  * {@link StructureBundle} (wiki/frontiermode/architecture/cairn.md#data-model). Persisted, not networked; it
- * ticks, with the execution pulse on, and {@link CairnPlacementTick} is its Trinket. Registered from
- * {@code StructureModule.init()} as a {@code SERVER} factory.
+ * ticks, with the execution pulse on, and {@link CairnPlacementTick} and {@link CairnChime} are its Trinkets.
+ * Registered from {@code StructureModule.init()} as a {@code SERVER} factory.
  */
 public final class StructureJigConfig {
 
@@ -52,6 +52,7 @@ public final class StructureJigConfig {
         config.execution()
                 .lifecycle(JigPolicies.Lifecycle.defaults().withTick(true).withExecutionPulse(true));
         config.trinkets().declare(CairnPlacementTick.class, CairnPlacementTick::new);
+        config.trinkets().declare(CairnChime.class, CairnChime::new);
 
         return config;
     }
