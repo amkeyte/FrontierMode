@@ -95,7 +95,7 @@ public final class CairnPulse {
 
     /** Fires the pulse from {@code capPos} toward {@code target}'s bearing: the ping, then the stream. */
     static void fire(Level level, BlockPos capPos, BlockPos target) {
-        Vec3 start = new Vec3(capPos.getX() + 0.5, capPos.getY() + 1.0, capPos.getZ() + 0.5);
+        Vec3 start = new Vec3(capPos.getX() + 0.5, capPos.getY(), capPos.getZ() + 0.5);
 
         ping(level, capPos);
 
