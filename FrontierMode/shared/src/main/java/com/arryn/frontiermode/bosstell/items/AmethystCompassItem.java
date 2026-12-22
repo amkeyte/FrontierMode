@@ -24,6 +24,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.Comparator;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -255,7 +256,7 @@ public class AmethystCompassItem extends CompassItem {
      * own right-click-a-Lodestone behavior would otherwise let a player overwrite the admin
      * attunement with an ordinary Lodestone lock (not specified on special-compass.md, a build
      * decision). Amethyst (non-admin): pad detection (Tier 1) -- a click on a pad's Galena asks
-     * {@code KeeperAPI.padAt} for the pad's record and finds the living Keeper whose pad center it is
+     * {@code KeeperAPI.padAt} for the pad's record and finds the Keeper, living or dead, whose pad center it is
      * (special-compass.md § Pad detection).
      */
     @Override
@@ -282,21 +283,25 @@ public class AmethystCompassItem extends CompassItem {
             return InteractionResult.PASS;
         }
 
-        // The pad's own record says which center was struck; a pad with no living Keeper locks nothing.
+        // The pad's own record says which center was struck. A dead Keeper's pad locks too.
         Optional<BlockPos> center = KeeperAPI.padAt(level, clicked).map(PadRecord::center);
         Optional<BossRecord> recordOpt = center.flatMap(pad -> BossAPI.bosses(level).flatMap(fixture ->
                 KeeperAPI.keepers(level).flatMap(keepers -> fixture.all().stream()
-                        .filter(record -> record.positioned() && record.alive() && keepers.get(record.bossId())
+                        .filter(record -> record.positioned() && keepers.get(record.bossId())
                                 .map(keeper -> keeper.platformBuilt() && keeper.platformPos().equals(pad))
                                 .orElse(false))
-                        .findFirst())));
+                        // A living Keeper first, should two records name one pad.
+                        .min(Comparator.comparing(record -> !record.alive())))));
         if (recordOpt.isEmpty()) {
             OUT.debug("[Compass] pad click at " + clicked + " locked nothing, pad center "
-                    + center.map(BlockPos::toString).orElse("none") + ", no living Keeper on it");
+                    + center.map(BlockPos::toString).orElse("none") + ", no Keeper's record on it");
             return InteractionResult.PASS;
         }
 
-        Optional<BlockPos> posOpt = BossAPI.resolveLivePosition(level, recordOpt.get().bossId());
+        // A living Keeper is locked where it stands; a dead one's pad is locked at its center.
+        Optional<BlockPos> posOpt = recordOpt.get().alive()
+                ? BossAPI.resolveLivePosition(level, recordOpt.get().bossId())
+                : center;
         Optional<Integer> bossLevelOpt = bossLevel(level, recordOpt.get().bossId());
         if (posOpt.isEmpty() || bossLevelOpt.isEmpty()) {
             OUT.debug("[Compass] pad click at " + clicked + " locked nothing, position " + posOpt.isPresent()
