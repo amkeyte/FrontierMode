@@ -2,7 +2,7 @@
   "parent": "minecraft:block/block",
   "render_type": "minecraft:cutout",
   "textures": {
-    "base": "frontiermode:block/galena",
+    "base": "frontiermode:block/galena_lit",
     "veins": "frontiermode:block/galena_veins",
     "particle": "frontiermode:block/galena"
   },

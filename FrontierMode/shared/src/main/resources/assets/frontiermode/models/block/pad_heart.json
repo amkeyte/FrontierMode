@@ -3,7 +3,7 @@
   "render_type": "minecraft:cutout",
   "textures": {
     "top": "frontiermode:block/pad_heart_top",
-    "base": "frontiermode:block/galena",
+    "base": "frontiermode:block/galena_lit",
     "veins": "frontiermode:block/galena_veins",
     "particle": "frontiermode:block/galena",
     "glow": "frontiermode:block/pad_heart_glow"
