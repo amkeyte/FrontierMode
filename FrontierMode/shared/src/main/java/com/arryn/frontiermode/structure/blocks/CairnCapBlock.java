@@ -1,4 +1,4 @@
-package com.arryn.frontiermode.structure.common.blocks;
+package com.arryn.frontiermode.structure.blocks;
 
 import com.arryn.frontiermode.structure.CairnPulse;
 import com.arryn.frontiermode.structure.client.CairnAmbientClient;

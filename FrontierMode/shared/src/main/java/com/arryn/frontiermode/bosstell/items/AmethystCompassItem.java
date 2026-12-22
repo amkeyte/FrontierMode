@@ -1,4 +1,4 @@
-package com.arryn.frontiermode.bosstell.common.items;
+package com.arryn.frontiermode.bosstell.items;
 
 import com.arryn.frontiermode.border.BorderAPI;
 import com.arryn.frontiermode.bosstell.common.CompassAttunement;

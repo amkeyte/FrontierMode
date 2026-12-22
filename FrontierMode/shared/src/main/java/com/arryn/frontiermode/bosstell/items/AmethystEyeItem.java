@@ -1,6 +1,6 @@
-package com.arryn.frontiermode.bosstell.common.items;
+package com.arryn.frontiermode.bosstell.items;
 
-import com.arryn.frontiermode.bosstell.common.entities.AmethystEye;
+import com.arryn.frontiermode.bosstell.entities.AmethystEye;
 import com.arryn.frontiermode.keeper.KeeperAPI;
 import com.arryn.satchel.common.platform.PlatformBound;
 import net.minecraft.core.BlockPos;

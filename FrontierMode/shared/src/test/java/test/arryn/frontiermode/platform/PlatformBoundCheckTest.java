@@ -22,7 +22,8 @@ import static org.junit.jupiter.api.Assertions.*;
  * compiles, and the line folder this test runs in. The first rule: a class with a direct loader listener carries
  * {@code @PlatformBound} with a reason. The second: what a file may import. In {@code shared} (the module form of the
  * rule) a loader class is never allowed, a marker excuses nothing, and a Minecraft class of one side is named only
- * in a {@code server} or {@code client} package. In the line folder a platform import is on Satchel's authorized
+ * in a package of that side, or, for a server class, in a kind package ({@code items}, {@code blocks} and the like).
+ * In the line folder a platform import is on Satchel's authorized
  * list, or its file carries {@code @PlatformBound} with a reason, or a class in it extends or implements a Satchel
  * type. The third: no file builds a {@code ResourceLocation} with its constructor; an id is built through
  * {@code FrontierIds}. The scanner and the list are Satchel's own, pulled in at build time by
@@ -68,8 +69,8 @@ class PlatformBoundCheckTest {
         assertTrue(result.platformClasses() > 0, "the scan found no platform import under " + scan
                 + ", so it checked nothing");
         assertTrue(result.offenders().isEmpty(), () -> "These imports break the rule of their folder (Platform-Bound "
-                + "Code, The check). In shared, name no loader class and, outside a server or client package, no "
-                + "net.minecraft.server or net.minecraft.client class; in a line folder, a Minecraft or "
+                + "Code, The check). In shared, name no loader class, no net.minecraft.client class outside a client "
+                + "package, and no net.minecraft.server class outside a server or kind package; in a line folder, a Minecraft or "
                 + "loader class is on the authorized list or its file carries @PlatformBound with a reason:\n"
                 + result.offenders().stream().map(o -> o.baselineLine() + "    # line " + o.line())
                         .collect(Collectors.joining("\n")));

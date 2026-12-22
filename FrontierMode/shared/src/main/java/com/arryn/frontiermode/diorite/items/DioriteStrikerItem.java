@@ -1,4 +1,4 @@
-package com.arryn.frontiermode.diorite.common.items;
+package com.arryn.frontiermode.diorite.items;
 
 import com.arryn.frontiermode.border.BorderAPI;
 import com.arryn.frontiermode.border.common.fixture.Border;

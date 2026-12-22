@@ -1,4 +1,4 @@
-package com.arryn.frontiermode.bosstell.common.entities;
+package com.arryn.frontiermode.bosstell.entities;
 
 import com.arryn.frontiermode.bosstell.BossTellRegisters;
 import com.arryn.satchel.common.platform.PlatformBound;

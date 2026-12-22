@@ -1,4 +1,4 @@
-package com.arryn.frontiermode.keeper.common.items;
+package com.arryn.frontiermode.keeper.items;
 
 import net.minecraft.world.item.Item;
 

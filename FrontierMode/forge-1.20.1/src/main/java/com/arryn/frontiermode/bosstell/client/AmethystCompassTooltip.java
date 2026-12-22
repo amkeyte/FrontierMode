@@ -1,6 +1,6 @@
 package com.arryn.frontiermode.bosstell.client;
 
-import com.arryn.frontiermode.bosstell.common.items.AmethystCompassItem;
+import com.arryn.frontiermode.bosstell.items.AmethystCompassItem;
 import com.arryn.frontiermode.core.FrontierIds;
 import com.arryn.satchel.common.platform.PlatformBound;
 import net.minecraftforge.api.distmarker.Dist;

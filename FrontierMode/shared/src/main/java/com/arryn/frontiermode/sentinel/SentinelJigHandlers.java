@@ -3,7 +3,7 @@ package com.arryn.frontiermode.sentinel;
 import com.arryn.frontiermode.border.BorderAPI;
 import com.arryn.frontiermode.core.server.MobSpawns;
 import com.arryn.frontiermode.sentinel.common.SentinelRules;
-import com.arryn.frontiermode.sentinel.common.goals.SentinelAllyTargetGoal;
+import com.arryn.frontiermode.sentinel.goals.SentinelAllyTargetGoal;
 import com.arryn.frontiermode.sentinel.server.SentinelPresence;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.EntityType;

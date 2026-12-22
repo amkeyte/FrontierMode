@@ -2,7 +2,7 @@ package com.arryn.frontiermode.structure;
 
 import com.arryn.frontiermode.core.FrontierLine;
 import com.arryn.frontiermode.core.FrontierRegistrar;
-import com.arryn.frontiermode.structure.common.blocks.CairnCapBlock;
+import com.arryn.frontiermode.structure.blocks.CairnCapBlock;
 import com.arryn.satchel.common.platform.PlatformBound;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;

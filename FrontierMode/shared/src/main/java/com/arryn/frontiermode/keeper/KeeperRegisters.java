@@ -1,7 +1,7 @@
 package com.arryn.frontiermode.keeper;
 
 import com.arryn.frontiermode.core.FrontierRegistrar;
-import com.arryn.frontiermode.keeper.common.items.SunWardItem;
+import com.arryn.frontiermode.keeper.items.SunWardItem;
 import com.arryn.satchel.common.platform.PlatformBound;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;

@@ -1,6 +1,6 @@
 package com.arryn.frontiermode.bosstell.common;
 
-import com.arryn.frontiermode.bosstell.common.items.AmethystCompassItem;
+import com.arryn.frontiermode.bosstell.items.AmethystCompassItem;
 import com.arryn.satchel.common.jig.guts.ScopeInfo;
 import com.arryn.satchel.common.jig.player.PlayerScope;
 import com.arryn.satchel.common.trinket.Ticking;

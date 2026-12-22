@@ -1,8 +1,8 @@
 package com.arryn.frontiermode.bosstell;
 
-import com.arryn.frontiermode.bosstell.common.entities.AmethystEye;
-import com.arryn.frontiermode.bosstell.common.items.AmethystCompassItem;
-import com.arryn.frontiermode.bosstell.common.items.AmethystEyeItem;
+import com.arryn.frontiermode.bosstell.entities.AmethystEye;
+import com.arryn.frontiermode.bosstell.items.AmethystCompassItem;
+import com.arryn.frontiermode.bosstell.items.AmethystEyeItem;
 import com.arryn.frontiermode.core.FrontierIds;
 import com.arryn.frontiermode.core.FrontierRegistrar;
 import com.arryn.satchel.common.platform.PlatformBound;

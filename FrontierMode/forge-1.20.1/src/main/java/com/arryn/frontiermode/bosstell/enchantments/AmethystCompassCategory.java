@@ -1,6 +1,6 @@
-package com.arryn.frontiermode.bosstell.common.enchantments;
+package com.arryn.frontiermode.bosstell.enchantments;
 
-import com.arryn.frontiermode.bosstell.common.items.AmethystCompassItem;
+import com.arryn.frontiermode.bosstell.items.AmethystCompassItem;
 import com.arryn.satchel.common.platform.PlatformBound;
 import net.minecraft.world.item.enchantment.EnchantmentCategory;
 

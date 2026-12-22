@@ -1,6 +1,6 @@
-package com.arryn.frontiermode.diorite.common.items;
+package com.arryn.frontiermode.diorite.items;
 
-import com.arryn.frontiermode.diorite.common.entities.EdgeStone;
+import com.arryn.frontiermode.diorite.entities.EdgeStone;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;

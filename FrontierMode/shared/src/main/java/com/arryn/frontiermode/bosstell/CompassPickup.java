@@ -1,6 +1,6 @@
 package com.arryn.frontiermode.bosstell;
 
-import com.arryn.frontiermode.bosstell.common.items.AmethystCompassItem;
+import com.arryn.frontiermode.bosstell.items.AmethystCompassItem;
 import com.arryn.satchel.common.ingress.ModuleEvent;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;

@@ -1,4 +1,4 @@
-package com.arryn.frontiermode.sentinel.common.goals;
+package com.arryn.frontiermode.sentinel.goals;
 
 import com.arryn.frontiermode.difficulty.server.DifficultyAPI;
 import net.minecraft.world.entity.LivingEntity;

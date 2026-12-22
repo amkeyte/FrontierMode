@@ -1,4 +1,4 @@
-package com.arryn.frontiermode.diorite.common.entities;
+package com.arryn.frontiermode.diorite.entities;
 
 import com.arryn.frontiermode.FrontierRegisters;
 import com.arryn.frontiermode.border.BorderAPI;

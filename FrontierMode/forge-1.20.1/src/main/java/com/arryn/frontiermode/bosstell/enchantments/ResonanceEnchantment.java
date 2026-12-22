@@ -1,4 +1,4 @@
-package com.arryn.frontiermode.bosstell.common.enchantments;
+package com.arryn.frontiermode.bosstell.enchantments;
 
 import com.arryn.satchel.common.platform.PlatformBound;
 import net.minecraft.world.entity.EquipmentSlot;
