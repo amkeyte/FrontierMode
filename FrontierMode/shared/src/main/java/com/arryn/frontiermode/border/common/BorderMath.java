@@ -177,10 +177,10 @@ public final class BorderMath {
      * {@code outerRadius}; one near the inner edge may land just inside it.
      *
      * <p>Added for Boss placement: {@code center}/{@code outerRadius} here are meant
-     * to be one and the same border's own center and radius -- both bounds share one circle, so
+     * to be one and the same border's own center and a share of its radius -- both bounds share one circle, so
      * (unlike trying to exclude a *different*, differently-centered border's disk) this is a
-     * real, exact closed-form region. See {@code KeeperPlacement}'s own
-     * {@code EDGE_BIAS_INNER_FRACTION} for why: each new border centers on its boss's home, where
+     * real, exact closed-form region. {@code KeeperPlacement} draws from such a ring
+     * because each new border centers on its boss's home, where
      * that boss was placed, so a boss placed near its own border's center barely moves the next border's center
      * either -- biasing placement toward this same border's outer edge is what makes the whole
      * chain of borders actually walk outward (the "crawl" this project's border-path design

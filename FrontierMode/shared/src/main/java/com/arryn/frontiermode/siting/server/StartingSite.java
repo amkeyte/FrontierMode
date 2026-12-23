@@ -29,8 +29,6 @@ import java.util.List;
  */
 final class StartingSite {
 
-    // The first Border's outer share the Keeper-spot check samples, as the Keeper's own placement does.
-    private static final double KEEPER_INNER_FRACTION = 0.6;
     private static final int KEEPER_SAMPLES = 20;
     // The pre-filter's rim points, around a center: the compass points and diagonals.
     private static final int[][] RIM = {{0, -1}, {1, -1}, {1, 0}, {1, 1}, {0, 1}, {-1, 1}, {-1, 0}, {-1, -1}};
@@ -207,8 +205,8 @@ final class StartingSite {
     /**
      * Generates the first Border's disc around {@code center} (about 25 chunks, to full status,
      * synchronously: the world is still being created) and measures it: logs, the share of water-surface
-     * columns, columns with natural stone close to the surface, and whether one of 20 points in the disc's
-     * outer share is a hazard-free spot for the first Keeper.
+     * columns, columns with natural stone close to the surface, and whether one of 20 points in the ring a
+     * Keeper's pad may go in is a hazard-free spot for the first Keeper.
      */
     private static Measured read(Level level, BlockPos center, int radius) {
         long generateStart = System.nanoTime();
@@ -267,12 +265,13 @@ final class StartingSite {
         return new Measured(reading, generateMs, millisSince(scanStart));
     }
 
-    /** At least one of 20 points in the disc's outer share scores a hazard below 1, as a Keeper's home does. */
+    /** At least one of 20 points in a Keeper's ring of the disc scores a hazard below 1, as a Keeper's home does. */
     private static boolean hasKeeperSpot(Level level, BlockPos center, int radius) {
         RandomSource rng = level.getRandom();
-        int inner = Math.min(radius, (int) Math.round(radius * KEEPER_INNER_FRACTION));
+        int inner = SitingAPI.keeperInnerRadius(radius);
+        int outer = SitingAPI.keeperOuterRadius(radius);
         for (int i = 0; i < KEEPER_SAMPLES; i++) {
-            BlockPos sample = BorderAPI.MATH.randomPointInAnnulus(rng, center, inner, radius);
+            BlockPos sample = BorderAPI.MATH.randomPointInAnnulus(rng, center, inner, outer);
             BlockPos ground = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, sample);
             if (SitingAPI.hazardScore(level, ground) < 1.0) {
                 return true;

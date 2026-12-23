@@ -183,6 +183,16 @@ public final class SitingRules {
         return new Tunable("startingSiteMaxFullChecks", 1, 200, 24).intValue();
     }
 
+    /** The nearest a Keeper's pad search samples to its Border's center, as a share of the radius. */
+    public static double keeperRangeMin() {
+        return new Tunable("keeperRangeMin", 0f, 1f, 0.6f).floatValue();
+    }
+
+    /** The farthest a Keeper's pad search reaches from its Border's center, as a share of the radius. */
+    public static double keeperRangeMax() {
+        return new Tunable("keeperRangeMax", 0f, 1f, 0.9f).floatValue();
+    }
+
     /** Ticks players must have spent in a chunk for its used-ground penalty to reach the maximum. */
     public static int sitingUsedGroundFullTicks() {
         return new Tunable("sitingUsedGroundFullTicks", 1, 3600000, 12000).intValue();

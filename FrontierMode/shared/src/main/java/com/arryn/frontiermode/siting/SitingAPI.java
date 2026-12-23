@@ -40,6 +40,16 @@ public final class SitingAPI {
         return SitingRules.footprintSuitable(level, center, size, clearance);
     }
 
+    /** The far edge of the ring a Keeper's pad may go in, in blocks, for a Border of {@code radius}. */
+    public static int keeperOuterRadius(int radius) {
+        return (int) Math.round(radius * SitingRules.keeperRangeMax());
+    }
+
+    /** The near edge of that ring. Never past the far one, whatever the two Tunables say. */
+    public static int keeperInnerRadius(int radius) {
+        return Math.min(keeperOuterRadius(radius), (int) Math.round(radius * SitingRules.keeperRangeMin()));
+    }
+
     /** Eight points per ring at {@code step}, {@code 2 x step}, ... out to {@code limit}, nearest ring first. */
     public static List<BlockPos> ringCandidates(BlockPos origin, int step, int limit) {
         return SitingMath.ringCandidates(origin, step, limit);

@@ -16,8 +16,9 @@ import java.util.Optional;
 
 /**
  * Where a Keeper goes (wiki/frontiermode/architecture/keeper.md § Placement): the annulus the candidates are
- * sampled in, the snap to a chunk center, the fixed-height fallback, and the call to Siting that scores each
- * candidate. {@link KeeperPlacement#searchStep} reads one candidate a call and is called by {@link KeeperKind#positionReady} only
+ * sampled in (its two edges are Siting's, {@link SitingAPI#keeperInnerRadius} and
+ * {@link SitingAPI#keeperOuterRadius}), the snap to a chunk center, the fixed-height fallback, and the call to Siting
+ * that scores each candidate. {@link KeeperPlacement#searchStep} reads one candidate a call and is called by {@link KeeperKind#positionReady} only
  * once the home Border's pregeneration is ready.
  */
 public final class KeeperPlacement {
@@ -33,18 +34,6 @@ public final class KeeperPlacement {
 
     // Y used when every candidate scores hazardous -- see winner()'s fallback branch.
     private static final int FALLBACK_Y = 64;
-
-    // each new border centers on this Keeper's home, its recorded position where the pad is built
-    // (KeeperKind.onDefeat grows from it, not from where the Keeper died). A boss placed near its own
-    // border's center barely moves the *next* border's center either, so successive growths were
-    // nesting almost concentrically instead of the path actually "crawling" outward -- exactly
-    // the reported symptom (heavy grouping, borders eventually overlapping enough to block
-    // movement). Fix: bias placement toward this same border's own outer edge -- candidates only
-    // sample the outer (1 - EDGE_BIAS_INNER_FRACTION) share of the radius, so wherever this boss
-    // ends up (and the *next* border centers on) is reliably well away from this border's own
-    // center. A tuning number, not a locked algorithm -- Game Designer/playtest territory once
-    // there's a real path shape to tune against.
-    private static final double EDGE_BIAS_INNER_FRACTION = 0.6;
 
     // Each tick's read, a line of its own in the monitor's report (Code Conventions, Measure goes around a loop).
     private static final Measure PAD_SEARCH = Measure.named("frontiermode:pad search");
@@ -80,23 +69,22 @@ public final class KeeperPlacement {
     }
 
     private static void readOne(Level level, Border border, PlacementSearch<BlockPos> search) {
-        // bias every candidate toward border's own outer edge -- see
-        // EDGE_BIAS_INNER_FRACTION's own doc for why. innerRadius clamps to border.radius() so a
-        // small border (radius 0 or 1, shouldn't happen given BorderConstants.MIN_RADIUS but
-        // cheap to guard) never produces an invalid inner > outer annulus.
-        int innerRadius = Math.min(
-                border.radius(), (int) Math.round(border.radius() * EDGE_BIAS_INNER_FRACTION));
+        // Each new Border centers on this Keeper's home, so a Keeper near the middle barely moves the next center and
+        // successive Borders would nest instead of the path crawling outward: candidates come from an outer ring. It
+        // stops short of the edge so that a pad does not sit across the Border's line.
+        int innerRadius = SitingAPI.keeperInnerRadius(border.radius());
+        int outerRadius = SitingAPI.keeperOuterRadius(border.radius());
 
         RandomSource random = level.getRandom();
         BlockPos chunkCenter = null;
         for (int draw = 0; draw <= MAX_REDRAWS; draw++) {
-            BlockPos sample = BorderAPI.MATH.randomPointInAnnulus(random, border.center(), innerRadius, border.radius());
+            BlockPos sample = BorderAPI.MATH.randomPointInAnnulus(random, border.center(), innerRadius, outerRadius);
             chunkCenter = chunkCenterOf(sample);
-            // snapping to a chunk center can move a candidate up to ~11 blocks, which on a
-            // tiny border (an admin-made one can be a chunk or less across) throws it outside the
-            // border entirely. Keep the unsnapped sample -- already inside the annulus -- when the
-            // snap would leave the border.
-            if (BorderAPI.MATH.distanceOutside(chunkCenter, border.center(), border.radius()) > 0) {
+            // snapping to a chunk center can move a candidate up to ~11 blocks, past the ring's far edge or,
+            // on a tiny border (an admin-made one can be a chunk or less across), outside the border
+            // entirely. Keep the unsnapped sample -- already inside the annulus -- when the snap would
+            // pass the far edge.
+            if (BorderAPI.MATH.distanceOutside(chunkCenter, border.center(), outerRadius) > 0) {
                 chunkCenter = sample;
             }
             // A chunk this search already scored is drawn again, up to MAX_REDRAWS times, so twenty reads are twenty chunks
