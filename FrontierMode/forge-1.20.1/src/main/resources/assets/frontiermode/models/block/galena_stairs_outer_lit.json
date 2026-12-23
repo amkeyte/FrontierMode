@@ -43,7 +43,7 @@
       "from": [
         8,
         8,
-        0
+        8
       ],
       "to": [
         16,
@@ -106,18 +106,13 @@
         "block_light": 15,
         "sky_light": 15,
         "ambient_occlusion": false
-      },
-      "neoforge_data": {
-        "block_light": 15,
-        "sky_light": 15,
-        "ambient_occlusion": false
       }
     },
     {
       "from": [
         8,
         8,
-        0
+        8
       ],
       "to": [
         16,
@@ -145,11 +140,6 @@
         }
       },
       "forge_data": {
-        "block_light": 15,
-        "sky_light": 15,
-        "ambient_occlusion": false
-      },
-      "neoforge_data": {
         "block_light": 15,
         "sky_light": 15,
         "ambient_occlusion": false

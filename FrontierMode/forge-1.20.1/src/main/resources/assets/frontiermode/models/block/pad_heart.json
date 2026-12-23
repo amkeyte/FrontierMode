@@ -1,0 +1,94 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "top": "frontiermode:block/pad_heart_top",
+    "base": "frontiermode:block/galena_lit",
+    "veins": "frontiermode:block/galena_veins",
+    "particle": "frontiermode:block/galena",
+    "glow": "frontiermode:block/pad_heart_glow"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "up": {
+          "texture": "#top",
+          "cullface": "up"
+        },
+        "down": {
+          "texture": "#base",
+          "cullface": "down"
+        },
+        "north": {
+          "texture": "#base",
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#base",
+          "cullface": "south"
+        },
+        "west": {
+          "texture": "#base",
+          "cullface": "west"
+        },
+        "east": {
+          "texture": "#base",
+          "cullface": "east"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "down": {
+          "texture": "#veins",
+          "cullface": "down"
+        },
+        "north": {
+          "texture": "#veins",
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#veins",
+          "cullface": "south"
+        },
+        "west": {
+          "texture": "#veins",
+          "cullface": "west"
+        },
+        "east": {
+          "texture": "#veins",
+          "cullface": "east"
+        },
+        "up": {
+          "texture": "#glow",
+          "cullface": "up"
+        }
+      },
+      "forge_data": {
+        "block_light": 15,
+        "sky_light": 15,
+        "ambient_occlusion": false
+      }
+    }
+  ]
+}

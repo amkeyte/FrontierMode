@@ -102,11 +102,6 @@
           "texture": "#veins"
         }
       },
-      "forge_data": {
-        "block_light": 15,
-        "sky_light": 15,
-        "ambient_occlusion": false
-      },
       "neoforge_data": {
         "block_light": 15,
         "sky_light": 15,
@@ -143,11 +138,6 @@
         "east": {
           "texture": "#veins"
         }
-      },
-      "forge_data": {
-        "block_light": 15,
-        "sky_light": 15,
-        "ambient_occlusion": false
       },
       "neoforge_data": {
         "block_light": 15,
