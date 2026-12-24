@@ -4,6 +4,7 @@ import com.arryn.frontiermode.border.BorderAPI;
 import com.arryn.frontiermode.core.server.MobSpawns;
 import com.arryn.frontiermode.effects.EffectsMod;
 import com.arryn.frontiermode.effects.server.EffectsAPI;
+import com.arryn.frontiermode.feral.common.FeralLogic;
 import com.arryn.frontiermode.feral.common.FeralRules;
 import com.arryn.satchel.common.jig.guts.ScopeInfo;
 import com.arryn.satchel.common.jig.player.PlayerScope;
@@ -29,6 +30,10 @@ import java.util.Optional;
  * {@link FeralPresence} (order {@code NORMAL}, presence {@code EARLY}), so it reads this tick's presence.
  * Feral keeps no jig, so nothing here is declared on one and nothing is saved.
  *
+ * <p>A dead player and a spectator get neither. A dead player's {@code tickCount} stops until the respawn, so
+ * a check by interval could pass on every tick, and the pack despawn never takes either of them for the
+ * nearest player, so it would delete each member as it was made.
+ *
  * <p>Both pieces are gated on {@code player.tickCount} with the modulo shape {@code
  * FrontierSickness.applySicknessEffects} uses, rather than a per-player counter field. The player's scope
  * outlives death, respawn and a dimension change and looks its player up fresh on every call, so one
@@ -47,6 +52,9 @@ public final class FeralPlayerTick implements Ticking {
     public void onTickAfter(ScopeInfo info) {
         PlayerScope scope = info.scopeAs();
         ServerPlayer player = (ServerPlayer) scope.player();
+        if (!player.isAlive() || player.isSpectator()) {
+            return;
+        }
 
         maintainPack(player);
 
@@ -101,11 +109,11 @@ public final class FeralPlayerTick implements Ticking {
 
     /**
      * While a player is in the Wilds, tops up the pack near them: counts the Feral mobs in presence within
-     * {@link FeralRules#packMaintainRadius()} that are ahead of the player
+     * {@link FeralRules#packMaintainRadius()} ({@link FeralLogic#packArea}) that are ahead of the player
      * ({@link FeralPackSpawner#countAhead}), and if there are fewer than {@link FeralRules#packTargetCount()},
-     * force-spawns the shortfall with {@link FeralPackSpawner#spawnMember}, clamped to the room under
-     * {@link FeralRules#maxAlivePackMembers()}. The budget counts pack members only, so ambient spawns can
-     * never crowd the pack out. A no-op outside the Wilds. Runs on its own cadence
+     * force-spawns the shortfall in that same area with {@link FeralPackSpawner#spawnMember}, clamped to the
+     * room under {@link FeralRules#maxAlivePackMembers()}. The budget counts pack members only, so ambient
+     * spawns can never crowd the pack out. A no-op outside the Wilds. Runs on its own cadence
      * ({@link FeralRules#packMaintainIntervalTicks()}), independent of the tell's.
      */
     private void maintainPack(ServerPlayer player) {
@@ -130,9 +138,9 @@ public final class FeralPlayerTick implements Ticking {
             return;
         }
 
-        AABB maintainArea = new AABB(player.blockPosition()).inflate(FeralRules.packMaintainRadius());
+        AABB packArea = FeralLogic.packArea(player.blockPosition(), FeralRules.packMaintainRadius());
         int ahead = FeralPackSpawner.countAhead(
-                presence.get().mobs(), maintainArea, player.position(), player.getYRot());
+                presence.get().mobs(), packArea, player.position(), player.getYRot());
         if (ahead >= FeralRules.packTargetCount()) {
             return;
         }
@@ -144,7 +152,7 @@ public final class FeralPlayerTick implements Ticking {
 
         int toSpawn = Math.min(FeralRules.packTargetCount() - ahead, room);
         for (int i = 0; i < toSpawn; i++) {
-            FeralPackSpawner.spawnMember(player, level, random);
+            FeralPackSpawner.spawnMember(player, level, packArea, random);
         }
     }
 }

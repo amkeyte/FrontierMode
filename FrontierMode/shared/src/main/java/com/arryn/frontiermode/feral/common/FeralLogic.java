@@ -1,9 +1,12 @@
 package com.arryn.frontiermode.feral.common;
 
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+
 /**
- * Pure, Minecraft-type-free math backing Feral, split out so plain JUnit can
- * test it: this project's test sourceSet has no Minecraft userdev classes on its classpath, the same
- * reason {@code FrontierSicknessLogic} and {@code BorderMathLogic} are separate.
+ * Feral's math that needs no world, so plain JUnit can test it: how many extra hostiles a spawn brings, and
+ * the area around a player that their pack lives in.
  *
  * <p>Every hostile spawning outside the Frontier is Feral, unconditionally, and density (how many)
  * climbs with distance, plain linear and uncapped (wilds.md#feral: no bucketed tiers, just steadily
@@ -32,5 +35,19 @@ public final class FeralLogic {
             return 0.0;
         }
         return frontierDistance * countScale;
+    }
+
+    /**
+     * The area a player's pack lives in: a box {@code radius} blocks past the player's own block on every
+     * axis, height included. Pack upkeep counts members in it and spawns them in it
+     * ({@link #isInPackArea}), so a member it makes is always one it then counts.
+     */
+    public static AABB packArea(BlockPos playerPos, double radius) {
+        return new AABB(playerPos).inflate(radius);
+    }
+
+    /** Whether a mob made to stand on {@code spot} has its feet inside {@code packArea}. */
+    public static boolean isInPackArea(AABB packArea, BlockPos spot) {
+        return packArea.contains(Vec3.atBottomCenterOf(spot));
     }
 }

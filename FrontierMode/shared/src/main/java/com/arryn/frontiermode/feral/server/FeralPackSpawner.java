@@ -6,6 +6,7 @@ import com.arryn.frontiermode.core.server.MobSpawns;
 import com.arryn.frontiermode.difficulty.server.DifficultyAPI;
 import com.arryn.frontiermode.feral.FeralData;
 import com.arryn.frontiermode.feral.FeralTagging;
+import com.arryn.frontiermode.feral.common.FeralLogic;
 import com.arryn.frontiermode.feral.common.FeralRules;
 import com.arryn.satchel.common.util.MobData;
 import net.minecraft.core.BlockPos;
@@ -97,12 +98,13 @@ final class FeralPackSpawner {
      * finalize-spawn dispatch {@code FeralCommandHandler.spawnTestHostiles} uses (unlike {@code /summon}), so
      * every other module's turn on a spawn still applies, and {@link FeralTagging#onHostileJoining} still
      * queues it in presence. Always a Zombie, to keep it simple. Its position is a column in the
-     * cone ahead of the player ({@link #choosePackSpot}), skipped if it resolves inside a border;
+     * cone ahead of the player ({@link #choosePackSpot}), skipped if it is outside {@code packArea}, the box
+     * the caller counts members in, or resolves inside a border;
      * {@link #applyPackSpeedBoost} gives it the speed to keep pace with a sprinting player.
      */
-    static void spawnMember(Player player, ServerLevel level, RandomSource random) {
+    static void spawnMember(Player player, ServerLevel level, AABB packArea, RandomSource random) {
         BlockPos ground = choosePackSpot(player, level, random);
-        if (ground == null) {
+        if (ground == null || !FeralLogic.isInPackArea(packArea, ground)) {
             return;
         }
         int frontierDistance = BorderAPI.frontierDistanceAt(level, ground);
@@ -133,6 +135,9 @@ final class FeralPackSpawner {
      * instead, found by sampling up to {@value #PACK_UNDERGROUND_TRIES} columns in the cone; {@code null}
      * if none is open -- nothing spawns in rock, and the next maintenance pass tries again. In a tight
      * tunnel expect fewer members than in an open cave.
+     *
+     * <p>The surface can be far below a player who is flying, gliding or on a cliff. {@link #spawnMember}
+     * skips a spot outside the pack's area, so a player that high has no pack.
      */
     private static BlockPos choosePackSpot(Player player, Level level, RandomSource random) {
         BlockPos playerPos = player.blockPosition();

@@ -192,8 +192,8 @@ public final class FeralRules {
 
     /**
      * Radius (blocks) {@code FeralPlayerTick.maintainPack} counts existing Feral mobs within. It must
-     * stay comfortably larger than {@link #packSpawnMaxDistance()}, otherwise a mob can spawn already
-     * outside this radius and never count toward its own quota.
+     * stay comfortably larger than {@link #packSpawnMaxDistance()}, otherwise the far part of the cone can
+     * be outside this radius, and a spot there is skipped.
      */
     public static float packMaintainRadius() {
         return new Tunable("packMaintainRadius", 8f, 256f, 64f).floatValue();
@@ -347,8 +347,8 @@ public final class FeralRules {
         }
         if (maintain <= maxDist) {
             problems.add("packMaintainRadius (" + maintain + ") <= packSpawnMaxDistance (" + maxDist
-                    + ") -- a member can spawn already outside the counted radius and never counts toward"
-                    + " its own quota, so the pack keeps over-spawning");
+                    + ") -- a spot in the far part of the cone can be outside the counted radius, where it"
+                    + " is skipped, so the pack fills more slowly");
         }
         if (despawn <= maintain) {
             problems.add("packDespawnRadius (" + despawn + ") <= packMaintainRadius (" + maintain
