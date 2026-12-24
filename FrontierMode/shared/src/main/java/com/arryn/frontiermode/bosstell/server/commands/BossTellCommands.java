@@ -1,5 +1,6 @@
 package com.arryn.frontiermode.bosstell.server.commands;
 
+import com.arryn.frontiermode.boss.BossAPI;
 import com.arryn.frontiermode.boss.common.fixture.BossRecord;
 import com.arryn.frontiermode.keeper.KeeperAPI;
 import com.arryn.frontiermode.keeper.common.fixture.KeeperRecord;
@@ -8,6 +9,7 @@ import com.arryn.frontiermode.boss.server.commands.BossSelectorArgumentType;
 import com.arryn.frontiermode.boss.server.commands.BossSelectorResult;
 import com.arryn.frontiermode.bosstell.BossTellRegisters;
 import com.arryn.frontiermode.bosstell.common.CompassAttunement;
+import com.arryn.frontiermode.bosstell.common.CompassLogic;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.context.CommandContext;
@@ -15,6 +17,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.entity.player.Player;
@@ -63,7 +66,7 @@ public final class BossTellCommands {
     }
 
     /**
-     * Constructs an Admin Compass directly ({@code new ItemStack(...)} plus the NBT marking it
+     * Constructs an Admin Compass directly ({@code new ItemStack(...)} plus the lock that marks it
      * as the admin variant) and hands it to the caller -- never through the recipe book or
      * crafting grid, per special-compass.md's "The recipe produces only the Tier 0... Admin
      * Compass is never craftable" ruling. Requires the selector to resolve to exactly one boss --
@@ -97,8 +100,10 @@ public final class BossTellCommands {
         }
 
         ItemStack stack = new ItemStack(BossTellRegisters.AMETHYST_COMPASS.get());
-        CompassAttunement.setLive(stack, record.bossId(), sp.getUUID(), true,
-                KeeperAPI.pathPositionOf(keeperOpt.get()));
+        Optional<GlobalPos> target = BossAPI.resolveLivePosition(sp.level(), record.bossId())
+                .map(pos -> GlobalPos.of(sp.level().dimension(), pos));
+        CompassAttunement.lock(stack, new CompassAttunement.Lock(record.bossId(), target, sp.getUUID(),
+                KeeperAPI.pathPositionOf(keeperOpt.get()), CompassLogic.NO_ENCHANT, true));
 
         if (!sp.getInventory().add(stack)) {
             sp.drop(stack, false);

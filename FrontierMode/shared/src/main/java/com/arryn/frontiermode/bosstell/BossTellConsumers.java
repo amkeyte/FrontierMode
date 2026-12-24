@@ -36,10 +36,9 @@ public final class BossTellConsumers {
     }
 
     /**
-     * "Blocked, never destroyed" for anyone but the compass's owner: cancels the pickup for any player
+     * "Blocked, never destroyed" for anyone but the Admin Compass's owner: cancels the pickup for any player
      * who is not the stack's recorded owner, leaving the compass where it lies for a later attempt by
-     * the rightful owner, including from their own death drop. A stack with no attunement at all is
-     * untouched.
+     * the rightful owner, including from their own death drop.
      */
     private static void onPickup(CompassPickup pickup) {
         OUT.debug("[BossTell] CompassPickup reached its consumer for " + pickup.picker().getGameProfile().getName());

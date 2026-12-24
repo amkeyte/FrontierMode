@@ -1,12 +1,17 @@
 package com.arryn.frontiermode.bosstell.items;
 
 import com.arryn.frontiermode.border.BorderAPI;
-import com.arryn.frontiermode.bosstell.common.CompassAttunement;
+import com.arryn.frontiermode.border.common.fixture.Border;
 import com.arryn.frontiermode.boss.BossAPI;
 import com.arryn.frontiermode.boss.common.fixture.BossRecord;
 import com.arryn.frontiermode.bosstell.BossTellRegisters;
+import com.arryn.frontiermode.bosstell.common.CompassAttunement;
+import com.arryn.frontiermode.bosstell.common.CompassAttunement.Lock;
+import com.arryn.frontiermode.bosstell.common.CompassLogic;
 import com.arryn.frontiermode.keeper.KeeperAPI;
+import com.arryn.frontiermode.keeper.common.fixture.KeeperRecord;
 import com.arryn.frontiermode.keeper.common.fixture.PadRecord;
+import com.arryn.satchel.common.util.Ids;
 import com.arryn.satchel.common.util.StackData;
 import com.arryn.satchel.common.util.out.OUT;
 import net.minecraft.core.BlockPos;
@@ -16,42 +21,38 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.CompassItem;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Comparator;
 import java.util.Map;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.UUID;
 
 /**
- * The compass {@code Item} class, shared by the Admin Compass and the Amethyst
- * Compass tier ladder -- one {@code RegistryObject<Item>}, distinguished per-stack by
- * {@link CompassAttunement}'s NBT discriminator, per
- * wiki/frontiermode/architecture/special-compass.md#one-shared-core-several-independent-ways-to-set-the-same-lock.
+ * The compass {@code Item} class, shared by the Admin Compass and the Amethyst Compass (special-compass.md § One shared
+ * core): one item, and one lock on the stack, {@link CompassAttunement}, that a command, a tap on a Keeper's pad,
+ * Intuition or Resonance sets. What each does with a lock is {@link CompassLogic}'s to say.
  *
- * <p><b>Extends vanilla {@link CompassItem} directly</b> to reuse its needle rendering and
- * {@code LodestonePos}/{@code LodestoneDimension} fields entirely for free.
+ * <p>It extends vanilla's plain {@code Item}. Vanilla's needle asks only for a target, which is part of the lock, so the
+ * stack carries nothing of vanilla's own compass; each line's {@code AmethystCompassClient} hands the needle
+ * {@link #needleTarget}.
  *
- * <p><b>Real API interaction worth being explicit about</b> (checked against the real
- * 1.20.1-47.4.10 sources): vanilla's own {@code inventoryTick} strips {@code LodestonePos} the
- * moment it can't find a real Lodestone block-entity at that position -- but only when
- * {@code LodestoneTracked} is {@code true}. {@link #writeLodestoneFields} always writes
- * {@code LodestoneTracked = false} for exactly this reason.
- *
- * <p><b>Refresh model, per special-compass.md's "Intuition and Resonance" section:</b> one
- * throttled tick ({@link #refreshOrRelock}, called from {@code CompassRefresh}) does two
- * jobs at once -- ordinary live-position refresh for whichever case is currently live (the
- * admin path and Resonance), and re-lock detection for Intuition/Resonance (comparing the
- * stack's actual current enchant level against {@link CompassAttunement#lockedEnchantLevel} --
- * a mismatch is the trigger to re-roll/re-lock, the same tick doubling as both "just enchanted"
- * detection and the ordinary periodic refresh).
+ * <p>{@code CompassRefresh} calls {@link #refreshOrRelock} for every compass a player holds. It writes the target of a
+ * followed lock again, and it is what notices an enchant that has come or gone, since the game says nothing of either.
  */
-public class AmethystCompassItem extends CompassItem {
+public class AmethystCompassItem extends Item {
+
+    // Draws Intuition's point, once for each search and on the server only. The point is stored on the stack.
+    private static final RandomSource RNG = RandomSource.create();
+
+    public AmethystCompassItem(Properties props) {
+        super(props);
+    }
 
     /**
      * The enchanting table gates the whole item slot on {@code ItemStack.isEnchantable()} (via
@@ -83,53 +84,29 @@ public class AmethystCompassItem extends CompassItem {
         return 10;
     }
 
-    // CompassAttunement.lockedEnchantLevel()'s own encoding -- 0 = no enchant, 1-3 = Intuition
-    // I-III, 4 = Resonance. Internal to this class; never exposed or persisted as anything but
-    // this one int.
-    private static final int RESONANCE_CODE = 4;
-
-    // Ring-jitter radii per Intuition tier (index 0=I, 1=II, 2=III), tighter at higher tiers --
-    // not tuned against play, like every other tunable in this cluster.
-    private static final int[] INTUITION_OUTER_RADIUS = {64, 32, 12};
-    private static final int[] INTUITION_INNER_RADIUS = {56, 28, 10};
-
-    private static final RandomSource RNG = RandomSource.create();
-
-    public AmethystCompassItem(Properties props) {
-        super(props);
+    /** Glints while it holds a lock, and with an enchantment as any item does. */
+    @Override
+    public boolean isFoil(@NotNull ItemStack stack) {
+        return CompassAttunement.lockOf(stack).isPresent() || super.isFoil(stack);
     }
 
     /**
-     * Writes the actual {@code LodestonePos}/{@code LodestoneDimension}/{@code LodestoneTracked}
-     * fields the needle renders off of. Shared by the live-refresh path (every throttled tick)
-     * and the frozen-lock path (written once, at lock time, then never touched again).
+     * The hand dips only for another slot or another item. The loaders' default is any changed stack, and a followed
+     * target changes every second its Keeper walks.
      */
-    private static void writeLodestoneFields(ItemStack stack, Level level, BlockPos pos) {
-        StackData.writeLodestone(stack, GlobalPos.of(level.dimension(), pos), false);
+    @Override
+    public boolean shouldCauseReequipAnimation(@NotNull ItemStack oldStack, @NotNull ItemStack newStack,
+                                               boolean slotChanged) {
+        return slotChanged || !ItemStack.isSameItem(oldStack, newStack);
     }
 
-    /**
-     * Live-position refresh only -- resolves the stack's locked boss via
-     * {@link BossAPI#resolveLivePosition} and rewrites the lodestone fields. A no-op if the
-     * resolver has nothing yet, matching this codebase's "standby, don't crash" convention.
-     * Used directly by the admin path (always live) and, via {@link #refreshOrRelock}, by
-     * Resonance.
-     */
-    public static void refreshTarget(ItemStack stack, Level level) {
-        Optional<UUID> bossIdOpt = CompassAttunement.bossId(stack);
-        if (bossIdOpt.isEmpty()) {
-            return;
-        }
-        Optional<BlockPos> posOpt = BossAPI.resolveLivePosition(level, bossIdOpt.get());
-        if (posOpt.isEmpty()) {
-            return;
-        }
-        writeLodestoneFields(stack, level, posOpt.get());
-    }
+    // ── the refresh ──────────────────────────────────────────────────────────
 
     /**
-     * the real per-tick entry point for a non-admin stack -- called from
-     * {@code CompassRefresh}. See class doc for the two-job shape.
+     * One refresh of a compass {@code holder} has, once a second (special-compass.md § The refresh notices an enchant). An
+     * enchant that its lock was not made under sets a new lock on the living Keeper at the path tip, an enchant that is
+     * gone takes the lock with it, and a followed lock points again at where its Keeper is. An Admin Compass only has its
+     * target refreshed.
      */
     public static void refreshOrRelock(ItemStack stack, Level level, Player holder) {
         if (CompassAttunement.isAdmin(stack)) {
@@ -138,42 +115,74 @@ public class AmethystCompassItem extends CompassItem {
         }
 
         enforceSingleEnchant(stack, level);
+        int enchant = enchantOf(stack);
+        switch (CompassLogic.refresh(enchant, lockedEnchant(CompassAttunement.lockOf(stack)))) {
+            case SEARCH -> search(stack, level, holder, enchant);
+            case GO_BLANK -> {
+                CompassAttunement.clear(stack);
+                OUT.debug("[Compass] refreshOrRelock(): the enchant is gone, and the lock with it");
+            }
+            case KEEP -> refreshTarget(stack, level);
+        }
+    }
 
-        int intuitionLevel = StackData.enchantmentLevel(stack, BossTellRegisters.INTUITION);
-        int resonanceLevel = StackData.enchantmentLevel(stack, BossTellRegisters.RESONANCE);
-        // Mutually exclusive by checkCompatibility(); Resonance wins if somehow both are present.
-        int currentCode = resonanceLevel > 0 ? RESONANCE_CODE : intuitionLevel;
+    // A deleted boss, or a holder in another level, leaves the target as it was. Once a Keeper has fallen its position is
+    // the spot over its pad, so a followed lock needs no rule for a defeat.
+    private static void refreshTarget(ItemStack stack, Level level) {
+        CompassAttunement.lockOf(stack).filter(Lock::followed)
+                .flatMap(lock -> livePosition(level, lock.bossId()))
+                .ifPresent(target -> CompassAttunement.moveTarget(stack, target));
+    }
 
-        // A completely fresh, never-attuned compass enchanted directly with Intuition/Resonance
-        // must still be acted on: each tier (Keeper's pad, Intuition, Resonance) is its own
-        // independent way to set the lock, per special-compass.md's "One shared core" table, so
-        // enchanting a fresh compass is sufficient on its own, not conditional on some other path
-        // having attuned it first. Only skip when there's neither a real enchant *nor* any prior
-        // attunement (e.g. a pad lock with no enchant) to act on.
-        if (currentCode == 0 && !CompassAttunement.isAttuned(stack)) {
+    // The search an enchant makes. With no living tip Keeper, or one that has no position yet, nothing is written and the
+    // next refresh tries again.
+    private static void search(ItemStack stack, Level level, Player holder, int enchant) {
+        Optional<UUID> bossId = KeeperAPI.pathTipBossId(level);
+        Optional<BlockPos> pad = bossId.flatMap(id -> BossAPI.bosses(level).flatMap(bosses -> bosses.get(id)))
+                .filter(BossRecord::positioned).map(BossRecord::position);
+        Optional<KeeperRecord> keeperOpt = bossId.flatMap(id -> KeeperAPI.keepers(level).flatMap(k -> k.get(id)));
+        if (pad.isEmpty() || keeperOpt.isEmpty()) {
             return;
         }
+        KeeperRecord keeper = keeperOpt.get();
+        Optional<GlobalPos> target = enchant == CompassLogic.RESONANCE
+                ? livePosition(level, keeper.bossId())
+                : Optional.of(GlobalPos.of(level.dimension(), intuitionPoint(level, keeper, pad.get(), enchant)));
+        CompassAttunement.lock(stack, new Lock(keeper.bossId(), target, holder.getUUID(),
+                KeeperAPI.pathPositionOf(keeper), enchant, false));
+        OUT.debug("[Compass] search(): enchant " + enchant + " locked onto bossId=" + Ids.shortId(keeper.bossId())
+                + ", pointing at " + target.map(GlobalPos::pos).orElse(null));
+    }
 
-        int lockedCode = CompassAttunement.lockedEnchantLevel(stack);
+    // Around the pad and not the body: a Keeper may have walked out of a small Border, and a ring around it there could miss
+    // the Border altogether.
+    private static BlockPos intuitionPoint(Level level, KeeperRecord keeper, BlockPos pad, int intuitionLevel) {
+        // The tip Keeper is found by its Border, so it has one.
+        Border border = keeper.borderId().flatMap(id -> BorderAPI.border(level, id)).orElseThrow(() ->
+                new IllegalStateException("[Compass] search(): the tip Keeper bossId=" + keeper.bossId()
+                        + " has no Border."));
+        return CompassLogic.ringPoint(RNG, pad, intuitionLevel, border.center(), border.radius());
+    }
 
-        if (currentCode != lockedCode) {
-            relock(stack, level, holder, currentCode);
-            return;
-        }
+    private static Optional<GlobalPos> livePosition(Level level, UUID bossId) {
+        return BossAPI.resolveLivePosition(level, bossId).map(pos -> GlobalPos.of(level.dimension(), pos));
+    }
 
-        if (currentCode == RESONANCE_CODE) {
-            // Keeps reading a moving target -- the structural difference from Intuition's own
-            // frozen point, per special-compass.md's "Live position resolution" section.
-            refreshTarget(stack, level);
-        }
-        // Tier 1 (Keeper's pad, code 0 but frozen via useOn) and Intuition (1-3) never refresh
-        // further once locked -- that's the whole point of "frozen."
+    private static OptionalInt lockedEnchant(Optional<Lock> lock) {
+        return lock.map(l -> OptionalInt.of(l.lockedEnchantLevel())).orElse(OptionalInt.empty());
+    }
+
+    // The enchant the stack has now, as CompassLogic counts them.
+    private static int enchantOf(ItemStack stack) {
+        return StackData.enchantmentLevel(stack, BossTellRegisters.RESONANCE) > 0
+                ? CompassLogic.RESONANCE
+                : StackData.enchantmentLevel(stack, BossTellRegisters.INTUITION);
     }
 
     /**
      * The compass carries at most one enchantment, however it got more (creative-mode editing and
      * hand-authored {@code /give} data bypass the anvil's own merge): keeps exactly one -- Resonance
-     * over Intuition, matching {@link #refreshOrRelock}'s own precedence, or the highest level if
+     * over Intuition, matching {@link #enchantOf}'s own precedence, or the highest level if
      * somehow more than one of the same kind is present -- and rewrites the whole enchantment list
      * through {@link StackData#setEnchantmentsById}. That rewrite runs whenever anything is present, not
      * only when the map looks wrong: the map collapses two raw entries for the same enchantment into
@@ -206,57 +215,12 @@ public class AmethystCompassItem extends CompassItem {
         StackData.setEnchantmentsById(stack, level, keep == null ? Map.of() : Map.of(keep, keepLevel));
     }
 
-    /**
-     * The actual re-lock, triggered by {@link #refreshOrRelock} finding a mismatch. Resolves
-     * the current Path Tip's boss identity ({@link KeeperAPI#pathTipBossId}) exactly once, per
-     * special-compass.md's own wording -- from there, Intuition freezes a ring-jitter point and
-     * Resonance stays live on that boss UUID.
-     */
-    private static void relock(ItemStack stack, Level level, Player holder, int newCode) {
-        if (newCode == 0) {
-            // Enchant removed (or never applied, and this isn't a pad lock either) --
-            // nothing to lock onto. Leave whatever the stack already carries untouched; only
-            // the bookkeeping itself needs to catch up so this stops re-triggering every tick.
-            CompassAttunement.setLockedEnchantLevel(stack, 0);
-            return;
-        }
-
-        Optional<UUID> bossIdOpt = KeeperAPI.pathTipBossId(level);
-        if (bossIdOpt.isEmpty()) {
-            return; // Nothing to lock onto yet -- try again next throttled tick.
-        }
-        UUID bossId = bossIdOpt.get();
-        UUID ownerId = holder.getUUID();
-        Optional<Integer> bossLevelOpt = bossLevel(level, bossId);
-        if (bossLevelOpt.isEmpty()) {
-            return;
-        }
-        int bossLevel = bossLevelOpt.get();
-
-        if (newCode == RESONANCE_CODE) {
-            CompassAttunement.setLive(stack, bossId, ownerId, false, bossLevel);
-            refreshTarget(stack, level);
-        } else {
-            Optional<BlockPos> posOpt = BossAPI.resolveLivePosition(level, bossId);
-            if (posOpt.isEmpty()) {
-                return;
-            }
-            int tierIndex = newCode - 1;
-            BlockPos jitter = BorderAPI.MATH.randomPointInAnnulus(
-                    RNG, posOpt.get(), INTUITION_INNER_RADIUS[tierIndex], INTUITION_OUTER_RADIUS[tierIndex]);
-            CompassAttunement.setFrozen(stack, jitter, ownerId, bossLevel);
-            writeLodestoneFields(stack, level, jitter);
-        }
-        CompassAttunement.setLockedEnchantLevel(stack, newCode);
-    }
+    // ── the tap ──────────────────────────────────────────────────────────────
 
     /**
-     * Two jobs, branched by variant. Admin: no-op ({@code InteractionResult.PASS}) -- vanilla's
-     * own right-click-a-Lodestone behavior would otherwise let a player overwrite the admin
-     * attunement with an ordinary Lodestone lock (not specified on special-compass.md, a build
-     * decision). Amethyst (non-admin): pad detection (Tier 1) -- a click on a pad's Galena asks
-     * {@code KeeperAPI.padAt} for the pad's record and finds the Keeper, living or dead, whose pad center it is
-     * (special-compass.md § Pad detection).
+     * A click on a pad's Galena (special-compass.md § Moving a lock): it locks the compass to the Keeper whose pad that is
+     * and takes any enchant off, unless {@link CompassLogic#tap} leaves the compass alone. An Admin Compass takes no tap,
+     * and a pad with no Keeper's record gives none.
      */
     @Override
     public @NotNull InteractionResult useOn(UseOnContext context) {
@@ -266,83 +230,69 @@ public class AmethystCompassItem extends CompassItem {
         }
 
         ItemStack stack = context.getItemInHand();
-        if (CompassAttunement.isAdmin(stack)) {
-            return InteractionResult.PASS;
-        }
-
         BlockPos clicked = context.getClickedPos();
-        if (!KeeperAPI.isGalena(level.getBlockState(clicked))) {
-            return InteractionResult.PASS;
-        }
-
         Player player = context.getPlayer();
-        if (player == null) {
+        if (player == null || CompassAttunement.isAdmin(stack) || !KeeperAPI.isGalena(level.getBlockState(clicked))) {
             return InteractionResult.PASS;
         }
 
-        // The pad's own record says which center was struck. A dead Keeper's pad locks too.
+        // The pad's own record says which center was struck.
         Optional<BlockPos> center = KeeperAPI.padAt(level, clicked).map(PadRecord::center);
-        Optional<BossRecord> recordOpt = center.flatMap(pad -> BossAPI.bosses(level).flatMap(fixture ->
-                KeeperAPI.keepers(level).flatMap(keepers -> fixture.all().stream()
-                        .filter(record -> record.positioned() && keepers.get(record.bossId())
-                                .map(keeper -> keeper.platformBuilt() && keeper.platformPos().equals(pad))
-                                .orElse(false))
-                        // Several Keepers may have had the pad: the living one, or with none living its latest.
-                        .min(Comparator.comparing((BossRecord record) -> !record.alive())
-                                .thenComparing(record -> -bossLevel(level, record.bossId()).orElse(0))))));
-        if (recordOpt.isEmpty()) {
-            OUT.debug("[Compass] pad click at " + clicked + " locked nothing, pad center "
-                    + center.map(BlockPos::toString).orElse("none") + ", no Keeper's record on it");
+        Optional<KeeperRecord> keeperOpt = center.flatMap(pad -> keeperOf(level, pad));
+        if (keeperOpt.isEmpty()) {
+            OUT.debug("[Compass] useOn(): a tap at " + clicked + " found no Keeper, pad center "
+                    + center.map(BlockPos::toString).orElse("none"));
             return InteractionResult.PASS;
         }
 
-        // A living Keeper is locked where it stands; a dead one's pad is locked at its center.
-        Optional<BlockPos> posOpt = recordOpt.get().alive()
-                ? BossAPI.resolveLivePosition(level, recordOpt.get().bossId())
-                : center;
-        Optional<Integer> bossLevelOpt = bossLevel(level, recordOpt.get().bossId());
-        if (posOpt.isEmpty() || bossLevelOpt.isEmpty()) {
-            OUT.debug("[Compass] pad click at " + clicked + " locked nothing, position " + posOpt.isPresent()
-                    + ", level " + bossLevelOpt.isPresent());
+        Optional<Lock> lock = CompassAttunement.lockOf(stack);
+        CompassLogic.Tap tap = CompassLogic.tap(enchantOf(stack), lockedEnchant(lock),
+                lock.map(l -> !l.ownerId().equals(player.getUUID())).orElse(false),
+                lock.map(l -> BossAPI.isBossAlive(level, l.bossId())).orElse(false));
+        if (tap == CompassLogic.Tap.LEAVE_ALONE) {
+            OUT.debug("[Compass] useOn(): a tap at " + clicked + " left an enchanted compass alone");
             return InteractionResult.PASS;
         }
 
-        CompassAttunement.setFrozen(stack, posOpt.get(), player.getUUID(), bossLevelOpt.get());
-        writeLodestoneFields(stack, level, posOpt.get());
-        OUT.debug("[Compass] pad click at " + clicked + " locked onto " + posOpt.get());
+        KeeperRecord keeper = keeperOpt.get();
+        StackData.setEnchantmentsById(stack, level, Map.of());
+        CompassAttunement.lock(stack, new Lock(keeper.bossId(), livePosition(level, keeper.bossId()), player.getUUID(),
+                KeeperAPI.pathPositionOf(keeper), CompassLogic.NO_ENCHANT, false));
+        OUT.debug("[Compass] useOn(): a tap at " + clicked + " locked onto bossId=" + Ids.shortId(keeper.bossId()));
         return InteractionResult.CONSUME;
     }
 
-    /** The player-facing level of {@code bossId}'s record, for the tooltip; empty if it has none. */
-    private static Optional<Integer> bossLevel(Level level, UUID bossId) {
-        return KeeperAPI.keepers(level).flatMap(keepers -> keepers.get(bossId))
-                .map(KeeperAPI::pathPositionOf);
+    /** The Keeper a pad stands for. Several may have had it: the living one, or with none living its latest. */
+    private static Optional<KeeperRecord> keeperOf(Level level, BlockPos padCenter) {
+        return KeeperAPI.keepers(level).flatMap(keepers -> keepers.all().stream()
+                .filter(keeper -> keeper.platformBuilt() && keeper.platformPos().equals(padCenter))
+                .max(Comparator.comparing((KeeperRecord keeper) -> BossAPI.isBossAlive(level, keeper.bossId()))
+                        .thenComparingInt(KeeperAPI::pathPositionOf)));
     }
 
+    // ── who sees it ──────────────────────────────────────────────────────────
 
     /**
-     * {@code CompassItem.getDescriptionId(ItemStack)} overrides the display name to
-     * vanilla's own {@code "item.minecraft.lodestone_compass"} whenever
-     * {@code isLodestoneCompass(stack)} is true -- which is always true here, since this item
-     * always writes the identical {@code LodestonePos}/{@code LodestoneDimension} fields.
-     * Bypasses {@code CompassItem}'s override and falls back to {@code Item}'s own default
-     * (registry-name-derived) description id.
+     * Where the needle points for {@code viewer}, the client's own player: the lock's target for its owner, and nothing for
+     * anyone else, which has vanilla's needle spin. The same in a hand, a chest, an item frame or on the ground.
      */
-    @Override
-    public @NotNull String getDescriptionId(@NotNull ItemStack stack) {
-        return getDescriptionId();
+    public static Optional<GlobalPos> needleTarget(ItemStack stack, UUID viewer) {
+        Optional<Lock> lock = CompassAttunement.lockOf(stack);
+        return CompassLogic.sight(lock.map(Lock::ownerId), viewer) == CompassLogic.Sight.OWN
+                ? lock.flatMap(Lock::target) : Optional.empty();
     }
 
     /**
-     * {@code Amethyst Keeper, level N}, the same on both compasses (special-compass.md § Tooltip),
-     * with no boss id. Runs on the client, where boss records don't exist, so it reads
-     * only what attunement wrote onto the stack. No line for an unattuned compass. Each line's tooltip listener adds
-     * it: the item overrides no tooltip method, whose form differs by line.
+     * The line for {@code viewer}, the client's own player (special-compass.md § Tooltip): the Keeper and its level for the
+     * lock's owner, that it is someone else's for anyone else, and none for a compass with no lock. It reads only what the
+     * lock holds. Each line's tooltip listener adds it: the item overrides no tooltip method, whose form differs by line.
      */
-    public static Optional<Component> tooltipLine(ItemStack stack) {
-        java.util.OptionalInt bossLevel = CompassAttunement.bossLevel(stack);
-        return bossLevel.isPresent()
-                ? Optional.of(Component.literal(KeeperAPI.BOSS_NAME + ", level " + bossLevel.getAsInt()))
-                : Optional.empty();
+    public static Optional<Component> tooltipLine(ItemStack stack, UUID viewer) {
+        Optional<Lock> lock = CompassAttunement.lockOf(stack);
+        return switch (CompassLogic.sight(lock.map(Lock::ownerId), viewer)) {
+            case OWN -> lock.map(l -> Component.literal(KeeperAPI.BOSS_NAME + ", level " + l.bossLevel()));
+            case ANOTHERS -> Optional.of(Component.literal("Attuned to someone else"));
+            case NOTHING -> Optional.empty();
+        };
     }
 }

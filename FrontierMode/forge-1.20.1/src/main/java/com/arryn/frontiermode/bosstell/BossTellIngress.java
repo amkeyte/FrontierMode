@@ -28,7 +28,7 @@ public final class BossTellIngress {
     }
 
     /**
-     * The cheap filter: a pickup fires for every item a player walks over, so only a compass stack gets an event
+     * The cheap filter: a pickup fires for every item a player walks over, so only an Admin Compass gets an event
      * built, with the picking player as its context.
      */
     private static Optional<Player> resolvePicker(EntityItemPickupEvent event) {

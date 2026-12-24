@@ -104,7 +104,7 @@ public final class BossAPI {
     }
 
     /**
-     * the live-position resolver shared by the Admin Compass path and (later) Resonance,
+     * the live-position resolver shared by every compass lock that follows its boss,
      * and reused as-is by Cairn's own {@code lastKnownBossPos} pulse -- one resolver, not
      * two, per special-compass.md's "Live position resolution" section. Reads {@code bossId}'s
      * actual materialized mob position via {@code ForgeEgress.getEntity} if the entity is

@@ -2,160 +2,122 @@ package com.arryn.frontiermode.bosstell.common;
 
 import com.arryn.frontiermode.core.FrontierIds;
 import com.arryn.satchel.common.platform.PlatformBound;
+import com.arryn.satchel.common.util.Ids;
 import com.arryn.satchel.common.util.StackData;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.Objects;
 import java.util.Optional;
-import java.util.OptionalInt;
 import java.util.UUID;
 
 /**
- * The compass's attunement data on its item stack, per
- * wiki/frontiermode/architecture/special-compass.md#the-item-nbt-attunement-wrapper. It lives in one
- * namespaced compound ({@link #NAMESPACE}) read and written only through Satchel's {@link StackData}
- * -- nothing outside this class sees a key or a tag, so the vanilla lodestone fields
- * ({@code AmethystCompassItem} writes those through {@code StackData} too) can't collide with it.
+ * The lock on a compass's item stack (special-compass.md § The item-NBT attunement wrapper): one entry in the compass's
+ * own namespace, read and written only through Satchel's {@link StackData}, so nothing outside this class sees a key or a
+ * tag. The needle and the tooltip are drawn from it, and it reaches the client with the stack.
  *
- * <p>Two cases, per special-compass.md's own table: a <b>live</b> case (a boss UUID -- the admin
- * path, and later Resonance) and a <b>frozen</b> case (a raw {@code BlockPos}, no boss
- * reference at all -- the Keeper's pad and Intuition). Exactly one is set at a time; setting one
- * clears the other, since a stack is never both.
- *
- * <p>{@link #lockedEnchantLevel}/{@link #setLockedEnchantLevel} back the detection
- * mechanism (special-compass.md's "Intuition and Resonance" section): no dedicated "just
- * enchanted" hook exists, so the item's own throttled refresh compares the stack's actual
- * current enchant level against this stored value -- a mismatch is the trigger to re-roll/
- * re-lock and update it.
+ * <p>Three writes and no others, each of the whole entry: {@link #lock}, {@link #moveTarget} and {@link #clear}. An entry
+ * that is absent, or that cannot be read, is no lock.
  */
 @PlatformBound(reason = "stack data namespace")
 public final class CompassAttunement {
 
-    private static final ResourceLocation NAMESPACE =
-            FrontierIds.of("compass");
+    private static final ResourceLocation NAMESPACE = FrontierIds.of("compass");
     private static final String KEY_BOSS_ID = "bossId";
-    private static final String KEY_FROZEN_POS = "frozenPos";
-    private static final String KEY_ADMIN = "admin";
+    private static final String KEY_TARGET_POS = "targetPos";
+    private static final String KEY_TARGET_LEVEL = "targetLevel";
     private static final String KEY_OWNER_ID = "ownerId";
-    private static final String KEY_LOCKED_ENCHANT_LEVEL = "lockedEnchantLevel";
     private static final String KEY_BOSS_LEVEL = "bossLevel";
+    private static final String KEY_LOCKED_ENCHANT_LEVEL = "lockedEnchantLevel";
+    private static final String KEY_ADMIN = "admin";
+
+    /**
+     * What a compass is locked to.
+     *
+     * @param bossId             the boss
+     * @param target             where the needle points; empty only on an Admin Compass whose boss has no position yet
+     * @param ownerId            the player who set the lock
+     * @param bossLevel          the Keeper's path position, for the tooltip; it never changes
+     * @param lockedEnchantLevel the enchant the lock was made under, as {@link CompassLogic} counts them
+     * @param admin              whether this is the Admin Compass, which only its command makes
+     */
+    public record Lock(UUID bossId, Optional<GlobalPos> target, UUID ownerId, int bossLevel, int lockedEnchantLevel,
+                       boolean admin) {
+
+        public Lock {
+            Objects.requireNonNull(bossId, "bossId");
+            Objects.requireNonNull(target, "target");
+            Objects.requireNonNull(ownerId, "ownerId");
+        }
+
+        /** Whether the refresh writes the target again and again; see {@link CompassLogic#isFollowed}. */
+        public boolean followed() {
+            return CompassLogic.isFollowed(lockedEnchantLevel);
+        }
+    }
 
     private CompassAttunement() {
     }
 
-    /**
-     * Sets (or replaces) this stack's attunement to a live boss reference. {@code admin}
-     * distinguishes the Admin Compass variant (command-constructed, never craftable) from the
-     * player-facing Amethyst Compass sharing the same item class -- see special-compass.md's
-     * "One shared core" section. {@code ownerId} is the player this stack is bound to for the
-     * ownership rule -- "blocked, never destroyed" for anyone else. {@code bossLevel} is the locked
-     * boss's player-facing level, for the tooltip (a snapshot; a boss's layer never changes).
-     */
-    public static void setLive(ItemStack stack, UUID bossId, UUID ownerId, boolean admin, int bossLevel) {
-        Objects.requireNonNull(bossId, "bossId");
-        Objects.requireNonNull(ownerId, "ownerId");
-        CompoundTag root = new CompoundTag();
-        root.putUUID(KEY_BOSS_ID, bossId);
-        root.putUUID(KEY_OWNER_ID, ownerId);
-        root.putBoolean(KEY_ADMIN, admin);
-        root.putInt(KEY_BOSS_LEVEL, bossLevel);
-        preserveLockedEnchantLevel(stack, root);
-        StackData.write(stack, NAMESPACE, root);
-    }
-
-    /**
-     * sets (or replaces) this stack's attunement to a frozen raw position -- the
-     * Keeper's pad (Tier 1) and Intuition (Tiers 2-4) both resolve to a stored coordinate once
-     * and never touch a boss reference again afterward, per special-compass.md's "One shared
-     * core" table. Never {@code admin} -- the Admin Compass is always the live case.
-     * {@code bossLevel} as for {@link #setLive}: the level of the boss the position was taken from.
-     */
-    public static void setFrozen(ItemStack stack, BlockPos pos, UUID ownerId, int bossLevel) {
-        Objects.requireNonNull(pos, "pos");
-        Objects.requireNonNull(ownerId, "ownerId");
-        CompoundTag root = new CompoundTag();
-        root.putIntArray(KEY_FROZEN_POS, new int[]{pos.getX(), pos.getY(), pos.getZ()});
-        root.putUUID(KEY_OWNER_ID, ownerId);
-        root.putBoolean(KEY_ADMIN, false);
-        root.putInt(KEY_BOSS_LEVEL, bossLevel);
-        preserveLockedEnchantLevel(stack, root);
-        StackData.write(stack, NAMESPACE, root);
-    }
-
-    /** Carries the old locked-enchant-level forward across a re-lock -- see class doc. */
-    private static void preserveLockedEnchantLevel(ItemStack stack, CompoundTag newRoot) {
-        CompoundTag old = StackData.read(stack, NAMESPACE);
-        if (old.contains(KEY_LOCKED_ENCHANT_LEVEL)) {
-            newRoot.putInt(KEY_LOCKED_ENCHANT_LEVEL, old.getInt(KEY_LOCKED_ENCHANT_LEVEL));
-        }
-    }
-
-    /**
-     * The player this stack is bound to -- {@link Optional#empty()} for a stack with no
-     * attunement at all (never for an attuned one; {@link #setLive}/{@link #setFrozen} always
-     * write it).
-     */
-    public static Optional<UUID> ownerId(ItemStack stack) {
+    /** The stack's lock, or empty for a compass that has none. */
+    public static Optional<Lock> lockOf(ItemStack stack) {
         CompoundTag root = StackData.read(stack, NAMESPACE);
-        return root.hasUUID(KEY_OWNER_ID) ? Optional.of(root.getUUID(KEY_OWNER_ID)) : Optional.empty();
-    }
-
-    /** Empty unless this stack is in the live case. */
-    public static Optional<UUID> bossId(ItemStack stack) {
-        CompoundTag root = StackData.read(stack, NAMESPACE);
-        return root.hasUUID(KEY_BOSS_ID) ? Optional.of(root.getUUID(KEY_BOSS_ID)) : Optional.empty();
-    }
-
-    /** Empty unless this stack is in the frozen case. */
-    public static Optional<BlockPos> frozenPos(ItemStack stack) {
-        CompoundTag root = StackData.read(stack, NAMESPACE);
-        if (!root.contains(KEY_FROZEN_POS)) {
+        if (!root.hasUUID(KEY_BOSS_ID) || !root.hasUUID(KEY_OWNER_ID)) {
             return Optional.empty();
         }
-        int[] xyz = root.getIntArray(KEY_FROZEN_POS);
+        return Optional.of(new Lock(root.getUUID(KEY_BOSS_ID), readTarget(root), root.getUUID(KEY_OWNER_ID),
+                root.getInt(KEY_BOSS_LEVEL), root.getInt(KEY_LOCKED_ENCHANT_LEVEL), root.getBoolean(KEY_ADMIN)));
+    }
+
+    /** The player who set the stack's lock, or empty for a compass that has none. */
+    public static Optional<UUID> ownerId(ItemStack stack) {
+        return lockOf(stack).map(Lock::ownerId);
+    }
+
+    /** Whether the stack is an Admin Compass. */
+    public static boolean isAdmin(ItemStack stack) {
+        return lockOf(stack).map(Lock::admin).orElse(false);
+    }
+
+    /** Sets the stack's lock, replacing any it had. */
+    public static void lock(ItemStack stack, Lock lock) {
+        CompoundTag root = new CompoundTag();
+        root.putUUID(KEY_BOSS_ID, lock.bossId());
+        lock.target().ifPresent(target -> {
+            root.putIntArray(KEY_TARGET_POS,
+                    new int[]{target.pos().getX(), target.pos().getY(), target.pos().getZ()});
+            root.putString(KEY_TARGET_LEVEL, target.dimension().location().toString());
+        });
+        root.putUUID(KEY_OWNER_ID, lock.ownerId());
+        root.putInt(KEY_BOSS_LEVEL, lock.bossLevel());
+        root.putInt(KEY_LOCKED_ENCHANT_LEVEL, lock.lockedEnchantLevel());
+        root.putBoolean(KEY_ADMIN, lock.admin());
+        StackData.write(stack, NAMESPACE, root);
+    }
+
+    /** Points the stack's lock at {@code target}. Nothing is written for a compass with no lock, or one that points there. */
+    public static void moveTarget(ItemStack stack, GlobalPos target) {
+        Optional<GlobalPos> moved = Optional.of(target);
+        lockOf(stack).filter(lock -> !lock.target().equals(moved)).ifPresent(lock -> lock(stack, new Lock(
+                lock.bossId(), moved, lock.ownerId(), lock.bossLevel(), lock.lockedEnchantLevel(), lock.admin())));
+    }
+
+    /** Removes the stack's lock, which leaves it as if it never had one. */
+    public static void clear(ItemStack stack) {
+        StackData.write(stack, NAMESPACE, new CompoundTag());
+    }
+
+    private static Optional<GlobalPos> readTarget(CompoundTag root) {
+        int[] xyz = root.getIntArray(KEY_TARGET_POS);
         if (xyz.length != 3) {
             return Optional.empty();
         }
-        return Optional.of(new BlockPos(xyz[0], xyz[1], xyz[2]));
-    }
-
-    /**
-     * The locked boss's level, written at attunement; empty for an unattuned stack or one attuned
-     * before the level was stored.
-     */
-    public static OptionalInt bossLevel(ItemStack stack) {
-        CompoundTag root = StackData.read(stack, NAMESPACE);
-        return root.contains(KEY_BOSS_LEVEL) ? OptionalInt.of(root.getInt(KEY_BOSS_LEVEL)) : OptionalInt.empty();
-    }
-
-    public static boolean isAdmin(ItemStack stack) {
-        return StackData.read(stack, NAMESPACE).getBoolean(KEY_ADMIN);
-    }
-
-    public static boolean isAttuned(ItemStack stack) {
-        return !StackData.read(stack, NAMESPACE).isEmpty();
-    }
-
-    /** 0 if never locked against any enchant level yet. */
-    public static int lockedEnchantLevel(ItemStack stack) {
-        return StackData.read(stack, NAMESPACE).getInt(KEY_LOCKED_ENCHANT_LEVEL);
-    }
-
-    /**
-     * Updates just the locked-enchant-level bookkeeping, without touching the live/frozen target
-     * itself -- the detection mechanism's own write, separate from actually re-rolling/re-locking
-     * the target (that's the caller's job, via {@link #setLive}/{@link #setFrozen} immediately
-     * after reading the new level off the stack). A no-op on a stack with no attunement.
-     */
-    public static void setLockedEnchantLevel(ItemStack stack, int level) {
-        CompoundTag root = StackData.read(stack, NAMESPACE);
-        if (root.isEmpty()) {
-            return;
-        }
-        root.putInt(KEY_LOCKED_ENCHANT_LEVEL, level);
-        StackData.write(stack, NAMESPACE, root);
+        return Ids.parse(root.getString(KEY_TARGET_LEVEL)).map(level -> GlobalPos.of(
+                ResourceKey.create(Registries.DIMENSION, level), new BlockPos(xyz[0], xyz[1], xyz[2])));
     }
 }

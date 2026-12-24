@@ -10,12 +10,12 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Live-refreshes every attuned compass a player currently holds, on that player's own tick. A Trinket
+ * Refreshes every compass a player currently holds, on that player's own tick. A Trinket
  * contributed to the player host: it saves nothing and syncs nothing, so it needs no bundle and no jig
  * (wiki special-compass.md, "Live refresh and the pickup block").
  *
  * <p>Only refreshes what is actively held: a dropped or chested compass is not watched by anyone until
- * it is picked back up, which is what lets the ownership block leave a compass inert in the world.
+ * it is picked back up. It does not ask whose compass it is, so one is right the moment its owner has it back.
  * The player's scope outlives death, respawn and a dimension change and looks its player up fresh on
  * every call, so one instance serves a player for the whole login.
  */
@@ -44,16 +44,16 @@ public final class CompassRefresh implements Ticking {
         }
 
         for (ItemStack stack : player.getInventory().items) {
-            refreshIfAttuned(stack, player);
+            refreshIfCompass(stack, player);
         }
         for (ItemStack stack : player.getInventory().offhand) {
-            refreshIfAttuned(stack, player);
+            refreshIfCompass(stack, player);
         }
     }
 
-    private static void refreshIfAttuned(ItemStack stack, Player player) {
+    private static void refreshIfCompass(ItemStack stack, Player player) {
         // refreshOrRelock decides "nothing to do" from "an enchant that needs a first lock" itself,
-        // so a fresh, never-attuned compass carrying an Intuition or Resonance enchant still reaches
+        // so a fresh compass with no lock carrying an Intuition or Resonance enchant still reaches
         // it; this caller must not re-decide that upfront.
         if (stack.getItem() instanceof AmethystCompassItem) {
             AmethystCompassItem.refreshOrRelock(stack, player.level(), player);

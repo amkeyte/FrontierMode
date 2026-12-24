@@ -1,11 +1,13 @@
 package com.arryn.frontiermode.bosstell.client;
 
 import com.arryn.frontiermode.bosstell.BossTellRegisters;
+import com.arryn.frontiermode.bosstell.items.AmethystCompassItem;
 import com.arryn.frontiermode.core.FrontierIds;
 import com.arryn.satchel.common.platform.PlatformBound;
-import com.arryn.satchel.common.util.StackData;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.item.CompassItemPropertyFunction;
 import net.minecraft.client.renderer.item.ItemProperties;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
@@ -14,27 +16,14 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 
 /**
- * Client-only wiring for {@code AmethystCompassItem}'s visual -- checked against the real
- * 1.20.1-47.4.10 sources, not assumed: vanilla's needle-rotation model
- * system is registered per exact {@code Item} instance
- * ({@code ItemProperties.register(Items.COMPASS, "angle", ...)}, a {@code Map<Item, ...>} keyed
- * by reference), never for "anything {@code instanceof CompassItem}." Extending
- * {@code CompassItem} in Java gives {@code AmethystCompassItem} the NBT helpers
- * ({@code isLodestoneCompass}/{@code getLodestonePosition}) and vanilla's default interaction
- * behavior, but not the rendering -- that has to be registered separately, for this exact item,
- * which is what this class does.
+ * Client-only wiring for {@code AmethystCompassItem}'s visual. Vanilla's needle-rotation model system is registered per
+ * exact {@code Item} instance ({@code ItemProperties.register(Items.COMPASS, "angle", ...)}, a {@code Map<Item, ...>}
+ * keyed by reference), so this item registers its own.
  *
- * <p><b>The "angle" lambda differs from {@code ItemProperties}' own {@code Items.COMPASS}
- * registration in exactly one place, deliberately:</b> it returns {@code null} instead of
- * falling back to {@code CompassItem.getSpawnPosition(level)} when the stack isn't a lodestone
- * compass. Vanilla's own compass points at world spawn as that fallback (only landing on the
- * "spin randomly" branch, via {@code isValidCompassTargetPos} rejecting a null target, in a
- * non-natural dimension like the Nether). An un-attuned Amethyst Compass has no real target at
- * all, so it spins randomly everywhere, the same way a vanilla
- * compass already does in the Nether, and does not point at spawn in the Overworld. Once actually
- * attuned, {@code AmethystCompassItem.refreshTarget}/{@code relock} write the same real
- * {@code LodestonePos}/{@code LodestoneDimension} NBT keys vanilla's own compass reads, so the
- * lodestone branch below is unchanged.
+ * <p><b>The needle is vanilla's, and the target is the lock's</b> ({@code AmethystCompassItem.needleTarget}). With no
+ * target vanilla's needle spins: for a compass with no lock, and for anyone but the lock's owner. The viewer is this
+ * client's own player and not the entity vanilla hands over, which is whatever holds the stack: another player, or an
+ * item frame. Vanilla's own compass points at the world's spawn instead, and this one has no such fallback.
  *
  * <p><b>Visual: 32 edited texture frames, no runtime tint.</b> The needle is recolored
  * directly, per-frame, in the actual texture files
@@ -56,8 +45,11 @@ public final class AmethystCompassClient {
         ItemProperties.register(
                 BossTellRegisters.AMETHYST_COMPASS.get(),
                 FrontierIds.of("minecraft", "angle"),
-                new CompassItemPropertyFunction((level, stack, entity) ->
-                        StackData.lodestonePosition(stack).orElse(null))
+                new CompassItemPropertyFunction((level, stack, entity) -> {
+                    Player viewer = Minecraft.getInstance().player;
+                    return viewer == null ? null
+                            : AmethystCompassItem.needleTarget(stack, viewer.getUUID()).orElse(null);
+                })
         );
     }
 

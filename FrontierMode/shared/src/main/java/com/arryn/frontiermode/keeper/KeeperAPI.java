@@ -142,11 +142,10 @@ public final class KeeperAPI {
     }
 
     /**
-     * Resolves the Keeper at the level's current {@code BordersPathFacet} tip -- "Intuition/Resonance resolve
-     * 'the current Path Tip' exactly once, at lock time, to get a boss identity" per special-compass.md's "One
-     * shared core" section. A Border can carry more than one Keeper (themed multi-mob encounters share one
-     * {@code borderId}); this returns any one alive match. Empty if the level has no path yet, no tip, or the
-     * tip Border has no living Keeper.
+     * Resolves the Keeper at the level's current {@code BordersPathFacet} tip: the one an Amethyst Compass's enchant
+     * searches for, once, when it sets its lock (special-compass.md § One shared core). A Border can carry more
+     * than one Keeper (themed multi-mob encounters share one {@code borderId}); this returns any one alive match.
+     * Empty if the level has no path yet, no tip, or the tip Border has no living Keeper.
      */
     public static Optional<UUID> pathTipBossId(Level level) {
         Optional<KeeperFixture> keepersOpt = keepers(level);
