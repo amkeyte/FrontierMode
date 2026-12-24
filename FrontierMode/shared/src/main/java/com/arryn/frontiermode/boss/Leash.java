@@ -1,5 +1,6 @@
 package com.arryn.frontiermode.boss;
 
+import com.arryn.frontiermode.boss.common.fixture.BossFixture;
 import com.arryn.frontiermode.boss.common.fixture.BossRecord;
 import com.arryn.frontiermode.core.WidePathing;
 import com.arryn.frontiermode.effects.server.EffectsAPI;
@@ -16,6 +17,8 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.Level;
+
+import java.util.Optional;
 
 /**
  * A boss chased off its post goes home (boss/abilities.md § Leash and wide pathing). Every distance-keyed
@@ -58,9 +61,10 @@ public final class Leash implements Ticking {
 
     private void leash(Level level, Mob mob) {
         double radiusSq = radius * radius;
-        BlockPos home = BossAPI.bosses(level).flatMap(fixture -> fixture.get(boss.bossId()))
-                .map(BossRecord::position).orElse(null);
-        // A home chunk that isn't loaded can't be teleported into; it is tried again next tick.
+        Optional<BossFixture> bosses = BossAPI.bosses(level);
+        BlockPos home = bosses.flatMap(fixture -> fixture.get(boss.bossId())).map(BossRecord::position).orElse(null);
+        // A home chunk nobody has asked for is not teleported into; it is tried again next tick. One that counts as loaded
+        // here may still be on its way, which sendHome allows for.
         if (home == null || !mob.isAlive() || !level.isLoaded(home)) {
             return;
         }
@@ -73,10 +77,7 @@ public final class Leash implements Ticking {
                 + (int) Math.sqrt(mob.distanceToSqr(x, home.getY(), z)) + " blocks from home (limit "
                 + (int) radius + ") -- teleporting it back to " + home.getX() + ", " + home.getY() + ", " + home.getZ());
         puff(level, mob.getX(), mob.getY(), mob.getZ());
-        mob.teleportTo(x, home.getY(), z);
-        // It forgets the chase, so it doesn't walk straight back out; it picks a target up again as normal.
-        mob.setTarget(null);
-        mob.getNavigation().stop();
+        boss.sendHome(bosses.orElseThrow(), mob, home);
         puff(level, x, home.getY(), z);
     }
 

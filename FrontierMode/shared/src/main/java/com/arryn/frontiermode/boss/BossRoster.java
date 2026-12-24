@@ -24,7 +24,6 @@ import com.arryn.satchel.common.util.schedule.TickDelay;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 
 import java.util.HashMap;
@@ -100,6 +99,10 @@ public final class BossRoster implements Ticking {
         }
     };
 
+    // Server only: the bodies that were given up on because they were not in the level. One may only be out of it while the
+    // land it stands in loads, and the game posts no join when it is back, so the roster looks for them itself.
+    private final Set<UUID> givenUpOn = new HashSet<>();
+
     // Whether the one-time look at the bodies that joined before this roster stood has run.
     private boolean lookedAtLoaded;
 
@@ -165,6 +168,7 @@ public final class BossRoster implements Ticking {
                 lookedAtLoaded = true;
                 LoadedBodies.in(level).forEach(this::bodyJoined);
             }
+            queueReturned(level);
             joinedBodies.tick(level, joinedHooks);
             for (Boss boss : List.copyOf(bosses.values())) {
                 boss.keepBody(level, fixture);
@@ -176,6 +180,27 @@ public final class BossRoster implements Ticking {
     /** Queues a mob that has joined the level carrying a boss's id; see {@link BossBodyJoining}. */
     void bodyJoined(Mob mob) {
         joinedBodies.join(mob, false);
+    }
+
+    /**
+     * Gives up on the body {@code record} names, which is not in the level: the record goes back to unmaterialized, and
+     * the body is removed if it turns up after all.
+     */
+    void giveUpOnBody(BossFixture fixture, BossRecord record) {
+        givenUpOn.add(record.bossEntityId());
+        fixture.CRUD.dematerialize(record.bossId());
+        scheduleFlush();
+    }
+
+    /** Queues each body that was given up on and is in the level now, as {@link #bodyJoined} does one that joins. */
+    private void queueReturned(Level level) {
+        givenUpOn.removeIf(entityId -> {
+            Optional<Entity> returned = Satchel.require().egress().getEntity(level, entityId);
+            if (returned.isPresent() && returned.get() instanceof Mob mob && BossBodyJoining.passes(mob)) {
+                bodyJoined(mob);
+            }
+            return returned.isPresent();
+        });
     }
 
     /**
@@ -216,6 +241,7 @@ public final class BossRoster implements Ticking {
         byEntity.clear();
         bosses.clear();
         waiting.clear();
+        givenUpOn.clear();
         pendingFlush = null;
     }
 
@@ -457,14 +483,11 @@ public final class BossRoster implements Ticking {
         boolean replacing = false;
         if (record.materialized()) {
             // The record says it has an entity. If that entity is alive out in the world, an admin who
-            // asked for a spawn wants it home: teleport it, as the leash would. The record's chunk goes first. Where
-            // home is not loaded the game puts the body out of the level, and the next tick loads that chunk for it.
+            // asked for a spawn wants it home: teleport it, as the leash would. Where home is not loaded, the next tick
+            // loads that chunk for it.
             Optional<Entity> existing = Satchel.require().egress().getEntity(level, record.bossEntityId());
             if (existing.isPresent() && existing.get() instanceof Mob live && live.isAlive()) {
-                fixture.CRUD.moveBody(bossId, new ChunkPos(position));
-                live.teleportTo(position.getX() + 0.5, position.getY(), position.getZ() + 0.5);
-                live.setTarget(null);
-                live.getNavigation().stop();
+                boss.sendHome(fixture, live, position);
                 OUT.info("[Boss] forceMaterialize(): bossId=" + Ids.shortId(bossId) + " was alive at "
                         + live.blockPosition() + " -- teleported it back to " + position);
                 return MaterializeOutcome.TELEPORTED_HOME;
@@ -475,7 +498,7 @@ public final class BossRoster implements Ticking {
                     + " materialized (entity " + Ids.shortId(record.bossEntityId()) + ") but none is present"
                     + " -- clearing the stale entity and spawning a fresh one. If the old one turns up, it is"
                     + " removed.");
-            fixture.CRUD.dematerialize(bossId);
+            giveUpOnBody(fixture, record);
             replacing = true;
         }
 

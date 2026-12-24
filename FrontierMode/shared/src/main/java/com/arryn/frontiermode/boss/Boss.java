@@ -309,9 +309,20 @@ public final class Boss implements Leaving {
                 + Ids.shortId(record.bossEntityId()) + ") is not in chunk " + record.bodyChunk()
                 + ", where it was last -- a new one comes at the boss's home.");
         letBodyGo();
-        fixture.CRUD.dematerialize(bossId);
-        scheduleFlush();
+        roster.giveUpOnBody(fixture, record);
         askForBody();
+    }
+
+    /**
+     * Teleports the body to {@code home}, where it forgets the chase, so it doesn't walk straight back out; it picks a
+     * target up again as normal. The record's chunk goes first: where home's land is not there yet, the game puts the body
+     * out of the level until it is, and {@link #keepBody} then looks for it at home and not where it was.
+     */
+    void sendHome(BossFixture fixture, Mob body, BlockPos home) {
+        fixture.CRUD.moveBody(bossId, new ChunkPos(home));
+        body.teleportTo(home.getX() + 0.5, home.getY(), home.getZ() + 0.5);
+        body.setTarget(null);
+        body.getNavigation().stop();
     }
 
     private HeldMob heldIn(Level level) {

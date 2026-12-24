@@ -80,6 +80,17 @@ class HeldMobTest {
     }
 
     @Test
+    void a_mob_sent_to_land_still_loading_is_waited_for_there_and_followed_once_it_shows() {
+        hold.mobsIn.add(1L);
+        held.follow(1, 700);
+        // Sent from chunk 1 to chunk 2, which is not in yet, so the game has it out of the level.
+        assertEquals(MobLook.LOADING, held.look(2));
+        assertEquals(MobLook.LOADING, held.look(2));
+        held.follow(2, 700);
+        assertEquals(List.of("hold 1", "hold 2", "let go 1"), hold.calls);
+    }
+
+    @Test
     void a_chunk_whose_mobs_never_come_answers_missing_in_the_end() {
         for (int i = 1; i < LIMIT; i++) {
             assertEquals(MobLook.LOADING, held.look(1), "look " + i);
