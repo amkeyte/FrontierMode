@@ -43,9 +43,11 @@ Adapted from Minecraft's own assets: the Amethyst Compass frames (from the vanil
 diorite_dust (recolored from the vanilla redstone dust texture), diorite_striker (recolored
 from the vanilla flint and steel texture), and the Frontier Lantern's two block textures and item
 texture (recolored from the vanilla lantern texture), the amethyst_eye and diorite_wick item
-textures (modified from Minecraft's own textures), and the block textures amethyst_mushroom_1, 2 and 4
+textures (modified from Minecraft's own textures), the block textures amethyst_mushroom_1, 2 and 4
 (recolored from the vanilla brown mushroom, crimson fungus and red mushroom) and amethyst_mushroom_3
-(redrawn from the vanilla nether wart). Mojang's artwork is not covered by this project's MIT
+(redrawn from the vanilla nether wart), amethyst_cave_vines_lit and amethyst_cave_vines_plant_lit
+(recolored from the vanilla cave vines), and amethyst_glow_lichen (recolored from the vanilla glow
+lichen). Mojang's artwork is not covered by this project's MIT
 license; it remains subject to the Minecraft EULA (https://www.minecraft.net/eula) and Mojang's
 usage guidelines.
 

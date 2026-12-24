@@ -61,6 +61,9 @@ Adapted by Arryn from Minecraft's own assets:
 - Amethyst mushrooms: `textures/block/amethyst_mushroom_1.png`, `_2` and `_4` (recolored from the vanilla brown
   mushroom, crimson fungus and red mushroom textures) and `_3` (redrawn from the vanilla nether wart texture), by
   Mojang Studios. Same terms.
+- Amethyst vines: `textures/block/amethyst_cave_vines_lit.png` and `textures/block/amethyst_cave_vines_plant_lit.png`
+  (recolored from the vanilla cave vines textures), and `textures/block/amethyst_glow_lichen.png` (recolored from the
+  vanilla glow lichen texture), by Mojang Studios. Same terms.
 
 ## Built on
 

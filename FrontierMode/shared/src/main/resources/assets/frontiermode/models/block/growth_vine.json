@@ -2,7 +2,7 @@
   "parent": "minecraft:block/vine",
   "render_type": "minecraft:cutout",
   "textures": {
-    "particle": "minecraft:block/vine",
-    "vine": "minecraft:block/vine"
+    "particle": "frontiermode:block/amethyst_cave_vines_lit",
+    "vine": "frontiermode:block/amethyst_cave_vines_lit"
   }
 }

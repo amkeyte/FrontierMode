@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/vine",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "frontiermode:block/amethyst_cave_vines_plant_lit",
+    "vine": "frontiermode:block/amethyst_cave_vines_plant_lit"
+  }
+}
