@@ -1,6 +1,7 @@
 package com.arryn.frontiermode.effects.server;
 
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.network.chat.Component;
@@ -11,8 +12,13 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.BossEvent;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.Objects;
 
 /**
  * Side-agnostic ingress facade for cross-cutting effect dispatch (particles, sounds) -- mirrors
@@ -125,6 +131,23 @@ public final class EffectsAPI {
         if (player instanceof ServerPlayer serverPlayer) {
             serverPlayer.connection.send(new ClientboundSoundPacket(
                     Holder.direct(sound), category, x, y, z, volume, pitch, serverPlayer.getRandom().nextLong()));
+        }
+    }
+
+    /**
+     * Strikes vanilla's lightning at the bottom center of {@code pos}, for show: flash and thunder, no fire, no damage
+     * and no mob changed (effects.md § Harmless lightning). It does nothing where entities do not tick: a bolt ends
+     * itself on its own tick, so there it would stay, and strike again for each player who came into view of it. For a
+     * client's level it does nothing.
+     */
+    public static void showLightning(Level level, BlockPos pos) {
+        if (level instanceof ServerLevel serverLevel && serverLevel.isPositionEntityTicking(pos)) {
+            LightningBolt bolt = EntityType.LIGHTNING_BOLT.create(serverLevel);
+            // Null only for an entity type a feature flag has turned off, and lightning has none.
+            Objects.requireNonNull(bolt, "bolt");
+            bolt.moveTo(Vec3.atBottomCenterOf(pos));
+            bolt.setVisualOnly(true);
+            serverLevel.addFreshEntity(bolt);
         }
     }
 
