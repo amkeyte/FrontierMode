@@ -28,11 +28,13 @@ import com.arryn.frontiermode.boss.common.fixture.BossFixture;
 import com.arryn.frontiermode.boss.common.fixture.BossRecord;
 import com.arryn.frontiermode.difficulty.server.DifficultyAPI;
 import com.arryn.frontiermode.keeper.common.BossMobTypes;
+import com.arryn.frontiermode.keeper.common.OldPads;
 import com.arryn.frontiermode.keeper.common.fixture.KeeperCreation;
 import com.arryn.frontiermode.keeper.common.fixture.KeeperFixture;
 import com.arryn.frontiermode.keeper.common.fixture.KeeperRecord;
 import com.arryn.frontiermode.keeper.common.fixture.PadRecord;
 import com.arryn.frontiermode.keeper.server.KeeperLoot;
+import com.arryn.frontiermode.keeper.server.KeeperPads;
 import com.arryn.frontiermode.keeper.server.KeeperSetup;
 import com.arryn.frontiermode.keeper.server.PadBuilder;
 import com.arryn.frontiermode.siting.SitingAPI;
@@ -69,10 +71,6 @@ public final class KeeperKind implements BossKind {
     // How near the heart a player has to be to earn a pad finish.
     private static final double PAD_FINISH_EARN_RADIUS = 40.0;
 
-    // How far around its center a pad needs land: no block of one is more than 6 away, and placing a block makes the game
-    // look at the ones beside it.
-    private static final int PAD_REACH = 7;
-
     @Override
     public String key() {
         return KEY;
@@ -105,7 +103,7 @@ public final class KeeperKind implements BossKind {
 
         String body = KeeperBodies.chooseBody(creation.pathPosition().orElse(creation.layer()));
         keepersOpt.get().add(new KeeperRecord(
-                bossId, creation.layer(), creation.pathPosition(), body, creation.borderId(), null));
+                bossId, creation.layer(), creation.pathPosition(), body, creation.borderId(), null, null));
         return CreateOutcome.CREATED;
     }
 
@@ -144,9 +142,10 @@ public final class KeeperKind implements BossKind {
     }
 
     /**
-     * The place that scores best in the home Border, which is found by {@code layer} (keeper/creation.md § Placement).
-     * Empty until that Border exists, and while the search is under way: a call is one step of it, and it answers once
-     * the last spot is read, when its bookkeeping on the fixture is dropped.
+     * The Keeper's place in its home Border, which is found by {@code layer}: the anchor that scores best there, or an
+     * old pad near it (keeper/creation.md § Placement). Empty until that Border exists, and while the search is under
+     * way: a call is one step of it. When it ends the anchor is on the record, and its bookkeeping on the fixture is
+     * dropped.
      */
     @Override
     public Optional<BlockPos> positionReady(Level level, UUID bossId) {
@@ -172,7 +171,8 @@ public final class KeeperKind implements BossKind {
     }
 
     /**
-     * Builds the Keeper's pad of Galena (keeper/pad.md), so the entity never materializes over nothing. Built once
+     * Builds the Keeper's pad of Galena, or takes over the old one its position is on (keeper/pad.md), so the entity
+     * never materializes over nothing. Taking one over lights its veins and changes nothing else. Once
      * per record: a respawned Keeper returns onto the pad already there rather than building it again, which would
      * delete anything a player built around the spot. It waits while a survey gets the pad's land, which may never have
      * been built and may have nobody near it, and is ready in the same call where all of it is loaded. The survey is open
@@ -188,7 +188,7 @@ public final class KeeperKind implements BossKind {
         }
         KeeperFixture keepers = keepersOpt.get();
         GroundSurvey land = keepers.survey(bossId)
-                .orElseGet(() -> keepers.keepSurvey(bossId, SitingAPI.survey(level, position, PAD_REACH)));
+                .orElseGet(() -> keepers.keepSurvey(bossId, SitingAPI.survey(level, position, KeeperPlacement.PAD_REACH)));
         if (land.poll() != SurveyState.READY) {
             return SiteOutcome.WAIT;
         }
@@ -196,11 +196,22 @@ public final class KeeperKind implements BossKind {
             return SiteOutcome.READY;
         }
         BlockPos center = position.below();
-        PadRecord pad = PadBuilder.build(level, center, keeperOpt.get());
+        KeeperRecord keeper = keeperOpt.get();
+        // The search answers a position on an old pad only for one that fits. A tiny Border can put a new pad's center on
+        // an old one that does not, and there a new pad is built.
+        Optional<PadRecord> old = keepers.pad(center)
+                .filter(pad -> OldPads.fits(pad, KeeperAPI.isMilestone(keeper), KeeperPads.core(keeper)));
+        if (old.isPresent()) {
+            PadBuilder.setLit(level, old.get(), true);
+            keepers.setPadLit(center, true);
+            OUT.info("[Keeper] prepareSite(): took over the pad at " + center + " for bossId=" + Ids.shortId(bossId));
+        } else {
+            PadRecord pad = PadBuilder.build(level, center, keeper);
+            keepers.addPad(pad);
+            OUT.info("[Keeper] prepareSite(): built a pad " + pad.width() + " wide for bossId=" + Ids.shortId(bossId)
+                    + " centered at " + center);
+        }
         keepers.setPlatform(bossId, center);
-        keepers.addPad(pad);
-        OUT.info("[Keeper] prepareSite(): built a pad " + pad.width() + " wide for bossId=" + Ids.shortId(bossId)
-                + " centered at " + center);
         return SiteOutcome.READY;
     }
 
@@ -250,9 +261,9 @@ public final class KeeperKind implements BossKind {
      * grant its earners; a defeat with a credited player plays {@link DefeatMoment}'s burst and queues its chime; the
      * pad's heart, if there is one, poofs back to pad floor whatever follows; the defeat
      * loot is paid at the last-standing point, to a credited player only; and an on-path Keeper that is the last
-     * standing on its Border grows the Frontier from its home, the boss record's position where its pad is built (not
-     * {@code where}, which the Keeper does not read: a home is inside its own Border and the next radius is never
-     * smaller, so the new Border always overlaps the last) and creates the next Keeper (whose
+     * standing on its Border grows the Frontier from its anchor (not from its pad, which may be an old one near by, and
+     * not from {@code where}: an anchor is inside its own Border and the next radius is never smaller, so the new Border
+     * always overlaps the last) and creates the next Keeper (whose
      * {@link KeeperCreated} the Tell and Sentinel modules answer with their curves). A hand-placed off-path Keeper (no
      * {@code borderId}) grows nothing. A Keeper defeated before it had a body may still have its pad's land on the way,
      * which is let go. The outcome says what happened, in the Keeper's words and with its level, for whoever asked for
@@ -310,13 +321,16 @@ public final class KeeperKind implements BossKind {
                     + " this border falls.");
         }
 
-        // A living Keeper's boss record always exists (the whole-entry rule), so a missing one is a programming error.
-        BlockPos home = bosses.CRUD.get(bossId).map(BossRecord::position).orElseThrow(() -> new IllegalStateException(
-                "[Keeper] onDefeat(): no boss record for bossId=" + bossId));
-        Result result = BorderAPI.grow(level, home);
+        // The anchor is set in the tick the position commits, and nothing without a position is defeated.
+        BlockPos anchor = keeper.anchor();
+        if (anchor == null) {
+            throw new IllegalStateException("[Keeper] onDefeat(): the defeated Keeper bossId=" + bossId
+                    + " has no anchor to grow from.");
+        }
+        Result result = BorderAPI.grow(level, anchor);
 
         if (!result.isSuccess()) {
-            OUT.warn("[Keeper] onDefeat(): grow(" + home + ") failed for bossId="
+            OUT.warn("[Keeper] onDefeat(): grow(" + anchor + ") failed for bossId="
                     + bossId + ": " + result.message() + " -- not calling createBoss.");
             return new DefeatOutcome(false, fallen + ", defeated -- but border growth failed: " + result.message());
         }

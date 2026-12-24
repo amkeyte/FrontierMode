@@ -180,8 +180,8 @@ public final class BorderMath {
      * to be one and the same border's own center and a share of its radius -- both bounds share one circle, so
      * (unlike trying to exclude a *different*, differently-centered border's disk) this is a
      * real, exact closed-form region. {@code KeeperPlacement} draws from such a ring
-     * because each new border centers on its boss's home, where
-     * that boss was placed, so a boss placed near its own border's center barely moves the next border's center
+     * because each new border centers on the anchor of the boss before it, which
+     * is drawn here, so an anchor near its own border's center barely moves the next border's center
      * either -- biasing placement toward this same border's outer edge is what makes the whole
      * chain of borders actually walk outward (the "crawl" this project's border-path design
      * intends) instead of nesting almost concentrically on top of each other.

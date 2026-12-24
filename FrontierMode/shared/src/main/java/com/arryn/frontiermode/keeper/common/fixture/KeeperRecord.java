@@ -15,8 +15,9 @@ import java.util.UUID;
  * re-read: the record holds no live reference to any Border. {@code pathPosition} is copied the same way, the
  * Border's 1-based position on the path, and is empty for a Keeper with no path position (hand-placed, or
  * attached to an off-path Border). {@code body} is the body name, chosen once at creation, so a respawned
- * Keeper keeps it. {@code borderId} is empty for a hand-placed off-path Keeper. {@code platformPos} is the
- * center of the Keeper's pad, null until it is built.
+ * Keeper keeps it. {@code borderId} is empty for a hand-placed off-path Keeper. {@code anchor} is the point the next
+ * Border centers on when this Keeper falls, null until its position commits. {@code platformPos} is the center of the
+ * Keeper's pad, null until it is built or taken over; several records can name one pad.
  */
 public final class KeeperRecord {
 
@@ -25,7 +26,8 @@ public final class KeeperRecord {
     private final OptionalInt pathPosition;
     private final String body;
     private final Optional<UUID> borderId;
-    private final BlockPos platformPos; // nullable until the spawn platform is built
+    private final BlockPos anchor; // nullable until the position commits
+    private final BlockPos platformPos; // nullable until the spawn platform is in place
 
     public KeeperRecord(
             UUID bossId,
@@ -33,6 +35,7 @@ public final class KeeperRecord {
             OptionalInt pathPosition,
             String body,
             Optional<UUID> borderId,
+            BlockPos anchor,
             BlockPos platformPos
     ) {
         this.bossId = Objects.requireNonNull(bossId, "bossId");
@@ -40,6 +43,7 @@ public final class KeeperRecord {
         this.pathPosition = Objects.requireNonNull(pathPosition, "pathPosition");
         this.body = Objects.requireNonNull(body, "body");
         this.borderId = Objects.requireNonNull(borderId, "borderId");
+        this.anchor = anchor; // nullable -- see anchor()
         this.platformPos = platformPos; // nullable -- see platformBuilt()
     }
 
@@ -75,21 +79,36 @@ public final class KeeperRecord {
     }
 
     /**
+     * The point the path grows from when this Keeper falls: its pad is here, or is an old one near by. Nullable -- null
+     * until its search ends, and set in the tick the base record's position commits.
+     */
+    public BlockPos anchor() {
+        return anchor;
+    }
+
+    /**
      * The center of the Keeper's pad (the floor block below the standing position); nullable -- null until the
-     * platform is built. Check {@link #platformBuilt()} first.
+     * platform is built or taken over. Check {@link #platformBuilt()} first.
      */
     public BlockPos platformPos() {
         return platformPos;
     }
 
-    /** True once the spawn platform has been built for this record. Built once, never re-carved. */
+    /** True once this record's spawn platform is in place, built for it or taken over. Once, never re-carved. */
     public boolean platformBuilt() {
         return platformPos != null;
     }
 
+    /** Returns a copy of this record with {@code anchor} set: its search is over. */
+    public KeeperRecord withAnchor(BlockPos pos) {
+        return new KeeperRecord(bossId, layer, pathPosition, body, borderId, Objects.requireNonNull(pos, "pos"),
+                platformPos);
+    }
+
     /** Returns a copy of this record with {@code platformPos} set: the platform is in place. */
     public KeeperRecord withPlatform(BlockPos pos) {
-        return new KeeperRecord(bossId, layer, pathPosition, body, borderId, Objects.requireNonNull(pos, "pos"));
+        return new KeeperRecord(bossId, layer, pathPosition, body, borderId, anchor,
+                Objects.requireNonNull(pos, "pos"));
     }
 
     @Override

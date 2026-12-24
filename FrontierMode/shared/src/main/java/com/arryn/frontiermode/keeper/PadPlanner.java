@@ -80,11 +80,22 @@ public final class PadPlanner {
         return Math.min(side, MAX_WIDTH);
     }
 
-    public static Plan plan(int core, Tier tier, List<Kit> bank, RandomSource random) {
+    /** The widest a pad with this core can come out, from any of {@code kits}: the deepest that fits, on both sides. */
+    public static int widest(int core, List<Kit> kits) {
+        return core + 2 * fitting(core, kits).stream()
+                .mapToInt(kit -> Math.max(kit.xSize(), kit.zSize())).max().orElse(0);
+    }
+
+    // A kit that would make the pad wider than MAX_WIDTH is left out.
+    private static List<Kit> fitting(int core, List<Kit> kits) {
         int deepest = (MAX_WIDTH - core) / 2;
-        List<Kit> fitting = bank.stream()
+        return kits.stream()
                 .filter(kit -> kit.xSize() <= deepest && kit.zSize() <= deepest)
                 .toList();
+    }
+
+    public static Plan plan(int core, Tier tier, List<Kit> bank, RandomSource random) {
+        List<Kit> fitting = fitting(core, bank);
         int posts = rollPosts(tier.postWeights(), random);
 
         List<Corner> corners = new ArrayList<>(List.of(Corner.values()));

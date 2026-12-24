@@ -4,7 +4,7 @@ import com.arryn.satchel.common.platform.PlatformBound;
 import net.minecraft.core.BlockPos;
 
 /**
- * One pad that was built (keeper/pad.md § The pad record). It outlives its Keeper.
+ * One pad that was built (keeper/pad.md § The pad record). It outlives its Keeper, and a later one may take it over.
  *
  * @param center the floor block under the Keeper's standing position
  * @param min    the low corner of the box the pad's blocks are in
@@ -23,7 +23,7 @@ public record PadRecord(BlockPos center, BlockPos min, BlockPos max, int core, i
                 && pos.getZ() >= min.getZ() && pos.getZ() <= max.getZ();
     }
 
-    public PadRecord dark() {
-        return new PadRecord(center, min, max, core, width, false);
+    public PadRecord withLit(boolean lit) {
+        return new PadRecord(center, min, max, core, width, lit);
     }
 }

@@ -108,15 +108,17 @@ public final class KeeperConsumers {
     private static String keeperLine(Level level, Optional<UUID> bossId) {
         return bossId.flatMap(id -> KeeperAPI.keepers(level).flatMap(keepers -> keepers.get(id)))
                 .map(keeper -> String.format(
-                        "  keeper: layer %d, path position %d, body %s, border %s, platform %s, expects %.2f",
+                        "  keeper: layer %d, path position %d, body %s, border %s, anchor %s, platform %s, expects %.2f",
                         keeper.layer(), KeeperAPI.pathPositionOf(keeper),
                         keeper.body().isEmpty() ? "-" : keeper.body(),
                         keeper.borderId().map(Ids::shortId).orElse("none"),
-                        keeper.platformBuilt()
-                                ? keeper.platformPos().getX() + ", " + keeper.platformPos().getY() + ", "
-                                        + keeper.platformPos().getZ()
-                                : "-",
+                        at(keeper.anchor()),
+                        at(keeper.platformPos()),
                         KeeperAPI.expectedCapability(keeper)))
                 .orElse(null);
+    }
+
+    private static String at(BlockPos pos) {
+        return pos == null ? "-" : pos.getX() + ", " + pos.getY() + ", " + pos.getZ();
     }
 }

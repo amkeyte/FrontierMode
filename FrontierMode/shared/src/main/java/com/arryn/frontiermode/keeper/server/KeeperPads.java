@@ -11,6 +11,7 @@ import com.arryn.satchel.common.tunable.TuningTable;
 import net.minecraft.core.Vec3i;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 
 import java.util.ArrayList;
@@ -48,25 +49,44 @@ public final class KeeperPads {
     private KeeperPads() {
     }
 
+    /** The side of the core {@code keeper}'s own pad has: an old pad fits it if its core is no smaller. */
+    public static int core(KeeperRecord keeper) {
+        return PadPlanner.coreSide(KeeperBodies.footprint(keeper), tier(keeper).getInt("coreMin"));
+    }
+
+    /** The side of the widest pad {@code keeper} could roll, from any of its tier's banks. Server only. */
+    public static int widest(Level level, KeeperRecord keeper) {
+        ServerLevel server = (ServerLevel) level;
+        List<PadPlanner.Kit> kits = banks(tier(keeper)).stream().flatMap(bank -> kits(server, bank).stream()).toList();
+        return PadPlanner.widest(core(keeper), kits);
+    }
+
     /** The plan for {@code keeper}'s pad, rolled from its tier and one of that tier's banks. */
     static PadPlanner.Plan plan(ServerLevel level, KeeperRecord keeper, RandomSource random) {
         TuningTable.Row tier = tier(keeper);
+        List<TuningTable.Row> banks = banks(tier);
+        TuningTable.Row bank = banks.get(random.nextInt(banks.size()));
+
+        PadPlanner.Tier rolled = new PadPlanner.Tier(List.of(tier.getInt("posts0"), tier.getInt("posts1"),
+                tier.getInt("posts2"), tier.getInt("posts3"), tier.getInt("posts4")), tier.getInt("coreMin"));
+        return PadPlanner.plan(core(keeper), rolled, kits(level, bank), random);
+    }
+
+    private static List<TuningTable.Row> banks(TuningTable.Row tier) {
         List<TuningTable.Row> banks = BANKS.rows().stream()
                 .filter(bank -> bank.getString("tier").equals(tier.key()))
                 .toList();
         if (banks.isEmpty()) {
             throw new IllegalStateException("keeper-pad-banks has no bank for tier '" + tier.key() + "'");
         }
-        TuningTable.Row bank = banks.get(random.nextInt(banks.size()));
-        List<PadPlanner.Kit> kits = Arrays.stream(bank.getString("kits").split(";"))
+        return banks;
+    }
+
+    private static List<PadPlanner.Kit> kits(ServerLevel level, TuningTable.Row bank) {
+        return Arrays.stream(bank.getString("kits").split(";"))
                 .map(String::trim)
                 .map(name -> kit(level, name))
                 .toList();
-
-        float footprint = KeeperBodies.footprint(keeper);
-        PadPlanner.Tier rolled = new PadPlanner.Tier(List.of(tier.getInt("posts0"), tier.getInt("posts1"),
-                tier.getInt("posts2"), tier.getInt("posts3"), tier.getInt("posts4")), tier.getInt("coreMin"));
-        return PadPlanner.plan(PadPlanner.coreSide(footprint, rolled.coreMin()), rolled, kits, random);
     }
 
     // Position 20 takes level20, any other milestone takes milestone, every other Keeper the row with the highest

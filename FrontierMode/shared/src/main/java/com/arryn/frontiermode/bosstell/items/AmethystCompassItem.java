@@ -287,8 +287,9 @@ public class AmethystCompassItem extends CompassItem {
                         .filter(record -> record.positioned() && keepers.get(record.bossId())
                                 .map(keeper -> keeper.platformBuilt() && keeper.platformPos().equals(pad))
                                 .orElse(false))
-                        // A living Keeper first, should two records name one pad.
-                        .min(Comparator.comparing(record -> !record.alive())))));
+                        // Several Keepers may have had the pad: the living one, or with none living its latest.
+                        .min(Comparator.comparing((BossRecord record) -> !record.alive())
+                                .thenComparing(record -> -bossLevel(level, record.bossId()).orElse(0))))));
         if (recordOpt.isEmpty()) {
             OUT.debug("[Compass] pad click at " + clicked + " locked nothing, pad center "
                     + center.map(BlockPos::toString).orElse("none") + ", no Keeper's record on it");

@@ -44,7 +44,7 @@ final class PadVeins implements Ticking {
                 continue;
             }
             PadBuilder.setLit(level, pad, false);
-            keepers.get().darkenPad(pad.center());
+            keepers.get().setPadLit(pad.center(), false);
             OUT.debug("[Keeper] PadVeins: pad at " + pad.center() + " gone dark");
         }
     }

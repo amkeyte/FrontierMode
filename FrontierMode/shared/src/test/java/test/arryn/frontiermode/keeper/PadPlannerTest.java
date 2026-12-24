@@ -31,6 +31,20 @@ public class PadPlannerTest {
     }
 
     @Test
+    public void theWidestIsTheCoreWithTheDeepestKitThatFitsOnBothSides() {
+        assertEquals(3 + 2 * 4, PadPlanner.widest(3, BANK), "huge would make it 15 wide");
+        assertEquals(7 + 2 * 3, PadPlanner.widest(7, BANK));
+        assertEquals(13, PadPlanner.widest(13, BANK));
+        assertEquals(5, PadPlanner.widest(5, List.of()));
+
+        RandomSource random = RandomSource.create(7L);
+        for (int roll = 0; roll < ROLLS; roll++) {
+            int core = 3 + 2 * random.nextInt(6);
+            assertTrue(PadPlanner.plan(core, FOUR, BANK, random).width() <= PadPlanner.widest(core, BANK));
+        }
+    }
+
+    @Test
     public void kitsKeepTheCoreClearAndNeverOverlap() {
         RandomSource random = RandomSource.create(1L);
         for (int roll = 0; roll < ROLLS; roll++) {

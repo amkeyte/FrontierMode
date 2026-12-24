@@ -59,6 +59,9 @@ public final class KeeperFixture extends SatchelFixture {
     // and not networked: it is dropped when the position commits, and a restart starts the search again.
     private final Map<UUID, PlacementSearch<BlockPos>> searches = new HashMap<>();
 
+    // The centers of the old pads each of those searches has found built over, kept and dropped the same way.
+    private final Map<UUID, Set<BlockPos>> ruledOutPads = new HashMap<>();
+
     // The ground survey each Keeper record has open: of the spot its search is reading, or, once it has a position, of its
     // pad's land. In memory only and not networked. Every one here holds land loaded, or will, until it is released.
     private final Map<UUID, GroundSurvey> surveys = new HashMap<>();
@@ -108,6 +111,12 @@ public final class KeeperFixture extends SatchelFixture {
         tag.putString("body", r.body());
         tag.putBoolean("hasBorderId", r.borderId().isPresent());
         r.borderId().ifPresent(id -> tag.putUUID("borderId", id));
+        tag.putBoolean("hasAnchor", r.anchor() != null);
+        if (r.anchor() != null) {
+            tag.putInt("anchorX", r.anchor().getX());
+            tag.putInt("anchorY", r.anchor().getY());
+            tag.putInt("anchorZ", r.anchor().getZ());
+        }
         tag.putBoolean("hasPlatform", r.platformPos() != null);
         if (r.platformPos() != null) {
             tag.putInt("platformX", r.platformPos().getX());
@@ -124,6 +133,9 @@ public final class KeeperFixture extends SatchelFixture {
                 tag.getBoolean("hasPathPosition") ? OptionalInt.of(tag.getInt("pathPosition")) : OptionalInt.empty(),
                 tag.getString("body"),
                 tag.getBoolean("hasBorderId") ? Optional.of(tag.getUUID("borderId")) : Optional.empty(),
+                tag.getBoolean("hasAnchor")
+                        ? new BlockPos(tag.getInt("anchorX"), tag.getInt("anchorY"), tag.getInt("anchorZ"))
+                        : null,
                 tag.getBoolean("hasPlatform")
                         ? new BlockPos(tag.getInt("platformX"), tag.getInt("platformY"), tag.getInt("platformZ"))
                         : null
@@ -254,6 +266,11 @@ public final class KeeperFixture extends SatchelFixture {
         return pads.values().stream().filter(pad -> pad.holds(pos)).findFirst();
     }
 
+    /** The pad centered at {@code center}. */
+    public Optional<PadRecord> pad(BlockPos center) {
+        return Optional.ofNullable(pads.get(center));
+    }
+
     /** Records a pad just built, in place of any at the same center. */
     public void addPad(PadRecord pad) {
         Satchel.requireServer();
@@ -263,13 +280,13 @@ public final class KeeperFixture extends SatchelFixture {
         changed();
     }
 
-    /** Records that the veins of the pad at {@code center} are dark. */
-    public void darkenPad(BlockPos center) {
+    /** Records whether the veins of the pad at {@code center} are lit. */
+    public void setPadLit(BlockPos center, boolean lit) {
         Satchel.requireServer();
 
         PadRecord pad = pads.get(center);
-        if (pad != null && pad.lit()) {
-            pads.put(center, pad.dark());
+        if (pad != null && pad.lit() != lit) {
+            pads.put(center, pad.withLit(lit));
             changed();
         }
     }
@@ -309,10 +326,27 @@ public final class KeeperFixture extends SatchelFixture {
         return searches.computeIfAbsent(bossId, id -> start.get());
     }
 
-    /** Drops the search of {@code bossId} and releases its survey, once its position is found. */
+    /** The centers of the pads the search of {@code bossId} has ruled out. */
+    public Set<BlockPos> ruledOutPads(UUID bossId) {
+        return Set.copyOf(ruledOutPads.getOrDefault(bossId, Set.of()));
+    }
+
+    /**
+     * Rules out the pad centered at {@code center} for {@code bossId}, whose search starts over with nothing counted,
+     * since the spots near that pad are crowded from now on.
+     */
+    public void ruleOutPad(UUID bossId, BlockPos center) {
+        Satchel.requireServer();
+
+        ruledOutPads.computeIfAbsent(bossId, id -> new HashSet<>()).add(center);
+        searches.remove(bossId);
+    }
+
+    /** Drops the search of {@code bossId}, with the pads it ruled out, and releases its survey. */
     public void endSearch(UUID bossId) {
         releaseSurvey(bossId);
         searches.remove(bossId);
+        ruledOutPads.remove(bossId);
     }
 
     /** The ground survey {@code bossId} has open. */
@@ -372,7 +406,32 @@ public final class KeeperFixture extends SatchelFixture {
     }
 
     /**
-     * Records that the Keeper's spawn platform is built, with its base position. Once per record: a second
+     * Records the point the path grows from when the Keeper falls, in the tick its position commits. Once per record: a
+     * second call for a record that already has one is a logged no-op. {@link RecordChange#NO_RECORD} for a missing
+     * record, {@code WRONG_STATE} for one that already has an anchor.
+     */
+    public RecordChange setAnchor(UUID bossId, BlockPos anchor) {
+        Satchel.requireServer();
+        Objects.requireNonNull(anchor, "anchor");
+
+        Optional<KeeperRecord> existing = get(bossId);
+        if (existing.isEmpty()) {
+            OUT.warn("[Keeper] setAnchor(): no record for bossId=" + Ids.shortId(bossId) + " -- ignoring.");
+            return RecordChange.NO_RECORD;
+        }
+        if (existing.get().anchor() != null) {
+            OUT.warn("[Keeper] setAnchor(): bossId=" + Ids.shortId(bossId) + " already has an anchor -- ignoring.");
+            return RecordChange.WRONG_STATE;
+        }
+
+        records.remove(existing.get());
+        records.add(existing.get().withAnchor(anchor));
+        markDirty();
+        return RecordChange.DONE;
+    }
+
+    /**
+     * Records that the Keeper's spawn platform is in place, with its base position. Once per record: a second
      * call for a record that already has one is a logged no-op, so a respawned Keeper returns onto the
      * platform already there and it is never re-carved. {@link RecordChange#NO_RECORD} for a missing record,
      * {@code WRONG_STATE} for one that already has a platform.
