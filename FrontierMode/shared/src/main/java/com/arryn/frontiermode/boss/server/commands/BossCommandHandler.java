@@ -195,8 +195,8 @@ public final class BossCommandHandler {
                 yield 1;
             }
             case NOT_POSITIONED -> {
-                ctx.getSource().sendFailure(msg("Boss " + id + " has no spot yet: its home Border is still"
-                        + " pregenerating. Try again in a moment."));
+                ctx.getSource().sendFailure(msg("Boss " + id + " has no position yet -- still looking for a spot."
+                        + " Try again in a moment."));
                 yield 0;
             }
             case NO_RECORD -> {
@@ -210,8 +210,8 @@ public final class BossCommandHandler {
                 yield 0;
             }
             case NOT_READY -> {
-                ctx.getSource().sendFailure(msg("Boss " + Ids.shortId(id) + " can't spawn right now. On Peaceful,"
-                        + " raise the difficulty first."));
+                ctx.getSource().sendFailure(msg("Boss " + Ids.shortId(id) + " is not ready to spawn yet. It spawns"
+                        + " by itself once its site is."));
                 yield 0;
             }
             case DECLINED -> {
@@ -283,11 +283,11 @@ public final class BossCommandHandler {
         }
         BossRecord record = recordOpt.get();
 
-        // Border Pregeneration: position is nullable until BOSS_JIG's own tick finalizes it (see
+        // The position is nullable until BOSS_JIG's own tick finalizes it (see
         // BossRecord's own doc) -- there is no placeholder position to land in, just none yet.
         if (!record.positioned()) {
             ctx.getSource().sendFailure(msg("Boss " + id
-                    + " has no position yet -- its home border is still pregenerating."));
+                    + " has no position yet -- still looking for a spot."));
             return 0;
         }
 
@@ -330,11 +330,10 @@ public final class BossCommandHandler {
         }
         BossRecord record = recordOpt.get();
 
-        // Border Pregeneration: same nullable-position guard debugGoto uses -- see that method's
-        // own comment.
+        // The same nullable-position guard debugGoto uses -- see that method's own comment.
         if (!record.positioned()) {
             ctx.getSource().sendFailure(msg("Boss " + id
-                    + " has no position yet -- its home border is still pregenerating."));
+                    + " has no position yet -- still looking for a spot."));
             return 0;
         }
 

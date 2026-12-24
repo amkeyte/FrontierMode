@@ -11,9 +11,9 @@ import com.arryn.satchel.common.util.out.OUT;
 import net.minecraft.world.level.Level;
 
 /**
- * Cairn placement work, on {@code STRUCTURE_JIG}'s own tick: one candidate spot per unplaced Cairn per
- * tick, tried by {@link CairnPlacer}. Keeps no state of its own. It runs after every jig's internal work
- * in the tick, and a write it makes is saved on the next execution pulse.
+ * Cairn placement work, on {@code STRUCTURE_JIG}'s own tick: one step per unplaced Cairn per tick, taken by
+ * {@link CairnPlacer}. Keeps no state of its own. It runs after every jig's internal work in the tick, and a
+ * write it makes is saved on the next execution pulse.
  */
 public final class CairnPlacementTick implements Ticking {
 
@@ -34,7 +34,7 @@ public final class CairnPlacementTick implements Ticking {
             if (record.placed()) {
                 continue;
             }
-            CairnPlacer.attemptPlacement(level, fixture, record);
+            CairnPlacer.placementStep(level, fixture, record);
         }
     }
 }

@@ -5,6 +5,7 @@ import com.arryn.satchel.common.util.out.OUT;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
 
 /**
@@ -17,6 +18,12 @@ public final class SitingRules {
     // flatnessScore() compares the candidate's height against four points this far
     // out in each cardinal direction. A tuning number, not an architecture decision.
     private static final int FLATNESS_SAMPLE_DISTANCE = 4;
+
+    // How far the widest footprint any caller asks for, 3 x 3, reaches from its center.
+    private static final int FOOTPRINT_REACH = 1;
+
+    /** The farthest a check here reads from a candidate, in blocks: a footprint's edge column, and its flatness points. */
+    public static final int SURVEY_REACH = FOOTPRINT_REACH + FLATNESS_SAMPLE_DISTANCE;
 
     // flatnessScore(): a height delta at or above this many blocks scores 0 (steepest); below it
     // scales linearly toward 1 (flattest). A tuning number.
@@ -34,12 +41,25 @@ public final class SitingRules {
     }
 
     /**
-     * The resolved ground of {@code pos}'s column, its chunk loaded first: a height read on a chunk that is not
-     * loaded answers the world floor and loads nothing.
+     * The resolved ground of {@code pos}'s column, whose chunk has to be loaded: a height read on one that is not answers
+     * the world floor, which looks like the void.
+     *
+     * @throws IllegalStateException if the chunk is not loaded
      */
     public static BlockPos groundAt(Level level, BlockPos pos) {
-        level.getChunk(pos.getX() >> 4, pos.getZ() >> 4);
+        loadedChunk(level, pos);
         return level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos);
+    }
+
+    // getChunkNow never waits, and neither loads nor generates. So a read outside the land a caller asked for is a crash
+    // that names the position, and not a hitch.
+    private static LevelChunk loadedChunk(Level level, BlockPos pos) {
+        LevelChunk chunk = level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
+        if (chunk == null) {
+            throw new IllegalStateException("[Siting] loadedChunk(): the land at " + pos.getX() + ", " + pos.getZ()
+                    + " in " + level.dimension().location() + " is not loaded. Read it through SitingAPI.survey.");
+        }
+        return chunk;
     }
 
     /** 0 (steepest) to 1 (flat) for a column's immediate footprint. A baseline, not tuned against play. */
@@ -106,7 +126,7 @@ public final class SitingRules {
         if (maxPenalty <= 0.0) {
             return 0.0;
         }
-        long inhabitedTime = level.getChunkAt(candidate).getInhabitedTime();
+        long inhabitedTime = loadedChunk(level, candidate).getInhabitedTime();
         int fullTicks = sitingUsedGroundFullTicks();
         double penalty = SitingMath.usedGroundPenalty(inhabitedTime, fullTicks, maxPenalty);
         if (penalty > 0.0 && !usedGroundLogged) {

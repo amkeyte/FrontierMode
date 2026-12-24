@@ -3,7 +3,6 @@ package com.arryn.frontiermode.boss;
 import com.arryn.frontiermode.FrontierKeys;
 import com.arryn.frontiermode.boss.common.BossKind;
 import com.arryn.frontiermode.boss.common.BossKinds;
-import com.arryn.frontiermode.boss.common.SiteOutcome;
 import com.arryn.frontiermode.boss.common.Spawned;
 import com.arryn.frontiermode.boss.common.bundle.BossBundle;
 import com.arryn.frontiermode.boss.common.fixture.BossFixture;
@@ -350,10 +349,11 @@ public final class BossRoster implements Ticking {
     }
 
     /**
-     * Forces materialization of {@code bossId} regardless of chunk-loaded state ({@code /boss mob spawn}):
-     * the same {@code Boss} path as the tick, except it loads the chunk synchronously (safe: only ever called
-     * from a player command), works on a record that has no entity or a stale one, and clears the respawn
-     * state, which is the way back from a repeat-death suspension. An entry that is not whole answers
+     * Has {@code bossId}'s body spawned with nobody near ({@code /boss mob spawn}, boss/lifecycle.md § A forced
+     * spawn): the same {@code Boss} path as the tick, except it does not wait for somebody to load the position's
+     * chunk, works on a record that has no entity or a stale one, and clears the respawn state, which is the way
+     * back from a repeat-death suspension. It loads and builds no land, so a site that is not ready answers
+     * {@code NOT_READY} and the tick goes on asking until the body is there. An entry that is not whole answers
      * {@code NO_RECORD}. A defeated record answers {@code DEFEATED} before anything is changed: a defeated
      * boss is done, and a body spawned for it would be one the record never adopts.
      */
@@ -368,7 +368,7 @@ public final class BossRoster implements Ticking {
         BossRecord record = recordOpt.get();
 
         // The same flag Boss.advance checks. Before anything is changed: no teleport, no stale-id clear,
-        // no chunk load, no site, no spawn.
+        // no site, no spawn.
         if (!record.alive()) {
             OUT.warn("[Boss] forceMaterialize(): bossId=" + Ids.shortId(bossId)
                     + " is defeated -- refusing: a defeated boss is done.");
@@ -377,23 +377,23 @@ public final class BossRoster implements Ticking {
 
         if (!record.positioned()) {
             OUT.warn("[Boss] forceMaterialize(): bossId=" + Ids.shortId(bossId)
-                    + " has no finalized position yet (home border still pregenerating)"
+                    + " has no finalized position yet (still looking for a spot)"
                     + " -- cannot force-materialize.");
             return MaterializeOutcome.NOT_POSITIONED;
         }
 
-        BlockPos xz = record.position();
+        BlockPos position = record.position();
         boolean replacing = false;
         if (record.materialized()) {
             // The record says it has an entity. If that entity is alive out in the world, an admin who
             // asked for a spawn wants it home: teleport it, as the leash would.
             Optional<Entity> existing = Satchel.require().egress().getEntity(level, record.bossEntityId());
             if (existing.isPresent() && existing.get() instanceof Mob live && live.isAlive()) {
-                live.teleportTo(xz.getX() + 0.5, xz.getY(), xz.getZ() + 0.5);
+                live.teleportTo(position.getX() + 0.5, position.getY(), position.getZ() + 0.5);
                 live.setTarget(null);
                 live.getNavigation().stop();
                 OUT.info("[Boss] forceMaterialize(): bossId=" + Ids.shortId(bossId) + " was alive at "
-                        + live.blockPosition() + " -- teleported it back to " + xz);
+                        + live.blockPosition() + " -- teleported it back to " + position);
                 return MaterializeOutcome.TELEPORTED_HOME;
             }
             // No live entity: it was removed without a death event, converted, or is in an unloaded
@@ -406,31 +406,18 @@ public final class BossRoster implements Ticking {
             replacing = true;
         }
 
-        OUT.info("[Boss] forceMaterialize(): forcing chunk load at " + xz
-                + " for bossId=" + Ids.shortId(bossId));
-        level.getChunk(xz);
-
-        BossKind kind = BossKinds.get(boss.kind()).orElseThrow();
-        if (kind.prepareSite(level, bossId, xz) == SiteOutcome.WAIT) {
-            OUT.warn("[Boss] forceMaterialize(): kind " + boss.kind() + " is not ready to prepare the site for"
-                    + " bossId=" + Ids.shortId(bossId) + " at " + xz + ".");
-            return MaterializeOutcome.NOT_READY;
-        }
-        Optional<Spawned> spawned = kind.spawn(level, bossId, xz);
-        if (spawned.isEmpty()) {
-            OUT.warn("[Boss] forceMaterialize(): kind " + boss.kind() + " declined to spawn bossId="
-                    + Ids.shortId(bossId) + " at " + xz + " (e.g. an all-liquid column).");
-            return MaterializeOutcome.DECLINED;
-        }
-
-        materialized(boss, fixture, spawned.get());
-        // an admin spawn is the way back from a repeat-death suspension.
+        // An admin spawn is the way back from a repeat-death suspension.
         boss.clearRespawnState();
-        OUT.info("[Boss] forceMaterialize(): spawned bossId=" + Ids.shortId(bossId)
-                + " entity=" + Ids.shortId(spawned.get().mob().getUUID()) + " at "
-                + spawned.get().mob().blockPosition());
-
-        return replacing ? MaterializeOutcome.SPAWNED_REPLACING : MaterializeOutcome.SPAWNED;
+        boss.askForBody();
+        MaterializeOutcome outcome = boss.trySpawn(level, fixture, position);
+        switch (outcome) {
+            case NOT_READY -> OUT.info("[Boss] forceMaterialize(): the site of bossId=" + Ids.shortId(bossId) + " at "
+                    + position + " is not ready yet (kind " + boss.kind() + ") -- it spawns by itself once it is.");
+            case DECLINED -> OUT.warn("[Boss] forceMaterialize(): kind " + boss.kind() + " declined to spawn bossId="
+                    + Ids.shortId(bossId) + " at " + position + ".");
+            default -> OUT.info("[Boss] forceMaterialize(): spawned bossId=" + Ids.shortId(bossId) + " at " + position);
+        }
+        return replacing && outcome == MaterializeOutcome.SPAWNED ? MaterializeOutcome.SPAWNED_REPLACING : outcome;
     }
 
     // ------------------------------------------------------------------

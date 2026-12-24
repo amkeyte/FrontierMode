@@ -67,6 +67,5 @@ final class KeeperJigHandlers {
 
         // createBoss posts KeeperCreated, which the Tell and Sentinel modules answer with their curves.
         KeeperAPI.createBoss(level, result.border());
-        BorderAPI.startPregeneration(level, result.border().id());
     }
 }

@@ -14,9 +14,9 @@ public enum MaterializeOutcome {
     NO_RECORD,
     /** The record is defeated, and a defeated boss is done: nothing was changed. A new boss is a new record. */
     DEFEATED,
-    /** The home Border is still pregenerating, so the record has no spot yet. */
+    /** The record has no spot yet: its kind is still looking for one. */
     NOT_POSITIONED,
-    /** The kind is not ready to spawn it at its spot ({@code prepareSite} answered wait), e.g. a hostile body on Peaceful. */
+    /** Its site is not ready yet ({@code prepareSite} answered wait). The boss spawns by itself once it is. */
     NOT_READY,
     /** The spot was reached but the entity couldn't be created or added. */
     DECLINED

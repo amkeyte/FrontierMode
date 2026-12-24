@@ -35,6 +35,9 @@ import com.arryn.frontiermode.keeper.common.fixture.PadRecord;
 import com.arryn.frontiermode.keeper.server.KeeperLoot;
 import com.arryn.frontiermode.keeper.server.KeeperSetup;
 import com.arryn.frontiermode.keeper.server.PadBuilder;
+import com.arryn.frontiermode.siting.SitingAPI;
+import com.arryn.frontiermode.siting.common.GroundSurvey;
+import com.arryn.frontiermode.siting.common.SurveyState;
 import com.arryn.satchel.Satchel;
 import com.arryn.satchel.common.trinket.DynamicTrinket;
 import com.arryn.satchel.common.tunable.Tunable;
@@ -65,6 +68,10 @@ public final class KeeperKind implements BossKind {
 
     // How near the heart a player has to be to earn a pad finish.
     private static final double PAD_FINISH_EARN_RADIUS = 40.0;
+
+    // How far around its center a pad needs land: no block of one is more than 6 away, and placing a block makes the game
+    // look at the ones beside it.
+    private static final int PAD_REACH = 7;
 
     @Override
     public String key() {
@@ -137,9 +144,9 @@ public final class KeeperKind implements BossKind {
     }
 
     /**
-     * The home Border by {@code layer}, once it exists and its pregeneration is ready, then the position
-     * Siting scores best in it (keeper.md § Placement). Empty until then, and while the search is under way: it reads one
-     * candidate a call and answers once the last is read, when its bookkeeping on the fixture is dropped.
+     * The place that scores best in the home Border, which is found by {@code layer} (keeper/creation.md § Placement).
+     * Empty until that Border exists, and while the search is under way: a call is one step of it, and it answers once
+     * the last spot is read, when its bookkeeping on the fixture is dropped.
      */
     @Override
     public Optional<BlockPos> positionReady(Level level, UUID bossId) {
@@ -153,11 +160,11 @@ public final class KeeperKind implements BossKind {
             return Optional.empty();
         }
         Optional<Border> borderOpt = resolveHomeBorder(level, keeperOpt.get().layer());
-        if (borderOpt.isEmpty() || !BorderAPI.isPregenReady(level, borderOpt.get().id())) {
+        if (borderOpt.isEmpty()) {
             return Optional.empty();
         }
 
-        Optional<BlockPos> found = KeeperPlacement.searchStep(level, borderOpt.get(), keepers.searchFor(bossId));
+        Optional<BlockPos> found = KeeperPlacement.searchStep(level, borderOpt.get(), keepers, keeperOpt.get());
         if (found.isPresent()) {
             keepers.endSearch(bossId);
         }
@@ -167,8 +174,10 @@ public final class KeeperKind implements BossKind {
     /**
      * Builds the Keeper's pad of Galena (keeper/pad.md), so the entity never materializes over nothing. Built once
      * per record: a respawned Keeper returns onto the pad already there rather than building it again, which would
-     * delete anything a player built around the spot. The caller has confirmed the chunk is loaded. It waits only while the Keeper has no record: on Peaceful
-     * too the Keeper is spawned, since it stays there.
+     * delete anything a player built around the spot. It waits while a survey gets the pad's land, which may never have
+     * been built and may have nobody near it, and is ready in the same call where all of it is loaded. The survey is open
+     * until {@link #spawn}, and is the same whether or not the pad stands. On Peaceful too the Keeper is spawned, since
+     * it stays there.
      */
     @Override
     public SiteOutcome prepareSite(Level level, UUID bossId, BlockPos position) {
@@ -177,13 +186,19 @@ public final class KeeperKind implements BossKind {
         if (keeperOpt.isEmpty()) {
             return SiteOutcome.WAIT;
         }
+        KeeperFixture keepers = keepersOpt.get();
+        GroundSurvey land = keepers.survey(bossId)
+                .orElseGet(() -> keepers.keepSurvey(bossId, SitingAPI.survey(level, position, PAD_REACH)));
+        if (land.poll() != SurveyState.READY) {
+            return SiteOutcome.WAIT;
+        }
         if (keeperOpt.get().platformBuilt()) {
             return SiteOutcome.READY;
         }
         BlockPos center = position.below();
         PadRecord pad = PadBuilder.build(level, center, keeperOpt.get());
-        keepersOpt.get().setPlatform(bossId, center);
-        keepersOpt.get().addPad(pad);
+        keepers.setPlatform(bossId, center);
+        keepers.addPad(pad);
         OUT.info("[Keeper] prepareSite(): built a pad " + pad.width() + " wide for bossId=" + Ids.shortId(bossId)
                 + " centered at " + center);
         return SiteOutcome.READY;
@@ -191,17 +206,20 @@ public final class KeeperKind implements BossKind {
 
     /**
      * The Keeper's body, spawned with vanilla setup and then the Keeper's own steps, and its size
-     * ({@code keeperScale}) for the base to store.
+     * ({@code keeperScale}) for the base to store. The pad's land is let go whether or not the body could be added.
      */
     @Override
     public Optional<Spawned> spawn(Level level, UUID bossId, BlockPos position) {
-        Optional<KeeperRecord> keeperOpt = keeper(level, bossId);
+        Optional<KeeperFixture> keepersOpt = KeeperAPI.keepers(level);
+        Optional<KeeperRecord> keeperOpt = keepersOpt.flatMap(keepers -> keepers.get(bossId));
         if (keeperOpt.isEmpty()) {
             return Optional.empty();
         }
         KeeperRecord keeper = keeperOpt.get();
-        return KeeperSetup.materialize(level, position, keeper)
+        Optional<Spawned> spawned = KeeperSetup.materialize(level, position, keeper)
                 .map(mob -> new Spawned(mob, KeeperBodies.keeperScale(keeper)));
+        keepersOpt.get().releaseSurvey(bossId);
+        return spawned;
     }
 
     /**
@@ -234,15 +252,18 @@ public final class KeeperKind implements BossKind {
      * loot is paid at the last-standing point, to a credited player only; and an on-path Keeper that is the last
      * standing on its Border grows the Frontier from its home, the boss record's position where its pad is built (not
      * {@code where}, which the Keeper does not read: a home is inside its own Border and the next radius is never
-     * smaller, so the new Border always overlaps the last), creates the next Keeper (whose
-     * {@link KeeperCreated} the Tell and Sentinel modules answer with their curves) and starts that Border's
-     * pregeneration. A hand-placed off-path Keeper (no {@code borderId}) grows nothing. The outcome says what
-     * happened, in the Keeper's words and with its level, for whoever asked for the defeat; the combat path ignores
-     * it.
+     * smaller, so the new Border always overlaps the last) and creates the next Keeper (whose
+     * {@link KeeperCreated} the Tell and Sentinel modules answer with their curves). A hand-placed off-path Keeper (no
+     * {@code borderId}) grows nothing. A Keeper defeated before it had a body may still have its pad's land on the way,
+     * which is let go. The outcome says what happened, in the Keeper's words and with its level, for whoever asked for
+     * the defeat; the combat path ignores it.
      */
     @Override
     public DefeatOutcome onDefeat(Level level, UUID bossId, BlockPos where, Optional<Mob> body,
                                   Optional<Player> credited, DefeatCause cause) {
+        Optional<KeeperFixture> keepersOpt = KeeperAPI.keepers(level);
+        keepersOpt.ifPresent(keepers -> keepers.releaseSurvey(bossId));
+
         Optional<BlockPos> heart = keeper(level, bossId)
                 .filter(KeeperRecord::platformBuilt)
                 .map(KeeperRecord::platformPos);
@@ -255,8 +276,7 @@ public final class KeeperKind implements BossKind {
         heart.ifPresent(center -> PadHeart.poof(level, center));
 
         Optional<BossFixture> bossesOpt = BossAPI.bosses(level);
-        Optional<KeeperRecord> keeperOpt = KeeperAPI.keepers(level).flatMap(keepers -> keepers.get(bossId));
-        Optional<KeeperFixture> keepersOpt = KeeperAPI.keepers(level);
+        Optional<KeeperRecord> keeperOpt = keepersOpt.flatMap(keepers -> keepers.get(bossId));
         if (bossesOpt.isEmpty() || keepersOpt.isEmpty() || keeperOpt.isEmpty()) {
             OUT.warn("[Keeper] onDefeat(): boss or Keeper data not available for level "
                     + level.dimension().location() + " -- nothing paid or grown for bossId=" + Ids.shortId(bossId));
@@ -309,7 +329,6 @@ public final class KeeperKind implements BossKind {
                         KeeperAPI.pathPositionOf(keeper)), false));
 
         Optional<BossRecord> nextBoss = KeeperAPI.createBoss(level, result.border());
-        BorderAPI.startPregeneration(level, result.border().id());
 
         // outcome.nextBoss() carries the real boss record (a border id and a boss id are different UUIDs), or is
         // honestly empty if createBoss itself couldn't resolve a fixture for it -- see its own warn log.

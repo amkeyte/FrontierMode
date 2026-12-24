@@ -20,7 +20,7 @@ import java.util.UUID;
  * {@code BorderJig.build()}.
  *
  * <p>No tick wiring, per that page's own "Data model" section -- these are static descriptors,
- * set once and read on demand, unlike {@link BorderPregenFixture}'s throttled tick-driven work.
+ * set once and read on demand.
  *
  * <p>Deletion cascade lives in {@code BorderAPI.removeBorder} (see that page's "Deletion:
  * explicit, not orphaned" section) -- {@link #removeForBorder(UUID)} is the method it calls,

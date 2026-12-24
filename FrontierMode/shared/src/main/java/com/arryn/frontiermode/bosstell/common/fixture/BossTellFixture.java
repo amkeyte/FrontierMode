@@ -141,7 +141,7 @@ public final class BossTellFixture extends SatchelFixture {
     /**
      * Spawns {@code bursts} small smoke bursts at independently randomized positions around
      * {@code center} (the receiving player), each after its own short heightmap ground check. Not
-     * BorderPregen's full column check -- just a single heightmap lookup per burst, per the
+     * Siting's full column check -- just a single heightmap lookup per burst, per the
      * discovery-systems spec ("short heightmap ground check").
      *
      * <p>Centered on the player: a boss-centered ring would scale with border size and put most

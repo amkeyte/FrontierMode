@@ -6,6 +6,7 @@ import com.arryn.frontiermode.core.RecordChange;
 import com.arryn.frontiermode.core.SetChange;
 import com.arryn.frontiermode.keeper.common.ChimeQueue;
 import com.arryn.frontiermode.keeper.common.PlacementSearch;
+import com.arryn.frontiermode.siting.common.GroundSurvey;
 import com.arryn.satchel.Satchel;
 import com.arryn.satchel.common.fixture.SatchelFixture;
 import com.arryn.satchel.common.util.Ids;
@@ -28,6 +29,7 @@ import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 /**
@@ -53,9 +55,13 @@ public final class KeeperFixture extends SatchelFixture {
     private final Set<UUID> pendingAttach = new HashSet<>();
     private final Map<BlockPos, PadRecord> pads = new LinkedHashMap<>();
 
-    // The pad search of each Keeper record with no position yet (keeper.md § Placement). In memory only and not
-    // networked: it is dropped when the position commits, and a restart starts the search again.
+    // The search for a place of each Keeper record with no position yet (keeper/creation.md § Placement). In memory only
+    // and not networked: it is dropped when the position commits, and a restart starts the search again.
     private final Map<UUID, PlacementSearch<BlockPos>> searches = new HashMap<>();
+
+    // The ground survey each Keeper record has open: of the spot its search is reading, or, once it has a position, of its
+    // pad's land. In memory only and not networked. Every one here holds land loaded, or will, until it is released.
+    private final Map<UUID, GroundSurvey> surveys = new HashMap<>();
 
     // The pings of a Keeper's fall not yet played (keeper.md § The fall). Neither saved nor networked: a ping still
     // waiting when the level unloads or the world stops is lost, and nothing owes it.
@@ -295,19 +301,47 @@ public final class KeeperFixture extends SatchelFixture {
         changed();
     }
 
-    /** The pad search of the record for {@code bossId}, a new one if it has not started. Server only. */
-    public PlacementSearch<BlockPos> searchFor(UUID bossId) {
+    /** The search for a place of the record for {@code bossId}, from {@code start} if it has none yet. Server only. */
+    public PlacementSearch<BlockPos> searchFor(UUID bossId, Supplier<PlacementSearch<BlockPos>> start) {
         Satchel.requireServer();
         Objects.requireNonNull(bossId, "bossId");
 
-        return searches.computeIfAbsent(bossId, id -> new PlacementSearch<>());
+        return searches.computeIfAbsent(bossId, id -> start.get());
     }
 
-    /** Drops the pad search of {@code bossId}, once its position has committed. */
+    /** Drops the search of {@code bossId} and releases its survey, once its position is found. */
     public void endSearch(UUID bossId) {
+        releaseSurvey(bossId);
+        searches.remove(bossId);
+    }
+
+    /** The ground survey {@code bossId} has open. */
+    public Optional<GroundSurvey> survey(UUID bossId) {
+        return Optional.ofNullable(surveys.get(bossId));
+    }
+
+    /**
+     * Keeps {@code survey} as the one {@code bossId} has open, until {@link #releaseSurvey}, and returns it.
+     *
+     * @throws IllegalStateException if it has one open already, whose land nobody would let go
+     */
+    public GroundSurvey keepSurvey(UUID bossId, GroundSurvey survey) {
         Satchel.requireServer();
 
-        searches.remove(bossId);
+        if (surveys.putIfAbsent(bossId, survey) != null) {
+            throw new IllegalStateException("[Keeper] keepSurvey(): bossId=" + bossId + " has a survey open already.");
+        }
+        return survey;
+    }
+
+    /** Releases the ground survey {@code bossId} has open, and does nothing if it has none. */
+    public void releaseSurvey(UUID bossId) {
+        Satchel.requireServer();
+
+        GroundSurvey survey = surveys.remove(bossId);
+        if (survey != null) {
+            survey.release();
+        }
     }
 
     /** Queues a ping of a Keeper's fall at ({@code x}, {@code y}, {@code z}), due at level game time {@code dueTick}. */
@@ -324,11 +358,11 @@ public final class KeeperFixture extends SatchelFixture {
         return chimes.takeDue(gameTime);
     }
 
-    /** Drops the record for {@code bossId}, and its pad search; returns the record, or empty if there was none. */
+    /** Drops the record for {@code bossId}, its search and its survey; returns the record, or empty if there was none. */
     public Optional<KeeperRecord> remove(UUID bossId) {
         Satchel.requireServer();
 
-        searches.remove(bossId);
+        endSearch(bossId);
         Optional<KeeperRecord> existing = get(bossId);
         if (existing.isPresent()) {
             records.remove(existing.get());

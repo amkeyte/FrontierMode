@@ -6,7 +6,7 @@ package com.arryn.frontiermode.boss.common;
  */
 public enum SiteOutcome {
 
-    /** The site is prepared; the base spawns the mob now. */
+    /** The site is prepared and the position's chunk is loaded; the base spawns the mob now. */
     READY,
 
     /** The site is not ready yet; the base does nothing this tick and asks again next tick. */

@@ -1,16 +1,26 @@
 package com.arryn.frontiermode.siting;
 
+import com.arryn.frontiermode.core.LandHold;
+import com.arryn.frontiermode.core.server.ServerLandHold;
+import com.arryn.frontiermode.siting.common.GroundSurvey;
 import com.arryn.frontiermode.siting.common.SitingMath;
 import com.arryn.frontiermode.siting.common.SitingRules;
+import com.arryn.satchel.Satchel;
+import com.arryn.satchel.common.land.LandRequest;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.QuartPos;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.biome.Biome;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
- * The siting module's public surface (siting.md): is this ground good, and where to look. Server-side
- * only. Boss, structure (Cairn) and the starting-site search depend on it; it depends on Border for
- * geometry and never the reverse.
+ * The siting module's public surface (siting.md): is this ground good, how to get its land ready to read, and
+ * where to look. Server-side only. The Keeper, structure (Cairn) and the starting-site search depend on it; it
+ * depends on Border for geometry and never the reverse.
  */
 public final class SitingAPI {
 
@@ -20,7 +30,41 @@ public final class SitingAPI {
     private SitingAPI() {
     }
 
-    /** The resolved ground of {@code pos}'s column, its chunk loaded first. A candidate's ground comes from here. */
+    /**
+     * Opens a survey of {@code spot} that reaches as far as any check here reads from it. Ask {@link #groundAt},
+     * {@link #flatnessScore}, {@link #hazardScore} and {@link #footprintSuitable} about the spot once it is ready, then
+     * release it. One spot at a time: release the last survey before the next is opened.
+     */
+    public static GroundSurvey survey(Level level, BlockPos spot) {
+        return survey(level, spot, SitingRules.SURVEY_REACH);
+    }
+
+    /**
+     * Opens a survey of every chunk with a block within {@code reach} of {@code spot}, in x and z. A caller that builds on
+     * the land asks for one block more than it builds, since placing a block makes the game look at the ones beside it.
+     */
+    public static GroundSurvey survey(Level level, BlockPos spot, int reach) {
+        List<ChunkPos> chunks = SitingMath.chunksWithin(spot, reach);
+        LandHold hold = ServerLandHold.of(level);
+        boolean loaded = chunks.stream().allMatch(chunk -> hold.isLoaded(chunk.toLong()));
+        Optional<LandRequest> request = loaded ? Optional.empty() : Optional.of(Satchel.requestLand(level, chunks));
+        return new GroundSurvey(spot, chunks, hold, request);
+    }
+
+    /**
+     * The biome at {@code spot}, at sea level, asked of the biome source: it builds and loads nothing, so a search can
+     * pass over a spot before asking for its land. {@code Level.getBiome} looks for the chunk first, and can wait for it.
+     */
+    public static Holder<Biome> biomeAt(Level level, BlockPos spot) {
+        return level.getUncachedNoiseBiome(QuartPos.fromBlock(spot.getX()), QuartPos.fromBlock(level.getSeaLevel()),
+                QuartPos.fromBlock(spot.getZ()));
+    }
+
+    /**
+     * The resolved ground of {@code pos}'s column. A candidate's ground comes from here.
+     *
+     * @throws IllegalStateException if the column's chunk is not loaded
+     */
     public static BlockPos groundAt(Level level, BlockPos pos) {
         return SitingRules.groundAt(level, pos);
     }

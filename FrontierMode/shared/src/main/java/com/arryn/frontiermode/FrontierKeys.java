@@ -3,7 +3,6 @@ package com.arryn.frontiermode;
 import com.arryn.frontiermode.border.common.bundle.BordersBundle;
 import com.arryn.frontiermode.border.common.fixture.BordersFixture;
 import com.arryn.frontiermode.border.common.fixture.BorderCurveFixture;
-import com.arryn.frontiermode.border.common.fixture.BorderPregenFixture;
 import com.arryn.frontiermode.border.common.fixture.WildsLoopMixFixture;
 import com.arryn.frontiermode.border.common.bundle.BorderPlayerBundle;
 import com.arryn.frontiermode.border.common.fixture.BorderPlayerStatusFixture;
@@ -59,16 +58,6 @@ public final class FrontierKeys {
             new FixtureKey<>(
                     "frontiermode:curve_fixture",
                     BorderCurveFixture.class
-            );
-
-    // BorderPregen terrain pregeneration fixture -- a fourth sibling
-    // fixture inside BORDERS_BUNDLE. See BorderJig.build() for the schema wiring and
-    // wiki/frontiermode/architecture/border-pregeneration.md for the design this backs.
-
-    public static final FixtureKey<BorderPregenFixture> PREGEN =
-            new FixtureKey<>(
-                    "frontiermode:pregen_fixture",
-                    BorderPregenFixture.class
             );
 
     // The low loop's gains, synced to the client -- another sibling fixture inside BORDERS_BUNDLE

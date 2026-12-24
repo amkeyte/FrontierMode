@@ -1,6 +1,7 @@
 package test.arryn.frontiermode.structure.common;
 
 import com.arryn.frontiermode.structure.common.CairnPlacement;
+import net.minecraft.core.BlockPos;
 import org.junit.jupiter.api.Test;
 
 import java.util.OptionalInt;
@@ -30,6 +31,32 @@ class CairnPlacementTest {
         assertEquals(2, countAt(29));
         assertEquals(3, countAt(30));
         assertEquals(17, countAt(100));
+    }
+
+    @Test
+    void every_block_of_a_chunk_is_moved_five_to_ten_in_and_five_away_at_most() {
+        for (int chunk : new int[]{0, 7, -1, -30}) {
+            for (int x = 0; x < 16; x++) {
+                for (int z = 0; z < 16; z++) {
+                    BlockPos from = new BlockPos(chunk * 16 + x, 64, chunk * 16 + z);
+                    BlockPos to = CairnPlacement.intoChunk(from);
+                    for (int[] axis : new int[][]{{from.getX(), to.getX()}, {from.getZ(), to.getZ()}}) {
+                        int in = axis[1] - chunk * 16;
+                        assertTrue(in >= 5 && in <= 10, from + " -> " + to);
+                        assertTrue(Math.abs(axis[1] - axis[0]) <= 5, from + " -> " + to);
+                    }
+                    assertEquals(from.getY(), to.getY());
+                }
+            }
+        }
+    }
+
+    @Test
+    void a_candidate_far_enough_in_already_stays_where_it_is() {
+        for (int in = 5; in <= 10; in++) {
+            BlockPos candidate = new BlockPos(-32 + in, 64, 48 + in);
+            assertEquals(candidate, CairnPlacement.intoChunk(candidate));
+        }
     }
 
     @Test

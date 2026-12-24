@@ -18,7 +18,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.Level;
 
 /**
- * A boss chased off its post goes home (border-pregeneration.md § Movement). Every distance-keyed
+ * A boss chased off its post goes home (boss/abilities.md § Leash and wide pathing). Every distance-keyed
  * system -- Sentinel curves, Environmental Tells, the compass's pad lock -- measures from the boss's recorded position,
  * so a boss that can be kited far from it pulls them all out of true. Each tick, a boss farther than its radius from its
  * recorded position is teleported back to it.
@@ -38,7 +38,7 @@ public final class Leash implements Ticking {
 
     /**
      * How far, in blocks, a present boss may be from its recorded position before it is teleported back
-     * (border-pregeneration.md § Movement). Default 40.
+     * (boss/abilities.md § Leash and wide pathing). Default 40.
      */
     public static int standardRadius() {
         return new Tunable("bossLeashRadius", 8, 512, 40).intValue();

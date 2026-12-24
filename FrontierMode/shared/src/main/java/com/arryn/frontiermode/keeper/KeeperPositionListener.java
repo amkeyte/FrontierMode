@@ -6,9 +6,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.Level;
 
 /**
- * Tells players a Keeper now waits in the frontier, once its Border has pregenerated and its position has
- * committed: a listener on {@link com.arryn.frontiermode.boss.BossPositionListeners}, registered in
- * {@link KeeperModule#init()}, so the base lifecycle announces nothing of its own.
+ * Tells players a Keeper now waits in the frontier, once its position has committed: a listener on
+ * {@link com.arryn.frontiermode.boss.BossPositionListeners}, registered in {@link KeeperModule#init()}, so the
+ * base lifecycle announces nothing of its own.
  */
 final class KeeperPositionListener {
 

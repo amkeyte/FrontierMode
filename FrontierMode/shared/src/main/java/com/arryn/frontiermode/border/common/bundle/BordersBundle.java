@@ -3,7 +3,6 @@ package com.arryn.frontiermode.border.common.bundle;
 import com.arryn.frontiermode.FrontierKeys;
 import com.arryn.frontiermode.border.common.fixture.BordersFixture;
 import com.arryn.frontiermode.border.common.fixture.BorderCurveFixture;
-import com.arryn.frontiermode.border.common.fixture.BorderPregenFixture;
 import com.arryn.frontiermode.border.common.fixture.WildsLoopMixFixture;
 import com.arryn.satchel.common.bundle.Capability;
 import com.arryn.satchel.common.bundle.SatchelBundle;
@@ -14,7 +13,7 @@ import java.util.Optional;
 
 /**
  * World-scoped bundle hosting {@link BordersFixture} and its sibling fixtures ({@link BorderCurveFixture},
- * {@link BorderPregenFixture}) -- see {@code BorderJig.build()} for the schema wiring.
+ * {@link WildsLoopMixFixture}) -- see {@code BorderJig.build()} for the schema wiring.
  *
  * <p>This bundle is intentionally boring: no logic, no state beyond fixtures.
  */
@@ -41,10 +40,6 @@ public final class BordersBundle extends SatchelBundle {
 
     public Optional<BorderCurveFixture> curve() {
         return get(FrontierKeys.CURVE);
-    }
-
-    public Optional<BorderPregenFixture> pregen() {
-        return get(FrontierKeys.PREGEN);
     }
 
     public Optional<WildsLoopMixFixture> loopMix() {

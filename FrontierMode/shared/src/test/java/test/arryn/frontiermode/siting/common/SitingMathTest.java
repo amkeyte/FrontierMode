@@ -2,6 +2,7 @@ package test.arryn.frontiermode.siting.common;
 
 import com.arryn.frontiermode.siting.common.SitingMath;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.ChunkPos;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -10,7 +11,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** siting.md: ring candidates (where to look) and the starting-site verdict (how a disc is judged). */
+/**
+ * siting.md: ring candidates (where to look), the chunks a survey takes, and the starting-site verdict (how a disc is
+ * judged).
+ */
 class SitingMathTest {
 
     private static final SitingMath.Requirements NEED = new SitingMath.Requirements(5, 0.3, 10);
@@ -46,6 +50,45 @@ class SitingMathTest {
             assertTrue(Math.sqrt(p.getX() * (double) p.getX() + p.getZ() * (double) p.getZ()) <= 250.5);
         }
         assertTrue(SitingMath.ringCandidates(BlockPos.ZERO, 100, 99).isEmpty());
+    }
+
+    @Test
+    void a_chunks_center_takes_one_chunk_at_the_reach_of_a_check_and_of_a_pad() {
+        BlockPos center = new BlockPos(3 * 16 + 8, 70, 5 * 16 + 8);
+        assertEquals(List.of(new ChunkPos(3, 5)), SitingMath.chunksWithin(center, 5));
+        assertEquals(List.of(new ChunkPos(3, 5)), SitingMath.chunksWithin(center, 7));
+        assertEquals(9, SitingMath.chunksWithin(center, 11).size());
+    }
+
+    @Test
+    void a_chunks_corner_takes_the_four_chunks_that_meet_there() {
+        List<ChunkPos> chunks = SitingMath.chunksWithin(new BlockPos(3 * 16, 70, 5 * 16), 5);
+        assertEquals(4, chunks.size());
+        assertTrue(chunks.containsAll(List.of(
+                new ChunkPos(2, 4), new ChunkPos(2, 5), new ChunkPos(3, 4), new ChunkPos(3, 5))), chunks::toString);
+    }
+
+    @Test
+    void negative_coordinates_take_the_chunks_they_are_in() {
+        assertEquals(List.of(new ChunkPos(-1, -2)), SitingMath.chunksWithin(new BlockPos(-8, 70, -24), 5));
+        List<ChunkPos> chunks = SitingMath.chunksWithin(new BlockPos(-1, 70, -8), 5);
+        assertEquals(List.of(new ChunkPos(-1, -1), new ChunkPos(0, -1)), chunks);
+    }
+
+    @Test
+    void every_block_within_the_reach_is_in_a_chunk_on_the_list_and_every_chunk_has_one() {
+        for (int reach : new int[]{5, 7, 11}) {
+            for (int x = -20; x < 20; x++) {
+                List<ChunkPos> chunks = SitingMath.chunksWithin(new BlockPos(x, 70, 8), reach);
+                for (ChunkPos chunk : chunks) {
+                    assertTrue(chunk.getMinBlockX() <= x + reach && chunk.getMaxBlockX() >= x - reach, x + " " + chunk);
+                }
+                for (int dx = -reach; dx <= reach; dx++) {
+                    ChunkPos holding = new ChunkPos((x + dx) >> 4, 0);
+                    assertTrue(chunks.contains(holding), x + " reach " + reach + " misses " + holding);
+                }
+            }
+        }
     }
 
     @Test

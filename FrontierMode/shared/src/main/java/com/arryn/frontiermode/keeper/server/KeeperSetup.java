@@ -3,7 +3,6 @@ package com.arryn.frontiermode.keeper.server;
 import com.arryn.frontiermode.difficulty.server.DifficultyAPI;
 import com.arryn.frontiermode.keeper.KeeperAPI;
 import com.arryn.frontiermode.keeper.KeeperBodies;
-import com.arryn.frontiermode.keeper.KeeperPlacement;
 import com.arryn.frontiermode.keeper.common.fixture.KeeperRecord;
 import com.arryn.frontiermode.core.server.MobSpawns;
 import com.arryn.satchel.common.tunable.TuningTable;
@@ -30,18 +29,6 @@ public final class KeeperSetup {
     private KeeperSetup() {
     }
 
-    /**
-     * Materialization -- called only once the caller ({@code BossRoster}) has already confirmed
-     * {@code Level.isLoaded(position)}. {@code position} is already validated, real terrain by this point (chosen and
-     * scored by {@link KeeperPlacement#searchStep}) -- no in-place Y-resolution or liquid-column check happens
-     * here, per border-pregeneration.md's "What this changes in Boss" section. Spawns the Keeper's body and puts it on
-     * the Keeper rung of the stat ladder from the Keeper stat tables. Returns empty only if the entity itself couldn't
-     * be created or added (not a terrain problem anymore) -- the caller retries next tick, same fixed
-     * {@code position}.
-     *
-     * <p>Deliberately does not look up the mob's scope or touch {@code BossFixture} -- both are Satchel
-     * wiring concerns owned by the roster, not a "boss design" decision.
-     */
     /** The entity type of {@code keeper}'s body, as {@link #materialize} spawns it. */
     private static EntityType<?> bodyType(KeeperRecord keeper) {
         return KeeperBodies.body(bodyName(keeper)).getEntityType("entityType");
@@ -53,11 +40,16 @@ public final class KeeperSetup {
         return keeper.body().isEmpty() ? KeeperBodies.chooseBody(pathPosition) : keeper.body();
     }
 
+    /**
+     * Materialization -- called only once the pad is built and its land is loaded. {@code position} was scored against
+     * real ground when the Keeper's search chose it, so no in-place Y-resolution or liquid-column check happens here.
+     * Spawns the Keeper's body and puts it on the Keeper rung of the stat ladder from the Keeper stat tables. Returns
+     * empty only if the entity itself couldn't be created or added -- the caller retries, same fixed {@code position}.
+     *
+     * <p>Deliberately does not look up the mob's scope or touch {@code BossFixture} -- both are Satchel
+     * wiring concerns owned by the roster, not a "boss design" decision.
+     */
     public static Optional<Mob> materialize(Level level, BlockPos position, KeeperRecord keeper) {
-        // Border Pregeneration: position was already validated (flatness/hazard-scored) against
-        // real, pregenerated terrain when choosePosition() chose it -- no in-place Y-resolution
-        // or liquid-column check left to do here. See border-pregeneration.md's "Worked example:
-        // Boss placement, revised" and "What this changes in Boss" sections.
         int pathPosition = Math.max(KeeperAPI.pathPositionOf(keeper), 1);
         String bodyName = bodyName(keeper);
         TuningTable.Row body = KeeperBodies.body(bodyName);

@@ -1,5 +1,7 @@
 package com.arryn.frontiermode.structure.common;
 
+import net.minecraft.core.BlockPos;
+
 import java.util.OptionalInt;
 
 /**
@@ -17,6 +19,10 @@ public final class CairnPlacement {
     private static final double INNER_FRACTION = 0.5;
     /** ...and at most this fraction. */
     private static final double OUTER_FRACTION = 1.0;
+
+    /** How far into its chunk a candidate is moved, on each axis: the check reads 5 blocks around it, all in the chunk. */
+    private static final int CHUNK_NEAR = 5;
+    private static final int CHUNK_FAR = 10;
 
     private CairnPlacement() {
     }
@@ -42,5 +48,18 @@ public final class CairnPlacement {
     /** The far edge of the placement band, in blocks from the boss. */
     public static int outerRadius(int borderRadius) {
         return (int) Math.round(borderRadius * OUTER_FRACTION);
+    }
+
+    /**
+     * {@code candidate} moved to between 5 and 10 blocks into its chunk, in x and z, which is 5 blocks at most on each. Its
+     * land is then one chunk, where a point left as it fell can take four.
+     */
+    public static BlockPos intoChunk(BlockPos candidate) {
+        return new BlockPos(intoChunk(candidate.getX()), candidate.getY(), intoChunk(candidate.getZ()));
+    }
+
+    private static int intoChunk(int coordinate) {
+        int inChunk = coordinate & 15;
+        return coordinate - inChunk + Math.max(CHUNK_NEAR, Math.min(CHUNK_FAR, inChunk));
     }
 }

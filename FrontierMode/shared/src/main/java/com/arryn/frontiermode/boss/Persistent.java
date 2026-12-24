@@ -45,7 +45,7 @@ public final class Persistent implements Trinket {
 
     /**
      * A body has materialized for this boss: a plain vanilla {@code Mob} is still subject to natural despawn unless
-     * persistence is required, and Border Pregeneration can run minutes before a player arrives. Called from
+     * persistence is required, and a boss can stand for a long time before a player arrives. Called from
      * the one place every materialization passes through, right after the kind's {@code spawn} returns and before
      * the mob's first tick.
      */

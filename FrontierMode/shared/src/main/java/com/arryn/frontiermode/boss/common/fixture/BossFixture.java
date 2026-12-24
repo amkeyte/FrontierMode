@@ -163,9 +163,8 @@ public final class BossFixture extends SatchelFixture {
      * Records with {@code alive: true}, a finalized (non-null) {@code position}, and
      * {@code bossEntityId == null} -- positioned but not yet materialized. {@code BOSS_JIG}'s own
      * tick walks this every cycle (see {@code boss.md}'s "Three questions, three different
-     * mechanisms"). Border Pregeneration added the {@link BossRecord#positioned()} requirement --
-     * a record with no finalized position yet has nothing this method's caller could act on
-     * (see {@link #unpositioned()}, the earlier stage a record passes through first).
+     * mechanisms"). A record with no finalized position yet has nothing this method's caller could
+     * act on (see {@link #unpositioned()}, the earlier stage a record passes through first).
      */
     public List<BossRecord> unmaterialized() {
         return bosses.stream()
@@ -174,10 +173,9 @@ public final class BossFixture extends SatchelFixture {
     }
 
     /**
-     * Records with {@code alive: true} and no finalized {@code position} yet -- Border
-     * Pregeneration's own new stage, ahead of materialization. {@code BOSS_JIG}'s own tick walks
-     * this every cycle, no-opping on any record whose home border isn't
-     * {@code BorderAPI.isPregenReady()} yet, per boss.md's "Three questions, three different
+     * Records with {@code alive: true} and no finalized {@code position} yet -- the stage ahead of
+     * materialization. {@code BOSS_JIG}'s own tick asks each one's kind for its position every cycle,
+     * and the kind may take many ticks to find it, per boss.md's "Three questions, three different
      * mechanisms" section.
      */
     public List<BossRecord> unpositioned() {
@@ -290,7 +288,7 @@ public final class BossFixture extends SatchelFixture {
             return RecordChange.WRONG_STATE;
         }
 
-        // Border Pregeneration: position was already finalized (and validated) by
+        // The position was already finalized (and validated) by
         // finalizePosition() before this is ever called -- nothing left to resolve about where
         // the boss stands, only that its entity now exists.
         BossRecord updated = record.materializedAt(entityId, scale);

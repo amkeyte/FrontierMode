@@ -3,110 +3,133 @@ package com.arryn.frontiermode.keeper;
 import com.arryn.frontiermode.border.BorderAPI;
 import com.arryn.frontiermode.border.common.fixture.Border;
 import com.arryn.frontiermode.keeper.common.PlacementSearch;
+import com.arryn.frontiermode.keeper.common.fixture.KeeperFixture;
+import com.arryn.frontiermode.keeper.common.fixture.KeeperRecord;
 import com.arryn.frontiermode.siting.SitingAPI;
+import com.arryn.frontiermode.siting.common.GroundSurvey;
+import com.arryn.frontiermode.siting.common.SurveyState;
 import com.arryn.satchel.common.monitor.Measure;
 import com.arryn.satchel.common.util.Ids;
 import com.arryn.satchel.common.util.out.OUT;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.tags.BiomeTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.biome.Biome;
 
 import java.util.Optional;
+import java.util.UUID;
 
 /**
- * Where a Keeper goes (wiki/frontiermode/architecture/keeper.md § Placement): the annulus the candidates are
- * sampled in (its two edges are Siting's, {@link SitingAPI#keeperInnerRadius} and
- * {@link SitingAPI#keeperOuterRadius}), the snap to a chunk center, the fixed-height fallback, and the call to Siting
- * that scores each candidate. {@link KeeperPlacement#searchStep} reads one candidate a call and is called by {@link KeeperKind#positionReady} only
- * once the home Border's pregeneration is ready.
+ * Where a Keeper goes (wiki/frontiermode/architecture/keeper/creation.md § Placement): the ring its spots are drawn in
+ * (the two edges are Siting's, {@link SitingAPI#keeperInnerRadius} and {@link SitingAPI#keeperOuterRadius}), the snap to
+ * a chunk's center, how many spots are read, and the fixed-height fallback. Siting gets each spot's land and scores it.
  */
 public final class KeeperPlacement {
 
-    // Border Pregeneration: how many candidate chunk-center positions the search scores
-    // before picking a winner -- a tuning number, not tuned against play and not settled by
-    // border-pregeneration.md itself. 20, not 5: with 5 independent random draws a radius-32
-    // (3209-chunk) border could score every candidate hazardous and fall back to placing a
-    // boss at the world floor -- 5 draws isn't enough coverage once a disk gets that large, and
-    // a heightmap + block-state lookup is cheap enough (this only runs once per boss) that 20
-    // is effectively free insurance. The search reads one a tick, so it takes this many ticks.
-    private static final int POSITION_CANDIDATES = 20;
+    // How many spots a round of the search reads. A Border in rough country can have most of its spots disqualified, so
+    // fewer would too often find none that is safe.
+    private static final int SPOTS_PER_ROUND = 20;
 
-    // Y used when every candidate scores hazardous -- see winner()'s fallback branch.
+    // How many rounds the search may take from ROUNDS_FROM on: another one each time a round finds no safe spot. A Keeper
+    // on a disqualified spot may be out of reach, and then nothing grows the path again.
+    private static final int MAX_ROUNDS = 5;
+    private static final int ROUNDS_FROM = 15;
+
+    // Y used when every spot scores hazardous -- see winner()'s fallback branch.
     private static final int FALLBACK_Y = 64;
 
-    // Each tick's read, a line of its own in the monitor's report (Code Conventions, Measure goes around a loop).
+    // The read of one spot, a line of its own in the monitor's report (Code Conventions, Measure goes around a loop).
     private static final Measure PAD_SEARCH = Measure.named("frontiermode:pad search");
 
-    // How many times a candidate that lands in a chunk this search already scored is drawn again. A draw is arithmetic and
-    // reads nothing, so it costs nothing. The bound is what lets a Border with fewer chunks than candidates still finish.
+    // How many times a spot in water, or in a chunk this search has scored, is drawn again. The bound is what lets a Border
+    // that is all ocean, or has fewer chunks than a round has spots, still finish.
     private static final int MAX_REDRAWS = 8;
 
     private KeeperPlacement() {
     }
 
     /**
-     * One step of the pad search -- called only once the whole target {@code border}'s disk is already pregenerated.
-     * Samples one chunk-center candidate within {@code border}'s disk, resolves its real ground Y through
-     * {@link SitingAPI#groundAt} (the terrain is generated, and the read loads the candidate's chunk from disk), scores it
-     * with Siting's flatness and hazard scores, and offers it to {@code search}. Answers empty until the last of
-     * {@value KeeperPlacement#POSITION_CANDIDATES} candidates is read, then the winning full position (X, resolved Y, Z) -- already
-     * validated, nothing left for materialization to check. One candidate a call, because a load waits in the game's
-     * queue behind the chunks the Land Builder has on order for other Borders, and twenty of them in one tick could hold
-     * the server for the sum of those waits.
-     *
-     * <p>Robustness: no NPE is possible, since {@code bestAny} is only read after twenty offers. A candidate in a chunk the
-     * search already scored is drawn again, up to {@value KeeperPlacement#MAX_REDRAWS} times. The randomness is the level's own.
+     * One step of the search for {@code keeper}'s place in {@code border}: it opens a survey of the next spot, or waits
+     * for the one that is open, or reads its spot and lets the land go. Empty until the last spot is read, then the full
+     * position (X, resolved Y, Z), with nothing left for materialization to check. The search and its open survey are kept
+     * in {@code keepers}. The randomness is the level's own.
      */
-    public static Optional<BlockPos> searchStep(Level level, Border border, PlacementSearch<BlockPos> search) {
-        PAD_SEARCH.run(() -> readOne(level, border, search));
-        PAD_SEARCH.count(1);
+    static Optional<BlockPos> searchStep(Level level, Border border, KeeperFixture keepers, KeeperRecord keeper) {
+        UUID bossId = keeper.bossId();
+        PlacementSearch<BlockPos> search = keepers.searchFor(bossId,
+                () -> new PlacementSearch<>(SPOTS_PER_ROUND, roundsFor(KeeperAPI.pathPositionOf(keeper))));
 
-        if (search.read() < POSITION_CANDIDATES) {
+        Optional<GroundSurvey> open = keepers.survey(bossId);
+        if (open.isEmpty()) {
+            keepers.keepSurvey(bossId, SitingAPI.survey(level, drawSpot(level, border, search)));
             return Optional.empty();
         }
-        return Optional.of(winner(border, search));
+        GroundSurvey survey = open.get();
+        if (survey.poll() != SurveyState.READY) {
+            return Optional.empty();
+        }
+        PAD_SEARCH.run(() -> readSpot(level, survey.spot(), search));
+        PAD_SEARCH.count(1);
+        keepers.releaseSurvey(bossId);
+
+        return search.isOver() ? Optional.of(winner(border, search)) : Optional.empty();
     }
 
-    private static void readOne(Level level, Border border, PlacementSearch<BlockPos> search) {
-        // Each new Border centers on this Keeper's home, so a Keeper near the middle barely moves the next center and
-        // successive Borders would nest instead of the path crawling outward: candidates come from an outer ring. It
-        // stops short of the edge so that a pad does not sit across the Border's line.
+    private static int roundsFor(int pathPosition) {
+        return pathPosition >= ROUNDS_FROM ? MAX_ROUNDS : 1;
+    }
+
+    // The next spot to read. The last draw is kept whatever it is. Neither test reads any ground, so a redraw costs nothing.
+    private static BlockPos drawSpot(Level level, Border border, PlacementSearch<BlockPos> search) {
+        // The next Border centers on this Keeper's place, so one near the middle would barely move it, and successive
+        // Borders would nest instead of the path crawling outward: spots come from an outer ring. It stops short of the
+        // edge so that a pad does not lie across the Border's line.
         int innerRadius = SitingAPI.keeperInnerRadius(border.radius());
         int outerRadius = SitingAPI.keeperOuterRadius(border.radius());
 
         RandomSource random = level.getRandom();
-        BlockPos chunkCenter = null;
+        BlockPos spot = null;
         for (int draw = 0; draw <= MAX_REDRAWS; draw++) {
             BlockPos sample = BorderAPI.MATH.randomPointInAnnulus(random, border.center(), innerRadius, outerRadius);
-            chunkCenter = chunkCenterOf(sample);
-            // snapping to a chunk center can move a candidate up to ~11 blocks, past the ring's far edge or,
-            // on a tiny border (an admin-made one can be a chunk or less across), outside the border
-            // entirely. Keep the unsnapped sample -- already inside the annulus -- when the snap would
-            // pass the far edge.
-            if (BorderAPI.MATH.distanceOutside(chunkCenter, border.center(), outerRadius) > 0) {
-                chunkCenter = sample;
-            }
-            // A chunk this search already scored is drawn again, up to MAX_REDRAWS times, so twenty reads are twenty chunks
-            // where the Border has them; the last draw is kept either way.
-            if (search.isNew(ChunkPos.asLong(chunkCenter.getX() >> 4, chunkCenter.getZ() >> 4))) {
+            spot = snapped(sample, border.center(), innerRadius, outerRadius);
+            if (!search.hasScored(chunkOf(spot)) && !isWater(SitingAPI.biomeAt(level, spot))) {
                 break;
             }
         }
-        // The whole border disk is pregenerated by now (this method only runs once
-        // BorderAPI.isPregenReady() has passed), but its chunks are not kept loaded: groundAt loads the
-        // candidate's chunk from disk before reading it.
-        BlockPos ground = SitingAPI.groundAt(level, chunkCenter);
+        return spot;
+    }
 
+    /**
+     * {@code sample} moved to its chunk's center, where all that is read of it lies in one chunk, unless that is outside
+     * the ring around {@code center}. A snap can move a point about 11 blocks: enough to leave a small Border, or to land
+     * back on its center, where the last pad is.
+     */
+    public static BlockPos snapped(BlockPos sample, BlockPos center, int innerRadius, int outerRadius) {
+        BlockPos middle = new BlockPos((sample.getX() >> 4) * 16 + 8, sample.getY(), (sample.getZ() >> 4) * 16 + 8);
+        long dx = middle.getX() - center.getX();
+        long dz = middle.getZ() - center.getZ();
+        long distanceSq = dx * dx + dz * dz;
+        boolean inRing = distanceSq >= (long) innerRadius * innerRadius && distanceSq <= (long) outerRadius * outerRadius;
+        return inRing ? middle : sample;
+    }
+
+    // A beach is dry ground, so it does not count.
+    private static boolean isWater(Holder<Biome> biome) {
+        return biome.is(BiomeTags.IS_OCEAN) || biome.is(BiomeTags.IS_RIVER);
+    }
+
+    private static void readSpot(Level level, BlockPos spot, PlacementSearch<BlockPos> search) {
+        BlockPos ground = SitingAPI.groundAt(level, spot);
         double hazard = SitingAPI.hazardScore(level, ground);
         double score = SitingAPI.flatnessScore(level, ground) - hazard;
 
-        // A disqualifying hazard (fluid, world-floor void, or no solid footing -- see
-        // SitingAPI.hazardScore's own doc) never wins a real spot, no matter how it scores -- an empty
-        // column reads back as artificially flat (every sample lands on the same "nothing
-        // found" sentinel height, so neighbor deltas are all zero), which would otherwise let a
-        // hazardous candidate win outright and land a boss at y=0 in open space.
-        search.offer(ground, score, hazard < 1.0);
+        // A disqualifying hazard (fluid, world-floor void, or no solid footing -- see SitingAPI.hazardScore's own doc) never
+        // wins a real place, however it scores: an empty column reads as flat, since every sample lands on the same
+        // "nothing found" height, and would otherwise put a Keeper in open space at the world's floor.
+        search.offer(chunkOf(spot), ground, score, hazard < 1.0);
     }
 
     private static BlockPos winner(Border border, PlacementSearch<BlockPos> search) {
@@ -115,29 +138,19 @@ public final class KeeperPlacement {
             return bestSafe.get();
         }
 
-        // Every one of POSITION_CANDIDATES came back disqualified -- genuinely bad luck, or this
-        // border's disk is thinner on safe ground than usual. Returning the best one (rather than
-        // throwing) keeps the "always answers a position" contract, but it's
-        // loud on purpose -- a boss placed from this branch is placed somewhere hazardous, and
-        // that belongs in the log the moment it happens, not discovered later by someone
-        // teleporting out to an empty location.
-        // the best-scoring hazardous column is often the void sentinel (y = world floor),
-        // which reads as perfectly flat -- placing there dropped a boss into the void. Keep the
-        // chosen X/Z but pin Y to a fixed height instead: it may end up in the ground or floating
-        // over water, but it is never the void, and it is loud in the log so a real occurrence
-        // gets looked at rather than breaking the game loop.
+        // Every spot was disqualified. The best of them keeps its X and Z at a fixed height, since its own is often the
+        // world's floor, which reads as perfectly flat. The Keeper may end up in the ground or over water, but never in the
+        // void, and the log says so the moment it happens.
         BlockPos bestAny = search.bestAny();
         BlockPos fallback = new BlockPos(bestAny.getX(), FALLBACK_Y, bestAny.getZ());
-        OUT.warn("[Keeper] searchStep(): all " + POSITION_CANDIDATES + " candidates for border "
+        OUT.warn("[Keeper] searchStep(): all " + search.read() + " spots in " + search.round() + " round(s) for border "
                 + Ids.shortId(border.id()) + " scored hazardous -- placing at " + fallback.getX() + ", "
-                + fallback.getY() + ", " + fallback.getZ() + " anyway (fixed-height fallback; best"
-                + " candidate read y=" + bestAny.getY() + ").");
+                + fallback.getY() + ", " + fallback.getZ() + " anyway (fixed-height fallback; the best spot's own"
+                + " height is " + bestAny.getY() + ").");
         return fallback;
     }
 
-    private static BlockPos chunkCenterOf(BlockPos pos) {
-        int chunkX = pos.getX() >> 4;
-        int chunkZ = pos.getZ() >> 4;
-        return new BlockPos(chunkX * 16 + 8, pos.getY(), chunkZ * 16 + 8);
+    private static long chunkOf(BlockPos pos) {
+        return ChunkPos.asLong(pos.getX() >> 4, pos.getZ() >> 4);
     }
 }

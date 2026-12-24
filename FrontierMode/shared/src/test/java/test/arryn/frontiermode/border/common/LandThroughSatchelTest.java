@@ -19,26 +19,20 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Border Pregeneration, Land is generated through Satchel: a source-text guard on {@code .getChunk(} and
- * {@code .getChunkAt(} in FrontierMode's shared code (the second is the first at a block position). A call that
- * generates holds the server thread until the chunk exists, so code that may reach a chunk nobody has built asks the
- * Land Builder first. Every such call is on the authorized list below or fails here. The guard cannot see an implicit load (a block read at a position nobody loaded), so it narrows the rule and
- * does not prove it.
+ * siting.md § Land is generated through Satchel: a source-text guard on {@code .getChunk(} and {@code .getChunkAt(} in
+ * FrontierMode's shared code (the second is the first at a block position). A call that generates holds the server thread
+ * until the chunk exists, so code that may reach a chunk nobody has built opens a ground survey first. Every such call is
+ * on the authorized list below or fails here. The guard cannot see an implicit load (a block read at a position nobody
+ * loaded), so it narrows the rule and does not prove it.
  */
 class LandThroughSatchelTest {
 
     /**
      * The calls that may stay, each a file and, after a {@code #}, the one method it may be in (the whole file when
-     * there is none): {@code SitingAPI.groundAt}'s own read, which loads a chunk its caller knows is on disk; the starting
-     * site, the one place that generates in the call, measured before any player exists and before any request could be
-     * open; forced materialization; and the used-ground read of a column {@code groundAt} has just loaded, which both
-     * of {@code hazardScore}'s callers pass it.
+     * there is none): the starting site, the one place that generates in the call, measured before any player exists and
+     * before any request could be open.
      */
-    private static final List<String> AUTHORIZED = List.of(
-            "SitingRules.java#groundAt",
-            "SitingRules.java#usedGroundPenalty",
-            "StartingSite.java",
-            "BossRoster.java#forceMaterialize");
+    private static final List<String> AUTHORIZED = List.of("StartingSite.java");
 
     private static final Pattern CALL = Pattern.compile("\\.getChunk(?:At)?\\(");
     private static final Pattern METHOD = Pattern.compile(
@@ -48,7 +42,7 @@ class LandThroughSatchelTest {
     void no_getChunk_call_in_shared_is_off_the_authorized_list() {
         List<String> offenders = offenders(read(sharedRoot()));
         assertTrue(offenders.isEmpty(), () -> "These call getChunk or getChunkAt, which holds the server thread until the chunk is built. "
-                + "Ask Satchel for the land first (Border Pregeneration, Land is generated through Satchel):\n"
+                + "Open a survey of the land first (Siting, Land is generated through Satchel):\n"
                 + String.join("\n", offenders));
     }
 
@@ -84,10 +78,10 @@ class LandThroughSatchelTest {
 
     @Test
     void a_call_in_a_listed_file_but_another_method_is_found() {
-        Map<String, String> sources = Map.of("x/SitingRules.java",
-                "class SitingRules {\n    static void groundAt(Level l) {\n        l.getChunk(1, 2);\n    }\n\n"
+        Map<String, String> sources = Map.of("x/Listed.java",
+                "class Listed {\n    static void allowed(Level l) {\n        l.getChunk(1, 2);\n    }\n\n"
                         + "    static void other(Level l) {\n        l.getChunk(3, 4);\n    }\n}\n");
-        List<String> offenders = offenders(sources);
+        List<String> offenders = offenders(sources, List.of("Listed.java#allowed"));
         assertEquals(1, offenders.size());
         assertTrue(offenders.get(0).contains("other"), offenders.get(0));
     }
@@ -111,10 +105,14 @@ class LandThroughSatchelTest {
     }
 
     private static List<String> offenders(Map<String, String> sources) {
+        return offenders(sources, AUTHORIZED);
+    }
+
+    private static List<String> offenders(Map<String, String> sources, List<String> authorized) {
         List<String> offenders = new ArrayList<>();
         for (Map.Entry<String, String> source : sources.entrySet()) {
             for (Call call : calls(source.getValue())) {
-                if (!authorized(source.getKey(), call.method())) {
+                if (!isOn(authorized, source.getKey(), call.method())) {
                     offenders.add(source.getKey() + ":" + call.line() + " in " + call.method());
                 }
             }
@@ -122,8 +120,8 @@ class LandThroughSatchelTest {
         return offenders;
     }
 
-    private static boolean authorized(String path, String method) {
-        for (String entry : AUTHORIZED) {
+    private static boolean isOn(List<String> authorized, String path, String method) {
+        for (String entry : authorized) {
             String file = entry.contains("#") ? entry.substring(0, entry.indexOf('#')) : entry;
             String only = entry.contains("#") ? entry.substring(entry.indexOf('#') + 1) : null;
             if (path.endsWith("/" + file) && (only == null || only.equals(method))) {

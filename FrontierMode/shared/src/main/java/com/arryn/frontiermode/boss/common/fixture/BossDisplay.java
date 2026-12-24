@@ -23,12 +23,12 @@ public final class BossDisplay {
      *                  stable across mutations.
      */
     public static String header(BossRecord r, int listIndex) {
-        // Border Pregeneration: position is nullable until BOSS_JIG's own tick finalizes it (see
+        // The position is nullable until BOSS_JIG's own tick finalizes it (see
         // BossRecord's own doc) -- a boss can sit unpositioned for a while, this is the normal,
         // expected state, not a rare edge case, so /boss info has to be able to show it plainly.
         String posText = r.positioned()
                 ? r.position().getX() + ", " + r.position().getY() + ", " + r.position().getZ()
-                : "(pending -- home border still pregenerating)";
+                : "(pending -- still looking for a spot)";
 
         return "idx=" + listIndex
                 + " | id=" + r.displayBossId()

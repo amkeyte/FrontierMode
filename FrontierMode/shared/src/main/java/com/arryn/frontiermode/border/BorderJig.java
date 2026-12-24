@@ -3,7 +3,6 @@ package com.arryn.frontiermode.border;
 import com.arryn.frontiermode.FrontierKeys;
 import com.arryn.frontiermode.border.common.bundle.BordersBundle;
 import com.arryn.frontiermode.border.common.fixture.BorderCurveFixture;
-import com.arryn.frontiermode.border.common.fixture.BorderPregenFixture;
 import com.arryn.frontiermode.border.common.fixture.BordersFixture;
 import com.arryn.frontiermode.border.common.fixture.WildsLoopMixFixture;
 import com.arryn.frontiermode.border.server.SicknessSwitch;
@@ -15,7 +14,7 @@ import com.arryn.satchel.common.jig.level.LevelScope;
 import java.util.List;
 
 /**
- * Builds {@code BORDERS_JIG}: a {@code LevelJigConfig} holding the four fixtures of {@link BordersBundle},
+ * Builds {@code BORDERS_JIG}: a {@code LevelJigConfig} holding the three fixtures of {@link BordersBundle},
  * persisted and networked (wiki/frontiermode/architecture/border.md § Runtime wiring). Registered as a
  * {@code BOTH} factory from {@code BorderModule.init()}, so each side builds its own config and the
  * registration supplies the side. {@code BorderModule.init()} runs first of the Border, Boss and Keeper
@@ -42,14 +41,6 @@ final class BorderJig {
                         JigPolicies.CreatePolicy.ALWAYS
                 );
 
-        // Its own onJigTick() drives its throttled work once this jig ticks.
-        var pregenFixture =
-                new JigBundles.FixtureDecl<>(
-                        FrontierKeys.PREGEN,
-                        BorderPregenFixture::new,
-                        JigPolicies.CreatePolicy.ALWAYS
-                );
-
         // The low loop's gains for the client; its onJigTick() copies them in on the server.
         var loopMixFixture =
                 new JigBundles.FixtureDecl<>(
@@ -62,7 +53,7 @@ final class BorderJig {
                 new JigBundles.BundleDecl<>(
                         FrontierKeys.BORDERS_BUNDLE,
                         (LevelScope scope) -> new BordersBundle(scope, FrontierKeys.BORDERS_BUNDLE),
-                        List.of(bordersFixture, curveFixture, pregenFixture, loopMixFixture)
+                        List.of(bordersFixture, curveFixture, loopMixFixture)
                 );
 
         LevelJigConfig config = new LevelJigConfig(FrontierKeys.BORDERS_JIG);
@@ -80,7 +71,7 @@ final class BorderJig {
                         JigPolicies.FlushPolicy.EXECUTION_PULSE,
                         JigPolicies.MissingDataPolicy.WARN));
 
-        // withTick(true): BorderPregenFixture's onJigTick rides the jig's tick. withExecutionPulse(true):
+        // withTick(true): WildsLoopMixFixture's onJigTick rides the jig's tick. withExecutionPulse(true):
         // the persistence flush and the client sync only ever run from the execution pulse.
         config.execution()
                 .lifecycle(JigPolicies.Lifecycle.defaults().withTick(true).withExecutionPulse(true));

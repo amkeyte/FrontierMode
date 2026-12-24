@@ -56,8 +56,10 @@ public interface BossKind {
     Optional<BlockPos> positionReady(Level level, UUID bossId);
 
     /**
-     * Prepares the site at {@code position} before the spawn. Called once the chunk is loaded, each tick the
-     * spawn is due, so it must be idempotent.
+     * Prepares the site at {@code position} before the spawn. Called each tick the spawn is due, so it must be
+     * idempotent. {@code READY} also means that the position's chunk is loaded, since the spawn follows in the same
+     * call and a forced spawn asks with nobody near: a kind that needs land gets it itself, without holding the
+     * server, and a kind with nothing to prepare answers {@code READY} only when that chunk is loaded.
      */
     SiteOutcome prepareSite(Level level, UUID bossId, BlockPos position);
 

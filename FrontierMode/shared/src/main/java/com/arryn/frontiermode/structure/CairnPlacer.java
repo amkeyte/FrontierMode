@@ -7,6 +7,8 @@ import com.arryn.frontiermode.boss.common.fixture.BossRecord;
 import com.arryn.frontiermode.keeper.KeeperAPI;
 import com.arryn.frontiermode.keeper.common.fixture.KeeperRecord;
 import com.arryn.frontiermode.siting.SitingAPI;
+import com.arryn.frontiermode.siting.common.GroundSurvey;
+import com.arryn.frontiermode.siting.common.SurveyState;
 import com.arryn.frontiermode.structure.common.fixture.CairnFixture;
 import com.arryn.frontiermode.structure.common.CairnPlacement;
 import com.arryn.frontiermode.structure.common.fixture.CairnRecord;
@@ -14,14 +16,17 @@ import com.arryn.frontiermode.structure.common.CairnRules;
 import com.arryn.satchel.common.util.Ids;
 import com.arryn.satchel.common.util.out.OUT;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.tags.BiomeTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
 
 import java.util.Optional;
 
 /**
- * Places a Cairn: one candidate spot per Cairn per tick, built when the spot passes every rule. Tuning
+ * Places a Cairn: one candidate spot at a time per Cairn, built when the spot passes every rule. Tuning
  * (not tuned against play, like every other tunable in this codebase) is this
  * module's own build decisions, not part of any wiki-ratified contract.
  */
@@ -41,15 +46,19 @@ final class CairnPlacer {
     }
 
     /**
-     * One candidate spot per Cairn per tick (cairn.md § Placement): a point 50-100% of the boss's home
-     * Border radius from the boss. A candidate that fails any rule is dropped and a new point is
-     * sampled next tick; after {@code cairnMaxAttempts} of them the Cairn gives up.
+     * One step of a Cairn's placement (cairn.md § Placement): it draws a candidate, a point 50-100% of the
+     * boss's home Border radius from the boss, and opens a survey of it, or waits for the one that is open, or
+     * reads its spot and builds there. A candidate that fails any rule is dropped and a new point is drawn
+     * next tick; after {@code cairnMaxAttempts} of them the Cairn gives up. Unlike Boss's own
+     * materialization, a Cairn does not wait for a player: it can sit most of a Border radius from any.
      */
-    static void attemptPlacement(Level level, CairnFixture fixture, CairnRecord record) {
+    static void placementStep(Level level, CairnFixture fixture, CairnRecord record) {
         Optional<BossRecord> bossOpt = BossAPI.bosses(level).flatMap(f -> f.get(record.bossId()));
         Optional<KeeperRecord> keeperOpt = KeeperAPI.keepers(level).flatMap(f -> f.get(record.bossId()));
-        // An entry without its Keeper record is not whole: it waits.
+        // An entry without its Keeper record is not whole: it waits. A deleted boss's Cairn waits for good, so no land is
+        // kept for it.
         if (bossOpt.isEmpty() || keeperOpt.isEmpty()) {
+            fixture.releaseSurvey(record.cairnId());
             return;
         }
         BossRecord boss = bossOpt.get();
@@ -61,42 +70,51 @@ final class CairnPlacer {
             return;
         }
 
-        int radius = homeOpt.get().radius();
-        BlockPos candidate = BorderAPI.MATH.randomPointInAnnulus(RNG, boss.position(),
-                CairnPlacement.innerRadius(radius), CairnPlacement.outerRadius(radius));
-
-        Optional<BlockPos> ground = suitableGround(level, candidate);
-        if (ground.isEmpty()) {
-            rejectCandidate(fixture, record, keeper);
+        Optional<GroundSurvey> open = fixture.survey(record.cairnId());
+        if (open.isEmpty()) {
+            int radius = homeOpt.get().radius();
+            BlockPos candidate = CairnPlacement.intoChunk(BorderAPI.MATH.randomPointInAnnulus(RNG, boss.position(),
+                    CairnPlacement.innerRadius(radius), CairnPlacement.outerRadius(radius)));
+            if (worthReading(level, candidate)) {
+                fixture.keepSurvey(record.cairnId(), SitingAPI.survey(level, candidate));
+            } else {
+                rejectCandidate(fixture, record, keeper);
+            }
+            return;
+        }
+        GroundSurvey survey = open.get();
+        if (survey.poll() != SurveyState.READY) {
             return;
         }
 
-        buildStructure(level, ground.get());
-        fixture.updateAnchor(record.cairnId(), ground.get());
+        BlockPos ground = SitingAPI.groundAt(level, survey.spot());
+        boolean suitable = SitingAPI.footprintSuitable(level, ground, PAD_SIZE, FOOTPRINT_CLEARANCE);
+        if (suitable) {
+            // In this same tick, while the survey holds its land.
+            buildStructure(level, ground);
+        }
+        fixture.releaseSurvey(record.cairnId());
+        if (!suitable) {
+            rejectCandidate(fixture, record, keeper);
+            return;
+        }
+        fixture.updateAnchor(record.cairnId(), ground);
 
         OUT.info("[Structure] Cairn " + Ids.shortId(record.cairnId()) + " placed for boss "
-                + Ids.shortId(record.bossId()) + " at " + ground.get().getX() + ", "
-                + ground.get().getY() + ", " + ground.get().getZ());
+                + Ids.shortId(record.bossId()) + " at " + ground.getX() + ", "
+                + ground.getY() + ", " + ground.getZ());
     }
 
     /**
-     * The ground to build on at {@code candidate}, or empty if the spot fails a rule. In order, cheapest
-     * first: it is claimed ground (a Border contains it -- never the Wilds) whose terrain is generated
-     * (a containing Border reports {@code isPregenReady}); then the shared terrain-suitability check runs,
-     * loading every column it reads -- from disk, since the terrain already exists. Unlike Boss's own
-     * materialization, a Cairn does not wait for a player: it can sit most of a Border radius from any.
+     * Whether {@code candidate} passes the rules that need no land: it is claimed ground (a Border contains it --
+     * never the Wilds), and in neither an ocean nor a river. A beach is dry ground, so it passes.
      */
-    private static Optional<BlockPos> suitableGround(Level level, BlockPos candidate) {
-        boolean claimedAndGenerated = BorderAPI.bordersContaining(level, candidate).stream()
-                .anyMatch(border -> BorderAPI.isPregenReady(level, border.id()));
-        if (!claimedAndGenerated) {
-            return Optional.empty();
+    private static boolean worthReading(Level level, BlockPos candidate) {
+        if (BorderAPI.bordersContaining(level, candidate).isEmpty()) {
+            return false;
         }
-
-        BlockPos ground = SitingAPI.groundAt(level, candidate);
-        return SitingAPI.footprintSuitable(level, ground, PAD_SIZE, FOOTPRINT_CLEARANCE)
-                ? Optional.of(ground)
-                : Optional.empty();
+        Holder<Biome> biome = SitingAPI.biomeAt(level, candidate);
+        return !biome.is(BiomeTags.IS_OCEAN) && !biome.is(BiomeTags.IS_RIVER);
     }
 
     /** Counts a dropped candidate against {@code record}; at {@code cairnMaxAttempts} the Cairn gives up. */

@@ -1,5 +1,6 @@
 package com.arryn.frontiermode.structure.common.fixture;
 
+import com.arryn.frontiermode.siting.common.GroundSurvey;
 import com.arryn.satchel.Satchel;
 import com.arryn.satchel.common.fixture.SatchelFixture;
 import net.minecraft.core.BlockPos;
@@ -34,6 +35,10 @@ public final class CairnFixture extends SatchelFixture {
     // Transient, not persisted: how many candidate spots each Cairn has had rejected so far. Losing it
     // across a restart just gives the Cairn a fresh allowance -- not worth persisting.
     private final Map<UUID, Integer> failedCandidates = new HashMap<>();
+
+    // The ground survey each Cairn with no anchor has open, of the candidate it is trying. In memory only and not networked.
+    // Every one here holds land loaded, or will, until it is released.
+    private final Map<UUID, GroundSurvey> surveys = new HashMap<>();
 
     public CairnFixture() {
         registerCustom(KEY_CAIRNS, this::saveCairns, this::loadCairns);
@@ -90,8 +95,37 @@ public final class CairnFixture extends SatchelFixture {
         return failedCandidates.merge(cairnId, 1, Integer::sum);
     }
 
-    /** Drops {@code cairnId}'s record -- a Cairn that gave up finding ground. */
+    /** The ground survey {@code cairnId} has open. */
+    public Optional<GroundSurvey> survey(UUID cairnId) {
+        return Optional.ofNullable(surveys.get(cairnId));
+    }
+
+    /**
+     * Keeps {@code survey} as the one {@code cairnId} has open, until {@link #releaseSurvey}.
+     *
+     * @throws IllegalStateException if it has one open already, whose land nobody would let go
+     */
+    public void keepSurvey(UUID cairnId, GroundSurvey survey) {
+        Satchel.requireServer();
+
+        if (surveys.putIfAbsent(cairnId, survey) != null) {
+            throw new IllegalStateException("[Structure] keepSurvey(): cairnId=" + cairnId + " has a survey open already.");
+        }
+    }
+
+    /** Releases the ground survey {@code cairnId} has open, and does nothing if it has none. */
+    public void releaseSurvey(UUID cairnId) {
+        Satchel.requireServer();
+
+        GroundSurvey survey = surveys.remove(cairnId);
+        if (survey != null) {
+            survey.release();
+        }
+    }
+
+    /** Drops {@code cairnId}'s record and releases its survey -- a Cairn that gave up finding ground. */
     public void remove(UUID cairnId) {
+        releaseSurvey(cairnId);
         failedCandidates.remove(cairnId);
         if (cairns.removeIf(c -> c.cairnId().equals(cairnId))) {
             markDirty();

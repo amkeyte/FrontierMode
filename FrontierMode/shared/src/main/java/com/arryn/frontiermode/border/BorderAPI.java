@@ -9,7 +9,6 @@ import com.arryn.frontiermode.border.common.fixture.Border;
 import com.arryn.frontiermode.border.common.fixture.BorderCurve;
 import com.arryn.frontiermode.border.common.fixture.BorderCurveFixture;
 import com.arryn.frontiermode.border.common.fixture.WildsLoopMixFixture;
-import com.arryn.frontiermode.border.common.fixture.BorderPregenFixture;
 import com.arryn.frontiermode.border.common.fixture.BordersCrudFacet;
 import com.arryn.frontiermode.border.common.fixture.BordersFixture;
 import com.arryn.frontiermode.border.common.fixture.BordersInfoFacet;
@@ -188,7 +187,7 @@ public final class BorderAPI {
 
     /**
      * resolves this level's {@code BordersBundle} itself, for the sibling fixtures
-     * ({@link BorderCurveFixture}, {@code BorderPregenFixture}) that aren't part of
+     * ({@link BorderCurveFixture}, {@link WildsLoopMixFixture}) that aren't part of
      * {@link BordersFixture}'s own four-facet split -- same "standby, don't crash" body as
      * {@link #resolveFixture(Level)}, just stopping one level higher (the bundle, not a
      * specific fixture inside it).
@@ -214,19 +213,6 @@ public final class BorderAPI {
             throw new SatchelException.AccessFailed(
                     "Failed to resolve BordersBundle for level " + level.dimension().location(), e);
         }
-    }
-
-        /**
-     * kept private, deliberately -- {@link #isPregenReady(Level, UUID)} and
-     * {@link #startPregeneration(Level, UUID)} below are the only sanctioned way any cross-module
-     * reader (Boss's own tick code) reaches this fixture, per
-     * wiki/frontiermode/architecture/border-pregeneration.md's "BorderAPI's new query surface"
-     * section -- "Boss's tick code ... calls this rather than reaching into BordersBundle's
-     * fixtures directly, the same discipline every other cross-module read in this design
-     * already follows."
-     */
-    private static Optional<BorderPregenFixture> resolvePregenFixture(Level level) {
-        return resolveBordersBundle(level).flatMap(BordersBundle::pregen);
     }
 
         // ---------------------------------------------------------------------
@@ -464,20 +450,6 @@ public final class BorderAPI {
         return BorderMath.lineWithin(borders, pos, reach);
     }
 
-    /**
-     * {@code false} whenever the fixture itself isn't resolvable yet
-     * <em>or</em> {@code borderId}'s own job hasn't completed (or was never started) -- both
-     * collapse to the same boolean here, matching {@code BorderPregenFixture.isReadyFor}'s own
-     * contract. Boss's position-finalization tick (see boss.md's "Three questions" section)
-     * no-ops on this exactly the way it already no-ops on {@code Level.isLoaded()} being false --
-     * a normal, expected wait, not an error.
-     */
-    public static boolean isPregenReady(Level level, UUID borderId) {
-        return resolvePregenFixture(level)
-                .map(fixture -> fixture.isReadyFor(borderId))
-                .orElse(false);
-    }
-
     // ---------------------------------------------------------------------
     // Mutations -- every operation that can fail returns a Result
     // ---------------------------------------------------------------------
@@ -601,40 +573,6 @@ public final class BorderAPI {
         return request.refusal();
     }
 
-    /**
-     * starts {@code borderId}'s pregeneration job -- an explicit call,
-     * never automatic on border creation, per border-pregeneration.md's own "Starting a border's
-     * pregeneration is an explicit call" section. The direct call, paired with whatever code just
-     * created the border and its matching boss record -- see that page's own framing, and
-     * {@code KeeperJigHandlers.onBordersScopeLoaded}/{@code KeeperKind.onDefeat} for the call sites that
-     * make it a third call alongside those two.
-     *
-     * <p>Idempotent: a border that already has a job (in progress or complete) still returns
-     * {@link Result#success(Border)} -- "ensure this border's pregeneration has been triggered"
-     * is what a caller actually wants, and it's already true either way, per
-     * {@code BorderPregenFixture.start}'s own "calling this twice is safe" contract.
-     *
-     * <p>[Arryn] examine why the Result value is never used.
-     */
-    @SuppressWarnings("UnusedReturnValue")
-    public static Result startPregeneration(Level level, UUID borderId) {
-        Optional<Border> existing = border(level, borderId);
-        if (existing.isEmpty()) {
-            return Result.notFound("No such border: " + borderId);
-        }
-
-        Optional<BorderPregenFixture> fixtureOpt = resolvePregenFixture(level);
-        if (fixtureOpt.isEmpty()) {
-            return Result.notReady(
-                    "startPregeneration called but BorderPregenFixture not available "
-                            + "level=" + level.dimension().location()
-            );
-        }
-
-        fixtureOpt.get().start(borderId);
-        return Result.success(existing.get());
-    }
-
     // ---------------------------------------------------------------------
     // Math -- BorderMath's own operations, routed through BorderAPI's surface so every
     // cross-module touch point into Border -- stateful or not -- goes through the one facade
@@ -687,7 +625,7 @@ public final class BorderAPI {
 
         /**
          * area-uniform sample in the annulus {@code [innerRadius, outerRadius]} around
-         * {@code center} -- {@code KeeperPlacement.searchStep}'s edge-biased boss placement
+         * {@code center} -- {@code KeeperPlacement}'s edge-biased boss placement
          * uses it.
          */
         public static BlockPos randomPointInAnnulus(RandomSource rng, BlockPos center, int innerRadius, int outerRadius) {

@@ -12,6 +12,7 @@ import com.arryn.frontiermode.boss.common.SiteOutcome;
 import com.arryn.frontiermode.boss.common.Spawned;
 import com.arryn.frontiermode.boss.common.fixture.BossFixture;
 import com.arryn.frontiermode.boss.common.fixture.BossRecord;
+import com.arryn.frontiermode.boss.common.fixture.MaterializeOutcome;
 import com.arryn.frontiermode.core.Dismissal;
 import com.arryn.frontiermode.core.RecordChange;
 import com.arryn.satchel.Satchel;
@@ -37,8 +38,8 @@ import java.util.function.Function;
  * A boss's runtime view (wiki/frontiermode/architecture/boss.md § The Boss object and the roster): built by
  * the {@link BossRoster} from a whole entry, never saved. It holds the boss's identity and kind, the mob (empty
  * until the mob loads), and the transient state the lifecycle needs: the damage tally, the
- * respawn delay, the repeat-death count, the suspended flag and the retiring flag. It reads the base record from
- * the fixture and keeps no copy.
+ * respawn delay, the repeat-death count, the suspended flag, the asked-for mark and the retiring flag. It reads the
+ * base record from the fixture and keeps no copy.
  *
  * <p>It runs the base lifecycle on the server (position, site, spawn) and the endings: a death is settled at
  * the death, and the endings that are not deaths reach it through {@link Leaving}. A loss goes to the
@@ -84,6 +85,10 @@ public final class Boss implements Leaving {
     private int nonPlayerDeaths;
     private TickDelay respawnDelay;
     private boolean respawnSuspended;
+
+    // Set by a forced spawn until its body is spawned or declined (boss/lifecycle.md § A forced spawn): the lifecycle does
+    // not wait for somebody to load the position's chunk.
+    private boolean askedFor;
 
     Boss(UUID bossId, String kindKey, BossRoster roster) {
         this.bossId = bossId;
@@ -194,13 +199,19 @@ public final class Boss implements Leaving {
     }
 
     /**
-     * Forgets the consecutive-death count, pending delay and suspension: on a defeat, a record removal and
-     * an admin {@code /boss mob spawn}.
+     * Forgets the consecutive-death count, pending delay, suspension and a forced spawn still waiting for its site: on
+     * a defeat, a record removal and an admin {@code /boss mob spawn}.
      */
     public void clearRespawnState() {
         nonPlayerDeaths = 0;
         respawnDelay = null;
         respawnSuspended = false;
+        askedFor = false;
+    }
+
+    /** Marks the boss as asked for, so that its body comes with nobody near. A restart forgets it. */
+    void askForBody() {
+        askedFor = true;
     }
 
     /**
@@ -250,9 +261,9 @@ public final class Boss implements Leaving {
     /**
      * One step of the lifecycle (boss.md § Three questions). A record with no position asks the kind's
      * {@code positionReady}, and commits what it answers. A record that is alive, positioned and has no
-     * entity waits out its respawn delay and for its chunk to load (a non-forcing check), then has its site
-     * prepared and its mob spawned by the kind. Both steps run in one tick, so a Border that finishes
-     * pregenerating this tick doesn't lose an extra cycle.
+     * entity waits out its respawn delay and for its chunk to load (a non-forcing check, which a boss that was asked
+     * for skips), then has its site prepared and its mob spawned by the kind. Both steps run in one tick, so a boss
+     * whose position commits this tick doesn't lose an extra cycle.
      */
     void advance(Level level, BossFixture fixture) {
         Optional<BossRecord> recordOpt = fixture.get(bossId);
@@ -291,19 +302,34 @@ public final class Boss implements Leaving {
             return;
         }
         BlockPos position = record.position();
-        if (!level.isLoaded(position)) {
+        if (!askedFor && !level.isLoaded(position)) {
             return;
         }
-        if (kind.prepareSite(level, bossId, position) == SiteOutcome.WAIT) {
-            return;
-        }
-        Optional<Spawned> spawned = kind.spawn(level, bossId, position);
-        if (spawned.isEmpty()) {
+        if (trySpawn(level, fixture, position) == MaterializeOutcome.DECLINED) {
             OUT.warn("[Boss] advance(): kind " + kindKey + " declined to spawn bossId=" + Ids.shortId(bossId)
                     + " at " + position + " -- will try again.");
-            return;
+        }
+    }
+
+    /**
+     * Has the kind prepare the site and, once it is ready, spawn the body: the last steps of the lifecycle, which a
+     * forced spawn takes at once. It loads and builds no land, since a kind that needs some gets it itself.
+     *
+     * @return {@code NOT_READY} while the site is not ready, {@code DECLINED} if the kind spawned nothing, or
+     *         {@code SPAWNED}
+     */
+    MaterializeOutcome trySpawn(Level level, BossFixture fixture, BlockPos position) {
+        BossKind kind = BossKinds.get(kindKey).orElseThrow();
+        if (kind.prepareSite(level, bossId, position) == SiteOutcome.WAIT) {
+            return MaterializeOutcome.NOT_READY;
+        }
+        askedFor = false;
+        Optional<Spawned> spawned = kind.spawn(level, bossId, position);
+        if (spawned.isEmpty()) {
+            return MaterializeOutcome.DECLINED;
         }
         roster.materialized(this, fixture, spawned.get());
+        return MaterializeOutcome.SPAWNED;
     }
 
     /**

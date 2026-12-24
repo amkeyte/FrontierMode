@@ -1,14 +1,15 @@
 package com.arryn.frontiermode.siting.common;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.ChunkPos;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /**
  * The siting module's arithmetic that needs no world (siting.md), so plain JUnit can test it: where to
- * look, how a candidate that failed the starting-site check is scored, and how much a chunk's used
- * ground costs a column's hazard score.
+ * look, which chunks a survey takes, how a candidate that failed the starting-site check is scored, and how
+ * much a chunk's used ground costs a column's hazard score.
  */
 public final class SitingMath {
 
@@ -37,6 +38,17 @@ public final class SitingMath {
             }
         }
         return candidates;
+    }
+
+    /** Every chunk with a block within {@code reach} of {@code spot}, in x and z. */
+    public static List<ChunkPos> chunksWithin(BlockPos spot, int reach) {
+        List<ChunkPos> chunks = new ArrayList<>();
+        for (int x = (spot.getX() - reach) >> 4; x <= (spot.getX() + reach) >> 4; x++) {
+            for (int z = (spot.getZ() - reach) >> 4; z <= (spot.getZ() + reach) >> 4; z++) {
+                chunks.add(new ChunkPos(x, z));
+            }
+        }
+        return chunks;
     }
 
     /** What the full check measured over a candidate's disc. */

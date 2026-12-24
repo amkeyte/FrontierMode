@@ -150,11 +150,12 @@ public final class BossAPI {
     }
 
     /**
-     * Forces materialization of {@code bossId} regardless of chunk-loaded state -- used by
-     * {@code /boss mob spawn}. Goes through the same {@link Boss} path as the tick, with the differences the
-     * admin command has: it loads the chunk synchronously, works on a record that has no entity or a stale
-     * one, and clears the respawn state. An entry that is not whole answers {@code NO_RECORD}, and a defeated
-     * record answers {@code DEFEATED} with nothing changed.
+     * Has {@code bossId}'s body spawned with nobody near -- used by {@code /boss mob spawn}. Goes through the
+     * same {@link Boss} path as the tick, with the differences the admin command has: it does not wait for
+     * somebody to load the position's chunk, works on a record that has no entity or a stale one, and clears the
+     * respawn state. The server never waits for the land: {@code NOT_READY} means the body comes by itself once
+     * its site is ready. An entry that is not whole answers {@code NO_RECORD}, and a defeated record answers
+     * {@code DEFEATED} with nothing changed.
      */
     public static MaterializeOutcome forceMaterialize(Level level, UUID bossId) {
         Optional<BossFixture> fixtureOpt = bosses(level);
@@ -252,11 +253,11 @@ public final class BossAPI {
         Boss boss = bossOpt.get();
         BossKind kind = BossKinds.get(record.kind()).orElseThrow();
 
-        // Border Pregeneration: position is nullable until BOSS_JIG's own tick finalizes it (see BossRecord's own
+        // The position is nullable until BOSS_JIG's own tick finalizes it (see BossRecord's own
         // doc) -- a kind needs a real place to defeat the boss at, so a still-pending record can't be
         // force-defeated yet. Checked before markDefeated() so a rejected call leaves the record untouched.
         if (!record.positioned()) {
-            return new DefeatOutcome(false, "it has no finalized position yet (home border still pregenerating)"
+            return new DefeatOutcome(false, "it has no finalized position yet (still looking for a spot)"
                     + " -- cannot force-defeat.");
         }
 
@@ -318,7 +319,7 @@ public final class BossAPI {
             return new DefeatOutcome(false, "its entry is not whole yet (the kind's own record is missing).");
         }
         if (!recordOpt.get().positioned()) {
-            return new DefeatOutcome(false, "it has no finalized position yet (home border still pregenerating).");
+            return new DefeatOutcome(false, "it has no finalized position yet (still looking for a spot).");
         }
         if (!recordOpt.get().alive()) {
             return new DefeatOutcome(false, "it is already defeated.");
