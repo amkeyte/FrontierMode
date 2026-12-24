@@ -8,7 +8,7 @@ import net.minecraft.world.level.Level;
 import java.util.Optional;
 
 /**
- * The consumer of the boss module's {@link BossDied}: defeat detection.
+ * The consumers of the boss module's {@link BossDied}, defeat detection, and {@link BossBodyJoining}.
  */
 final class BossJigHandlers {
 
@@ -35,5 +35,13 @@ final class BossJigHandlers {
         }
 
         bossOpt.get().onDeath(mob);
+    }
+
+    /**
+     * Hands a mob that carries a boss's id to the level's roster, whose next tick looks at whether it is that boss's own
+     * body. A roster that is not standing yet looks at every mob in the level on its first tick.
+     */
+    static void onBossBodyJoining(BossBodyJoining event) {
+        BossAPI.roster(event.level()).ifPresent(roster -> roster.bodyJoined(event.mob()));
     }
 }

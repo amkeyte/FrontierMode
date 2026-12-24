@@ -183,7 +183,8 @@ public final class BossAPI {
      * {@code kill()} would run real death handling and could re-enter {@code BossJigHandlers
      * .onBossDied}'s own defeat-detection listener -- growing a border and queuing a next boss for
      * an admin cleanup action, which is exactly the cascade that must not happen. An
-     * unmaterialized record has no entity to despawn and is simply removed.
+     * unmaterialized record has no entity to despawn and is simply removed. A body that is not
+     * loaded is removed when it next loads, since no record names it (boss/held-bodies.md § An extra body).
      *
      * @return {@link RecordChange#DONE} if a record with this id existed and was removed;
      *         {@link RecordChange#NO_RECORD} otherwise, including when the level's boss data is not available yet

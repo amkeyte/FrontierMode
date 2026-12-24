@@ -8,6 +8,10 @@ import com.arryn.frontiermode.boss.common.bundle.BossBundle;
 import com.arryn.frontiermode.boss.common.fixture.BossFixture;
 import com.arryn.frontiermode.boss.common.fixture.BossRecord;
 import com.arryn.frontiermode.boss.common.fixture.MaterializeOutcome;
+import com.arryn.frontiermode.boss.server.LoadedBodies;
+import com.arryn.frontiermode.core.Adoption;
+import com.arryn.frontiermode.core.Dismissal;
+import com.arryn.frontiermode.core.Presence;
 import com.arryn.satchel.Satchel;
 import com.arryn.satchel.common.fixture.SatchelFixture;
 import com.arryn.satchel.common.jig.guts.ScopeInfo;
@@ -20,6 +24,7 @@ import com.arryn.satchel.common.util.schedule.TickDelay;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 
 import java.util.HashMap;
@@ -49,8 +54,9 @@ import java.util.UUID;
  * one code path. An entry still half after {@link #ENTRY_TIMEOUT_TICKS} is a programming error and throws.
  *
  * <p>It hands each {@code Boss} it builds to the {@link RecordAbilities} Trinket before any lifecycle step, and
- * takes it back when it drops the {@code Boss}. On the server it also drives each {@code Boss}'s base lifecycle
- * and owns the delayed durability flush (boss.md § Cascade durability).
+ * takes it back when it drops the {@code Boss}. On the server it also has each {@code Boss} keep its body loaded and
+ * take its step of the base lifecycle, removes a body that no record names (boss/held-bodies.md § An extra body), and
+ * owns the delayed durability flush (boss.md § Cascade durability).
  */
 public final class BossRoster implements Ticking {
 
@@ -77,6 +83,25 @@ public final class BossRoster implements Ticking {
 
     // bossId -> ticks a half entry has waited.
     private final Map<UUID, Integer> waiting = new HashMap<>();
+
+    // Server only: the mobs that joined the level carrying a boss's id, until the next tick has looked at whose they are.
+    // Presence is here for its queue and its check that the join went through, so nothing is ever adopted.
+    private final Presence joinedBodies = new Presence();
+
+    private final Presence.Hooks joinedHooks = new Presence.Hooks() {
+        @Override
+        public Adoption adopt(Mob mob, boolean fresh) {
+            dismissIfExtra(mob);
+            return Adoption.LEAVE_OUT;
+        }
+
+        @Override
+        public void onDrop(Mob mob) {
+        }
+    };
+
+    // Whether the one-time look at the bodies that joined before this roster stood has run.
+    private boolean lookedAtLoaded;
 
     // The server's delayed durability flush; null means nothing pending.
     private TickDelay pendingFlush;
@@ -136,13 +161,46 @@ public final class BossRoster implements Ticking {
 
         if (Satchel.isServer()) {
             pollFlush(bundle);
+            if (!lookedAtLoaded) {
+                lookedAtLoaded = true;
+                LoadedBodies.in(level).forEach(this::bodyJoined);
+            }
+            joinedBodies.tick(level, joinedHooks);
             for (Boss boss : List.copyOf(bosses.values())) {
+                boss.keepBody(level, fixture);
                 boss.advance(level, fixture);
             }
         }
     }
 
-    /** The scope is unloading: end every interest this roster pushed, since Satchel does not clear it. */
+    /** Queues a mob that has joined the level carrying a boss's id; see {@link BossBodyJoining}. */
+    void bodyJoined(Mob mob) {
+        joinedBodies.join(mob, false);
+    }
+
+    /**
+     * Removes {@code mob}, which carries a boss's id, if that boss's record in this level does not name it. A server crash
+     * can leave one, since a record and a body are saved apart, and so can a removal or a forced spawn while it was
+     * unloaded.
+     */
+    private void dismissIfExtra(Mob mob) {
+        UUID bossId = BossData.bossId(mob).orElseThrow();
+        Optional<BossRecord> record = fixture.get(bossId);
+        if (!BossRecord.isExtra(record, mob.getUUID())) {
+            return;
+        }
+        String names = record.isEmpty() ? "there is no record of that boss"
+                : record.get().materialized() ? "its record names entity " + Ids.shortId(record.get().bossEntityId())
+                : "its record names no body";
+        OUT.warn("[Boss] dismissIfExtra(): entity " + Ids.shortId(mob.getUUID()) + " at " + mob.blockPosition()
+                + " was a body of bossId=" + Ids.shortId(bossId) + ", and " + names + " -- removing it.");
+        Dismissal.dismiss(mob);
+    }
+
+    /**
+     * The scope is unloading: end every interest this roster pushed, since Satchel does not clear it, and let every held
+     * body go.
+     */
     @Override
     public void onDetach(ScopeInfo info) {
         if (!held.isEmpty()) {
@@ -150,6 +208,7 @@ public final class BossRoster implements Ticking {
                 Satchel.mobJig(FrontierKeys.BOSS_MOB_JIG).lostInterest(entityId);
             }
         }
+        bosses.values().forEach(Boss::letBodyGo);
         fixture = null;
         recordAbilities = null;
         held.clear();
@@ -257,10 +316,12 @@ public final class BossRoster implements Ticking {
         }
 
         for (Iterator<Map.Entry<UUID, Boss>> it = bosses.entrySet().iterator(); it.hasNext(); ) {
-            UUID bossId = it.next().getKey();
+            Map.Entry<UUID, Boss> entry = it.next();
+            UUID bossId = entry.getKey();
             if (recorded.contains(bossId)) {
                 continue;
             }
+            entry.getValue().letBodyGo();
             UUID entityId = held.get(bossId);
             if (entityId != null) {
                 stopHolding(bossId, entityId);
@@ -300,11 +361,15 @@ public final class BossRoster implements Ticking {
 
     /** The entity-to-{@code Boss} map is updated before the interest call, as the spawn order requires. */
     private void startHolding(Boss boss, UUID entityId) {
+        mapBody(boss, entityId);
+        Satchel.mobJig(FrontierKeys.BOSS_MOB_JIG).interest(entityId);
+    }
+
+    private void mapBody(Boss boss, UUID entityId) {
         byEntity.put(entityId, boss);
         held.put(boss.bossId(), entityId);
         OUT.debug("[Boss] BossRoster holds entity " + Ids.shortId(entityId) + " for boss "
                 + Ids.shortId(boss.bossId()) + " on the " + side() + " side.");
-        Satchel.mobJig(FrontierKeys.BOSS_MOB_JIG).interest(entityId);
     }
 
     private void stopHolding(UUID bossId, UUID entityId) {
@@ -330,14 +395,16 @@ public final class BossRoster implements Ticking {
 
     /**
      * The mob a kind spawned is in the level: the order is fixed (boss.md § Spawn). The record's materialize
-     * sets the entity id and the scale, a {@code Persistent} boss makes the body persistent, then the
-     * entity-to-{@code Boss} map is updated, then {@code interest} returns the mob scope and its Trinkets attach.
+     * sets the entity id, the chunk and the scale, and the body is given its boss's id and, for a {@code Persistent}
+     * boss, made persistent. Then the entity-to-{@code Boss} map is updated, then a {@code Persistent} boss's body is
+     * held, in the same call as the spawn, since the kind may have let its site's land go. Then {@code interest}
+     * returns the mob scope and its Trinkets attach.
      */
     void materialized(Boss boss, BossFixture fixture, Spawned spawned) {
         Mob mob = spawned.mob();
         UUID bossId = boss.bossId();
 
-        fixture.CRUD.materialize(bossId, mob.getUUID(), spawned.scale());
+        fixture.CRUD.materialize(bossId, mob.getUUID(), mob.chunkPosition(), spawned.scale());
         boss.onMaterialized(mob);
 
         UUID old = held.get(bossId);
@@ -345,7 +412,11 @@ public final class BossRoster implements Ticking {
             stopHolding(bossId, old);
         }
         ended.remove(bossId);
-        startHolding(boss, mob.getUUID());
+        mapBody(boss, mob.getUUID());
+        // The hold on the last body's chunk ends here, and with it what was known of that body's clock.
+        boss.letBodyGo();
+        boss.keepBody(mob.level(), fixture);
+        Satchel.mobJig(FrontierKeys.BOSS_MOB_JIG).interest(mob.getUUID());
     }
 
     /**
@@ -386,9 +457,11 @@ public final class BossRoster implements Ticking {
         boolean replacing = false;
         if (record.materialized()) {
             // The record says it has an entity. If that entity is alive out in the world, an admin who
-            // asked for a spawn wants it home: teleport it, as the leash would.
+            // asked for a spawn wants it home: teleport it, as the leash would. The record's chunk goes first. Where
+            // home is not loaded the game puts the body out of the level, and the next tick loads that chunk for it.
             Optional<Entity> existing = Satchel.require().egress().getEntity(level, record.bossEntityId());
             if (existing.isPresent() && existing.get() instanceof Mob live && live.isAlive()) {
+                fixture.CRUD.moveBody(bossId, new ChunkPos(position));
                 live.teleportTo(position.getX() + 0.5, position.getY(), position.getZ() + 0.5);
                 live.setTarget(null);
                 live.getNavigation().stop();
@@ -396,12 +469,12 @@ public final class BossRoster implements Ticking {
                         + live.blockPosition() + " -- teleported it back to " + position);
                 return MaterializeOutcome.TELEPORTED_HOME;
             }
-            // No live entity: it was removed without a death event, converted, or is in an unloaded
-            // chunk. An admin override replaces it; if the old one is only unloaded it may reappear.
+            // No live entity: it is missing, or its chunk is still loading after a start. An admin override
+            // replaces it, and the old one is removed if it turns up.
             OUT.warn("[Boss] forceMaterialize(): bossId=" + Ids.shortId(bossId) + " is recorded as"
                     + " materialized (entity " + Ids.shortId(record.bossEntityId()) + ") but none is present"
-                    + " -- clearing the stale entity and spawning a fresh one. If the old entity was only"
-                    + " unloaded it may reappear later.");
+                    + " -- clearing the stale entity and spawning a fresh one. If the old one turns up, it is"
+                    + " removed.");
             fixture.CRUD.dematerialize(bossId);
             replacing = true;
         }

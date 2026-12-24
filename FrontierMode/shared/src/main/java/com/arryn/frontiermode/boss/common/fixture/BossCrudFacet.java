@@ -3,6 +3,7 @@ package com.arryn.frontiermode.boss.common.fixture;
 import com.arryn.frontiermode.boss.common.BossCreation;
 import com.arryn.frontiermode.core.RecordChange;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.ChunkPos;
 
 import java.util.List;
 import java.util.Optional;
@@ -52,14 +53,21 @@ public class BossCrudFacet {
     }
 
     /**
-     * See {@link BossFixture#materialize(UUID, UUID, float)}.
+     * See {@link BossFixture#materialize(UUID, UUID, ChunkPos, float)}.
      *
      * <p>[Arryn] examine why the Result value is never used.
      *
      */
     @SuppressWarnings("UnusedReturnValue")
-    public RecordChange materialize(UUID bossId, UUID entityId, float scale) {
-        return fixture.materialize(bossId, entityId, scale);
+    public RecordChange materialize(UUID bossId, UUID entityId, ChunkPos bodyChunk, float scale) {
+        return fixture.materialize(bossId, entityId, bodyChunk, scale);
+    }
+
+    /**
+     * See {@link BossFixture#moveBody(UUID, ChunkPos)}.
+     */
+    public RecordChange moveBody(UUID bossId, ChunkPos chunk) {
+        return fixture.moveBody(bossId, chunk);
     }
 
     /**

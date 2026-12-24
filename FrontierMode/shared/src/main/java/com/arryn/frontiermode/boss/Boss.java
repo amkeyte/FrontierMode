@@ -6,7 +6,9 @@ import com.arryn.frontiermode.boss.common.BossKinds;
 import com.arryn.frontiermode.boss.common.DeathVerdict;
 import com.arryn.frontiermode.boss.common.DefeatCause;
 import com.arryn.frontiermode.boss.common.DefeatOutcome;
+import com.arryn.frontiermode.boss.common.HeldMob;
 import com.arryn.frontiermode.boss.common.LossOutcome;
+import com.arryn.frontiermode.boss.common.MobLook;
 import com.arryn.frontiermode.boss.common.RespawnPoll;
 import com.arryn.frontiermode.boss.common.SiteOutcome;
 import com.arryn.frontiermode.boss.common.Spawned;
@@ -15,6 +17,7 @@ import com.arryn.frontiermode.boss.common.fixture.BossRecord;
 import com.arryn.frontiermode.boss.common.fixture.MaterializeOutcome;
 import com.arryn.frontiermode.core.Dismissal;
 import com.arryn.frontiermode.core.RecordChange;
+import com.arryn.frontiermode.core.server.ServerLandHold;
 import com.arryn.satchel.Satchel;
 import com.arryn.satchel.common.jig.guts.LeaveReason;
 import com.arryn.satchel.common.jig.guts.ScopeInfo;
@@ -25,7 +28,9 @@ import com.arryn.satchel.common.util.out.OUT;
 import com.arryn.satchel.common.util.schedule.SchedulerClock;
 import com.arryn.satchel.common.util.schedule.TickDelay;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.entity.player.Player;
 
@@ -38,10 +43,11 @@ import java.util.function.Function;
  * A boss's runtime view (wiki/frontiermode/architecture/boss.md § The Boss object and the roster): built by
  * the {@link BossRoster} from a whole entry, never saved. It holds the boss's identity and kind, the mob (empty
  * until the mob loads), and the transient state the lifecycle needs: the damage tally, the
- * respawn delay, the repeat-death count, the suspended flag, the asked-for mark and the retiring flag. It reads the
- * base record from the fixture and keeps no copy.
+ * respawn delay, the repeat-death count, the suspended flag, the asked-for mark, the retiring flag and the hold on its
+ * body's chunk. It reads the base record from the fixture and keeps no copy.
  *
- * <p>It runs the base lifecycle on the server (position, site, spawn) and the endings: a death is settled at
+ * <p>On the server it keeps the body of a boss that has {@link Persistent} loaded (boss/held-bodies.md), and runs the
+ * base lifecycle (position, site, spawn) and the endings: a death is settled at
  * the death, and the endings that are not deaths reach it through {@link Leaving}. A loss goes to the
  * {@link Persistent} ability when the kind subscribed one: the record returns to unmaterialized and the boss
  * respawns at home. Without one the boss is transient, and a defeat or a loss drops its record.
@@ -89,6 +95,9 @@ public final class Boss implements Leaving {
     // Set by a forced spawn until its body is spawned or declined (boss/lifecycle.md § A forced spawn): the lifecycle does
     // not wait for somebody to load the position's chunk.
     private boolean askedFor;
+
+    // Keeps the body of a boss that has Persistent loaded; null until there is one to keep. Server only.
+    private HeldMob heldBody;
 
     Boss(UUID bossId, String kindKey, BossRoster roster) {
         this.bossId = bossId;
@@ -255,6 +264,74 @@ public final class Boss implements Leaving {
     }
 
     // ------------------------------------------------------------------
+    // The held body -- on the server, one Boss at a time, from the roster's tick
+    // ------------------------------------------------------------------
+
+    /**
+     * Whether the game is not ticking the body, which nobody is near: it stands where it was, and its abilities tick on.
+     * An ability that would do the wrong thing then asks this first (boss/held-bodies.md § Stasis). Never for a
+     * transient boss, whose body is not kept loaded.
+     */
+    public boolean inStasis() {
+        return persistent != null && heldBody != null && heldBody.inStasis();
+    }
+
+    /**
+     * Keeps the body of a boss that has {@code Persistent} loaded, whether or not anybody is near, and has a missing one
+     * replaced (boss/held-bodies.md § Each tick). A boss with no body to keep, one just defeated or lost included, has
+     * its chunk let go. Before {@link #advance}, so a new body for a missing one can come in the same tick.
+     */
+    void keepBody(Level level, BossFixture fixture) {
+        Optional<BossRecord> named = fixture.get(bossId).filter(record -> record.alive() && record.materialized());
+        if (persistent == null || named.isEmpty()) {
+            letBodyGo();
+            return;
+        }
+        BossRecord record = named.get();
+        Optional<Entity> body = Satchel.require().egress().getEntity(level, record.bossEntityId());
+        if (body.isPresent()) {
+            ChunkPos chunk = body.get().chunkPosition();
+            heldIn(level).follow(chunk.toLong(), body.get().tickCount);
+            if (!chunk.equals(record.bodyChunk())) {
+                fixture.CRUD.moveBody(bossId, chunk);
+            }
+            return;
+        }
+        if (heldIn(level).look(record.bodyChunk().toLong()) == MobLook.MISSING) {
+            replaceMissing(fixture, record);
+        }
+    }
+
+    // The record and the body are saved apart, so a server crash can leave a record that names a body the save does not
+    // have. It is not a loss: no respawn delay, and nothing counted toward the repeat-death cap.
+    private void replaceMissing(BossFixture fixture, BossRecord record) {
+        OUT.warn("[Boss] keepBody(): the body of bossId=" + Ids.shortId(bossId) + " (entity "
+                + Ids.shortId(record.bossEntityId()) + ") is not in chunk " + record.bodyChunk()
+                + ", where it was last -- a new one comes at the boss's home.");
+        letBodyGo();
+        fixture.CRUD.dematerialize(bossId);
+        scheduleFlush();
+        askForBody();
+    }
+
+    private HeldMob heldIn(Level level) {
+        if (heldBody == null) {
+            heldBody = new HeldMob(ServerLandHold.of(level));
+        }
+        return heldBody;
+    }
+
+    /**
+     * Lets the body's chunk go: with no body to keep, as the roster drops this {@code Boss}, and as its scope unloads.
+     * Does nothing when none is held.
+     */
+    void letBodyGo() {
+        if (heldBody != null) {
+            heldBody.release();
+        }
+    }
+
+    // ------------------------------------------------------------------
     // The base lifecycle -- on the server, one Boss at a time, from the roster's tick
     // ------------------------------------------------------------------
 
@@ -333,13 +410,14 @@ public final class Boss implements Leaving {
     }
 
     /**
-     * A new body materialized: its tally starts at zero, its death has not been settled, a boss that has the
-     * {@code Persistent} ability makes the body persistent, and a body whose kind stays on Peaceful carries that
-     * mark, so the despawn check can answer from the body alone.
+     * A new body materialized: its tally starts at zero, its death has not been settled, it carries this boss's id, a
+     * boss that has the {@code Persistent} ability makes the body persistent, and a body whose kind stays on Peaceful
+     * carries that mark, so the despawn check can answer from the body alone.
      */
     void onMaterialized(Mob mob) {
         playerDamage = 0.0;
         deathHandled = false;
+        BossData.writeBossId(mob, bossId);
         if (persistent != null) {
             persistent.onMaterialized(mob);
         }

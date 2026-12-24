@@ -11,8 +11,9 @@ import net.minecraft.world.entity.Mob;
  * full, a setting the kind passes at subscribe (the Wither's own ratio is 300: 1 health a second on a maximum of
  * 300). Every body therefore takes about as long to recover from empty as the Wither does.
  *
- * <p>It runs only while the body ticks, and nothing catches an unloaded body up, so a body in an unloaded chunk is
- * as hurt as it was left. Each point it heals comes off the damage tally on the {@link Boss}, never below zero:
+ * <p>It heals only while the game ticks the body, and nothing catches one up, so a body nobody was near is as hurt as it
+ * was left. The beat is read from the body's own clock, which stands still in {@link Boss#inStasis stasis}, so it asks
+ * that first. Each point it heals comes off the damage tally on the {@link Boss}, never below zero:
  * {@code Recovery} is the only thing that heals a boss, so it makes the subtraction itself. It keeps no state of
  * its own. Server only, so the kind subscribes it under {@code Satchel.isServer()}.
  */
@@ -33,7 +34,7 @@ public final class Recovery implements Ticking {
     public void onTickAfter(ScopeInfo info) {
         MobScope scope = info.scopeAs();
         Mob mob = scope.mob();
-        if (mob.tickCount % INTERVAL_TICKS != 0 || !mob.isAlive()) {
+        if (boss.inStasis() || mob.tickCount % INTERVAL_TICKS != 0 || !mob.isAlive()) {
             return;
         }
         float before = mob.getHealth();

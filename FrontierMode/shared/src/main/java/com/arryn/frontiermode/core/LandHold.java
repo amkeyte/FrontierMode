@@ -14,6 +14,12 @@ public interface LandHold {
     boolean isLoaded(long chunk);
 
     /**
+     * Whether {@code chunk} is loaded and so are the mobs saved with it, which come after it. Only then does a mob that
+     * is not in the level mean one that is not in the chunk.
+     */
+    boolean mobsLoaded(long chunk);
+
+    /**
      * Keeps {@code chunk} loaded, with nothing in it ticking. The game loads it off the server thread, so it is not there
      * yet when this returns. Hold only a chunk that is built: the game would build a missing one, outside the pace
      * Satchel's land builder keeps for the whole server.

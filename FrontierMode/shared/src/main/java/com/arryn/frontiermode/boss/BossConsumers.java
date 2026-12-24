@@ -17,7 +17,8 @@ import java.util.UUID;
 /**
  * The boss module's global consumers, written once for both lines: one consumer of the Info report's {@link InfoRequest},
  * which adds the {@code boss:} line for an entity, the consumer of {@link BossDied}, which
- * {@link BossJigHandlers#onBossDied} turns into a defeat or a loss, and the answer to Satchel's
+ * {@link BossJigHandlers#onBossDied} turns into a defeat or a loss, the consumer of {@link BossBodyJoining}, which
+ * {@link BossJigHandlers#onBossBodyJoining} hands to the level's roster, and the answer to Satchel's
  * {@link MobDespawnCheck}. The three events the mob abilities hear
  * ({@link BossMount}, {@link BossTakingDamage} and {@link BossDamaged}) are heard on the boss's own scope, so they have
  * no global consumer. Each line's {@code BossIngress} installs these.
@@ -32,6 +33,7 @@ public final class BossConsumers {
         GlobalConsumers declared = new GlobalConsumers();
         declared.listenForAll(InfoRequest.class, BossConsumers::onInfo);
         declared.listenForAll(BossDied.class, BossJigHandlers::onBossDied);
+        declared.listenForAll(BossBodyJoining.class, BossJigHandlers::onBossBodyJoining);
         declared.listenForAll(MobDespawnCheck.class, BossConsumers::onDespawnCheck);
         return declared;
     }

@@ -7,7 +7,7 @@ package com.arryn.frontiermode.boss.common.fixture;
 public enum MaterializeOutcome {
     /** A new entity was spawned at the record's spot. */
     SPAWNED,
-    /** The record said it had an entity but none was present (gone, converted, unloaded): a fresh one replaced it. */
+    /** The record said it had an entity but none was present: a fresh one replaced it. */
     SPAWNED_REPLACING,
     /** The boss is alive out in the world, so it was teleported back to its spot instead. */
     TELEPORTED_HOME,

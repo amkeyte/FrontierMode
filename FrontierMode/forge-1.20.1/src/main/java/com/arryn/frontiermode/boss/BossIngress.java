@@ -7,17 +7,20 @@ import com.arryn.satchel.common.jig.guts.ScopeInfo;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.level.Level;
+import net.minecraftforge.event.entity.EntityJoinLevelEvent;
 import net.minecraftforge.event.entity.EntityMountEvent;
 import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 
+import java.util.Objects;
 import java.util.Optional;
 
 /**
- * {@code forge-1.20.1}'s ingress for the boss module: Forge's mount, damage and death events translated to
- * {@link BossMount}, {@link BossTakingDamage}, {@link BossDamaged} and {@link BossDied}, with {@link BossConsumers}
- * installed. Forge has one damage event, so the two damage stages are two translations of it at two priorities (Two
+ * {@code forge-1.20.1}'s ingress for the boss module: Forge's mount, damage, death and join events translated to
+ * {@link BossMount}, {@link BossTakingDamage}, {@link BossDamaged}, {@link BossDied} and {@link BossBodyJoining}, with
+ * {@link BossConsumers} installed. Forge has one damage event, so the two damage stages are two translations of it at two priorities (Two
  * Lines § Damage stages on each line). The mod entry registers {@link #build()} through a lambda, so this class loads
  * when the server side boots.
  */
@@ -38,6 +41,8 @@ public final class BossIngress {
         ingress.priority(EventPriority.LOWEST).translate(
                 LivingDamageEvent.class, BossDamaged.class, BossIngress::resolveDamagedBoss, ForgeBossDamaged::new);
         ingress.translate(LivingDeathEvent.class, BossDied.class, BossIngress::resolveDyingBody, ForgeBossDied::new);
+        ingress.translate(EntityJoinLevelEvent.class, BossBodyJoining.class, BossIngress::resolveJoiningBody,
+                ForgeBossBodyJoining::new);
         return ingress;
     }
 
@@ -57,6 +62,10 @@ public final class BossIngress {
             return Optional.of(mob);
         }
         return Optional.empty();
+    }
+
+    private static Optional<Mob> resolveJoiningBody(EntityJoinLevelEvent event) {
+        return event.getEntity() instanceof Mob mob && BossBodyJoining.passes(mob) ? Optional.of(mob) : Optional.empty();
     }
 
     /** {@link BossMount} over Forge's mount event. */
@@ -126,6 +135,22 @@ public final class BossIngress {
 
         ForgeBossDied(LivingDeathEvent forgeEvent, Mob mob) {
             super(forgeEvent, mob);
+        }
+    }
+
+    /** {@link BossBodyJoining} over Forge's entity-join event. */
+    static final class ForgeBossBodyJoining extends ModuleSignal<EntityJoinLevelEvent, Mob> implements BossBodyJoining {
+
+        private final Level level;
+
+        ForgeBossBodyJoining(EntityJoinLevelEvent forgeEvent, Mob mob) {
+            super(forgeEvent, mob);
+            this.level = Objects.requireNonNull(forgeEvent.getLevel(), "level");
+        }
+
+        @Override
+        public Level level() {
+            return level;
         }
     }
 }

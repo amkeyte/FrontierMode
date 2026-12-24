@@ -40,6 +40,11 @@ class GroundSurveyTest {
         }
 
         @Override
+        public boolean mobsLoaded(long chunk) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
         public void hold(long chunk) {
             held.add(chunk);
         }

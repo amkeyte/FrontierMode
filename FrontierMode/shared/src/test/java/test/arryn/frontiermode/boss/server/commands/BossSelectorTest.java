@@ -3,6 +3,7 @@ package test.arryn.frontiermode.boss.server.commands;
 import com.arryn.frontiermode.boss.common.fixture.BossRecord;
 import com.arryn.frontiermode.boss.server.commands.BossSelector;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.ChunkPos;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -18,7 +19,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class BossSelectorTest {
 
     private static BossRecord record(BlockPos position, boolean appeared, boolean alive) {
-        return new BossRecord(UUID.randomUUID(), "keeper", position, appeared ? UUID.randomUUID() : null, alive, 1.0F);
+        return new BossRecord(UUID.randomUUID(), "keeper", position, appeared ? UUID.randomUUID() : null,
+                appeared ? new ChunkPos(position) : null, alive, 1.0F);
     }
 
     @Test

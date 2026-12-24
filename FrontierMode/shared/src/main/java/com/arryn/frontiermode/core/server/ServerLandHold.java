@@ -45,6 +45,12 @@ public final class ServerLandHold implements LandHold {
         return level.getChunkSource().getChunkNow(ChunkPos.getX(chunk), ChunkPos.getZ(chunk)) != null;
     }
 
+    /** Both are asked: for a moment after a chunk is dropped, its mobs still count as loaded. */
+    @Override
+    public boolean mobsLoaded(long chunk) {
+        return isLoaded(chunk) && level.areEntitiesLoaded(chunk);
+    }
+
     @Override
     public void hold(long chunk) {
         level.getChunkSource().addRegionTicket(TICKET, new ChunkPos(chunk), FULL_ONLY, owner);

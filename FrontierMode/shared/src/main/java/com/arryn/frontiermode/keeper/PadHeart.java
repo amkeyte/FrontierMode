@@ -18,7 +18,8 @@ import net.minecraft.world.level.block.state.BlockState;
 /**
  * While a Keeper lives and the level is Peaceful, the center of its pad is the pad heart, and pad floor otherwise
  * (wiki/frontiermode/architecture/keeper/pad.md § The pad heart). A Keeper ability the Keeper kind subscribes on the
- * server. It looks once a second, once the pad is built and the center's block is loaded.
+ * server. It looks once a second, once the pad is built and the center's block is loaded, and never while the body is in
+ * {@link Boss#inStasis stasis}, so a change of difficulty changes the pads somebody is near and not every pad at once.
  */
 public final class PadHeart implements Ticking {
 
@@ -37,7 +38,7 @@ public final class PadHeart implements Ticking {
 
     @Override
     public void onTickAfter(ScopeInfo info) {
-        if (ticks++ % PERIOD_TICKS != 0) {
+        if (boss.inStasis() || ticks++ % PERIOD_TICKS != 0) {
             return;
         }
         MobScope scope = info.scopeAs();

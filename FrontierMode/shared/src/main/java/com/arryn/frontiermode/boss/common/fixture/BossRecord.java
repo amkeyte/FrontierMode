@@ -1,8 +1,10 @@
 package com.arryn.frontiermode.boss.common.fixture;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.ChunkPos;
 
 import java.util.Objects;
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -12,7 +14,8 @@ import java.util.UUID;
  * Border, a layer or a path position.
  *
  * <p><b>{@code position} is nullable</b>: unset until the kind says it is final. <b>{@code bossEntityId} is
- * nullable</b>: unset until the mob is placed, and again after a non-player death. {@code alive} is false once
+ * nullable</b>: unset until the mob is placed, and again after a non-player death. {@code bodyChunk} is the chunk that
+ * mob was last in, set and unset with {@code bossEntityId} (boss/held-bodies.md). {@code alive} is false once
  * defeated. {@code scale} is the body size multiplier, 1.0 until the kind sets it at materialize; the server's
  * hitbox and the client's hitbox and render both read it.
  */
@@ -22,6 +25,7 @@ public final class BossRecord {
     private final String kind;
     private final BlockPos position; // nullable until finalized
     private final UUID bossEntityId; // nullable until materialized
+    private final ChunkPos bodyChunk; // nullable with bossEntityId
     private final boolean alive;
     private final float scale;
 
@@ -30,6 +34,7 @@ public final class BossRecord {
             String kind,
             BlockPos position,
             UUID bossEntityId,
+            ChunkPos bodyChunk,
             boolean alive,
             float scale
     ) {
@@ -37,6 +42,7 @@ public final class BossRecord {
         this.kind = Objects.requireNonNull(kind, "kind");
         this.position = position; // nullable -- see this class's own doc
         this.bossEntityId = bossEntityId; // nullable
+        this.bodyChunk = bodyChunk; // nullable
         this.alive = alive;
         this.scale = scale;
     }
@@ -66,6 +72,11 @@ public final class BossRecord {
         return bossEntityId;
     }
 
+    /** The chunk the body was last in, null while there is none. Kept for the server: no client reads it. */
+    public ChunkPos bodyChunk() {
+        return bodyChunk;
+    }
+
     public boolean alive() {
         return alive;
     }
@@ -84,6 +95,17 @@ public final class BossRecord {
     }
 
     /**
+     * Whether a body that carries a boss's id is not that boss's own (boss/held-bodies.md § An extra body): there is no
+     * record under the id, or it names another body or none. A defeated record goes on naming its dead body, which is its
+     * own.
+     *
+     * @param record the record under the id the body carries, in the level the body is in
+     */
+    public static boolean isExtra(Optional<BossRecord> record, UUID entityId) {
+        return record.map(r -> !entityId.equals(r.bossEntityId())).orElse(true);
+    }
+
+    /**
      * Returns a copy of this record with {@code position} set to {@code resolvedPosition}, the step that
      * commits a position. The caller ({@code BossFixture.finalizePosition}) rejects a record that already has
      * one; this method just performs the copy.
@@ -94,29 +116,44 @@ public final class BossRecord {
                 kind,
                 Objects.requireNonNull(resolvedPosition, "resolvedPosition"),
                 bossEntityId,
+                bodyChunk,
                 alive,
                 scale
         );
     }
 
     /**
-     * Returns a copy of this record with {@code bossEntityId} and {@code scale} set: the vanilla mob has
-     * spawned at this record's already-finalized {@code position}, at the kind's body size.
+     * Returns a copy of this record with {@code bossEntityId}, {@code bodyChunk} and {@code scale} set: the vanilla mob
+     * has spawned at this record's already-finalized {@code position}, at the kind's body size.
      */
-    public BossRecord materializedAt(UUID entityId, float scale) {
+    public BossRecord materializedAt(UUID entityId, ChunkPos chunk, float scale) {
         return new BossRecord(
                 bossId,
                 kind,
                 position,
                 Objects.requireNonNull(entityId, "entityId"),
+                Objects.requireNonNull(chunk, "chunk"),
+                alive,
+                scale
+        );
+    }
+
+    /** Returns a copy of this record with {@code bodyChunk} set to {@code chunk}: the body has moved to another chunk. */
+    public BossRecord movedTo(ChunkPos chunk) {
+        return new BossRecord(
+                bossId,
+                kind,
+                position,
+                bossEntityId,
+                Objects.requireNonNull(chunk, "chunk"),
                 alive,
                 scale
         );
     }
 
     /**
-     * Returns a copy of this record with {@code bossEntityId} cleared, the inverse of {@link #materializedAt}
-     * for a non-player death that sends the boss back to unmaterialized. {@code alive}, {@code position} and
+     * Returns a copy of this record with {@code bossEntityId} and {@code bodyChunk} cleared, the inverse of
+     * {@link #materializedAt} for a boss that goes back to unmaterialized. {@code alive}, {@code position} and
      * {@code scale} are unchanged.
      */
     public BossRecord dematerialized() {
@@ -124,6 +161,7 @@ public final class BossRecord {
                 bossId,
                 kind,
                 position,
+                null,
                 null,
                 alive,
                 scale
@@ -140,6 +178,7 @@ public final class BossRecord {
                 kind,
                 position,
                 bossEntityId,
+                bodyChunk,
                 false,
                 scale
         );

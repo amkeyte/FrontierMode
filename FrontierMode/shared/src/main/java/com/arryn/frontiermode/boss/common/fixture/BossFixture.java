@@ -14,6 +14,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 
 import java.util.ArrayList;
@@ -102,6 +103,7 @@ public final class BossFixture extends SatchelFixture {
         tag.putBoolean("hasEntity", r.bossEntityId() != null);
         if (r.bossEntityId() != null) {
             tag.putUUID("bossEntityId", r.bossEntityId());
+            tag.putLong("bodyChunk", r.bodyChunk().toLong());
         }
         tag.putBoolean("alive", r.alive());
         tag.putFloat("scale", r.scale());
@@ -112,12 +114,15 @@ public final class BossFixture extends SatchelFixture {
         BlockPos position = tag.getBoolean("hasPosition")
                 ? new BlockPos(tag.getInt("x"), tag.getInt("y"), tag.getInt("z"))
                 : null;
-        UUID entityId = tag.getBoolean("hasEntity") ? tag.getUUID("bossEntityId") : null;
+        boolean hasEntity = tag.getBoolean("hasEntity");
+        UUID entityId = hasEntity ? tag.getUUID("bossEntityId") : null;
+        ChunkPos bodyChunk = hasEntity ? new ChunkPos(tag.getLong("bodyChunk")) : null;
         return new BossRecord(
                 tag.getUUID("bossId"),
                 tag.getString("kind"),
                 position,
                 entityId,
+                bodyChunk,
                 tag.getBoolean("alive"),
                 tag.getFloat("scale")
         );
@@ -220,7 +225,7 @@ public final class BossFixture extends SatchelFixture {
             return Optional.empty();
         }
 
-        BossRecord record = new BossRecord(UUID.randomUUID(), kindKey, null, null, true, 1.0F);
+        BossRecord record = new BossRecord(UUID.randomUUID(), kindKey, null, null, null, true, 1.0F);
         bosses.add(record);
         if (kindOpt.get().onCreate(level(), record.bossId(), args) != CreateOutcome.CREATED) {
             bosses.remove(record);
@@ -261,14 +266,14 @@ public final class BossFixture extends SatchelFixture {
     }
 
     /**
-     * Records materialization: the vanilla mob has been spawned at a resolved ground position, at the kind's
-     * body size {@code scale}. Replaces the record in place (records are immutable), removing it and adding the
-     * changed one back.
+     * Records materialization: the vanilla mob has been spawned at a resolved ground position, in
+     * {@code bodyChunk}, at the kind's body size {@code scale}. Replaces the record in place (records are
+     * immutable), removing it and adding the changed one back.
      *
      * @return {@link RecordChange#DONE} only if the record existed, was unmaterialized, and is now
      *         materialized with that scale; {@code NO_RECORD} or {@code WRONG_STATE} (already materialized) otherwise
      */
-    public RecordChange materialize(UUID bossId, UUID entityId, float scale) {
+    public RecordChange materialize(UUID bossId, UUID entityId, ChunkPos bodyChunk, float scale) {
         Satchel.requireServer();
 
         Optional<BossRecord> existing = get(bossId);
@@ -291,7 +296,7 @@ public final class BossFixture extends SatchelFixture {
         // The position was already finalized (and validated) by
         // finalizePosition() before this is ever called -- nothing left to resolve about where
         // the boss stands, only that its entity now exists.
-        BossRecord updated = record.materializedAt(entityId, scale);
+        BossRecord updated = record.materializedAt(entityId, bodyChunk, scale);
         bosses.removeIf(r -> r.bossId().equals(bossId));
         bosses.add(updated);
         changed();
@@ -299,8 +304,36 @@ public final class BossFixture extends SatchelFixture {
     }
 
     /**
+     * Records that the body has moved to {@code chunk} (boss/held-bodies.md § What the record remembers). Marks the
+     * fixture for saving and pushes nothing: no client reads the chunk, and a boss in a fight changes it often. The
+     * record keeps its place in the list, since the {@code /boss} selectors number the records by it.
+     *
+     * @return {@link RecordChange#DONE} if the record existed and names a body; {@code NO_RECORD} or
+     *         {@code WRONG_STATE} (unmaterialized) otherwise
+     */
+    public RecordChange moveBody(UUID bossId, ChunkPos chunk) {
+        Satchel.requireServer();
+
+        Optional<BossRecord> existing = get(bossId);
+        if (existing.isEmpty()) {
+            OUT.warn("[Boss] moveBody(): no record for bossId=" + Ids.shortId(bossId) + " -- ignoring.");
+            return RecordChange.NO_RECORD;
+        }
+
+        BossRecord record = existing.get();
+        if (!record.materialized()) {
+            OUT.warn("[Boss] moveBody(): bossId=" + Ids.shortId(bossId) + " is not materialized -- ignoring.");
+            return RecordChange.WRONG_STATE;
+        }
+
+        bosses.set(bosses.indexOf(record), record.movedTo(chunk));
+        markDirty();
+        return RecordChange.DONE;
+    }
+
+    /**
      * returns a materialized, alive record to unmaterialized by clearing only
-     * {@code bossEntityId} -- {@code alive}, {@code position} and {@code scale}
+     * {@code bossEntityId} and {@code bodyChunk} -- {@code alive}, {@code position} and {@code scale}
      * are untouched. The ordinary materialization tick then respawns the boss at
      * {@code position} through the same path as any first materialization (boss.md's "Player
      * credit and non-player death"). Validated like {@link #markDefeated}/{@link #materialize}:
@@ -374,8 +407,8 @@ public final class BossFixture extends SatchelFixture {
      * {@link com.arryn.frontiermode.boss.BossAPI#removeBoss}), then announces the removal to the record's kind
      * ({@link BossKind#onRemoved}), which drops its own record. No paired cleanup is needed here: the mob's scope
      * tears down on its own via {@code MobJig}'s reason-agnostic scope teardown if the removed
-     * record still had a live entity (see boss.md's "Known limitation" section -- same
-     * indistinguishable-from-chunk-unload shape applies here as everywhere else).
+     * record still had a live entity, and a body that was not loaded is removed when it next loads
+     * (boss/held-bodies.md § An extra body).
      *
      * @return {@link RecordChange#DONE} if a record with this id existed and was removed;
      *         {@link RecordChange#NO_RECORD} if there was nothing to remove (not an error -- {@code /boss delete}

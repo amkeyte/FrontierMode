@@ -7,18 +7,21 @@ import com.arryn.satchel.common.jig.guts.ScopeInfo;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.level.Level;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.EntityMountEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.WeakHashMap;
 
 /**
- * {@code neoforge-1.21.1}'s ingress for the boss module: NeoForge's mount, damage and death events translated to
- * {@link BossMount}, {@link BossTakingDamage}, {@link BossDamaged} and {@link BossDied}, with {@link BossConsumers}
- * installed. NeoForge has a damage event for each stage: {@code Pre}, where the amount can still change (before
+ * {@code neoforge-1.21.1}'s ingress for the boss module: NeoForge's mount, damage, death and join events translated to
+ * {@link BossMount}, {@link BossTakingDamage}, {@link BossDamaged}, {@link BossDied} and {@link BossBodyJoining}, with
+ * {@link BossConsumers} installed. NeoForge has a damage event for each stage: {@code Pre}, where the amount can still change (before
  * absorption, which a boss does not carry), and {@code Post}, after the health changed (Two Lines § Damage stages on
  * each line). The mod entry registers {@link #build()} through a lambda, so this class loads when the server side
  * boots.
@@ -44,6 +47,8 @@ public final class BossIngress {
         ingress.translate(LivingDamageEvent.Post.class, BossDamaged.class, BossIngress::resolveDamagedBoss,
                 ForgeBossDamaged::new);
         ingress.translate(LivingDeathEvent.class, BossDied.class, BossIngress::resolveDyingBody, ForgeBossDied::new);
+        ingress.translate(EntityJoinLevelEvent.class, BossBodyJoining.class, BossIngress::resolveJoiningBody,
+                ForgeBossBodyJoining::new);
         return ingress;
     }
 
@@ -76,6 +81,10 @@ public final class BossIngress {
             return Optional.of(mob);
         }
         return Optional.empty();
+    }
+
+    private static Optional<Mob> resolveJoiningBody(EntityJoinLevelEvent event) {
+        return event.getEntity() instanceof Mob mob && BossBodyJoining.passes(mob) ? Optional.of(mob) : Optional.empty();
     }
 
     /** {@link BossMount} over NeoForge's mount event, named as Satchel names its own. */
@@ -155,6 +164,22 @@ public final class BossIngress {
 
         ForgeBossDied(LivingDeathEvent forgeEvent, Mob mob) {
             super(forgeEvent, mob);
+        }
+    }
+
+    /** {@link BossBodyJoining} over NeoForge's entity-join event. */
+    static final class ForgeBossBodyJoining extends ModuleSignal<EntityJoinLevelEvent, Mob> implements BossBodyJoining {
+
+        private final Level level;
+
+        ForgeBossBodyJoining(EntityJoinLevelEvent forgeEvent, Mob mob) {
+            super(forgeEvent, mob);
+            this.level = Objects.requireNonNull(forgeEvent.getLevel(), "level");
+        }
+
+        @Override
+        public Level level() {
+            return level;
         }
     }
 }
