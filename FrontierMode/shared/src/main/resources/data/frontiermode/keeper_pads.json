@@ -1,0 +1,40 @@
+{
+  "early": {
+    "fromPosition": 1,
+    "posts": [30, 60, 10, 0, 0],
+    "coreMin": 3,
+    "banks": {
+      "stand_in": { "stand_in": 1 }
+    }
+  },
+  "middle": {
+    "fromPosition": 8,
+    "posts": [10, 20, 35, 25, 10],
+    "coreMin": 3,
+    "banks": {
+      "stand_in": { "stand_in": 1 }
+    }
+  },
+  "late": {
+    "fromPosition": 17,
+    "posts": [5, 5, 20, 30, 40],
+    "coreMin": 3,
+    "banks": {
+      "stand_in": { "stand_in": 1 }
+    }
+  },
+  "milestone": {
+    "posts": [0, 0, 0, 0, 100],
+    "coreMin": 3,
+    "banks": {
+      "stand_in": { "stand_in": 1 }
+    }
+  },
+  "level20": {
+    "posts": [0, 0, 0, 0, 100],
+    "coreMin": 5,
+    "banks": {
+      "stand_in": { "stand_in": 1 }
+    }
+  }
+}

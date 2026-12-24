@@ -6,6 +6,7 @@ import com.arryn.frontiermode.boss.BossAPI;
 import com.arryn.frontiermode.boss.common.fixture.BossRecord;
 import com.arryn.frontiermode.keeper.common.KeeperRules;
 import com.arryn.frontiermode.keeper.common.OldPads;
+import com.arryn.frontiermode.keeper.common.PadSizes;
 import com.arryn.frontiermode.keeper.common.PlacementSearch;
 import com.arryn.frontiermode.keeper.common.fixture.KeeperFixture;
 import com.arryn.frontiermode.keeper.common.fixture.KeeperRecord;
@@ -78,17 +79,18 @@ public final class KeeperPlacement {
      * for the one that is open, or reads its spot and lets the land go. The last spot read settles the anchor. With an old
      * pad in reach that the Keeper can take, that pad's center is surveyed next, and one that is built over is ruled out
      * and the search starts over. Empty until it ends: then the anchor is on the Keeper's record and the answer is the
-     * full position, with nothing left for materialization to check. The search and its open survey are kept in
-     * {@code keepers}. The randomness is the level's own.
+     * full position, with nothing left for materialization to check. The search, its open survey and the sizes of pad it
+     * goes by are kept in {@code keepers}, so its first step alone reads the pad file. The randomness is the level's own.
      */
     static Optional<BlockPos> searchStep(Level level, Border border, KeeperFixture keepers, KeeperRecord keeper) {
         UUID bossId = keeper.bossId();
         PlacementSearch<BlockPos> search = keepers.searchFor(bossId,
                 () -> new PlacementSearch<>(SPOTS_PER_ROUND, roundsFor(KeeperAPI.pathPositionOf(keeper))));
+        PadSizes sizes = keepers.padSizesFor(bossId, () -> KeeperPads.sizes(level, keeper));
 
         Optional<GroundSurvey> open = keepers.survey(bossId);
         if (open.isEmpty()) {
-            OldPads pads = oldPads(level, border, keepers, keeper);
+            OldPads pads = oldPads(level, border, keepers, keeper, sizes);
             keepers.keepSurvey(bossId, SitingAPI.survey(level, drawSpot(level, border, search, pads)));
             return Optional.empty();
         }
@@ -96,7 +98,7 @@ public final class KeeperPlacement {
         if (survey.poll() != SurveyState.READY) {
             return Optional.empty();
         }
-        OldPads pads = oldPads(level, border, keepers, keeper);
+        OldPads pads = oldPads(level, border, keepers, keeper, sizes);
         if (search.isOver()) {
             return lookAtPad(level, survey.spot(), pads, anchor(search), keepers, keeper);
         }
@@ -143,7 +145,8 @@ public final class KeeperPlacement {
     }
 
     // Whether the room the Keeper's body takes up, standing on the pad's center, holds no solid block and no fluid. What
-    // has nothing to bump into does not count, a torch or a flower, and neither does Galena, which a Keeper walks through.
+    // has nothing to bump into does not count, a torch or a flower, and neither do the three Galena blocks a Keeper walks
+    // through, since the pad's own kit may stand there. A block of pad floor does.
     private static boolean hasRoom(Level level, BlockPos center, KeeperRecord keeper) {
         // A hair smaller, so that a block the body only touches is not in the way.
         AABB room = KeeperBodies.body(keeper.body()).getEntityType("entityType").getDimensions()
@@ -152,20 +155,22 @@ public final class KeeperPlacement {
                 .deflate(1.0E-4);
         return BlockPos.betweenClosedStream(room).noneMatch(pos -> {
             BlockState state = level.getBlockState(pos);
-            return !state.getFluidState().isEmpty() || !KeeperAPI.isGalena(state) && Shapes.joinIsNotEmpty(
+            boolean passable = KeeperAPI.isGalena(state) && !state.is(KeeperRegisters.PAD_FLOOR.get());
+            return !state.getFluidState().isEmpty() || !passable && Shapes.joinIsNotEmpty(
                     state.getCollisionShape(level, pos).move(pos.getX(), pos.getY(), pos.getZ()), Shapes.create(room),
                     BooleanOp.AND);
         });
     }
 
-    private static OldPads oldPads(Level level, Border border, KeeperFixture keepers, KeeperRecord keeper) {
+    private static OldPads oldPads(Level level, Border border, KeeperFixture keepers, KeeperRecord keeper,
+                                   PadSizes sizes) {
         List<BlockPos> living = BossAPI.bosses(level).orElseThrow().all().stream()
                 .filter(record -> record.alive() && record.positioned())
                 .map(BossRecord::position)
                 .toList();
         return new OldPads(keepers.pads(), living, keepers.ruledOutPads(keeper.bossId()), border.center(),
                 SitingAPI.keeperOuterRadius(border.radius()), KeeperRules.padReuseRange(),
-                KeeperAPI.isMilestone(keeper), KeeperPads.core(keeper), KeeperPads.widest(level, keeper));
+                KeeperAPI.isMilestone(keeper), sizes.core(), sizes.widest());
     }
 
     private static int roundsFor(int pathPosition) {

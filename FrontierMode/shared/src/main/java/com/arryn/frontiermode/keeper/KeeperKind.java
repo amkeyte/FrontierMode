@@ -29,6 +29,7 @@ import com.arryn.frontiermode.boss.common.fixture.BossRecord;
 import com.arryn.frontiermode.difficulty.server.DifficultyAPI;
 import com.arryn.frontiermode.keeper.common.BossMobTypes;
 import com.arryn.frontiermode.keeper.common.OldPads;
+import com.arryn.frontiermode.keeper.common.PadKits;
 import com.arryn.frontiermode.keeper.common.fixture.KeeperCreation;
 import com.arryn.frontiermode.keeper.common.fixture.KeeperFixture;
 import com.arryn.frontiermode.keeper.common.fixture.KeeperRecord;
@@ -197,16 +198,17 @@ public final class KeeperKind implements BossKind {
         }
         BlockPos center = position.below();
         KeeperRecord keeper = keeperOpt.get();
+        PadKits kits = KeeperPads.read(level);
         // The search answers a position on an old pad only for one that fits. A tiny Border can put a new pad's center on
         // an old one that does not, and there a new pad is built.
         Optional<PadRecord> old = keepers.pad(center)
-                .filter(pad -> OldPads.fits(pad, KeeperAPI.isMilestone(keeper), KeeperPads.core(keeper)));
+                .filter(pad -> OldPads.fits(pad, KeeperAPI.isMilestone(keeper), KeeperPads.core(kits, keeper)));
         if (old.isPresent()) {
             PadBuilder.setLit(level, old.get(), true);
             keepers.setPadLit(center, true);
             OUT.info("[Keeper] prepareSite(): took over the pad at " + center + " for bossId=" + Ids.shortId(bossId));
         } else {
-            PadRecord pad = PadBuilder.build(level, center, keeper);
+            PadRecord pad = PadBuilder.build(level, center, keeper, kits);
             keepers.addPad(pad);
             OUT.info("[Keeper] prepareSite(): built a pad " + pad.width() + " wide for bossId=" + Ids.shortId(bossId)
                     + " centered at " + center);

@@ -10,7 +10,7 @@ import net.minecraft.core.BlockPos;
  * @param min    the low corner of the box the pad's blocks are in
  * @param max    the high corner, up to the top of its tallest post
  * @param core   the core's side
- * @param width  the core plus twice the deepest kit rolled
+ * @param width  the core plus twice the largest push rolled
  * @param lit    whether the veins are lit
  */
 @PlatformBound(reason = "block position")

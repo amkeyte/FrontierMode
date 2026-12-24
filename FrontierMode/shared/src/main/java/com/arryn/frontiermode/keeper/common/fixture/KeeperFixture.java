@@ -5,6 +5,7 @@ import com.arryn.frontiermode.boss.common.fixture.BossRecord;
 import com.arryn.frontiermode.core.RecordChange;
 import com.arryn.frontiermode.core.SetChange;
 import com.arryn.frontiermode.keeper.common.ChimeQueue;
+import com.arryn.frontiermode.keeper.common.PadSizes;
 import com.arryn.frontiermode.keeper.common.PlacementSearch;
 import com.arryn.frontiermode.siting.common.GroundSurvey;
 import com.arryn.satchel.Satchel;
@@ -58,6 +59,9 @@ public final class KeeperFixture extends SatchelFixture {
     // The search for a place of each Keeper record with no position yet (keeper/creation.md § Placement). In memory only
     // and not networked: it is dropped when the position commits, and a restart starts the search again.
     private final Map<UUID, PlacementSearch<BlockPos>> searches = new HashMap<>();
+
+    // The sizes of pad each of those searches goes by, kept and dropped the same way.
+    private final Map<UUID, PadSizes> padSizes = new HashMap<>();
 
     // The centers of the old pads each of those searches has found built over, kept and dropped the same way.
     private final Map<UUID, Set<BlockPos>> ruledOutPads = new HashMap<>();
@@ -326,6 +330,17 @@ public final class KeeperFixture extends SatchelFixture {
         return searches.computeIfAbsent(bossId, id -> start.get());
     }
 
+    /**
+     * The sizes of pad the search of {@code bossId} goes by, from {@code read} if it has none yet. They stay as they are
+     * when the search starts over. Server only.
+     */
+    public PadSizes padSizesFor(UUID bossId, Supplier<PadSizes> read) {
+        Satchel.requireServer();
+        Objects.requireNonNull(bossId, "bossId");
+
+        return padSizes.computeIfAbsent(bossId, id -> read.get());
+    }
+
     /** The centers of the pads the search of {@code bossId} has ruled out. */
     public Set<BlockPos> ruledOutPads(UUID bossId) {
         return Set.copyOf(ruledOutPads.getOrDefault(bossId, Set.of()));
@@ -342,10 +357,11 @@ public final class KeeperFixture extends SatchelFixture {
         searches.remove(bossId);
     }
 
-    /** Drops the search of {@code bossId}, with the pads it ruled out, and releases its survey. */
+    /** Drops the search of {@code bossId}, with its pad sizes and the pads it ruled out, and releases its survey. */
     public void endSearch(UUID bossId) {
         releaseSurvey(bossId);
         searches.remove(bossId);
+        padSizes.remove(bossId);
         ruledOutPads.remove(bossId);
     }
 
