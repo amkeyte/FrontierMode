@@ -23,12 +23,13 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * The Diorite Striker (diorite-tools.md § The Diorite Striker): shaped like flint and steel, it lights
- * nothing. Struck against natural stone or bedrock it reads the ground and shows the result to everyone nearby
- * as sparks. The color is what the Relevant Border's layer expects of armor, set against the striking player's own;
- * the sparks carry no reading. In the Wilds a grey sputter; off the Overworld, a small explosion.
+ * nothing. Struck against natural stone, bedrock or a pad's Galena it reads the ground and shows the result to
+ * everyone nearby as sparks. The color is what the Relevant Border's layer expects of armor, set against the
+ * striking player's own; the sparks carry no reading. In the Wilds a grey sputter; off the Overworld, a small
+ * explosion.
  *
- * <p>Used on anything but natural stone or bedrock it does nothing and costs nothing. The reading is the
- * server's: {@code useOn} returns success on both sides so the player's arm swings.
+ * <p>Used on anything else it does nothing and costs nothing. The reading is the server's: {@code useOn} returns
+ * success on both sides so the player's arm swings.
  */
 public final class DioriteStrikerItem extends Item {
 
@@ -42,7 +43,7 @@ public final class DioriteStrikerItem extends Item {
         Player player = context.getPlayer();
         BlockPos pos = context.getClickedPos();
         BlockState struck = level.getBlockState(pos);
-        if (player == null || !(struck.is(BlockTags.BASE_STONE_OVERWORLD) || struck.is(Blocks.BEDROCK))) {
+        if (player == null || !strikes(struck)) {
             return InteractionResult.PASS;
         }
         if (level.isClientSide) {
@@ -72,6 +73,11 @@ public final class DioriteStrikerItem extends Item {
         }
         FrontierLine.damageItem(stack, 1, player, context.getHand());
         return InteractionResult.sidedSuccess(false);
+    }
+
+    // The blocks a strike works on.
+    private static boolean strikes(BlockState struck) {
+        return struck.is(BlockTags.BASE_STONE_OVERWORLD) || struck.is(Blocks.BEDROCK) || KeeperAPI.isGalena(struck);
     }
 
     // The color of a strike on ground whose Relevant Border is this one, for this player: what the layer expects

@@ -6,7 +6,6 @@ import com.arryn.frontiermode.boss.BossAPI;
 import com.arryn.frontiermode.boss.common.fixture.BossRecord;
 import com.arryn.frontiermode.bosstell.BossTellRegisters;
 import com.arryn.frontiermode.keeper.KeeperAPI;
-import com.arryn.frontiermode.keeper.KeeperRegisters;
 import com.arryn.frontiermode.keeper.common.fixture.PadRecord;
 import com.arryn.satchel.common.util.StackData;
 import com.arryn.satchel.common.util.out.OUT;
@@ -272,9 +271,7 @@ public class AmethystCompassItem extends CompassItem {
         }
 
         BlockPos clicked = context.getClickedPos();
-        BlockState struck = level.getBlockState(clicked);
-        if (!struck.is(KeeperRegisters.PAD_FLOOR.get()) && !struck.is(KeeperRegisters.GALENA.get())
-                && !struck.is(KeeperRegisters.GALENA_POST.get()) && !struck.is(KeeperRegisters.GALENA_STAIRS.get())) {
+        if (!KeeperAPI.isGalena(level.getBlockState(clicked))) {
             return InteractionResult.PASS;
         }
 

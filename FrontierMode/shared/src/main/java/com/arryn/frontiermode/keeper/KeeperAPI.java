@@ -22,6 +22,7 @@ import com.arryn.satchel.common.util.out.OUT;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.Optional;
 import java.util.OptionalInt;
@@ -109,6 +110,14 @@ public final class KeeperAPI {
     /** The pad whose box holds {@code pos} (keeper/pad.md § The pad record). */
     public static Optional<PadRecord> padAt(Level level, BlockPos pos) {
         return keepers(level).flatMap(fixture -> fixture.padAt(pos));
+    }
+
+    /**
+     * Whether {@code state} is one of the four Galena blocks a pad is built of, lit or dark (keeper/pad.md § The pad's
+     * blocks). The pad heart is not one.
+     */
+    public static boolean isGalena(BlockState state) {
+        return KeeperRegisters.isVeined(state);
     }
 
     /**
