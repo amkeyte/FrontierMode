@@ -136,8 +136,8 @@ public final class CompassLogic {
     }
 
     /**
-     * How far from the pad Intuition points in a Border of {@code borderRadius}: half its radius at the search, and half as
-     * far again for each level gained since on the same Keeper. The level of the enchant itself does not count.
+     * How far from the pad Intuition points in a Border of {@code borderRadius}: half its radius at the search, halved again
+     * by each level gained since on the same Keeper. The level of the enchant itself does not count.
      */
     public static int ringRadius(int levelsGained, int borderRadius) {
         return Math.max(SMALLEST_RING, borderRadius >> (levelsGained + 1));

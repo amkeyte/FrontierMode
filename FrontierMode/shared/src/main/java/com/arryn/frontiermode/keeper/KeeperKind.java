@@ -273,12 +273,12 @@ public final class KeeperKind implements BossKind {
      * a forced one, {@code /boss defeat} (the record's own position, no body, no player). It posts
      * {@link KeeperDefeated} first, for the Sentinel module to queue its Sentinels' kill and the Advancements module to
      * grant its earners; a defeat with a credited player plays {@link DefeatMoment}'s burst, queues its chime and shatters
-     * a milestone Keeper's amethyst growth in between; the pad's heart, if there is one, poofs back to pad floor whatever follows; the defeat
-     * loot is paid at the last-standing point, to a credited player only; and an on-path Keeper that is the last
-     * standing on its Border grows the Frontier from its anchor (not from its pad, which may be an old one near by, and
-     * not from {@code where}: an anchor is inside its own Border and the next radius is never smaller, so the new Border
-     * always overlaps the last) and creates the next Keeper (whose
-     * {@link KeeperCreated} the Tell and Sentinel modules answer with their curves). A hand-placed off-path Keeper (no
+     * a milestone Keeper's amethyst growth in between; the pad's heart, if there is one, poofs back to pad floor whatever
+     * follows; the defeat loot is paid at the last-standing point, to a credited player only; and an on-path Keeper that
+     * is the last standing on its Border grows the Frontier from its anchor (not from its pad, which may be an old one near
+     * by, and not from {@code where}: an anchor is inside its own Border and the next radius is never smaller, so the new
+     * Border always overlaps the last) and creates the next Keeper (whose {@link KeeperCreated} the Tell and Sentinel
+     * modules answer with their curves). A hand-placed off-path Keeper (no
      * {@code borderId}) grows nothing. A Keeper defeated before it had a body may still have its pad's land on the way,
      * which is let go. The outcome says what happened, in the Keeper's words and with its level, for whoever asked for
      * the defeat; the combat path ignores it.
