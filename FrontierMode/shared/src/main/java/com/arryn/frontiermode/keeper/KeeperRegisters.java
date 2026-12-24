@@ -5,6 +5,7 @@ import com.arryn.frontiermode.keeper.blocks.GalenaBlock;
 import com.arryn.frontiermode.keeper.blocks.GalenaPostBlock;
 import com.arryn.frontiermode.keeper.blocks.GalenaStairsBlock;
 import com.arryn.frontiermode.keeper.blocks.GrowthBlock;
+import com.arryn.frontiermode.keeper.blocks.GrowthVineBlock;
 import com.arryn.frontiermode.keeper.items.SunWardItem;
 import com.arryn.satchel.common.platform.PlatformBound;
 import net.minecraft.world.item.BlockItem;
@@ -16,6 +17,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 
+import java.util.function.Function;
 import java.util.function.Supplier;
 
 /**
@@ -66,9 +68,9 @@ public final class KeeperRegisters {
     public static final Supplier<Item> GALENA_POST_ITEM = blockItem("galena_post", GALENA_POST);
     public static final Supplier<Item> GALENA_STAIRS_ITEM = blockItem("galena_stairs", GALENA_STAIRS);
 
-    public static final Supplier<GrowthBlock> GROWTH_VINE = growth("growth_vine");
-    public static final Supplier<GrowthBlock> GROWTH_MUSHROOM = growth("growth_mushroom");
-    public static final Supplier<GrowthBlock> GROWTH_CRYSTAL = growth("growth_crystal");
+    public static final Supplier<GrowthVineBlock> GROWTH_VINE = growth("growth_vine", GrowthVineBlock::new);
+    public static final Supplier<GrowthBlock> GROWTH_MUSHROOM = growth("growth_mushroom", GrowthBlock::new);
+    public static final Supplier<GrowthBlock> GROWTH_CRYSTAL = growth("growth_crystal", GrowthBlock::new);
 
     /** Whether {@code state} is one of the blocks with veins to light. */
     public static boolean isVeined(BlockState state) {
@@ -88,8 +90,8 @@ public final class KeeperRegisters {
 
     // Worth nothing and in nobody's way, with no item. It gives off no light, which would keep monsters, and so Sentinels,
     // from spawning around the Keeper.
-    private static Supplier<GrowthBlock> growth(String name) {
-        return FrontierRegistrar.block(name, () -> new GrowthBlock(BlockBehaviour.Properties.of()
+    private static <T extends GrowthBlock> Supplier<T> growth(String name, Function<BlockBehaviour.Properties, T> piece) {
+        return FrontierRegistrar.block(name, () -> piece.apply(BlockBehaviour.Properties.of()
                 .mapColor(MapColor.COLOR_PURPLE)
                 .sound(SoundType.AMETHYST_CLUSTER)
                 .replaceable()

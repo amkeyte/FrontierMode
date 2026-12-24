@@ -8,6 +8,7 @@ import com.arryn.frontiermode.boss.common.fixture.BossRecord;
 import com.arryn.frontiermode.keeper.KeeperAPI;
 import com.arryn.frontiermode.keeper.KeeperRegisters;
 import com.arryn.frontiermode.keeper.blocks.GrowthBlock;
+import com.arryn.frontiermode.keeper.blocks.GrowthVineBlock;
 import com.arryn.frontiermode.keeper.common.fixture.KeeperFixture;
 import com.arryn.frontiermode.keeper.common.fixture.PadRecord;
 import com.arryn.frontiermode.siting.SitingAPI;
@@ -39,7 +40,12 @@ public final class AmethystGrowth {
     /** How far from the pad's center a piece may stand, on every axis. */
     public static final int REACH = 10;
 
-    private static final int VINES = 8;
+    // The vines: strands that run down a trunk, each of a length between the two, and patches of one block.
+    private static final int STRANDS = 5;
+    private static final int STRAND_MIN = 2;
+    private static final int STRAND_MAX = 4;
+    private static final int PATCHES = 3;
+
     private static final int MUSHROOMS = 12;
     private static final int CRYSTALS = 4;
 
@@ -50,7 +56,7 @@ public final class AmethystGrowth {
     }
 
     /** A place a piece could go, in air, and the direction it would point there. */
-    private record Place(BlockPos pos, Direction facing) {
+    public record Place(BlockPos pos, Direction facing) {
     }
 
     /**
@@ -76,11 +82,14 @@ public final class AmethystGrowth {
         }
 
         Set<BlockPos> taken = new HashSet<>();
-        int vines = grow(level, onTrunks, VINES, KeeperRegisters.GROWTH_VINE.get(), taken);
-        int mushrooms = grow(level, onGround, MUSHROOMS, KeeperRegisters.GROWTH_MUSHROOM.get(), taken);
-        int crystals = grow(level, onGround, CRYSTALS, KeeperRegisters.GROWTH_CRYSTAL.get(), taken);
-        OUT.info("[Keeper] place(): " + vines + " vines, " + mushrooms + " mushrooms and " + crystals
-                + " crystals grew around the pad at " + pad.center());
+        BlockState vine = KeeperRegisters.GROWTH_VINE.get().defaultBlockState();
+        int strands = growStrands(level, onTrunks, vine, taken);
+        int patches = grow(level, onTrunks, PATCHES,
+                vine.setValue(GrowthVineBlock.PART, GrowthVineBlock.Part.PATCH), taken);
+        int mushrooms = grow(level, onGround, MUSHROOMS, KeeperRegisters.GROWTH_MUSHROOM.get().defaultBlockState(), taken);
+        int crystals = grow(level, onGround, CRYSTALS, KeeperRegisters.GROWTH_CRYSTAL.get().defaultBlockState(), taken);
+        OUT.info("[Keeper] place(): " + strands + " strands and " + patches + " patches of vine, " + mushrooms
+                + " mushrooms and " + crystals + " crystals grew around the pad at " + pad.center());
     }
 
     /**
@@ -153,16 +162,52 @@ public final class AmethystGrowth {
                 && state.isFaceSturdy(level, pos, Direction.UP);
     }
 
+    /**
+     * The blocks of a strand of vine from {@code top} down, {@code length} of them at most. Each has to be one of
+     * {@code places} that points the same way, and not {@code taken}, or the strand ends above it: at the foot of the trunk,
+     * over something in the way, at the Border's line or at {@link #REACH}. Empty if {@code top} itself is taken.
+     */
+    public static List<BlockPos> strand(Place top, Set<Place> places, Set<BlockPos> taken, int length) {
+        List<BlockPos> strand = new ArrayList<>();
+        Place next = top;
+        while (strand.size() < length && places.contains(next) && !taken.contains(next.pos())) {
+            strand.add(next.pos());
+            next = new Place(next.pos().below(), next.facing());
+        }
+        return strand;
+    }
+
+    // Hangs strands from places taken out of the list at random, and answers how many hang. Each block is drawn for what is
+    // under it, so a strand that ends right over another one runs on into it, as one that starts right under another does.
+    private static int growStrands(Level level, List<Place> onTrunks, BlockState vine, Set<BlockPos> taken) {
+        RandomSource random = level.getRandom();
+        Set<Place> places = Set.copyOf(onTrunks);
+        int strands = 0;
+        while (strands < STRANDS && !onTrunks.isEmpty()) {
+            Place top = onTrunks.remove(random.nextInt(onTrunks.size()));
+            int length = STRAND_MIN + random.nextInt(STRAND_MAX - STRAND_MIN + 1);
+            List<BlockPos> strand = strand(top, places, taken, length);
+            for (BlockPos pos : strand) {
+                BlockState block = vine.setValue(GrowthBlock.FACING, top.facing());
+                level.setBlock(pos, GrowthVineBlock.over(block, level.getBlockState(pos.below())), Block.UPDATE_ALL);
+            }
+            taken.addAll(strand);
+            if (!strand.isEmpty()) {
+                strands++;
+            }
+        }
+        return strands;
+    }
+
     // Takes places out of the list at random until count pieces stand or none is left, and answers how many stand. A
     // place can be listed twice, in a corner between two logs or beside a trunk on natural ground.
-    private static int grow(Level level, List<Place> places, int count, Block piece, Set<BlockPos> taken) {
+    private static int grow(Level level, List<Place> places, int count, BlockState piece, Set<BlockPos> taken) {
         RandomSource random = level.getRandom();
         int grown = 0;
         while (grown < count && !places.isEmpty()) {
             Place place = places.remove(random.nextInt(places.size()));
             if (taken.add(place.pos())) {
-                level.setBlock(place.pos(), piece.defaultBlockState().setValue(GrowthBlock.FACING, place.facing()),
-                        Block.UPDATE_ALL);
+                level.setBlock(place.pos(), piece.setValue(GrowthBlock.FACING, place.facing()), Block.UPDATE_ALL);
                 grown++;
             }
         }

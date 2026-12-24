@@ -1,86 +1,61 @@
 {
   "variants": {
-    "facing=south": [
-      {
-        "model": "frontiermode:block/growth_vine",
-        "weight": 2
-      },
-      {
-        "model": "frontiermode:block/growth_vine_2",
-        "weight": 1
-      },
-      {
-        "model": "frontiermode:block/growth_vine_3",
-        "weight": 2
-      }
-    ],
-    "facing=west": [
-      {
-        "model": "frontiermode:block/growth_vine",
-        "y": 90,
-        "weight": 2
-      },
-      {
-        "model": "frontiermode:block/growth_vine_2",
-        "y": 90,
-        "weight": 1
-      },
-      {
-        "model": "frontiermode:block/growth_vine_3",
-        "y": 90,
-        "weight": 2
-      }
-    ],
-    "facing=north": [
-      {
-        "model": "frontiermode:block/growth_vine",
-        "y": 180,
-        "weight": 2
-      },
-      {
-        "model": "frontiermode:block/growth_vine_2",
-        "y": 180,
-        "weight": 1
-      },
-      {
-        "model": "frontiermode:block/growth_vine_3",
-        "y": 180,
-        "weight": 2
-      }
-    ],
-    "facing=east": [
-      {
-        "model": "frontiermode:block/growth_vine",
-        "y": 270,
-        "weight": 2
-      },
-      {
-        "model": "frontiermode:block/growth_vine_2",
-        "y": 270,
-        "weight": 1
-      },
-      {
-        "model": "frontiermode:block/growth_vine_3",
-        "y": 270,
-        "weight": 2
-      }
-    ],
-    "facing=up": [
-      {
-        "model": "frontiermode:block/growth_vine",
-        "x": 90,
-        "weight": 2
-      },
-      {
-        "model": "frontiermode:block/growth_vine_2",
-        "x": 90,
-        "weight": 1
-      },
-      {
-        "model": "frontiermode:block/growth_vine_3",
-        "x": 90,
-        "weight": 2
-      }
-    ]
+    "facing=south,part=end": {
+      "model": "frontiermode:block/growth_vine"
+    },
+    "facing=south,part=middle": {
+      "model": "frontiermode:block/growth_vine_2"
+    },
+    "facing=south,part=patch": {
+      "model": "frontiermode:block/growth_vine_3"
+    },
+    "facing=west,part=end": {
+      "model": "frontiermode:block/growth_vine",
+      "y": 90
+    },
+    "facing=west,part=middle": {
+      "model": "frontiermode:block/growth_vine_2",
+      "y": 90
+    },
+    "facing=west,part=patch": {
+      "model": "frontiermode:block/growth_vine_3",
+      "y": 90
+    },
+    "facing=north,part=end": {
+      "model": "frontiermode:block/growth_vine",
+      "y": 180
+    },
+    "facing=north,part=middle": {
+      "model": "frontiermode:block/growth_vine_2",
+      "y": 180
+    },
+    "facing=north,part=patch": {
+      "model": "frontiermode:block/growth_vine_3",
+      "y": 180
+    },
+    "facing=east,part=end": {
+      "model": "frontiermode:block/growth_vine",
+      "y": 270
+    },
+    "facing=east,part=middle": {
+      "model": "frontiermode:block/growth_vine_2",
+      "y": 270
+    },
+    "facing=east,part=patch": {
+      "model": "frontiermode:block/growth_vine_3",
+      "y": 270
+    },
+    "facing=up,part=end": {
+      "model": "frontiermode:block/growth_vine",
+      "x": 90
+    },
+    "facing=up,part=middle": {
+      "model": "frontiermode:block/growth_vine_2",
+      "x": 90
+    },
+    "facing=up,part=patch": {
+      "model": "frontiermode:block/growth_vine_3",
+      "x": 90
+    }
   }
 }
