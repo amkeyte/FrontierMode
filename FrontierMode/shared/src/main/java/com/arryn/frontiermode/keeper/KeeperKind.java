@@ -34,6 +34,7 @@ import com.arryn.frontiermode.keeper.common.fixture.KeeperCreation;
 import com.arryn.frontiermode.keeper.common.fixture.KeeperFixture;
 import com.arryn.frontiermode.keeper.common.fixture.KeeperRecord;
 import com.arryn.frontiermode.keeper.common.fixture.PadRecord;
+import com.arryn.frontiermode.keeper.server.AmethystGrowth;
 import com.arryn.frontiermode.keeper.server.KeeperLoot;
 import com.arryn.frontiermode.keeper.server.KeeperPads;
 import com.arryn.frontiermode.keeper.server.KeeperSetup;
@@ -177,8 +178,9 @@ public final class KeeperKind implements BossKind {
      * per record: a respawned Keeper returns onto the pad already there rather than building it again, which would
      * delete anything a player built around the spot. It waits while a survey gets the pad's land, which may never have
      * been built and may have nobody near it, and is ready in the same call where all of it is loaded. The survey is open
-     * until {@link #spawn}, and is the same whether or not the pad stands. On Peaceful too the Keeper is spawned, since
-     * it stays there.
+     * until {@link #spawn}, and is the same whether or not the pad stands. A milestone Keeper's reaches farther, for the
+     * amethyst growth that comes with its pad (keeper/growth.md). On Peaceful too the Keeper is spawned, since it stays
+     * there.
      */
     @Override
     public SiteOutcome prepareSite(Level level, UUID bossId, BlockPos position) {
@@ -188,21 +190,28 @@ public final class KeeperKind implements BossKind {
             return SiteOutcome.WAIT;
         }
         KeeperFixture keepers = keepersOpt.get();
+        KeeperRecord keeper = keeperOpt.get();
+        boolean milestone = KeeperAPI.isMilestone(keeper);
+        int reach = milestone ? AmethystGrowth.REACH + 1 : KeeperPlacement.PAD_REACH;
         GroundSurvey land = keepers.survey(bossId)
-                .orElseGet(() -> keepers.keepSurvey(bossId, SitingAPI.survey(level, position, KeeperPlacement.PAD_REACH)));
+                .orElseGet(() -> keepers.keepSurvey(bossId, SitingAPI.survey(level, position, reach)));
         if (land.poll() != SurveyState.READY) {
             return SiteOutcome.WAIT;
         }
-        if (keeperOpt.get().platformBuilt()) {
+        if (keeper.platformBuilt()) {
             return SiteOutcome.READY;
         }
+        // A milestone Keeper's growth stays inside its Border, so the site waits for that as the search did.
+        Optional<Border> home = resolveHomeBorder(level, keeper.layer());
+        if (milestone && home.isEmpty()) {
+            return SiteOutcome.WAIT;
+        }
         BlockPos center = position.below();
-        KeeperRecord keeper = keeperOpt.get();
         PadKits kits = KeeperPads.read(level);
         // The search answers a position on an old pad only for one that fits. A tiny Border can put a new pad's center on
         // an old one that does not, and there a new pad is built.
         Optional<PadRecord> old = keepers.pad(center)
-                .filter(pad -> OldPads.fits(pad, KeeperAPI.isMilestone(keeper), KeeperPads.core(kits, keeper)));
+                .filter(pad -> OldPads.fits(pad, milestone, KeeperPads.core(kits, keeper)));
         if (old.isPresent()) {
             PadBuilder.setLit(level, old.get(), true);
             keepers.setPadLit(center, true);
@@ -212,6 +221,9 @@ public final class KeeperKind implements BossKind {
             keepers.addPad(pad);
             OUT.info("[Keeper] prepareSite(): built a pad " + pad.width() + " wide for bossId=" + Ids.shortId(bossId)
                     + " centered at " + center);
+            if (milestone) {
+                AmethystGrowth.place(level, pad, home.get());
+            }
         }
         keepers.setPlatform(bossId, center);
         return SiteOutcome.READY;
@@ -260,8 +272,8 @@ public final class KeeperKind implements BossKind {
      * body, the credited player), a pad finish (a given defeat, on its pad, with the clicker as the credited player) and
      * a forced one, {@code /boss defeat} (the record's own position, no body, no player). It posts
      * {@link KeeperDefeated} first, for the Sentinel module to queue its Sentinels' kill and the Advancements module to
-     * grant its earners; a defeat with a credited player plays {@link DefeatMoment}'s burst and queues its chime; the
-     * pad's heart, if there is one, poofs back to pad floor whatever follows; the defeat
+     * grant its earners; a defeat with a credited player plays {@link DefeatMoment}'s burst, queues its chime and shatters
+     * a milestone Keeper's amethyst growth in between; the pad's heart, if there is one, poofs back to pad floor whatever follows; the defeat
      * loot is paid at the last-standing point, to a credited player only; and an on-path Keeper that is the last
      * standing on its Border grows the Frontier from its anchor (not from its pad, which may be an old one near by, and
      * not from {@code where}: an anchor is inside its own Border and the next radius is never smaller, so the new Border
@@ -277,14 +289,15 @@ public final class KeeperKind implements BossKind {
         Optional<KeeperFixture> keepersOpt = KeeperAPI.keepers(level);
         keepersOpt.ifPresent(keepers -> keepers.releaseSurvey(bossId));
 
-        Optional<BlockPos> heart = keeper(level, bossId)
-                .filter(KeeperRecord::platformBuilt)
-                .map(KeeperRecord::platformPos);
+        Optional<KeeperRecord> onPad = keeper(level, bossId).filter(KeeperRecord::platformBuilt);
+        Optional<BlockPos> heart = onPad.map(KeeperRecord::platformPos);
         Satchel.require().eventBus().post(new KeeperDefeated(level, bossId, credited, body,
                 earners(level, heart, credited, cause)));
         // The fall's burst and chime (keeper.md § The fall) play when a player is credited, whether or not growth waits.
         if (credited.isPresent()) {
             DefeatMoment.play(level, where, body);
+            onPad.filter(KeeperAPI::isMilestone)
+                    .ifPresent(milestone -> AmethystGrowth.shatter(level, milestone.platformPos()));
         }
         heart.ifPresent(center -> PadHeart.poof(level, center));
 

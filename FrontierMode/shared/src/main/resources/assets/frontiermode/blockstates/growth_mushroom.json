@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "frontiermode:block/growth_mushroom_1",
+        "weight": 4
+      },
+      {
+        "model": "frontiermode:block/growth_mushroom_2",
+        "weight": 3
+      },
+      {
+        "model": "frontiermode:block/growth_mushroom_3",
+        "weight": 1
+      },
+      {
+        "model": "frontiermode:block/growth_mushroom_4",
+        "weight": 3
+      }
+    ]
+  }
+}

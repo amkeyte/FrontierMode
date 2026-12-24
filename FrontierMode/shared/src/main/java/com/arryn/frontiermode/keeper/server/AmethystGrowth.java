@@ -1,0 +1,171 @@
+package com.arryn.frontiermode.keeper.server;
+
+import com.arryn.frontiermode.border.BorderAPI;
+import com.arryn.frontiermode.border.common.fixture.Border;
+import com.arryn.frontiermode.boss.BossAPI;
+import com.arryn.frontiermode.boss.common.fixture.BossFixture;
+import com.arryn.frontiermode.boss.common.fixture.BossRecord;
+import com.arryn.frontiermode.keeper.KeeperAPI;
+import com.arryn.frontiermode.keeper.KeeperRegisters;
+import com.arryn.frontiermode.keeper.blocks.GrowthBlock;
+import com.arryn.frontiermode.keeper.common.fixture.KeeperFixture;
+import com.arryn.frontiermode.keeper.common.fixture.PadRecord;
+import com.arryn.frontiermode.siting.SitingAPI;
+import com.arryn.satchel.common.platform.PlatformBound;
+import com.arryn.satchel.common.util.out.OUT;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+
+/**
+ * The purple vines, mushrooms and crystals around a milestone Keeper's pad (keeper/growth.md): puts them there when the
+ * pad is built, shatters them when the Keeper falls, and tells a piece whether it should still be there. What stands in
+ * the world is the only record of them.
+ */
+@PlatformBound(reason = "block placement")
+public final class AmethystGrowth {
+
+    /** How far from the pad's center a piece may stand, on every axis. */
+    public static final int REACH = 10;
+
+    private static final int VINES = 8;
+    private static final int MUSHROOMS = 12;
+    private static final int CRYSTALS = 4;
+
+    // The last piece is gone this many ticks after the burst, before the chime's first ping.
+    private static final int SHATTER_TICKS = 12;
+
+    private AmethystGrowth() {
+    }
+
+    /** A place a piece could go, in air, and the direction it would point there. */
+    private record Place(BlockPos pos, Direction facing) {
+    }
+
+    /**
+     * Grows the pieces around {@code pad}, which has just been built, inside {@code border}. Each kind takes its number of
+     * the places there are at random, and where there are too few it takes what there is. The land has to be loaded one
+     * block past {@link #REACH}, since placing a piece makes the game look at the blocks beside it.
+     */
+    public static void place(Level level, PadRecord pad, Border border) {
+        List<Place> onTrunks = new ArrayList<>();
+        List<Place> onGround = new ArrayList<>();
+        for (BlockPos pos : around(pad.center())) {
+            if (level.getBlockState(pos).is(BlockTags.LOGS)) {
+                for (Direction facing : Direction.Plane.HORIZONTAL) {
+                    addIfOpen(level, pad, border, pos.relative(facing), facing, onTrunks);
+                }
+            }
+            if (pos.getY() == pad.center().getY()) {
+                BlockPos ground = SitingAPI.groundAt(level, pos);
+                if (isNatural(level, ground.below())) {
+                    addIfOpen(level, pad, border, ground, Direction.UP, onGround);
+                }
+            }
+        }
+
+        Set<BlockPos> taken = new HashSet<>();
+        int vines = grow(level, onTrunks, VINES, KeeperRegisters.GROWTH_VINE.get(), taken);
+        int mushrooms = grow(level, onGround, MUSHROOMS, KeeperRegisters.GROWTH_MUSHROOM.get(), taken);
+        int crystals = grow(level, onGround, CRYSTALS, KeeperRegisters.GROWTH_CRYSTAL.get(), taken);
+        OUT.info("[Keeper] place(): " + vines + " vines, " + mushrooms + " mushrooms and " + crystals
+                + " crystals grew around the pad at " + pad.center());
+    }
+
+    /**
+     * Shatters the pieces around the pad centered at {@code center}, one after another from the nearest outward, starting
+     * the tick after this one. Each waits as a block tick of the game's own, saved with its chunk. A piece in a chunk that
+     * is not loaded goes quietly later.
+     */
+    public static void shatter(Level level, BlockPos center) {
+        List<BlockPos> pieces = new ArrayList<>();
+        for (BlockPos pos : around(center)) {
+            if (level.isLoaded(pos) && level.getBlockState(pos).getBlock() instanceof GrowthBlock) {
+                pieces.add(pos.immutable());
+            }
+        }
+        pieces.sort(Comparator.comparingDouble(center::distSqr));
+        for (int i = 0; i < pieces.size(); i++) {
+            BlockPos piece = pieces.get(i);
+            level.scheduleTick(piece, level.getBlockState(piece).getBlock(), shatterDelay(i, pieces.size()));
+        }
+        OUT.debug("[Keeper] shatter(): " + pieces.size() + " pieces of growth break around the pad at " + center);
+    }
+
+    /** How many ticks after the burst piece {@code index} of {@code pieces} breaks, counted from 0, nearest first. */
+    public static int shatterDelay(int index, int pieces) {
+        return 1 + index * SHATTER_TICKS / pieces;
+    }
+
+    /**
+     * Whether the piece at {@code pos} has no Keeper to stand for: no living milestone Keeper's pad is centered within
+     * {@link #REACH} of it. No while the records cannot be read, or every Keeper would seem dead.
+     */
+    public static boolean isLeftOver(Level level, BlockPos pos) {
+        Optional<KeeperFixture> keepers = KeeperAPI.keepers(level);
+        Optional<BossFixture> bosses = BossAPI.bosses(level);
+        if (keepers.isEmpty() || bosses.isEmpty()) {
+            return false;
+        }
+        return keepers.get().all().stream()
+                .filter(keeper -> keeper.platformBuilt() && isWithinReach(keeper.platformPos(), pos))
+                .filter(KeeperAPI::isMilestone)
+                .noneMatch(keeper -> bosses.get().get(keeper.bossId()).map(BossRecord::alive).orElse(false));
+    }
+
+    /** Whether {@code pos} is within {@link #REACH} of {@code center} on every axis. */
+    public static boolean isWithinReach(BlockPos center, BlockPos pos) {
+        return Math.abs(pos.getX() - center.getX()) <= REACH
+                && Math.abs(pos.getY() - center.getY()) <= REACH
+                && Math.abs(pos.getZ() - center.getZ()) <= REACH;
+    }
+
+    // Every block within REACH of the center. The position is the same object each time, moved.
+    private static Iterable<BlockPos> around(BlockPos center) {
+        return BlockPos.betweenClosed(center.offset(-REACH, -REACH, -REACH), center.offset(REACH, REACH, REACH));
+    }
+
+    // Only in air, so a piece replaces nothing, and off the pad.
+    private static void addIfOpen(Level level, PadRecord pad, Border border, BlockPos pos, Direction facing,
+                                  List<Place> places) {
+        boolean overPad = pos.getX() >= pad.min().getX() && pos.getX() <= pad.max().getX()
+                && pos.getZ() >= pad.min().getZ() && pos.getZ() <= pad.max().getZ();
+        if (!overPad && isWithinReach(pad.center(), pos) && BorderAPI.MATH.isInside(border, pos)
+                && level.getBlockState(pos).isAir()) {
+            places.add(new Place(pos, facing));
+        }
+    }
+
+    private static boolean isNatural(Level level, BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        return (state.is(BlockTags.DIRT) || state.is(BlockTags.SAND) || state.is(BlockTags.BASE_STONE_OVERWORLD))
+                && state.isFaceSturdy(level, pos, Direction.UP);
+    }
+
+    // Takes places out of the list at random until count pieces stand or none is left, and answers how many stand. A
+    // place can be listed twice, in a corner between two logs or beside a trunk on natural ground.
+    private static int grow(Level level, List<Place> places, int count, Block piece, Set<BlockPos> taken) {
+        RandomSource random = level.getRandom();
+        int grown = 0;
+        while (grown < count && !places.isEmpty()) {
+            Place place = places.remove(random.nextInt(places.size()));
+            if (taken.add(place.pos())) {
+                level.setBlock(place.pos(), piece.defaultBlockState().setValue(GrowthBlock.FACING, place.facing()),
+                        Block.UPDATE_ALL);
+                grown++;
+            }
+        }
+        return grown;
+    }
+}

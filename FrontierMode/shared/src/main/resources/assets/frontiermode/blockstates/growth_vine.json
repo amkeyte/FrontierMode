@@ -1,0 +1,23 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "frontiermode:block/growth_vine"
+    },
+    "facing=west": {
+      "model": "frontiermode:block/growth_vine",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "frontiermode:block/growth_vine",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "frontiermode:block/growth_vine",
+      "y": 270
+    },
+    "facing=up": {
+      "model": "frontiermode:block/growth_vine",
+      "x": 90
+    }
+  }
+}

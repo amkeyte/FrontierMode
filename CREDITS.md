@@ -58,6 +58,9 @@ Adapted by Arryn from Minecraft's own assets:
   `textures/item/frontier_lantern.png` (recolored from the vanilla lantern texture), by Mojang Studios. Same terms.
 - Item textures: `textures/item/amethyst_eye.png` and `textures/item/diorite_wick.png` (modified from Minecraft's
   own textures), by Mojang Studios. Same terms.
+- Amethyst mushrooms: `textures/block/amethyst_mushroom_1.png`, `_2` and `_4` (recolored from the vanilla brown
+  mushroom, crimson fungus and red mushroom textures) and `_3` (redrawn from the vanilla nether wart texture), by
+  Mojang Studios. Same terms.
 
 ## Built on
 

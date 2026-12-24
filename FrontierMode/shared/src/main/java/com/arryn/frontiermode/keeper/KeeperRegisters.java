@@ -4,6 +4,7 @@ import com.arryn.frontiermode.core.FrontierRegistrar;
 import com.arryn.frontiermode.keeper.blocks.GalenaBlock;
 import com.arryn.frontiermode.keeper.blocks.GalenaPostBlock;
 import com.arryn.frontiermode.keeper.blocks.GalenaStairsBlock;
+import com.arryn.frontiermode.keeper.blocks.GrowthBlock;
 import com.arryn.frontiermode.keeper.items.SunWardItem;
 import com.arryn.satchel.common.platform.PlatformBound;
 import net.minecraft.world.item.BlockItem;
@@ -19,7 +20,8 @@ import java.util.function.Supplier;
 
 /**
  * What the Keeper module registers: the Sun Ward (keeper.md § Fire and sun), the pad's Galena blocks and their items
- * (keeper/pad.md § The pad's blocks) and the pad heart's block, through {@link FrontierRegistrar}. The equip call that uses the Sun Ward is {@link KeeperItems}.
+ * (keeper/pad.md § The pad's blocks), the pad heart's block and the three pieces of amethyst growth (keeper/growth.md § The
+ * pieces), through {@link FrontierRegistrar}. The equip call that uses the Sun Ward is {@link KeeperItems}.
  */
 @PlatformBound(reason = "registration")
 public final class KeeperRegisters {
@@ -64,6 +66,10 @@ public final class KeeperRegisters {
     public static final Supplier<Item> GALENA_POST_ITEM = blockItem("galena_post", GALENA_POST);
     public static final Supplier<Item> GALENA_STAIRS_ITEM = blockItem("galena_stairs", GALENA_STAIRS);
 
+    public static final Supplier<GrowthBlock> GROWTH_VINE = growth("growth_vine");
+    public static final Supplier<GrowthBlock> GROWTH_MUSHROOM = growth("growth_mushroom");
+    public static final Supplier<GrowthBlock> GROWTH_CRYSTAL = growth("growth_crystal");
+
     /** Whether {@code state} is one of the blocks with veins to light. */
     public static boolean isVeined(BlockState state) {
         return state.is(PAD_FLOOR.get()) || state.is(GALENA.get()) || state.is(GALENA_POST.get())
@@ -78,6 +84,20 @@ public final class KeeperRegisters {
                 .strength(-1.0F, 3600000.0F)
                 .pushReaction(PushReaction.BLOCK)
                 .noLootTable();
+    }
+
+    // Worth nothing and in nobody's way, with no item. It gives off no light, which would keep monsters, and so Sentinels,
+    // from spawning around the Keeper.
+    private static Supplier<GrowthBlock> growth(String name) {
+        return FrontierRegistrar.block(name, () -> new GrowthBlock(BlockBehaviour.Properties.of()
+                .mapColor(MapColor.COLOR_PURPLE)
+                .sound(SoundType.AMETHYST_CLUSTER)
+                .replaceable()
+                .noCollission()
+                .instabreak()
+                .randomTicks()
+                .pushReaction(PushReaction.DESTROY)
+                .noLootTable()));
     }
 
     private static Supplier<Item> blockItem(String name, Supplier<? extends Block> block) {
