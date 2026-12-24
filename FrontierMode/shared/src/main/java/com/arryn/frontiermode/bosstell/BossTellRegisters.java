@@ -28,7 +28,7 @@ public final class BossTellRegisters {
     public static void load() {
     }
 
-    /** Intuition, I to III. */
+    /** Intuition, I to V. */
     public static final ResourceLocation INTUITION = FrontierIds.of("intuition");
 
     /** Resonance, a flat single level. */

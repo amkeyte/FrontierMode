@@ -34,6 +34,7 @@ public final class CompassAttunement {
     private static final String KEY_OWNER_ID = "ownerId";
     private static final String KEY_BOSS_LEVEL = "bossLevel";
     private static final String KEY_LOCKED_ENCHANT_LEVEL = "lockedEnchantLevel";
+    private static final String KEY_LEVELS_GAINED = "levelsGained";
     private static final String KEY_ADMIN = "admin";
 
     /**
@@ -44,10 +45,12 @@ public final class CompassAttunement {
      * @param ownerId            the player who set the lock
      * @param bossLevel          the Keeper's path position, for the tooltip; it never changes
      * @param lockedEnchantLevel the enchant the lock was made under, as {@link CompassLogic} counts them
+     * @param levelsGained       the levels of Intuition gained since the search that found this Keeper, and 0 for every
+     *                           other lock
      * @param admin              whether this is the Admin Compass, which only its command makes
      */
     public record Lock(UUID bossId, Optional<GlobalPos> target, UUID ownerId, int bossLevel, int lockedEnchantLevel,
-                       boolean admin) {
+                       int levelsGained, boolean admin) {
 
         public Lock {
             Objects.requireNonNull(bossId, "bossId");
@@ -71,7 +74,8 @@ public final class CompassAttunement {
             return Optional.empty();
         }
         return Optional.of(new Lock(root.getUUID(KEY_BOSS_ID), readTarget(root), root.getUUID(KEY_OWNER_ID),
-                root.getInt(KEY_BOSS_LEVEL), root.getInt(KEY_LOCKED_ENCHANT_LEVEL), root.getBoolean(KEY_ADMIN)));
+                root.getInt(KEY_BOSS_LEVEL), root.getInt(KEY_LOCKED_ENCHANT_LEVEL), root.getInt(KEY_LEVELS_GAINED),
+                root.getBoolean(KEY_ADMIN)));
     }
 
     /** The player who set the stack's lock, or empty for a compass that has none. */
@@ -96,6 +100,7 @@ public final class CompassAttunement {
         root.putUUID(KEY_OWNER_ID, lock.ownerId());
         root.putInt(KEY_BOSS_LEVEL, lock.bossLevel());
         root.putInt(KEY_LOCKED_ENCHANT_LEVEL, lock.lockedEnchantLevel());
+        root.putInt(KEY_LEVELS_GAINED, lock.levelsGained());
         root.putBoolean(KEY_ADMIN, lock.admin());
         StackData.write(stack, NAMESPACE, root);
     }
@@ -104,7 +109,8 @@ public final class CompassAttunement {
     public static void moveTarget(ItemStack stack, GlobalPos target) {
         Optional<GlobalPos> moved = Optional.of(target);
         lockOf(stack).filter(lock -> !lock.target().equals(moved)).ifPresent(lock -> lock(stack, new Lock(
-                lock.bossId(), moved, lock.ownerId(), lock.bossLevel(), lock.lockedEnchantLevel(), lock.admin())));
+                lock.bossId(), moved, lock.ownerId(), lock.bossLevel(), lock.lockedEnchantLevel(), lock.levelsGained(),
+                lock.admin())));
     }
 
     /** Removes the stack's lock, which leaves it as if it never had one. */

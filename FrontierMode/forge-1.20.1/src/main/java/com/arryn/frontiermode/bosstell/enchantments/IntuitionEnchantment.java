@@ -6,20 +6,13 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Intuition I-III, per
+ * Intuition I to V, per
  * wiki/frontiermode/architecture/special-compass.md#intuition-and-resonance-what-the-enchant-classes-need-to-do-and-dont.
- * Thin by design -- Forge gives enchantments no generic "do something" hook, and Intuition isn't
- * a combat enchantment, so there's no vanilla override point to plug real logic into anyway. All
- * of its actual behavior (the ring-jitter point, re-roll detection) lives in
- * {@code AmethystCompassItem}/{@code CompassRefresh}'s own throttled refresh, keyed off
- * {@code EnchantmentHelper.getItemEnchantmentLevel} -- this class is configuration only.
+ * Numbers and nothing else: what the compass does with the enchantment is {@code AmethystCompassItem}'s own refresh, which
+ * reads the level off the stack.
  *
- * <p>Cost curve modeled on vanilla's {@code FishingSpeedEnchantment} ("Lure") --
- * the closest real parallel (multi-level, non-combat, comparable rarity), lowered for dev testing:
- * Lure's own {@code 15 + (level-1)*9} floor needs real bookshelf coverage to reach reliably (the
- * base enchanting-table roll caps around 8 at zero bookshelf power), which slows testing.
- * {@code 1 + (level-1)*5} is trivially reachable regardless of bookshelf setup -- a dev-test
- * convenience, not a final balance decision; revisit before this ships for real play.
+ * <p>The cost starts low, so I is in reach of a table with no bookshelves. The most a table reaches for a compass is 40,
+ * and V starts at 41, so the table gives up to IV.
  */
 @PlatformBound(reason = "enchantment")
 public class IntuitionEnchantment extends Enchantment {
@@ -31,12 +24,12 @@ public class IntuitionEnchantment extends Enchantment {
 
     @Override
     public int getMaxLevel() {
-        return 3;
+        return 5;
     }
 
     @Override
     public int getMinCost(int level) {
-        return 1 + (level - 1) * 5;
+        return 1 + (level - 1) * 10;
     }
 
     @Override

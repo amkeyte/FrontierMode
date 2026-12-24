@@ -17,12 +17,15 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** special-compass.md: what a tap and a refresh do with a lock, who sees it, and where Intuition points. */
+/**
+ * special-compass.md: what a tap and a refresh do with a lock, who sees it, where Intuition points, and how long a way out
+ * of the End holds.
+ */
 class CompassLogicTest {
 
     private static final int NONE = CompassLogic.NO_ENCHANT;
     private static final int RESONANCE = CompassLogic.RESONANCE;
-    private static final int[] ENCHANTS = {1, 2, 3, RESONANCE};
+    private static final int[] ENCHANTS = {1, 2, 3, 4, 5, RESONANCE};
 
     private static final OptionalInt NO_LOCK = OptionalInt.empty();
 
@@ -75,20 +78,47 @@ class CompassLogicTest {
 
     @Test
     void every_pair_of_enchants_gives_its_refresh() {
-        for (int now = NONE; now <= RESONANCE; now++) {
-            assertEquals(now == NONE ? Refresh.KEEP : Refresh.SEARCH, CompassLogic.refresh(now, NO_LOCK), "now " + now);
-            for (int locked = NONE; locked <= RESONANCE; locked++) {
-                Refresh expected = now == locked ? Refresh.KEEP : now == NONE ? Refresh.GO_BLANK : Refresh.SEARCH;
-                assertEquals(expected, CompassLogic.refresh(now, under(locked)), "now " + now + ", locked " + locked);
+        for (int now : new int[]{NONE, 1, 2, 3, 4, 5, RESONANCE}) {
+            for (boolean owners : new boolean[]{false, true}) {
+                for (boolean alive : new boolean[]{false, true}) {
+                    assertEquals(now == NONE ? Refresh.KEEP : Refresh.SEARCH,
+                            CompassLogic.refresh(now, NO_LOCK, owners, alive), "now " + now);
+                    for (int locked : new int[]{NONE, 1, 2, 3, 4, 5, RESONANCE}) {
+                        boolean higher = now > locked && locked >= 1;
+                        Refresh expected = now == locked ? Refresh.KEEP
+                                : now == NONE ? Refresh.GO_BLANK
+                                : higher && owners && alive ? Refresh.LEVEL_UP : Refresh.SEARCH;
+                        assertEquals(expected, CompassLogic.refresh(now, under(locked), owners, alive),
+                                "now " + now + ", locked " + locked + ", owner " + owners + ", alive " + alive);
+                    }
+                }
             }
         }
+    }
+
+    @Test
+    void a_pad_lock_a_lower_level_and_either_enchantment_for_the_other_search_for_an_owner_whose_keeper_lives() {
+        assertEquals(Refresh.SEARCH, CompassLogic.refresh(1, under(NONE), true, true));
+        assertEquals(Refresh.SEARCH, CompassLogic.refresh(2, under(3), true, true));
+        assertEquals(Refresh.SEARCH, CompassLogic.refresh(RESONANCE, under(5), true, true));
+        assertEquals(Refresh.SEARCH, CompassLogic.refresh(5, under(RESONANCE), true, true));
+        assertEquals(Refresh.LEVEL_UP, CompassLogic.refresh(4, under(1), true, true));
+    }
+
+    @Test
+    void a_level_past_five_is_five() {
+        for (int level = NONE; level <= 5; level++) {
+            assertEquals(level, CompassLogic.intuition(level));
+        }
+        assertEquals(5, CompassLogic.intuition(6));
+        assertEquals(5, CompassLogic.intuition(255));
     }
 
     @Test
     void every_lock_is_followed_but_one_made_under_intuition() {
         assertTrue(CompassLogic.isFollowed(NONE));
         assertTrue(CompassLogic.isFollowed(RESONANCE));
-        for (int level = 1; level <= 3; level++) {
+        for (int level = 1; level <= 5; level++) {
             assertFalse(CompassLogic.isFollowed(level));
         }
     }
@@ -106,13 +136,22 @@ class CompassLogicTest {
     // ── Intuition's ring ─────────────────────────────────────────────────────
 
     @Test
-    void the_ring_is_the_borders_radius_then_half_of_it_then_a_quarter() {
-        assertEquals(8, CompassLogic.ringRadius(1, 8));
-        assertEquals(4, CompassLogic.ringRadius(2, 8));
-        assertEquals(2, CompassLogic.ringRadius(3, 8));
-        assertEquals(62, CompassLogic.ringRadius(1, 62));
-        assertEquals(31, CompassLogic.ringRadius(2, 62));
-        assertEquals(15, CompassLogic.ringRadius(3, 62));
+    void the_ring_is_half_the_borders_radius_and_halves_with_each_level_gained_down_to_two_blocks() {
+        int[] small = {4, 2, 2, 2, 2};
+        int[] large = {31, 15, 7, 3, 2};
+        for (int gained = 0; gained <= 4; gained++) {
+            assertEquals(small[gained], CompassLogic.ringRadius(gained, 8), "gained " + gained);
+            assertEquals(large[gained], CompassLogic.ringRadius(gained, 62), "gained " + gained);
+        }
+    }
+
+    @Test
+    void levels_gained_at_once_count_as_the_same_levels_gained_one_by_one() {
+        int oneByOne = CompassLogic.levelsGained(CompassLogic.levelsGained(0, 1, 2), 2, 3);
+        assertEquals(2, oneByOne);
+        assertEquals(oneByOne, CompassLogic.levelsGained(0, 1, 3));
+        assertEquals(4, CompassLogic.levelsGained(1, 2, 5));
+        assertEquals(1, CompassLogic.levelsGained(0, 4, 5));
     }
 
     @Test
@@ -124,11 +163,11 @@ class CompassLogicTest {
             for (int degree = 0; degree < 360; degree += 15) {
                 double angle = Math.toRadians(degree);
                 BlockPos pad = center.offset((int) (Math.cos(angle) * radius), 0, (int) (Math.sin(angle) * radius));
-                for (int level = 1; level <= 3; level++) {
-                    BlockPos point = CompassLogic.ringPoint(random, pad, level, center, radius);
-                    String where = "radius " + radius + ", level " + level + ", pad " + pad + ", point " + point;
+                for (int gained = 0; gained <= 4; gained++) {
+                    BlockPos point = CompassLogic.ringPoint(random, pad, gained, center, radius);
+                    String where = "radius " + radius + ", gained " + gained + ", pad " + pad + ", point " + point;
                     assertTrue(distance(point, center) <= radius, where);
-                    int ring = CompassLogic.ringRadius(level, radius);
+                    int ring = CompassLogic.ringRadius(gained, radius);
                     assertTrue(distance(point, pad) <= ring, where);
                     // A block short of seven eighths of the way out, since a point is cut toward the pad to a whole block.
                     assertTrue(distance(point, pad) >= ring * 7 / 8 - 1.5, where);
@@ -138,13 +177,49 @@ class CompassLogicTest {
     }
 
     @Test
+    void the_point_is_never_the_pad_itself() {
+        RandomSource random = RandomSource.create(6L);
+        BlockPos pad = new BlockPos(3, 64, -2);
+        for (int draw = 0; draw < 2000; draw++) {
+            assertTrue(distance(CompassLogic.ringPoint(random, pad, 4, BlockPos.ZERO, 8), pad) >= 1);
+        }
+    }
+
+    @Test
     void a_pad_outside_its_border_throws() {
         BlockPos center = new BlockPos(0, 64, 0);
-        for (int level = 1; level <= 3; level++) {
-            int each = level;
+        for (int gained = 0; gained <= 4; gained++) {
+            int each = gained;
             assertThrows(IllegalStateException.class, () ->
                     CompassLogic.ringPoint(RandomSource.create(1L), new BlockPos(200, 64, 0), each, center, 62));
         }
+    }
+
+    // ── the way out of the End ───────────────────────────────────────────────
+
+    @Test
+    void a_way_out_holds_while_its_holder_is_in_the_end_and_on_its_side_of_the_line() {
+        BlockPos exitPortal = BlockPos.ZERO;
+        BlockPos gateway = new BlockPos(-674, 0, -865);
+        BlockPos onMainIsland = new BlockPos(90, 70, -40);
+        BlockPos onOuterIslands = new BlockPos(1200, 60, 300);
+
+        assertFalse(CompassLogic.isWayOutUsedUp(true, onMainIsland, exitPortal));
+        assertFalse(CompassLogic.isWayOutUsedUp(true, onOuterIslands, gateway));
+        assertTrue(CompassLogic.isWayOutUsedUp(true, onOuterIslands, exitPortal));
+        assertTrue(CompassLogic.isWayOutUsedUp(true, onMainIsland, gateway));
+        // In the Overworld or the Nether, whatever the holder's coordinates are.
+        for (BlockPos holder : new BlockPos[]{onMainIsland, onOuterIslands}) {
+            assertTrue(CompassLogic.isWayOutUsedUp(false, holder, exitPortal));
+            assertTrue(CompassLogic.isWayOutUsedUp(false, holder, gateway));
+        }
+    }
+
+    @Test
+    void the_main_island_ends_at_512_blocks_from_the_center_at_any_height() {
+        assertTrue(CompassLogic.isOnMainIsland(new BlockPos(512, 200, 0)));
+        assertFalse(CompassLogic.isOnMainIsland(new BlockPos(513, 0, 0)));
+        assertFalse(CompassLogic.isOnMainIsland(new BlockPos(-400, 60, 400)));
     }
 
     private static double distance(BlockPos a, BlockPos b) {

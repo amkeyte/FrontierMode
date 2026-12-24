@@ -6,12 +6,12 @@
   "exclusive_set": "frontiermode:resonance",
   "max_cost": {
     "base": 51,
-    "per_level_above_first": 5
+    "per_level_above_first": 10
   },
-  "max_level": 3,
+  "max_level": 5,
   "min_cost": {
     "base": 1,
-    "per_level_above_first": 5
+    "per_level_above_first": 10
   },
   "slots": [
     "hand"

@@ -11,18 +11,23 @@ import java.util.UUID;
 /**
  * What an Amethyst Compass does with its lock, as plain rules over a few facts with no stack and no level
  * (special-compass.md): what a refresh does about the enchant it finds, what a tap on a pad does, who is shown the lock,
- * and where Intuition points.
+ * where Intuition points, and how long a way out of the End holds.
  *
- * <p>An enchant is one number here and on the stack: {@link #NO_ENCHANT}, Intuition's level from 1 to 3, or
- * {@link #RESONANCE}.
+ * <p>An enchant is one number here and on the stack: {@link #NO_ENCHANT}, Intuition's level from 1 to
+ * {@link #MAX_INTUITION}, or {@link #RESONANCE}, which is no level of anything.
  */
 public final class CompassLogic {
 
     public static final int NO_ENCHANT = 0;
-    public static final int RESONANCE = 4;
+    public static final int RESONANCE = -1;
+    public static final int MAX_INTUITION = 5;
 
-    // The share of the Border's radius that Intuition I, II and III point off by, as what the radius is divided by.
-    private static final int[] RING_DIVISOR = {1, 2, 4};
+    // Intuition never becomes exact.
+    private static final int SMALLEST_RING = 2;
+
+    // How far the End's main island counts from the End's center. Nothing stands at the line: the island's own gateways are
+    // 96 blocks out, and one on the outer islands is never nearer than 768.
+    private static final int MAIN_ISLAND_REACH = 512;
 
     // Part of the ring always lies inside the Border, about a third of it at least, so this many misses in a row mean that
     // the pad itself does not.
@@ -37,6 +42,8 @@ public final class CompassLogic {
         KEEP,
         /** Sets a new lock on the living Keeper at the path tip, for whoever holds the compass. */
         SEARCH,
+        /** Keeps the lock on its Keeper, and draws a new point on a smaller ring. */
+        LEVEL_UP,
         /** Removes it, since the enchant it was made under is gone. */
         GO_BLANK
     }
@@ -59,25 +66,51 @@ public final class CompassLogic {
     }
 
     /**
-     * Whether a lock's target is written again and again: every lock but one made under Intuition, whose point is drawn
-     * once and never moves.
+     * Whether a lock's target is written again and again: every lock but one made under Intuition, whose point only a
+     * level-up moves.
      */
     public static boolean isFollowed(int lockedEnchant) {
         return lockedEnchant == NO_ENCHANT || lockedEnchant == RESONANCE;
     }
 
+    /** The number for a stack with this level of Intuition, 0 for none. A level past V counts as V. */
+    public static int intuition(int level) {
+        return Math.min(level, MAX_INTUITION);
+    }
+
     /**
      * There is no "just enchanted" event, so the enchant the stack has now against the one its lock was made under is what
-     * tells.
+     * tells. Only a higher level of Intuition than the lock's own, held by the lock's owner while its Keeper lives, keeps
+     * that Keeper. Any other difference searches afresh.
      *
      * @param enchant       the enchant the stack has now
      * @param lockedEnchant the enchant its lock was made under, or empty with no lock
+     * @param owners        whether the holder is the lock's owner
+     * @param keeperAlive   whether the Keeper the compass is locked to lives
      */
-    public static Refresh refresh(int enchant, OptionalInt lockedEnchant) {
-        if (enchant != NO_ENCHANT) {
-            return isSearchToCome(enchant, lockedEnchant) ? Refresh.SEARCH : Refresh.KEEP;
+    public static Refresh refresh(int enchant, OptionalInt lockedEnchant, boolean owners, boolean keeperAlive) {
+        int locked = lockedEnchant.orElse(NO_ENCHANT);
+        if (enchant == locked) {
+            return Refresh.KEEP;
         }
-        return lockedEnchant.orElse(NO_ENCHANT) == NO_ENCHANT ? Refresh.KEEP : Refresh.GO_BLANK;
+        if (enchant == NO_ENCHANT) {
+            return Refresh.GO_BLANK;
+        }
+        // A pad lock was made under no enchant, so the first Intuition on one is a search.
+        boolean higher = isIntuition(locked) && enchant > locked;
+        return higher && owners && keeperAlive ? Refresh.LEVEL_UP : Refresh.SEARCH;
+    }
+
+    private static boolean isIntuition(int enchant) {
+        return enchant != NO_ENCHANT && enchant != RESONANCE;
+    }
+
+    /**
+     * The levels a lock has gained on its Keeper after a level-up from {@code lockedEnchant} to {@code enchant}. They are
+     * read off the enchant: a higher book, or two turns at the anvil between refreshes, gains more than one.
+     */
+    public static int levelsGained(int before, int lockedEnchant, int enchant) {
+        return before + enchant - lockedEnchant;
     }
 
     /**
@@ -102,28 +135,51 @@ public final class CompassLogic {
         return owner.map(id -> id.equals(viewer) ? Sight.OWN : Sight.ANOTHERS).orElse(Sight.NOTHING);
     }
 
-    /** How far from the pad Intuition points at {@code level}, 1 to 3, in a Border of {@code borderRadius}. */
-    public static int ringRadius(int level, int borderRadius) {
-        return borderRadius / RING_DIVISOR[level - 1];
+    /**
+     * How far from the pad Intuition points in a Border of {@code borderRadius}: half its radius at the search, and half as
+     * far again for each level gained since on the same Keeper. The level of the enchant itself does not count.
+     */
+    public static int ringRadius(int levelsGained, int borderRadius) {
+        return Math.max(SMALLEST_RING, borderRadius >> (levelsGained + 1));
     }
 
     /**
      * A point on Intuition's ring around {@code pad} that is inside the Border, so that it never lies in the Wilds. A draw
      * outside it is drawn again, which keeps every point the same distance off, where pulling one in to the line would not.
+     * So is one that the cut to a whole block put on the pad itself, as it can on the smallest ring.
      *
      * @throws IllegalStateException if no point of the ring is inside, which means that the pad is not
      */
-    public static BlockPos ringPoint(RandomSource random, BlockPos pad, int level, BlockPos borderCenter,
+    public static BlockPos ringPoint(RandomSource random, BlockPos pad, int levelsGained, BlockPos borderCenter,
                                      int borderRadius) {
-        int outer = ringRadius(level, borderRadius);
+        int outer = ringRadius(levelsGained, borderRadius);
         int inner = outer * 7 / 8;
         for (int draw = 0; draw < MAX_DRAWS; draw++) {
             BlockPos point = BorderAPI.MATH.randomPointInAnnulus(random, pad, inner, outer);
-            if (BorderAPI.MATH.isInside(borderRadius, point, borderCenter)) {
+            boolean onPad = point.getX() == pad.getX() && point.getZ() == pad.getZ();
+            if (!onPad && BorderAPI.MATH.isInside(borderRadius, point, borderCenter)) {
                 return point;
             }
         }
         throw new IllegalStateException("[Compass] ringPoint(): no point " + outer + " blocks from the pad at " + pad
                 + " is inside its Border, centered at " + borderCenter + " with radius " + borderRadius);
+    }
+
+    /** Whether {@code pos}, in the End, is on the main island and not out among the others. */
+    public static boolean isOnMainIsland(BlockPos pos) {
+        return BorderAPI.MATH.isInside(MAIN_ISLAND_REACH, pos, BlockPos.ZERO);
+    }
+
+    /**
+     * Whether a way out of the End that a lock points at is used up (special-compass.md § Enchanted in the End): its holder
+     * has left the End, or is no longer on the same side of the main island's edge as the way out. A gateway always crosses
+     * that line, and a death or the exit portal always leaves the End.
+     *
+     * @param holderInEnd whether the holder is in the End
+     * @param holder      where the holder is
+     * @param wayOut      the target, which is in the End
+     */
+    public static boolean isWayOutUsedUp(boolean holderInEnd, BlockPos holder, BlockPos wayOut) {
+        return !holderInEnd || isOnMainIsland(holder) != isOnMainIsland(wayOut);
     }
 }
