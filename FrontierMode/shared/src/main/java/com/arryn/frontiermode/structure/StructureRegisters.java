@@ -2,7 +2,6 @@ package com.arryn.frontiermode.structure;
 
 import com.arryn.frontiermode.core.FrontierLine;
 import com.arryn.frontiermode.core.FrontierRegistrar;
-import com.arryn.frontiermode.keeper.KeeperLine;
 import com.arryn.frontiermode.structure.blocks.CairnCapBlock;
 import com.arryn.satchel.common.platform.PlatformBound;
 import net.minecraft.world.level.block.Block;
@@ -25,7 +24,7 @@ public final class StructureRegisters {
     }
 
     public static final Supplier<Block> CAIRN_CAP =
-            FrontierRegistrar.block("cairn_cap", () -> KeeperLine.cairnCap(
+            FrontierRegistrar.block("cairn_cap", () -> new CairnCapBlock(
                     FrontierLine.copyProperties(Blocks.CHISELED_STONE_BRICKS).noLootTable()
                     .isSuffocating((state, level, pos) -> false)));
 }

@@ -3,7 +3,6 @@ package com.arryn.frontiermode.keeper;
 import com.arryn.frontiermode.keeper.blocks.GalenaBlock;
 import com.arryn.frontiermode.keeper.blocks.GalenaPostBlock;
 import com.arryn.frontiermode.keeper.blocks.GalenaStairsBlock;
-import com.arryn.frontiermode.structure.blocks.CairnCapBlock;
 import com.arryn.satchel.common.platform.PlatformBound;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Mob;
@@ -42,16 +41,6 @@ public final class KeeperLineSource implements KeeperLine.Source {
     @Override
     public GalenaStairsBlock stairs(BlockState base, BlockBehaviour.Properties properties) {
         return new GalenaStairsBlock(base, properties) {
-            @Override
-            public PathType getBlockPathType(BlockState state, BlockGetter level, BlockPos pos, Mob mob) {
-                return PathType.DOOR_IRON_CLOSED;
-            }
-        };
-    }
-
-    @Override
-    public CairnCapBlock cairnCap(BlockBehaviour.Properties properties) {
-        return new CairnCapBlock(properties) {
             @Override
             public PathType getBlockPathType(BlockState state, BlockGetter level, BlockPos pos, Mob mob) {
                 return PathType.DOOR_IRON_CLOSED;

@@ -3,7 +3,6 @@ package com.arryn.frontiermode.keeper;
 import com.arryn.frontiermode.keeper.blocks.GalenaBlock;
 import com.arryn.frontiermode.keeper.blocks.GalenaPostBlock;
 import com.arryn.frontiermode.keeper.blocks.GalenaStairsBlock;
-import com.arryn.frontiermode.structure.blocks.CairnCapBlock;
 import com.arryn.satchel.common.platform.PlatformBound;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -28,8 +27,6 @@ public final class KeeperLine {
         GalenaPostBlock post(BlockBehaviour.Properties properties);
 
         GalenaStairsBlock stairs(BlockState base, BlockBehaviour.Properties properties);
-
-        CairnCapBlock cairnCap(BlockBehaviour.Properties properties);
 
         void planThroughGalena(Mob mob, float cost);
     }
@@ -59,10 +56,6 @@ public final class KeeperLine {
 
     public static GalenaStairsBlock stairs(BlockState base, BlockBehaviour.Properties properties) {
         return required().stairs(base, properties);
-    }
-
-    public static CairnCapBlock cairnCap(BlockBehaviour.Properties properties) {
-        return required().cairnCap(properties);
     }
 
     /** Lets {@code mob} plan paths through those blocks, each costing it {@code cost}. */
