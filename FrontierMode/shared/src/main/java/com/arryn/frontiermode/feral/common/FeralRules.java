@@ -287,6 +287,15 @@ public final class FeralRules {
     }
 
     /**
+     * How far (blocks) above or below the player a pack member can spawn. A member runs at the player, so one made far
+     * below ends up underneath and out of the cone, where it is kept only to {@link #packBehindDespawnRadius()}, a
+     * distance that counts height. This has to stay below that radius, or the member is deleted there and made again.
+     */
+    public static int packSpawnMaxHeight() {
+        return new Tunable("packSpawnMaxHeight", 0, 64, 16).intValue();
+    }
+
+    /**
      * {@code Attributes.FOLLOW_RANGE} applied to every spawned pack member. Vanilla's zombie default is
      * shorter than {@link #packSpawnMaxDistance()}, so a member landing at the far edge of the cone
      * could spawn already outside its own target-acquisition range and stand there. This is
@@ -353,6 +362,13 @@ public final class FeralRules {
         if (despawn <= maintain) {
             problems.add("packDespawnRadius (" + despawn + ") <= packMaintainRadius (" + maintain
                     + ") -- ahead pack members are despawned while still inside the counted radius, so the"
+                    + " pack is destroyed and respawned in a loop");
+        }
+        int maxHeight = packSpawnMaxHeight();
+        float behind = packBehindDespawnRadius();
+        if (maxHeight >= behind) {
+            problems.add("packSpawnMaxHeight (" + maxHeight + ") >= packBehindDespawnRadius (" + behind
+                    + ") -- a member that runs underneath a player that high up is despawned there, so the"
                     + " pack is destroyed and respawned in a loop");
         }
         int target = packTargetCount();

@@ -50,4 +50,9 @@ public final class FeralLogic {
     public static boolean isInPackArea(AABB packArea, BlockPos spot) {
         return packArea.contains(Vec3.atBottomCenterOf(spot));
     }
+
+    /** Whether {@code spot} is at most {@code maxHeight} blocks above or below the player, however far off it is across. */
+    public static boolean isNearInHeight(BlockPos playerPos, BlockPos spot, int maxHeight) {
+        return Math.abs(spot.getY() - playerPos.getY()) <= maxHeight;
+    }
 }

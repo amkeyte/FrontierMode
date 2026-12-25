@@ -99,12 +99,14 @@ final class FeralPackSpawner {
      * every other module's turn on a spawn still applies, and {@link FeralTagging#onHostileJoining} still
      * queues it in presence. Always a Zombie, to keep it simple. Its position is a column in the
      * cone ahead of the player ({@link #choosePackSpot}), skipped if it is outside {@code packArea}, the box
-     * the caller counts members in, or resolves inside a border;
+     * the caller counts members in, or more than {@link FeralRules#packSpawnMaxHeight()} blocks above or below the
+     * player, or resolves inside a border;
      * {@link #applyPackSpeedBoost} gives it the speed to keep pace with a sprinting player.
      */
     static void spawnMember(Player player, ServerLevel level, AABB packArea, RandomSource random) {
         BlockPos ground = choosePackSpot(player, level, random);
-        if (ground == null || !FeralLogic.isInPackArea(packArea, ground)) {
+        if (ground == null || !FeralLogic.isInPackArea(packArea, ground)
+                || !FeralLogic.isNearInHeight(player.blockPosition(), ground, FeralRules.packSpawnMaxHeight())) {
             return;
         }
         int frontierDistance = BorderAPI.frontierDistanceAt(level, ground);
@@ -136,8 +138,8 @@ final class FeralPackSpawner {
      * if none is open -- nothing spawns in rock, and the next maintenance pass tries again. In a tight
      * tunnel expect fewer members than in an open cave.
      *
-     * <p>The surface can be far below a player who is flying, gliding or on a cliff. {@link #spawnMember}
-     * skips a spot outside the pack's area, so a player that high has no pack.
+     * <p>The surface can be far below a player on a cliff or a tower. {@link #spawnMember} skips a spot more than
+     * {@link FeralRules#packSpawnMaxHeight()} blocks down, so a player that high has no pack.
      */
     private static BlockPos choosePackSpot(Player player, Level level, RandomSource random) {
         BlockPos playerPos = player.blockPosition();

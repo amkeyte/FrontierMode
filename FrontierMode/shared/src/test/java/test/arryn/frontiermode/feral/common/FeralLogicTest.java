@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** feral/spawning.md § Who gets a pack: the area a player's pack is counted in and spawned in. */
+/** feral/spawning.md § Who gets a pack: the area a player's pack is counted in and spawned in, and how far up or down. */
 class FeralLogicTest {
 
     private static final int RADIUS = 64;
@@ -29,6 +29,18 @@ class FeralLogicTest {
             BlockPos past = edge.offset(a[0], a[1], a[2]);
             assertTrue(FeralLogic.isInPackArea(AREA, edge), "in: " + edge);
             assertFalse(FeralLogic.isInPackArea(AREA, past), "out: " + past);
+        }
+    }
+
+    @Test
+    void a_spot_sixteen_blocks_up_or_down_is_near_and_seventeen_is_not_however_far_off_it_is_across() {
+        for (int across : new int[]{0, 10, 45, 300}) {
+            BlockPos level = PLAYER.offset(across, 0, -across);
+            assertTrue(FeralLogic.isNearInHeight(PLAYER, level, 16), "across " + across);
+            assertTrue(FeralLogic.isNearInHeight(PLAYER, level.above(16), 16), "across " + across);
+            assertTrue(FeralLogic.isNearInHeight(PLAYER, level.below(16), 16), "across " + across);
+            assertFalse(FeralLogic.isNearInHeight(PLAYER, level.above(17), 16), "across " + across);
+            assertFalse(FeralLogic.isNearInHeight(PLAYER, level.below(17), 16), "across " + across);
         }
     }
 

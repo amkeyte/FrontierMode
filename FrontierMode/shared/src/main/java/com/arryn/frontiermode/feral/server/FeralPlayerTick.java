@@ -32,7 +32,9 @@ import java.util.Optional;
  *
  * <p>A dead player and a spectator get neither. A dead player's {@code tickCount} stops until the respawn, so
  * a check by interval could pass on every tick, and the pack despawn never takes either of them for the
- * nearest player, so it would delete each member as it was made.
+ * nearest player, so it would delete each member as it was made. A player who is flying or gliding gets the
+ * tell and no new members, and neither does one too high above the ground for a spot to be near them
+ * ({@link FeralPackSpawner#spawnMember}).
  *
  * <p>Both pieces are gated on {@code player.tickCount} with the modulo shape {@code
  * FrontierSickness.applySicknessEffects} uses, rather than a per-player counter field. The player's scope
@@ -113,8 +115,8 @@ public final class FeralPlayerTick implements Ticking {
      * ({@link FeralPackSpawner#countAhead}), and if there are fewer than {@link FeralRules#packTargetCount()},
      * force-spawns the shortfall in that same area with {@link FeralPackSpawner#spawnMember}, clamped to the
      * room under {@link FeralRules#maxAlivePackMembers()}. The budget counts pack members only, so ambient
-     * spawns can never crowd the pack out. A no-op outside the Wilds. Runs on its own cadence
-     * ({@link FeralRules#packMaintainIntervalTicks()}), independent of the tell's.
+     * spawns can never crowd the pack out. A no-op outside the Wilds, and for a player who is flying or gliding.
+     * Runs on its own cadence ({@link FeralRules#packMaintainIntervalTicks()}), independent of the tell's.
      */
     private void maintainPack(ServerPlayer player) {
         if (player.tickCount % FeralRules.packMaintainIntervalTicks() != 0) {
@@ -127,6 +129,11 @@ public final class FeralPlayerTick implements Ticking {
         ServerLevel level = player.serverLevel();
         // On Peaceful vanilla removes each member on its first tick, so a pack would refill and flash forever.
         if (MobSpawns.refuses(level, EntityType.ZOMBIE)) {
+            return;
+        }
+        // The pack runs along the ground underneath, where the despawn takes it for one left behind, so it would refill and
+        // flash too. Flying, and not "off the ground", so a jump doesn't stop the pack.
+        if (player.getAbilities().flying || player.isFallFlying()) {
             return;
         }
         if (BorderAPI.frontierDistanceAt(level, player.blockPosition()) <= 0) {
