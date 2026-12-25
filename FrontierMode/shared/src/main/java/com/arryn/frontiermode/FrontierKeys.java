@@ -9,8 +9,10 @@ import com.arryn.frontiermode.border.common.fixture.BorderPlayerStatusFixture;
 import com.arryn.frontiermode.border.common.fixture.WildsTellFixture;
 import com.arryn.frontiermode.boss.common.bundle.BossBundle;
 import com.arryn.frontiermode.boss.common.fixture.BossFixture;
+import com.arryn.frontiermode.bosstell.common.bundle.LastGatewayBundle;
 import com.arryn.frontiermode.bosstell.common.bundle.TellBundle;
 import com.arryn.frontiermode.bosstell.common.fixture.BossTellFixture;
+import com.arryn.frontiermode.bosstell.common.fixture.LastGatewayFixture;
 import com.arryn.frontiermode.keeper.common.bundle.KeeperBundle;
 import com.arryn.frontiermode.keeper.common.fixture.KeeperFixture;
 import com.arryn.frontiermode.sentinel.common.bundle.SentinelBundle;
@@ -131,7 +133,7 @@ public final class FrontierKeys {
             );
 
     // The Tell module's own jig. TELL_JIG is a SERVER-only
-    // LevelJig holding BossTellFixture in TellBundle. See TellJigConfig for the wiring and
+    // LevelJig holding BossTellFixture in TellBundle, and the compass's bundle below. See TellJigConfig for the wiring and
     // wiki/frontiermode/architecture/discovery-systems.md#environmental-tells for the design.
 
     public static final BundleKey<TellBundle> TELL_BUNDLE =
@@ -150,6 +152,21 @@ public final class FrontierKeys {
             new JigKey<>(
                     "frontiermode:tell_jig",
                     LevelJig.class
+            );
+
+    // The compass's saved bundle, on TELL_JIG and in the End alone: the last gateway each player was near out there. See
+    // wiki/frontiermode/architecture/special-compass.md#enchanted-in-the-end for the design.
+
+    public static final BundleKey<LastGatewayBundle> LAST_GATEWAY_BUNDLE =
+            new BundleKey<>(
+                    "frontiermode:last_gateway_bundle",
+                    LastGatewayBundle.class
+            );
+
+    public static final FixtureKey<LastGatewayFixture> LAST_GATEWAY =
+            new FixtureKey<>(
+                    "frontiermode:last_gateway_fixture",
+                    LastGatewayFixture.class
             );
 
     // The Keeper's own records -- KeeperFixture in KeeperBundle on KEEPER_JIG, a

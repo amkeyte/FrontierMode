@@ -1,6 +1,7 @@
 package com.arryn.frontiermode.bosstell.common;
 
 import com.arryn.frontiermode.bosstell.items.AmethystCompassItem;
+import com.arryn.frontiermode.bosstell.server.EndGateways;
 import com.arryn.satchel.common.jig.guts.ScopeInfo;
 import com.arryn.satchel.common.jig.player.PlayerScope;
 import com.arryn.satchel.common.trinket.Ticking;
@@ -10,9 +11,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Refreshes every compass a player currently holds, on that player's own tick. A Trinket
- * contributed to the player host: it saves nothing and syncs nothing, so it needs no bundle and no jig
- * (wiki special-compass.md, "Live refresh and the pickup block").
+ * Refreshes every compass a player currently holds, on that player's own tick, and before that has {@link EndGateways}
+ * remember the gateway near a player in the End. A Trinket contributed to the player host: the Trinket itself is neither
+ * saved nor synced, so it needs no bundle and no jig (wiki special-compass.md, "Live refresh and the pickup block").
  *
  * <p>Only refreshes what is actively held: a dropped or chested compass is not watched by anyone until
  * it is picked back up. It does not ask whose compass it is, so one is right the moment its owner has it back.
@@ -42,6 +43,9 @@ public final class CompassRefresh implements Ticking {
         if (!throttler.allow()) {
             return;
         }
+
+        // For every player, with a compass or without, and first, so one enchanted in this same second has its gateway.
+        EndGateways.remember(player);
 
         for (ItemStack stack : player.getInventory().items) {
             refreshIfCompass(stack, player);

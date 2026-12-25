@@ -201,7 +201,8 @@ public class AmethystCompassItem extends Item {
                 CompassLogic.ringPoint(RNG, pad, levelsGained, border.center(), border.radius()));
     }
 
-    // Where a holder in the End gets out of it, or off its outer islands, and empty for one anywhere else.
+    // Where a holder in the End gets out of it, or off its outer islands, and empty for one anywhere else. Asked only as a
+    // lock is written, so the warning is logged once for each lock and not every second.
     private static Optional<GlobalPos> wayOut(Player holder) {
         Level level = holder.level();
         if (!level.dimension().equals(Level.END)) {
@@ -209,7 +210,13 @@ public class AmethystCompassItem extends Item {
         }
         BlockPos at = holder.blockPosition();
         Optional<BlockPos> way = CompassLogic.isOnMainIsland(at)
-                ? Optional.of(EXIT_PORTAL) : EndGateways.nearest(level, at);
+                ? Optional.of(EXIT_PORTAL) : EndGateways.remembered(holder);
+        if (way.isEmpty()) {
+            // To the log and nowhere else, since a message on the player's screen would tell them about the way out.
+            OUT.warn("[Compass] wayOut(): " + holder.getGameProfile().getName() + " enchanted Resonance on the End's outer"
+                    + " islands and has not been near a gateway out there, so none is remembered. The compass points at the"
+                    + " Keeper, and spins until it is back in the Overworld.");
+        }
         return way.map(pos -> GlobalPos.of(level.dimension(), pos));
     }
 
