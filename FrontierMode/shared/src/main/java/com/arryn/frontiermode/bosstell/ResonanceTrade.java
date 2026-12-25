@@ -28,10 +28,10 @@ public final class ResonanceTrade {
 
     // Fixed price, not vanilla's own randomized enchant-book formula (this trade always offers
     // exactly Resonance, never a random pick) -- not tuned against play, like every other
-    // tunable in this cluster. Offered at Librarian level 3, roughly matching
-    // where other treasure-tier trades sit.
+    // tunable in this cluster. The cost is the most that one slot holds, so demand can't raise it.
+    // Offered at Librarian level 3, roughly matching where other treasure-tier trades sit.
     private static final int LIBRARIAN_LEVEL = 3;
-    private static final int EMERALD_COST = 20;
+    private static final int EMERALD_COST = 64;
     private static final int MAX_USES = 4;
     private static final int VILLAGER_XP = 15;
     private static final float PRICE_MULTIPLIER = 0.2F;
