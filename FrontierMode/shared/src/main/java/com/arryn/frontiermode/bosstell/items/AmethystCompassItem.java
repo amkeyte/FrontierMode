@@ -230,8 +230,8 @@ public class AmethystCompassItem extends Item {
 
     /**
      * The compass carries at most one enchantment, however it got more (creative-mode editing and
-     * hand-authored {@code /give} data bypass the anvil's own merge): keeps exactly one -- Resonance
-     * over Intuition, matching {@link #enchantOf}'s own precedence, or the highest level if
+     * hand-authored {@code /give} data skip the enchantments' own compatibility check): keeps exactly
+     * one -- Resonance over Intuition, matching {@link #enchantOf}'s own precedence, or the highest level if
      * somehow more than one of the same kind is present -- and rewrites the whole enchantment list
      * through {@link StackData#setEnchantmentsById}. That rewrite runs whenever anything is present, not
      * only when the map looks wrong: the map collapses two raw entries for the same enchantment into

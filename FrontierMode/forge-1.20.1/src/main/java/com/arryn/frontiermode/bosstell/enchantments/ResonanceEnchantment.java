@@ -42,6 +42,6 @@ public class ResonanceEnchantment extends Enchantment {
 
     @Override
     protected boolean checkCompatibility(@NotNull Enchantment other) {
-        return !(other instanceof IntuitionEnchantment);
+        return !(other instanceof IntuitionEnchantment) && super.checkCompatibility(other);
     }
 }
