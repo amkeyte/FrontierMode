@@ -111,5 +111,8 @@ SentinelRules:trailParticleCount,INT,1,8,3,3,3
 DefeatMoment:fallChimeGain,FLOAT,0.0,4.0,1.0,1.0,1.0
 CairnRules:pingGain,FLOAT,0.0,4.0,1.0,1.0,1.0
 DioriteRules:edgeStoneGain,FLOAT,0.0,4.0,1.0,1.0,1.0
-CairnRules:chimeSeconds,INT,0,600,30,30,
-CairnRules:launchTiltMax,FLOAT,0.0,90.0,69.0,69.0,
+CairnRules:chimeSeconds,INT,0,600,30,30,30
+CairnRules:launchTiltMax,FLOAT,0.0,90.0,69.0,69.0,69.0
+KeeperRules:padReuseRange,INT,0,128,10,128,10
+SitingRules:keeperRangeMax,FLOAT,0.0,1.0,0.9,0.9,0.9
+SitingRules:keeperRangeMin,FLOAT,0.0,1.0,0.6,0.6,0.6
