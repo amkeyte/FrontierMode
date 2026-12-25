@@ -298,7 +298,8 @@ public class AmethystCompassItem extends Item {
         Optional<Lock> lock = CompassAttunement.lockOf(stack);
         CompassLogic.Tap tap = CompassLogic.tap(enchantOf(stack), lockedEnchant(lock),
                 lock.map(l -> !l.ownerId().equals(player.getUUID())).orElse(false),
-                lock.map(l -> BossAPI.isBossAlive(level, l.bossId())).orElse(false));
+                lock.map(l -> BossAPI.isBossAlive(level, l.bossId())).orElse(false),
+                KeeperAPI.pathTipBossId(level).isPresent());
         if (tap == CompassLogic.Tap.LEAVE_ALONE) {
             OUT.debug("[Compass] useOn(): a tap at " + clicked + " left an enchanted compass alone");
             return InteractionResult.PASS;

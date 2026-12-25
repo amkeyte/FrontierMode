@@ -114,15 +114,18 @@ public final class CompassLogic {
     }
 
     /**
-     * A tap never costs a player their own live lock, nor an enchant of theirs that has not searched yet. Anything else
-     * retunes, and another player's compass always does.
+     * A tap never costs a player their own live lock, nor an enchant of theirs that is about to find its Keeper. Anything
+     * else retunes, and another player's compass always does.
      *
-     * @param anothers    whether the lock is another player's
-     * @param keeperAlive whether the Keeper the compass is locked to lives, not the one whose pad was tapped
+     * @param anothers     whether the lock is another player's
+     * @param keeperAlive  whether the Keeper the compass is locked to lives, not the one whose pad was tapped
+     * @param keeperToFind whether there is a living Keeper at the path tip, its place chosen or not. With none, a search
+     *                     still to come has nothing to wait for
      */
-    public static Tap tap(int enchant, OptionalInt lockedEnchant, boolean anothers, boolean keeperAlive) {
+    public static Tap tap(int enchant, OptionalInt lockedEnchant, boolean anothers, boolean keeperAlive,
+                          boolean keeperToFind) {
         boolean kept = enchant != NO_ENCHANT && !anothers
-                && (keeperAlive || isSearchToCome(enchant, lockedEnchant));
+                && (keeperAlive || keeperToFind && isSearchToCome(enchant, lockedEnchant));
         return kept ? Tap.LEAVE_ALONE : Tap.RETUNE;
     }
 

@@ -26,6 +26,7 @@ class CompassLogicTest {
     private static final int NONE = CompassLogic.NO_ENCHANT;
     private static final int RESONANCE = CompassLogic.RESONANCE;
     private static final int[] ENCHANTS = {1, 2, 3, 4, 5, RESONANCE};
+    private static final boolean[] EITHER = {false, true};
 
     private static final OptionalInt NO_LOCK = OptionalInt.empty();
 
@@ -37,10 +38,12 @@ class CompassLogicTest {
 
     @Test
     void a_plain_compass_retunes_for_anyone_locked_or_not_and_whether_its_keeper_lives_or_not() {
-        assertEquals(Tap.RETUNE, CompassLogic.tap(NONE, NO_LOCK, false, false));
-        for (boolean anothers : new boolean[]{false, true}) {
-            for (boolean alive : new boolean[]{false, true}) {
-                assertEquals(Tap.RETUNE, CompassLogic.tap(NONE, under(NONE), anothers, alive));
+        for (boolean toFind : EITHER) {
+            assertEquals(Tap.RETUNE, CompassLogic.tap(NONE, NO_LOCK, false, false, toFind));
+            for (boolean anothers : EITHER) {
+                for (boolean alive : EITHER) {
+                    assertEquals(Tap.RETUNE, CompassLogic.tap(NONE, under(NONE), anothers, alive, toFind));
+                }
             }
         }
     }
@@ -48,29 +51,53 @@ class CompassLogicTest {
     @Test
     void an_enchanted_compass_whose_keeper_lives_is_left_alone_for_its_owner_and_retunes_for_another() {
         for (int enchant : ENCHANTS) {
-            assertEquals(Tap.LEAVE_ALONE, CompassLogic.tap(enchant, under(enchant), false, true), "enchant " + enchant);
-            assertEquals(Tap.RETUNE, CompassLogic.tap(enchant, under(enchant), true, true), "enchant " + enchant);
+            for (boolean toFind : EITHER) {
+                String what = "enchant " + enchant + ", a Keeper to find " + toFind;
+                assertEquals(Tap.LEAVE_ALONE, CompassLogic.tap(enchant, under(enchant), false, true, toFind), what);
+                assertEquals(Tap.RETUNE, CompassLogic.tap(enchant, under(enchant), true, true, toFind), what);
+            }
         }
     }
 
     @Test
     void an_enchanted_compass_whose_keeper_has_fallen_retunes_for_anyone() {
         for (int enchant : ENCHANTS) {
-            assertEquals(Tap.RETUNE, CompassLogic.tap(enchant, under(enchant), false, false), "enchant " + enchant);
-            assertEquals(Tap.RETUNE, CompassLogic.tap(enchant, under(enchant), true, false), "enchant " + enchant);
+            for (boolean toFind : EITHER) {
+                String what = "enchant " + enchant + ", a Keeper to find " + toFind;
+                assertEquals(Tap.RETUNE, CompassLogic.tap(enchant, under(enchant), false, false, toFind), what);
+                assertEquals(Tap.RETUNE, CompassLogic.tap(enchant, under(enchant), true, false, toFind), what);
+            }
         }
     }
 
     @Test
-    void an_enchant_whose_search_is_still_to_come_is_left_alone_unless_the_lock_is_anothers() {
-        for (boolean alive : new boolean[]{false, true}) {
-            // On a fresh compass, on a pad lock, and on a level up.
-            assertEquals(Tap.LEAVE_ALONE, CompassLogic.tap(RESONANCE, NO_LOCK, false, false));
-            assertEquals(Tap.LEAVE_ALONE, CompassLogic.tap(1, under(NONE), false, alive));
-            assertEquals(Tap.LEAVE_ALONE, CompassLogic.tap(2, under(1), false, alive));
+    void an_enchant_about_to_find_its_keeper_is_left_alone_unless_the_lock_is_anothers() {
+        // On a fresh compass, on a pad lock, and on a level up.
+        for (int enchant : ENCHANTS) {
+            assertEquals(Tap.LEAVE_ALONE, CompassLogic.tap(enchant, NO_LOCK, false, false, true), "enchant " + enchant);
+        }
+        for (boolean alive : EITHER) {
+            for (int enchant : ENCHANTS) {
+                assertEquals(Tap.LEAVE_ALONE, CompassLogic.tap(enchant, under(NONE), false, alive, true));
+                assertEquals(Tap.RETUNE, CompassLogic.tap(enchant, under(NONE), true, alive, true));
+            }
+            for (int level = 2; level <= 5; level++) {
+                assertEquals(Tap.LEAVE_ALONE, CompassLogic.tap(level, under(level - 1), false, alive, true));
+                assertEquals(Tap.RETUNE, CompassLogic.tap(level, under(level - 1), true, alive, true));
+            }
+        }
+    }
 
-            assertEquals(Tap.RETUNE, CompassLogic.tap(1, under(NONE), true, alive));
-            assertEquals(Tap.RETUNE, CompassLogic.tap(2, under(1), true, alive));
+    @Test
+    void with_no_keeper_to_find_an_enchant_still_to_search_retunes_unless_its_own_keeper_lives() {
+        for (int enchant : ENCHANTS) {
+            assertEquals(Tap.RETUNE, CompassLogic.tap(enchant, NO_LOCK, false, false, false), "enchant " + enchant);
+            assertEquals(Tap.RETUNE, CompassLogic.tap(enchant, under(NONE), false, false, false), "enchant " + enchant);
+            assertEquals(Tap.LEAVE_ALONE, CompassLogic.tap(enchant, under(NONE), false, true, false));
+        }
+        for (int level = 2; level <= 5; level++) {
+            assertEquals(Tap.RETUNE, CompassLogic.tap(level, under(level - 1), false, false, false), "level " + level);
+            assertEquals(Tap.LEAVE_ALONE, CompassLogic.tap(level, under(level - 1), false, true, false));
         }
     }
 
