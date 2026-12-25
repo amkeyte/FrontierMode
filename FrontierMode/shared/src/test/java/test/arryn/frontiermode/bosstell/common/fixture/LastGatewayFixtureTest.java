@@ -5,6 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import org.junit.jupiter.api.Test;
 
+import java.lang.reflect.Method;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -26,7 +27,9 @@ class LastGatewayFixtureTest {
         saved.remember(OTHER, SOUTH);
 
         LastGatewayFixture loaded = new LastGatewayFixture();
-        loaded.hydrateFromNBT(saved.saveToNBT());
+        CompoundTag tag = new CompoundTag();
+        call(saved, "saveGateways", tag);
+        call(loaded, "loadGateways", tag);
         assertEquals(Optional.of(NORTH), loaded.of(ONE));
         assertEquals(Optional.of(SOUTH), loaded.of(OTHER));
     }
@@ -34,7 +37,7 @@ class LastGatewayFixtureTest {
     @Test
     void a_world_with_nothing_saved_remembers_nobody() {
         LastGatewayFixture loaded = new LastGatewayFixture();
-        loaded.hydrateFromNBT(new CompoundTag());
+        call(loaded, "loadGateways", new CompoundTag());
         assertEquals(Optional.empty(), loaded.of(ONE));
     }
 
@@ -58,5 +61,18 @@ class LastGatewayFixtureTest {
         // The same gateway, but new to this player.
         fixture.remember(OTHER, SOUTH);
         assertTrue(fixture.revision() > second);
+    }
+
+    // One of the two methods the fixture registers with Satchel. Satchel's own saveToNBT() can't run in a test on
+    // forge-1.20.1: a Gradle build leaves Satchel's jar with the names an install has for Minecraft's methods, and the
+    // tests run on the readable ones.
+    private static void call(LastGatewayFixture fixture, String method, CompoundTag tag) {
+        try {
+            Method found = LastGatewayFixture.class.getDeclaredMethod(method, CompoundTag.class);
+            found.setAccessible(true);
+            found.invoke(fixture, tag);
+        } catch (ReflectiveOperationException e) {
+            throw new AssertionError(method, e);
+        }
     }
 }
