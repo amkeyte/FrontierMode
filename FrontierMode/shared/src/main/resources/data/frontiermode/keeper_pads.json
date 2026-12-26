@@ -85,12 +85,12 @@
     "posts": [0, 0, 0, 0, 100],
     "coreMin": 3,
     "banks": {
-      "gazebo": { "gazebo_whole": 1, "gazebo_one_arm": 1 },
-      "stubby": { "stubby_whole": 1, "stubby_one_arm": 1 },
-      "lamppost": { "lamppost_whole": 1, "lamppost_worn": 1 },
-      "pillar": { "pillar_whole": 2, "pillar_worn": 2 },
-      "tower": { "tower_whole": 2, "tower_worn": 2 },
-      "shrine": { "shrine_whole": 3, "shrine_worn": 3 }
+      "gazebo": { "gazebo_whole": 1, "gazebo_one_arm": 1, "gazebo_snapped": 1 },
+      "stubby": { "stubby_whole": 1, "stubby_one_arm": 1, "stubby_snapped": 1 },
+      "lamppost": { "lamppost_whole": 1, "lamppost_worn": 1, "lamppost_snapped": 1 },
+      "pillar": { "pillar_whole": 2, "pillar_worn": 2, "pillar_snapped": 2 },
+      "tower": { "tower_whole": 2, "tower_worn": 2, "tower_snapped": 2 },
+      "shrine": { "shrine_whole": 3, "shrine_worn": 3, "shrine_snapped": 3 }
     }
   },
   "level20": {
