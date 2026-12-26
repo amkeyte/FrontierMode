@@ -4,7 +4,18 @@
     "posts": [30, 60, 10, 0, 0],
     "coreMin": 3,
     "banks": {
-      "stand_in": { "stand_in": 1 }
+      "gazebo": {
+        "gazebo_whole": 1, "gazebo_no_lantern": 1, "gazebo_one_arm": 1, "gazebo_bare_post": 1,
+        "gazebo_snapped": 1, "gazebo_base": 1
+      },
+      "stubby": {
+        "stubby_whole": 1, "stubby_no_lantern": 1, "stubby_one_arm": 1, "stubby_bare_post": 1,
+        "stubby_snapped": 1, "stubby_base": 1
+      },
+      "lamppost": {
+        "lamppost_whole": 1, "lamppost_worn": 1, "lamppost_no_lantern": 1, "lamppost_no_arm": 1,
+        "lamppost_snapped": 1, "lamppost_base": 1
+      }
     }
   },
   "middle": {
@@ -12,7 +23,26 @@
     "posts": [10, 20, 35, 25, 10],
     "coreMin": 3,
     "banks": {
-      "stand_in": { "stand_in": 1 }
+      "gazebo": {
+        "gazebo_whole": 1, "gazebo_no_lantern": 1, "gazebo_one_arm": 1, "gazebo_bare_post": 1,
+        "gazebo_snapped": 1, "gazebo_base": 1
+      },
+      "stubby": {
+        "stubby_whole": 1, "stubby_no_lantern": 1, "stubby_one_arm": 1, "stubby_bare_post": 1,
+        "stubby_snapped": 1, "stubby_base": 1
+      },
+      "lamppost": {
+        "lamppost_whole": 1, "lamppost_worn": 1, "lamppost_no_lantern": 1, "lamppost_no_arm": 1,
+        "lamppost_snapped": 1, "lamppost_base": 1
+      },
+      "pillar": {
+        "pillar_whole": 2, "pillar_worn": 2, "pillar_no_lantern": 2, "pillar_no_cap": 2, "pillar_snapped": 2,
+        "pillar_base": 2
+      },
+      "tower": {
+        "tower_whole": 2, "tower_worn": 2, "tower_no_lantern": 2, "tower_no_cap": 2, "tower_snapped": 2,
+        "tower_base": 2
+      }
     }
   },
   "late": {
@@ -20,21 +50,54 @@
     "posts": [5, 5, 20, 30, 40],
     "coreMin": 3,
     "banks": {
-      "stand_in": { "stand_in": 1 }
+      "gazebo": {
+        "gazebo_whole": 1, "gazebo_no_lantern": 1, "gazebo_one_arm": 1, "gazebo_bare_post": 1,
+        "gazebo_snapped": 1, "gazebo_base": 1
+      },
+      "stubby": {
+        "stubby_whole": 1, "stubby_no_lantern": 1, "stubby_one_arm": 1, "stubby_bare_post": 1,
+        "stubby_snapped": 1, "stubby_base": 1
+      },
+      "lamppost": {
+        "lamppost_whole": 1, "lamppost_worn": 1, "lamppost_no_lantern": 1, "lamppost_no_arm": 1,
+        "lamppost_snapped": 1, "lamppost_base": 1
+      },
+      "pillar": {
+        "pillar_whole": 2, "pillar_worn": 2, "pillar_no_lantern": 2, "pillar_no_cap": 2, "pillar_snapped": 2,
+        "pillar_base": 2
+      },
+      "tower": {
+        "tower_whole": 2, "tower_worn": 2, "tower_no_lantern": 2, "tower_no_cap": 2, "tower_snapped": 2,
+        "tower_base": 2
+      },
+      "shrine": {
+        "shrine_whole": 3, "shrine_worn": 3, "shrine_no_lantern": 3, "shrine_no_cap": 3, "shrine_snapped": 3,
+        "shrine_base": 3
+      },
+      "arbor": {
+        "arbor_whole": 4, "arbor_worn": 4, "arbor_no_lantern": 4, "arbor_one_arm": 4, "arbor_snapped": 4,
+        "arbor_base": 4, "arbor_ring_worn": 5, "arbor_ring_no_lantern": 5, "arbor_ring_one_arm": 5,
+        "arbor_ring_snapped": 5, "arbor_ring_base": 5
+      }
     }
   },
   "milestone": {
     "posts": [0, 0, 0, 0, 100],
     "coreMin": 3,
     "banks": {
-      "stand_in": { "stand_in": 1 }
+      "gazebo": { "gazebo_whole": 1, "gazebo_one_arm": 1 },
+      "stubby": { "stubby_whole": 1, "stubby_one_arm": 1 },
+      "lamppost": { "lamppost_whole": 1, "lamppost_worn": 1 },
+      "pillar": { "pillar_whole": 2, "pillar_worn": 2 },
+      "tower": { "tower_whole": 2, "tower_worn": 2 },
+      "shrine": { "shrine_whole": 3, "shrine_worn": 3 }
     }
   },
   "level20": {
     "posts": [0, 0, 0, 0, 100],
     "coreMin": 5,
     "banks": {
-      "stand_in": { "stand_in": 1 }
+      "arbor": { "arbor_ring": 4 }
     }
   }
 }
