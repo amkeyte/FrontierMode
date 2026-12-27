@@ -52,8 +52,6 @@ public final class DebugViewTick implements Ticking {
     // Whether the view is on. Default off, and a field of this Trinket, so it is not persisted and ends with the scope.
     private boolean on;
 
-    private int ticksOn;
-
     // Entities this view has shown a name tag on, weakly held, so turning it off can put them back.
     private final Set<Entity> touched = Collections.newSetFromMap(new WeakHashMap<>());
 
@@ -121,7 +119,6 @@ public final class DebugViewTick implements Ticking {
     /** Turns the view on or off; the next tick notices an off. */
     public void set(boolean value) {
         on = value;
-        ticksOn = 0;
     }
 
     /** The mobs to mark this frame and their roles; empty while the view is off. */
@@ -169,9 +166,6 @@ public final class DebugViewTick implements Ticking {
         readRings(player.level());
         AdminView.mark(player.level(), marked, touched);
         AdminView.trackHits(player, readings, hits);
-        if (++ticksOn % 100 == 1) {
-            OUT.debug("[Admin] DebugViewTick: " + marked.size() + " mob(s) marked on " + player.level().getClass().getSimpleName());
-        }
     }
 
     // Reads the cache again when the level or the Border revision has changed, or while it is empty. A level whose

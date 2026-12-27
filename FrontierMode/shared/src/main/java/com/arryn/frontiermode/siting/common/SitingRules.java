@@ -1,7 +1,6 @@
 package com.arryn.frontiermode.siting.common;
 
 import com.arryn.satchel.common.tunable.Tunable;
-import com.arryn.satchel.common.util.out.OUT;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
@@ -30,10 +29,6 @@ public final class SitingRules {
 
     // The lowest flatness score a column of a footprint may have.
     private static final double FOOTPRINT_MIN_FLATNESS = 0.5;
-
-    // Whether the first above-zero used-ground penalty has been logged. A static, so it logs once per launch,
-    // not once per world.
-    private static boolean usedGroundLogged;
 
     private SitingRules() {
     }
@@ -125,15 +120,7 @@ public final class SitingRules {
             return 0.0;
         }
         long inhabitedTime = loadedChunk(level, candidate).getInhabitedTime();
-        int fullTicks = sitingUsedGroundFullTicks();
-        double penalty = SitingMath.usedGroundPenalty(inhabitedTime, fullTicks, maxPenalty);
-        if (penalty > 0.0 && !usedGroundLogged) {
-            usedGroundLogged = true;
-            OUT.debug("[Siting] hazardScore(): used-ground penalty above 0 for the first time, " + inhabitedTime
-                    + " inhabited ticks at " + candidate.getX() + ", " + candidate.getZ() + " scores " + penalty
-                    + " (full at " + fullTicks + " ticks, max " + maxPenalty + ")");
-        }
-        return penalty;
+        return SitingMath.usedGroundPenalty(inhabitedTime, sitingUsedGroundFullTicks(), maxPenalty);
     }
 
     /**

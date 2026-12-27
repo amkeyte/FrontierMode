@@ -68,8 +68,6 @@ public final class BordersFixture
     // ---------------------------------------------------------------------
     // Construction + persistence registration
     // ---------------------------------------------------------------------
-    private String lastLoggedPathSummary;
-
     public BordersFixture() {
         this.borders = new ArrayList<>();
 
@@ -128,14 +126,6 @@ public final class BordersFixture
             for (Tag tag : pathTag) {
                 borderPath.add(NbtUtils.loadUUID(tag));
             }
-        }
-        // Diagnostic: compare this line on the server and on a connected client after the path grows. A load runs on
-        // every client parcel, so it is logged only when the summary changes.
-        String pathSummary = "size=" + borderPath.size()
-                + ", tip=" + (borderPath.isEmpty() ? "none" : borderPath.get(borderPath.size() - 1));
-        if (!pathSummary.equals(lastLoggedPathSummary)) {
-            lastLoggedPathSummary = pathSummary;
-            OUT.info("[Border] loadBorders(): borderPath after load: " + pathSummary);
         }
     }
 

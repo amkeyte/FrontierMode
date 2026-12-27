@@ -28,13 +28,13 @@ final class BossJigHandlers {
     static void onBossDied(BossDied event) {
         Mob mob = event.mob();
         Level level = event.level();
-        OUT.debug("[Boss] onBossDied: received for " + Ids.shortId(mob.getUUID()));
 
         Optional<Boss> bossOpt = BossAPI.roster(level).flatMap(roster -> roster.bossFor(mob.getUUID()));
         if (bossOpt.isEmpty()) {
             return;
         }
 
+        OUT.debug("[Boss] onBossDied(): received for " + Ids.shortId(mob.getUUID()));
         bossOpt.get().onDeath(mob);
     }
 

@@ -116,9 +116,6 @@ public final class BossRoster implements Ticking {
     // The record-abilities Trinket, declared after this one; found on the first tick, when it is attached.
     private RecordAbilities recordAbilities;
 
-    // Probe: whether this roster's first tick has been logged.
-    private boolean firstTickLogged;
-
     /** Ready once the base fixture is: on a client, once the first parcel has arrived. */
     @Override
     public boolean isReady(ScopeInfo info) {
@@ -146,12 +143,6 @@ public final class BossRoster implements Ticking {
 
         BossBundle bundle = info.getOrCreate(FrontierKeys.BOSS_BUNDLE);
         fixture = bundle.getOrCreateFixture(FrontierKeys.BOSS, BossFixture::new);
-
-        if (!firstTickLogged) {
-            firstTickLogged = true;
-            OUT.debug("[Boss] BossRoster first tick on the " + side() + " side: " + fixture.all().size()
-                    + " record(s) in the fixture.");
-        }
 
         if (recordAbilities == null) {
             // Empty means the scope is not standing yet: standby, and no Boss is built without its abilities.
@@ -251,11 +242,6 @@ public final class BossRoster implements Ticking {
         return bosses.size() + " boss(es), " + held.size() + " held interest(s)";
     }
 
-    // The side this roster is on, for the probe lines.
-    private static String side() {
-        return Satchel.isServer() ? "server" : "client";
-    }
-
     // ------------------------------------------------------------------
     // Queries
     // ------------------------------------------------------------------
@@ -333,8 +319,6 @@ public final class BossRoster implements Ticking {
                 waiting.remove(bossId);
                 boss = new Boss(bossId, record.kind(), this);
                 bosses.put(bossId, boss);
-                OUT.debug("[Boss] BossRoster built boss " + Ids.shortId(bossId) + " (kind " + record.kind()
-                        + ") on the " + side() + " side.");
                 // Before syncInterest and any advance: a body that materializes on this tick already has its
                 // Persistent, and a loss in the meantime is not read as a transient boss's.
                 recordAbilities.bossBuilt(level, boss);
@@ -395,8 +379,6 @@ public final class BossRoster implements Ticking {
     private void mapBody(Boss boss, UUID entityId) {
         byEntity.put(entityId, boss);
         held.put(boss.bossId(), entityId);
-        OUT.debug("[Boss] BossRoster holds entity " + Ids.shortId(entityId) + " for boss "
-                + Ids.shortId(boss.bossId()) + " on the " + side() + " side.");
     }
 
     private void stopHolding(UUID bossId, UUID entityId) {
