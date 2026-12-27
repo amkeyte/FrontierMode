@@ -23,10 +23,10 @@ import java.util.UUID;
 /**
  * A boss's health bar (wiki/frontiermode/architecture/boss.md § Health bar), on or off per kind: the
  * Keeper subscribes it only for a milestone Keeper. Each tick, a player holding the boss's kill credit -- their hit,
- * projectile, or tamed pet -- starts watching; a viewer stops {@code bossBarLingerTicks} after they last held it, or at
- * once if they die, disconnect, or leave the level. The one audience that exists is the credited players. Nobody sees it
- * while the body is in {@link Boss#inStasis stasis}: the game forgets who hit a mob last only as the mob ticks, so a player
- * who died in the fight would keep the credit, and the bar, for good.
+ * projectile, or tamed pet -- starts watching, if they are alive and in the boss's level; a viewer stops
+ * {@code bossBarLingerTicks} after they last held it, or at once if they die, disconnect, or leave the level. The one
+ * audience that exists is the credited players. Nobody sees it while the body is in {@link Boss#inStasis stasis}: the game
+ * forgets who hit a mob last only as the mob ticks, so the credit, and the bar, would never run out.
  *
  * <p>The bar and its viewers are this ability's own state, and live and die with the mob's scope: a respawned boss is a
  * new entity with a fresh scope and a fresh bar, and the bar goes away for everyone when the scope detaches.
@@ -64,7 +64,9 @@ public final class HealthBar implements Ticking {
         }
 
         long now = level.getGameTime();
-        if (mob.getKillCredit() instanceof Player credited) {
+        // The game keeps the credit after its player has died, disconnected or left the level, and it names that same body:
+        // a respawn or a new login makes another, which holds none until it hits the boss.
+        if (mob.getKillCredit() instanceof Player credited && credited.isAlive() && credited.level() == level) {
             if (healthBar == null) {
                 healthBar = EffectsAPI.createBossBar(Component.literal(title),
                         BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.PROGRESS);
