@@ -3,9 +3,10 @@ package com.arryn.frontiermode.diorite.common;
 import com.arryn.satchel.common.tunable.Tunable;
 
 /**
- * The Diorite Striker's, the Edge Stone's, tree sap's and the Frontier lantern's tuning (diorite-tools.md):
- * safe-baseline numbers, Tunable-backed and constructed at each read.
+ * The diorite module's numbers: the Diorite Striker's, the Edge Stone's, tree sap's and the Frontier lantern's. Each is
+ * a {@link Tunable} built at the read.
  */
+// see wiki frontiermode/architecture/diorite-tools
 public final class DioriteRules {
 
     private DioriteRules() {
@@ -56,7 +57,8 @@ public final class DioriteRules {
         return new Tunable("frontierLanternReach", 1, 64, 10).intValue();
     }
 
-    /** Gain of the Edge Stone's poof sound (effects.md § Sound gain). */
+    /** Gain of the Edge Stone's poof sound. */
+    // see wiki frontiermode/architecture/effects § Sound gain
     public static float edgeStoneGain() {
         return new Tunable("edgeStoneGain", 0f, 4f, 1.0f).floatValue();
     }

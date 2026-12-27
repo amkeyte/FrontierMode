@@ -11,8 +11,8 @@ import net.minecraft.world.level.Level;
 import java.util.Optional;
 
 /**
- * What the structure module does when Boss tells it something: a boss's position finalizing, heard
- * through {@link com.arryn.frontiermode.boss.BossPositionListeners} so Boss never imports this module.
+ * What the structure module does when a boss's position is settled, which it hears through
+ * {@link com.arryn.frontiermode.boss.BossPositionListeners}, so Boss never imports this module.
  */
 final class StructureBossHandlers {
 
@@ -20,9 +20,10 @@ final class StructureBossHandlers {
     }
 
     /**
-     * Record creation -- "the moment a boss's own position commits" (cairn.md). A boss gets
-     * floor((pathPosition - 15) / 5) Cairns, all created at once.
+     * Creates the boss's Cairn records, all at once, the moment its position is settled: {@link CairnPlacement#count}
+     * of them, by its place on the path.
      */
+    // see wiki frontiermode/architecture/cairn § Data model
     static void onBossPositioned(Level level, BossRecord record) {
         // An entry without its Keeper record is not whole: it earns nothing yet.
         Optional<KeeperRecord> keeperOpt = KeeperAPI.keepers(level).flatMap(keepers -> keepers.get(record.bossId()));

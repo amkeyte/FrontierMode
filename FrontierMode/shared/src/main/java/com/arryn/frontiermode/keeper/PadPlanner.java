@@ -9,10 +9,11 @@ import java.util.List;
 import java.util.stream.Stream;
 
 /**
- * Rolls a pad's shape (keeper/pad.md § Shape): the core's side and which kit, if any, stands at each corner. A kit sits
- * flush in the pad's outer corner, and its push moves that corner out past the core, so what is left of the kit stands
- * over the core. It reads no world, so tests roll it with no level.
+ * Rolls a pad's shape: the core's side and which kit, if any, stands at each corner. A kit sits flush in the pad's
+ * outer corner, and its push moves that corner out past the core, so what is left of the kit stands over the core. It
+ * reads no world, so tests roll it with no level.
  */
+// see wiki frontiermode/architecture/keeper/pad § Shape: plan, then build
 @PlatformBound(reason = "random source")
 public final class PadPlanner {
 

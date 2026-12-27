@@ -6,9 +6,10 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 
 /**
- * One playing loop of the low loop (wiki wilds.md § The low loop): looping, around the listener rather than at a place,
- * and under the Ambient/Environment slider. {@code WildsLoopTick} sets its volume and ends it. Client only.
+ * One playing loop of the low loop: looping, around the listener rather than at a place, and under the
+ * Ambient/Environment slider. {@code WildsLoopTick} sets its volume and ends it. Client only.
  */
+// see wiki frontiermode/architecture/wilds § The low loop
 public final class WildsLoopSound extends AbstractTickableSoundInstance {
 
     public WildsLoopSound(SoundEvent sound) {

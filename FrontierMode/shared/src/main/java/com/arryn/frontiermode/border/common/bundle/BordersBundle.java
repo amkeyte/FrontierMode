@@ -12,8 +12,8 @@ import com.arryn.satchel.common.jig.guts.SatchelScope;
 import java.util.Optional;
 
 /**
- * World-scoped bundle hosting {@link BordersFixture} and its sibling fixtures ({@link BorderCurveFixture},
- * {@link WildsLoopMixFixture}) -- see {@code BorderJig.build()} for the schema wiring.
+ * The level-scoped bundle of {@link BordersFixture} and its sibling fixtures, {@link BorderCurveFixture}
+ * and {@link WildsLoopMixFixture}. {@code BorderJig.build()} declares them.
  *
  * <p>This bundle is intentionally boring: no logic, no state beyond fixtures.
  */
@@ -27,11 +27,9 @@ public final class BordersBundle extends SatchelBundle {
     }
 
     /**
-     * Border state must survive a restart (see BorderJig's LevelJigConfig --
-     * capabilities/persistence policy declared there), so this bundle declares the matching
-     * requirement itself; the engine now gates promotion on this, not on the jig-level policy
-     * alone. NETWORKING added: without it the client-side bundle never receives a
-     * parcel and stays stuck CREATED, so the client holds no Borders.
+     * Persistence and networking, declared here as well as in {@code BorderJig}'s config, because the engine reads the
+     * requirement from the bundle. Without the networking bit the client's bundle never receives a parcel, stays
+     * {@code CREATED}, and the client holds no Borders.
      */
     @Override
     public int required() {

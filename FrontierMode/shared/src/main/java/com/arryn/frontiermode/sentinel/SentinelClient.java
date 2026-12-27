@@ -9,11 +9,13 @@ import com.arryn.satchel.common.trinket.Ticking;
 import net.minecraft.world.level.Level;
 
 /**
- * The client Trinket on {@code SENTINEL_JIG} (sentinels.md § The Sentinel module, § The trail): each tick it hands the
- * level and the synced {@link com.arryn.frontiermode.sentinel.common.fixture.SentinelFixture} to
- * {@link SentinelTrailClient}, which draws the trail. The factory runs once per side and the Trinket exists on both,
- * so it acts on the client only; its server twin is {@link SentinelPresence}.
+ * The client Trinket on {@code SENTINEL_JIG}: each tick it hands the level and the synced
+ * {@link com.arryn.frontiermode.sentinel.common.fixture.SentinelFixture} to {@link SentinelTrailClient}, which draws
+ * the trail. The factory runs once per side and the Trinket exists on both, so it acts on the client only; its server
+ * twin is {@link SentinelPresence}.
  */
+// see wiki frontiermode/architecture/sentinels § The Sentinel module,
+//     wiki frontiermode/architecture/sentinels/behavior § The trail
 public final class SentinelClient implements Ticking {
 
     @Override

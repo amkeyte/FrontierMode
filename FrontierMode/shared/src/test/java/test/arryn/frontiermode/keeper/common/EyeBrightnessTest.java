@@ -5,7 +5,8 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** keeper.md § Client-side eyes and flash: the brightness of a Keeper's eyes by health. */
+/** The brightness of a Keeper's eyes by health. */
+// see wiki frontiermode/architecture/keeper/code-map § Client-side eyes and flash
 class EyeBrightnessTest {
 
     private static final float EPSILON = 1.0E-6F;

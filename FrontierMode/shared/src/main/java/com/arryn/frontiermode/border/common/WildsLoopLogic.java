@@ -1,9 +1,10 @@
 package com.arryn.frontiermode.border.common;
 
 /**
- * The volume math of the low loop (wiki wilds.md § The low loop), free of Minecraft types so it can be unit tested: the
- * swell every loop is scaled by, the step toward it, and the even way down once the player is back inside.
+ * The volume math of the low loop, free of Minecraft types so it can be unit tested: the swell every loop is scaled by,
+ * the step toward it, and the even way down once the player is back inside.
  */
+// see wiki frontiermode/architecture/wilds § The low loop
 public final class WildsLoopLogic {
 
     // A falling swell this small is silence: sixty even steps need not land on exactly 0.

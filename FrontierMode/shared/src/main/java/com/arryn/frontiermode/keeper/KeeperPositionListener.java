@@ -7,21 +7,21 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.Level;
 
 /**
- * A Keeper's arrival (keeper/creation.md § The arrival), in the tick its position commits: a harmless bolt of lightning
- * strikes there, and the players in the level are told a Keeper waits. A listener on
- * {@link com.arryn.frontiermode.boss.BossPositionListeners}, registered in {@link KeeperModule#init()}, so the
- * base lifecycle announces nothing of its own. A position commits once, so a Keeper that returns after a loss has
- * neither.
+ * A Keeper's arrival, in the tick its position commits: a harmless bolt of lightning strikes there, and the players in
+ * the level are told a Keeper waits. A listener on {@link com.arryn.frontiermode.boss.BossPositionListeners},
+ * registered in {@link KeeperModule#init()}, so the base lifecycle announces nothing of its own. A position commits
+ * once, so a Keeper that returns after a loss has neither.
  */
+// see wiki frontiermode/architecture/keeper/creation § The arrival
 final class KeeperPositionListener {
 
     private KeeperPositionListener() {
     }
 
     /**
-     * The line says nothing about where (boss.md's client-secrecy policy). The first Keeper of a world -- none defeated
-     * yet -- gets "An Amethyst Keeper waits..." and no bolt; any later one gets "A new Amethyst Keeper waits...", and a
-     * bolt if entities tick at its position.
+     * The line says nothing about where: a client is not told a boss's position. The first Keeper of a world, with none
+     * defeated yet, gets "An Amethyst Keeper waits..." and no bolt; any later one gets "A new Amethyst Keeper
+     * waits...", and a bolt if entities tick at its position.
      */
     static void onBossPositioned(Level level, BossRecord record) {
         if (!KeeperKind.KEY.equals(record.kind()) || level.isClientSide) {

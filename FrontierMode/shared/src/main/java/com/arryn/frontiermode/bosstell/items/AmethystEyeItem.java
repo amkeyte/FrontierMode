@@ -22,14 +22,15 @@ import net.minecraft.world.phys.HitResult;
 import java.util.Optional;
 
 /**
- * The Amethyst Eye (amethyst-eye.md § Using it): vanilla's Eye of Ender with a different target. {@code use} is
- * {@code EnderEyeItem.use} with the stronghold lookup replaced by {@link KeeperAPI#pathTipPad}: it throws an
- * {@link AmethystEye} toward the pad of the living Keeper at the path tip, spent unless the player is in creative.
- * With no pad to point at it does nothing at all, as vanilla's Eye does when it finds no stronghold. It does not
- * override {@code useOn}, so it does not fill an End portal frame.
+ * The Amethyst Eye: vanilla's Eye of Ender with a different target. {@code use} is {@code EnderEyeItem.use} with
+ * the stronghold lookup replaced by {@link KeeperAPI#pathTipPad}: it throws an {@link AmethystEye} toward the pad
+ * of the living Keeper at the path tip, spent unless the player is in creative. With no pad to point at it does
+ * nothing at all, as vanilla's Eye does when it finds no stronghold. It does not override {@code useOn}, so it
+ * does not fill an End portal frame.
  *
  * <p>The whole class is the use contract of a vanilla item, which is why it carries the marker.
  */
+// see wiki frontiermode/architecture/amethyst-eye § Using it
 @PlatformBound(reason = "item")
 public final class AmethystEyeItem extends Item {
 

@@ -1,10 +1,7 @@
 package com.arryn.frontiermode.boss.server.commands;
 
 /**
- * Parsed representation of a boss selector -- four modes, a subset of the full
- * design space on wiki/frontiermode/architecture/boss-commands.md's "Selector scheme" (no
- * {@code @id}/{@code @name}/{@code @border}; mirrors
- * {@code BorderSelectorResult}'s shape).
+ * A parsed boss selector: its mode, with the index for {@code POSITION}. {@link BossSelector} parses and resolves it.
  */
 public final class BossSelectorResult {
 

@@ -10,19 +10,18 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * The client-visible sentinel record: {@code {mobUuid, scale}} for every sentinel currently
- * present in the level. Carries no position and no {@code bossId} -- sentinels cluster around
- * their boss, so a client able to pair one with the other would learn more than the trail is meant
- * to give away. see sentinels.md's
- * "SentinelFixture".
+ * What clients know of the Sentinels: {@code {mobUuid, scale}} for each one present in the level. It carries no
+ * position and no {@code bossId}: Sentinels gather around their boss, so a client that could pair one with the other
+ * would learn more than the trail is meant to give away.
  *
- * <p>Written server-side as presence adopts and drops a Sentinel; the client's copy hydrates
- * from Satchel's parcel. Networked, not persisted (see {@code SentinelBundle}).
+ * <p>The server writes it as presence adopts and drops a Sentinel, and the client's copy is filled from Satchel's
+ * parcel. Networked and not saved ({@code SentinelBundle}).
  *
- * <p>A change forces a network push, coalesced to at most one per tick: writers set a pending flag
- * and this fixture's own tick flushes it, so a burst of sentinels joining in one tick costs one push
- * and a sentinel still reaches clients with its scale when it spawns, not a sync interval later.
+ * <p>A change is pushed at once, but at most once a tick: a writer sets a flag and this fixture's own tick sends it. So
+ * a burst of Sentinels joining in one tick costs one push, and a Sentinel reaches clients with its size as it spawns
+ * and not a sync interval later.
  */
+// see wiki frontiermode/architecture/sentinels/records § SentinelFixture: the synced record
 public final class SentinelFixture extends SatchelFixture {
 
     private static final String KEY_SENTINELS = "sentinels";

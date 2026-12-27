@@ -26,9 +26,10 @@ import java.util.Optional;
  * {@link SoulboundRespawn}, with {@link AdminConsumers} installed. Every loader event here fires far more often than an
  * admin tool is involved (every swing, every hit, every death), so each registration's resolver calls the module's own
  * test, held on its interface, and an event is built only for what concerns a tool. Forge's hurt event is the stage
- * before armor (Two Lines § Damage stages on each line). The mod entry registers {@link #build()} through a lambda, so
- * this class loads when the server side boots.
+ * before armor. The mod entry registers {@link #build()} through a lambda, so this class loads when the server side
+ * boots.
  */
+// see wiki frontiermode/architecture/two-lines § Damage stages on each line
 public final class AdminIngress {
 
     private AdminIngress() {

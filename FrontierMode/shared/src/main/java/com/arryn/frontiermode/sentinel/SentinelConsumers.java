@@ -20,14 +20,18 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * The Sentinel module's global consumers (wiki/frontiermode/architecture/sentinels.md § Class map), written once for
- * both lines: the three consumers of the Keeper's events ({@link KeeperCreated}, {@link KeeperHit},
- * {@link KeeperDefeated}; keeper.md § Keeper events), the consumer of the Info report's {@link InfoRequest}, which adds
- * the {@code sentinel:} line, {@link SentinelTakingDamage}'s one consumer, which reads the Sentinel's armor at each hit and
- * lets it land at one over the multiplier, and one consumer for each of the four events the Sentinel handlers hear:
- * {@link SentinelJoining}, {@link SentinelPlacementCheck}, {@link SentinelPositionCheck} and
- * {@link SentinelConverting}. Each line's {@code SentinelIngress} installs these.
+ * The Sentinel module's global consumers, written once for both lines. Each line's {@code SentinelIngress} installs
+ * these:
+ * <ul>
+ * <li>the Keeper's three events: {@link KeeperCreated}, {@link KeeperHit} and {@link KeeperDefeated};</li>
+ * <li>two requests of {@code core}'s: the Info report's {@link InfoRequest}, which gets the {@code sentinel:} line, and
+ * {@link DeathNameRequest}, which gets a Sentinel's name in a death line;</li>
+ * <li>{@link SentinelTakingDamage}, where the hitter's armor is read and the hit divided by the multiplier;</li>
+ * <li>the four events whose bodies are in {@link SentinelJigHandlers}: {@link SentinelJoining},
+ * {@link SentinelPlacementCheck}, {@link SentinelPositionCheck} and {@link SentinelConverting}.</li>
+ * </ul>
  */
+// see wiki frontiermode/architecture/sentinels/code-map § Class map
 public final class SentinelConsumers {
 
     private SentinelConsumers() {
@@ -49,7 +53,8 @@ public final class SentinelConsumers {
         return declared;
     }
 
-    /** A mob that carries the Sentinel record is a "Sentinel Zombie" in a death line (core.md § Death lines). */
+    /** A mob that carries the Sentinel record is a "Sentinel Zombie" in a death line. */
+    // see wiki frontiermode/architecture/core § Death lines
     private static void onDeathName(DeathNameRequest request) {
         if (SentinelData.has(request.mob())) {
             request.answer("frontiermode.death_name.sentinel");
@@ -57,18 +62,18 @@ public final class SentinelConsumers {
     }
 
     /**
-     * A Keeper was created for a Border (keeper.md § Keeper events): the Border gets its two Sentinel curves if it
-     * lacks them. Idempotent, so a restart or a second creation is a no-op.
+     * A Keeper was created for a Border: the Border gets its two Sentinel curves if it lacks them. Idempotent, so
+     * a restart or a second creation is a no-op.
      */
+    // see wiki frontiermode/architecture/keeper/code-map § Keeper events
     private static void onKeeperCreated(KeeperCreated created) {
         OUT.debug("[Sentinel] KeeperCreated reached its consumer");
         SentinelConversion.ensureSentinelCurves(created.level(), created.borderId());
     }
 
-    /**
-     * A player hit a Keeper (keeper.md § Keeper events), once per new credited hit: that Keeper's Sentinels near the
-     * fight turn on the player (sentinels.md § Defending the boss).
-     */
+    /** A player hit a Keeper, once per new credited hit: that Keeper's Sentinels near the fight turn on the player. */
+    // see wiki frontiermode/architecture/keeper/code-map § Keeper events,
+    //     wiki frontiermode/architecture/sentinels/behavior § Defending the boss
     private static void onKeeperHit(KeeperHit hit) {
         OUT.debug("[Sentinel] KeeperHit reached its consumer");
         Level level = hit.level();
@@ -77,10 +82,11 @@ public final class SentinelConsumers {
     }
 
     /**
-     * A Keeper was defeated, a real defeat only (keeper.md § Keeper events): its present Sentinels are queued for the
-     * staggered kill, credited to the player who defeated it, or uncredited for a forced defeat (sentinels.md § When
-     * the boss is defeated).
+     * A Keeper was defeated, a real defeat only: its present Sentinels are queued for the staggered kill, credited to
+     * the player who defeated it, or uncredited for a forced defeat.
      */
+    // see wiki frontiermode/architecture/keeper/code-map § Keeper events,
+    //     wiki frontiermode/architecture/sentinels/behavior § When the boss is defeated
     private static void onKeeperDefeated(KeeperDefeated defeated) {
         OUT.debug("[Sentinel] KeeperDefeated reached its consumer");
         SentinelPresence.of(defeated.level()).ifPresent(presence -> presence.doomSentinelsOf(
@@ -88,11 +94,12 @@ public final class SentinelConsumers {
     }
 
     /**
-     * A Sentinel is about to take damage (sentinels.md § Sentinels answer armor too). On Peaceful, or while armor
-     * adjustment is off, nothing: the hit lands as it is. So it does when the causing entity is not a player. Otherwise
-     * its Keeper's rule is read at this hit, for that player alone, and the amount is divided by the multiplier.
-     * Nothing is kept. With no Keeper record for its boss id the hit lands as it is.
+     * A Sentinel is about to take damage. On Peaceful, or while armor adjustment is off, nothing: the hit lands as it
+     * is. So it does when the causing entity is not a player. Otherwise its Keeper's rule is read at this hit, for that
+     * player alone, and the amount is divided by the multiplier. Nothing is kept. With no Keeper record for its boss id
+     * the hit lands as it is.
      */
+    // see wiki frontiermode/architecture/sentinels/conversion § Sentinels answer armor too
     private static void onSentinelTakingDamage(SentinelTakingDamage hit) {
         Level level = hit.level();
         if (level.getDifficulty() == Difficulty.PEACEFUL || !DifficultyAPI.armorAdjustmentOn(level)) {

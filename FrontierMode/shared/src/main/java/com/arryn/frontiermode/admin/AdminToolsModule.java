@@ -10,13 +10,12 @@ import com.mojang.brigadier.CommandDispatcher;
 import net.minecraft.commands.CommandSourceStack;
 
 /**
- * Entry point for the small admin/debug tool set: a plain stick carrying an admin-only enchantment,
- * handed out by {@code /admin}. Its own top-level module, sibling to {@code BossTellModule} and
- * {@code StructureModule} -- not boss, border or structure content. A root and nothing more: the
- * ingress and the two Trinkets, and the {@code /admin} command registration.
- * It registers no jig. Consumer bodies are {@link AdminToolHandlers}; the report is the Info report in
- * {@code core}. See wiki admin-tools.md.
+ * Entry point for the admin and debug tools: plain sticks carrying an admin-only enchantment, handed out by
+ * {@code /admin}, and the client's debug view. It contributes the two Trinkets and registers the {@code /admin}
+ * command, and has no jig of its own. The consumer bodies are {@link AdminToolHandlers}'s, and the report they print is
+ * the Info report in {@code core}.
  */
+// see wiki frontiermode/architecture/admin-tools
 public final class AdminToolsModule {
 
     private AdminToolsModule() {

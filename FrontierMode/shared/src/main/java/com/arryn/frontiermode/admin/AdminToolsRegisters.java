@@ -5,8 +5,9 @@ import net.minecraft.resources.ResourceLocation;
 
 /**
  * The admin module's enchantment ids. Shared code names an enchantment by id; each line registers the enchantment in
- * its own form (Two Lines, Enchantments), under these ids.
+ * its own form, under these ids.
  */
+// see wiki frontiermode/architecture/two-lines § Enchantments
 public final class AdminToolsRegisters {
 
     private AdminToolsRegisters() {

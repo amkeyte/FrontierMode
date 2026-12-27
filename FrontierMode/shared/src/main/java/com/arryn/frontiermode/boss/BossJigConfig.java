@@ -15,11 +15,11 @@ import com.arryn.satchel.common.trinket.Order;
 import java.util.List;
 
 /**
- * Builds {@code BOSS_JIG} (wiki/frontiermode/architecture/boss.md § Module wiring): a {@code LevelJigConfig} holding the
- * base records in {@link BossBundle}, persisted and networked, with the roster and the record-abilities Trinket.
- * Registered as a {@code BOTH} factory from {@code BossModule.init()}, so each side builds its own config and the
- * registration supplies the side.
+ * Builds {@code BOSS_JIG}: a {@code LevelJigConfig} holding the base records in {@link BossBundle}, persisted and
+ * networked, with the roster and the record-abilities Trinket. Registered as a {@code BOTH} factory from
+ * {@code BossModule.init()}, so each side builds its own config and the registration supplies the side.
  */
+// see wiki frontiermode/architecture/boss/code-map § Module wiring
 final class BossJigConfig {
 
     private BossJigConfig() {
@@ -41,25 +41,22 @@ final class BossJigConfig {
 
         EventHandlers eventHandlers =
                 EventHandlers.builder()
-                        // The client roster cache holds the last level: evict it when the level's scope unloads
-                        // (new-module-checklist.md item 9). The per-side bus fires this for every scope.
+                        // The client's roster cache holds the last level, so it is dropped when that level's scope
+                        // unloads. The bus fires this for every scope of the side.
                         .on(ScopeEvent.Unloaded.class, BossMarkers::onScopeUnloaded)
                         .build();
 
         LevelJigConfig config = new LevelJigConfig(FrontierKeys.BOSS_JIG);
         config.bundles().schema(new JigBundles.Schema<>(List.of(bossBundle)));
-        // BossFixture is the sole durable record of boss identity -- needs real persistence -- and it is
-        // networked: the client receives the fixture, positions included, and runs the same code over it
-        // (boss.md § Module wiring). Networking is declared in two places, both required -- the second capability
-        // flag and BossBundle.required().
+        // Persistent, and networked so that a client runs the same code over the records. Networking is declared twice
+        // and both are needed: the second flag here, and BossBundle.required().
         config.policies().capabilities(new JigPolicies.Capabilities(true, true, false));
         config.policies().persistence(
                 new JigPolicies.Persistence(
                         true,
                         JigPolicies.FlushPolicy.EXECUTION_PULSE,
                         JigPolicies.MissingDataPolicy.WARN));
-        // withExecutionPulse(true) is required alongside withTick(true) -- persistence flush only
-        // runs from inside onExecutionPulse.
+        // The execution pulse is needed along with the tick: the persistence flush runs only from onExecutionPulse.
         config.execution()
                 .lifecycle(JigPolicies.Lifecycle.defaults().withTick(true).withExecutionPulse(true))
                 .eventHandlers(eventHandlers);

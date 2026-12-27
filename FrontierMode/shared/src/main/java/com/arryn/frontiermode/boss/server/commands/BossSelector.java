@@ -15,13 +15,11 @@ import java.util.Comparator;
 import java.util.List;
 
 /**
- * Parses and resolves {@code /boss}'s selector chain -- four modes (bare position /
- * {@code @nearest} / {@code @all} / {@code @none}). See
- * wiki/frontiermode/architecture/boss-commands.md's "Selector scheme" for the full design space
- * this is deliberately a subset of -- no {@code @id}/{@code @name}/{@code @border}, no
- * {@code borderId} on {@code BossRecord} needed for it. Mirrors {@code BorderSelector}'s parse/
- * resolve split exactly.
+ * Parses a boss selector and finds the bosses it means: a number from {@code /boss info}, {@code @nearest},
+ * {@code @all} or {@code @none}. Anything that starts with neither a digit nor {@code @} reads as {@code @all}, and so
+ * does no selector.
  */
+// see wiki frontiermode/architecture/boss-commands § Selector scheme
 public final class BossSelector {
 
     private BossSelector() {
@@ -40,8 +38,6 @@ public final class BossSelector {
     public static BossSelectorResult parse(StringReader reader) throws CommandSyntaxException {
         reader.skipWhitespace();
 
-        // No selector text at all -- matches Border's own explicit no-arg default (@all), not
-        // Border's @relevant (Boss has no per-player relevance concept to mirror that with).
         if (!reader.canRead()) {
             return BossSelectorResult.all();
         }
@@ -114,16 +110,13 @@ public final class BossSelector {
     /**
      * The nearest living boss to a point, by each record's own stored {@code position()}, not a live-entity search: the
      * data set is every boss record, so there is nothing to derive from a world scan. A boss that has not appeared yet
-     * counts, since its position is known and the player reaches it by the index's route: {@code /boss debug goto} lands
-     * at the stored position and the body is built as its chunk loads around the player. A far Keeper's chunk is not
-     * loaded until someone comes near, so keeping only {@link BossRecord#materialized()} bosses left {@code @nearest}
-     * matching nothing from about level 16 on.
+     * counts, since its position is known and the player reaches it by the index's route: {@code /boss debug goto}
+     * lands at the stored position and the body is built as its chunk loads around the player.
      *
      * <p>Two things keep a record out. A defeated one ({@link BossRecord#alive()} is false once
-     * {@code BossAPI.forceDefeat} or a real death runs, and the record stays in the fixture), which would otherwise
-     * win while it lies nearest. And one with no position yet ({@link BossRecord#positioned()}), which has nothing to
-     * measure from, as {@code /boss debug goto} refuses it. "Usually the path tip" describes the common result: the
-     * frontier path's own tip is ordinarily the one boss still alive.
+     * {@code BossAPI.forceDefeat} or a real death runs, and the record stays in the fixture), which would otherwise win
+     * while it lies nearest. And one with no position yet ({@link BossRecord#positioned()}), which has nothing to
+     * measure from. The answer is usually the Keeper at the path's tip, ordinarily the one boss still alive.
      */
     public static List<BossRecord> nearestTo(List<BossRecord> all, double px, double py, double pz) {
         return all.stream()

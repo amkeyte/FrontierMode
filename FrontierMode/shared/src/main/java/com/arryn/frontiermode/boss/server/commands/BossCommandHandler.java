@@ -34,13 +34,10 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * Handler logic for {@code /boss}'s leaves -- Border's registration/handler split,
- * applied to Boss. Uses Optional/boolean feedback throughout, matching {@code BossFixture}/
- * {@code BossAPI}'s own idiom (Border's {@code Result} type is not used on Boss wholesale --
- * {@link #defeat} is the one place {@code Result} appears, because it wraps
- * {@link BossAPI#forceDefeat}, which itself wraps a real {@code BorderAPI.grow} call and so
- * returns what that call already produces).
+ * What each {@code /boss} command does. {@link BossCommands} parses them and calls in here once per boss its selector
+ * matched, or once for all of them for {@code info}; each answers the player and returns how many it acted on.
  */
+// see wiki frontiermode/architecture/boss-commands
 public final class BossCommandHandler {
 
     private BossCommandHandler() {
@@ -55,11 +52,12 @@ public final class BossCommandHandler {
     // ------------------------------------------------------------
 
     /**
-     * {@code /boss info}: for each selected boss, the base header, then what the modules add about it (boss.md §
-     * Commands and the Info report). A boss's subject is its body if it is loaded, otherwise its base record; one
-     * {@link InfoRequest} carries them all, and the shared printer prints each subject's lines together. The header is
-     * added the way the Inspect Stick adds its own, ahead of what the consumers add.
+     * {@code /boss info}: for each selected boss, the base header, then what the modules add about it. A boss's
+     * subject is its body if it is loaded, otherwise its base record; one {@link InfoRequest} carries them all, and
+     * the shared printer prints each subject's lines together. The header is added the way the Inspect Stick adds its
+     * own, ahead of what the consumers add.
      */
+    // see wiki frontiermode/architecture/boss/presentation § Commands and the Info report
     public static int info(CommandContext<CommandSourceStack> ctx, List<BossRecord> bosses) {
         Level level = ctx.getSource().getLevel();
 
@@ -77,9 +75,7 @@ public final class BossCommandHandler {
                     ? Satchel.require().egress().getEntity(level, record.bossEntityId())
                     : Optional.empty();
             subjects.add(body.isPresent() ? body.get() : record);
-            // Surfaces the bare-position selector's own index (BossFixture.all()'s list order) -- otherwise
-            // there's no way to target a specific record with /boss mob spawn <n> without counting list
-            // position by hand.
+            // The index a bare number selects by, so that a boss can be named without counting the list.
             headers.add("[Boss] " + BossDisplay.header(record, fixture.all().indexOf(record)));
         }
 
@@ -99,10 +95,7 @@ public final class BossCommandHandler {
     public static int delete(CommandContext<CommandSourceStack> ctx, UUID id) {
         Level level = ctx.getSource().getLevel();
 
-        // Routed through BossAPI.removeBoss() rather than calling BossFixture.remove(id) directly --
-        // removeBoss() wraps the same removal, whose kind hook adds the pendingAttach step boss.md's
-        // "Aliveness and removal" section describes. BossAPI.bosses(level)'s own "not available yet"
-        // check lives inside removeBoss() itself.
+        // removeBoss() and not BossFixture.remove(): it also marks the Boss retiring and discards the body.
         RecordChange removed = BossAPI.removeBoss(level, id);
         if (removed != RecordChange.DONE) {
             ctx.getSource().sendFailure(msg("No boss record to remove: " + id
@@ -119,19 +112,13 @@ public final class BossCommandHandler {
     // ------------------------------------------------------------
 
     /**
-     * Pairs a boss onto an existing boss-less path border: the kind's {@code attachToBorder}
-     * creates the Keeper, which sets the new record's {@code borderId} to the selected border, then clears
-     * that border from {@code pendingAttach}. See
-     * wiki/frontiermode/architecture/keeper.md#boss-less-path-layers-and-attach.
+     * Gives an existing Border on the path that has no Keeper a new one: the kind's {@code attachToBorder}
+     * creates it for the selected Border and clears that Border from {@code pendingAttach}.
      *
-     * <p>Nests {@code BorderSelectorArgumentType}: the argument is Border's own selector
-     * grammar directly, resolved to exactly one border via {@code BorderSelector.resolveSingle}
-     * (throws its own {@code CommandSyntaxException} on zero or more than one match), not a mode
-     * nested inside {@code BossSelectorResult} -- {@code @border} as a {@code BossSelector} mode
-     * is still documented proposal, not built (see boss-commands.md's "Selector scheme"; this
-     * command doesn't need it, since it always creates a fresh record rather than resolving an
-     * existing boss).
+     * <p>The argument is a Border selector and not a boss selector, since the boss does not exist yet.
+     * {@code BorderSelector.resolveSingle} throws unless it matches exactly one Border.
      */
+    // see wiki frontiermode/architecture/keeper/creation § Boss-less path layers and attach
     public static int attach(CommandContext<CommandSourceStack> ctx, BorderSelectorResult selector)
             throws CommandSyntaxException {
 
@@ -153,9 +140,8 @@ public final class BossCommandHandler {
         }
         BossKind kind = kindOpt.get();
 
-        // Clearing pendingAttach is a no-op, not an error, if border.id() wasn't actually pending -- attach
-        // doesn't require the target to already be in it (boss.md's own spec places no such restriction on it).
-        // The Tell and Sentinel curves are the downstream modules' answer to the Keeper's KeeperCreated event.
+        // The Border need not be pending: clearing one that is not does nothing. The Tell and Sentinel curves are the
+        // downstream modules' answer to the Keeper's KeeperCreated event.
         Optional<BossRecord> recordOpt = kind.attachToBorder(level, border);
         if (recordOpt.isEmpty()) {
             ctx.getSource().sendFailure(msg("Rejected: could not create a boss record for border "
@@ -228,11 +214,10 @@ public final class BossCommandHandler {
     // ------------------------------------------------------------
 
     /**
-     * Force-defeats a boss without combat -- the item that actually motivated Joyce. Runs the same defeat a real
-     * death does, via {@link BossAPI#forceDefeat}, which marks the record defeated and calls the kind's
-     * {@code onDefeat} -- so this reproduces the full "I just killed the boss!" effect (for a Keeper, the border
-     * grows and the next boss is queued) on demand. The boss is named by short id and kind; the kind's message
-     * says the rest (the Keeper says its level).
+     * Defeats a boss without a fight, through {@link BossAPI#forceDefeat}: the record is marked defeated and the
+     * kind's {@code onDefeat} runs as it does after a fight (for a Keeper, the Border grows and the next Keeper
+     * is queued), but no reward is paid. The boss is named by short id and kind, and the kind's message says the
+     * rest.
      */
     public static int defeat(CommandContext<CommandSourceStack> ctx, UUID id) {
         Level level = ctx.getSource().getLevel();
@@ -243,9 +228,8 @@ public final class BossCommandHandler {
 
         DefeatOutcome outcome = BossAPI.forceDefeat(level, id);
 
-        // an outcome that went through includes a defeat whose cascade was correctly withheld (an
-        // off-path Keeper, or another still alive on the border) -- the kind's message says so, and it is a
-        // success, not a command failure.
+        // A defeat whose cascade the kind withheld (a Keeper off the path, or another alive on its Border) still went
+        // through, and the kind's message says so.
         if (!outcome.wentThrough()) {
             ctx.getSource().sendFailure(
                     msg("Failed to force-defeat boss " + fallen + ": " + outcome.message())
@@ -283,18 +267,15 @@ public final class BossCommandHandler {
         }
         BossRecord record = recordOpt.get();
 
-        // The position is nullable until BOSS_JIG's own tick finalizes it (see
-        // BossRecord's own doc) -- there is no placeholder position to land in, just none yet.
+        // A boss with no position yet has nowhere to go to.
         if (!record.positioned()) {
             ctx.getSource().sendFailure(msg("Boss " + id
                     + " has no position yet -- still looking for a spot."));
             return 0;
         }
 
-        // Spawned or not -- the stored position, deliberately. Landing
-        // the player inside terrain for a not-yet-materialized-but-positioned boss is expected
-        // debug-tool behavior per the wiki page's "escape hatch" framing, not a bug -- position is
-        // already flatness/hazard-scored by this point regardless, so that's rare in practice.
+        // The stored position, whether or not the body is there. The spot was scored for footing before it was
+        // committed, so it is rarely inside terrain.
         BlockPos pos = record.position();
         sp.teleportTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
 
@@ -306,9 +287,7 @@ public final class BossCommandHandler {
     }
 
     // ------------------------------------------------------------
-    // DEBUG DISTANCE -- makes finding an unmaterialized (and possibly unloaded) boss practical
-    // without teleporting blind. Pairs with debugGoto the same way "how far" pairs with "go
-    // there".
+    // DEBUG DISTANCE: how far, before a debug goto
     // ------------------------------------------------------------
 
     public static int debugDistance(CommandContext<CommandSourceStack> ctx, UUID id)
@@ -330,15 +309,12 @@ public final class BossCommandHandler {
         }
         BossRecord record = recordOpt.get();
 
-        // The same nullable-position guard debugGoto uses -- see that method's own comment.
         if (!record.positioned()) {
             ctx.getSource().sendFailure(msg("Boss " + id
                     + " has no position yet -- still looking for a spot."));
             return 0;
         }
 
-        // Same stored position debugGoto teleports to -- spawned or not, already validated
-        // terrain by this point (see debugGoto's own comment).
         BlockPos pos = record.position();
         double dx = (pos.getX() + 0.5) - sp.getX();
         double dy = pos.getY() - sp.getY();

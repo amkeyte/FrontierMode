@@ -8,17 +8,17 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * Immutable base boss record -- {@link BossFixture}'s sole durable source of truth for boss identity
- * (wiki/frontiermode/architecture/boss.md § The base record). Every boss has one. A kind that needs more keeps
- * a record of its own, in its own module and bundle, under the same {@code bossId}; nothing here names a
- * Border, a layer or a path position.
+ * The base record of a boss, immutable, held by {@link BossFixture}. Every boss has one. A kind that needs more keeps
+ * a record of its own, in its own module and bundle, under the same {@code bossId}; nothing here names a Border, a
+ * layer or a path position.
  *
  * <p><b>{@code position} is nullable</b>: unset until the kind says it is final. <b>{@code bossEntityId} is
  * nullable</b>: unset until the mob is placed, and again after a non-player death. {@code bodyChunk} is the chunk that
- * mob was last in, set and unset with {@code bossEntityId} (boss/held-bodies.md). {@code alive} is false once
- * defeated. {@code scale} is the body size multiplier, 1.0 until the kind sets it at materialize; the server's
- * hitbox and the client's hitbox and render both read it.
+ * mob was last in, set and unset with {@code bossEntityId}. {@code alive} is false once defeated. {@code scale} is the
+ * body size multiplier, 1.0 until the kind sets it at materialize; the server's hitbox and the client's hitbox and
+ * render both read it.
  */
+// see wiki frontiermode/architecture/boss/model § The base record, wiki frontiermode/architecture/boss/held-bodies
 public final class BossRecord {
 
     private final UUID bossId;
@@ -40,7 +40,7 @@ public final class BossRecord {
     ) {
         this.bossId = Objects.requireNonNull(bossId, "bossId");
         this.kind = Objects.requireNonNull(kind, "kind");
-        this.position = position; // nullable -- see this class's own doc
+        this.position = position; // nullable
         this.bossEntityId = bossEntityId; // nullable
         this.bodyChunk = bodyChunk; // nullable
         this.alive = alive;
@@ -51,6 +51,7 @@ public final class BossRecord {
         return bossId;
     }
 
+    /** The last eight characters of the id, for text a player reads. */
     public String displayBossId() {
         String bStr = bossId.toString();
         return bStr.substring(bStr.length() - 8);
@@ -61,13 +62,12 @@ public final class BossRecord {
         return kind;
     }
 
-    /**
-     * Nullable -- see this class's own doc. Check {@link #positioned()} first.
-     */
+    /** Null until the kind says it is final. Ask {@link #positioned()} first. */
     public BlockPos position() {
         return position;
     }
 
+    /** The entity id of the boss's body, null while it has none. Ask {@link #materialized()} first. */
     public UUID bossEntityId() {
         return bossEntityId;
     }
@@ -95,12 +95,12 @@ public final class BossRecord {
     }
 
     /**
-     * Whether a body that carries a boss's id is not that boss's own (boss/held-bodies.md § An extra body): there is no
-     * record under the id, or it names another body or none. A defeated record goes on naming its dead body, which is its
-     * own.
+     * Whether a body that carries a boss's id is not that boss's own: there is no record under the id, or it names
+     * another body or none. A defeated record goes on naming its dead body, which is its own.
      *
      * @param record the record under the id the body carries, in the level the body is in
      */
+    // see wiki frontiermode/architecture/boss/held-bodies § An extra body
     public static boolean isExtra(Optional<BossRecord> record, UUID entityId) {
         return record.map(r -> !entityId.equals(r.bossEntityId())).orElse(true);
     }

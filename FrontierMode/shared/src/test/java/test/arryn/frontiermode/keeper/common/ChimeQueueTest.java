@@ -8,9 +8,8 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/**
- * Keeper, The fall: the pings still to play are held by game time, and each is taken once.
- */
+/** The pings still to play are held by game time, and each is taken once. */
+// see wiki frontiermode/architecture/keeper/defeat § The fall: burst and chime
 class ChimeQueueTest {
 
     @Test

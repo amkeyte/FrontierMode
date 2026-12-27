@@ -39,10 +39,11 @@ public final class BossConsumers {
     }
 
     /**
-     * Keeps a body whose kind stays on Peaceful (boss.md § The Persistent ability). It comes for every mob every tick,
-     * so the type is asked first. The answer is read from the body alone, its own mark
-     * ({@link BossData#staysOnPeaceful}), written at materialize, so it holds whatever the roster holds after a load.
+     * Keeps a body whose kind stays on Peaceful. It comes for every mob every tick, so the type is asked first. The
+     * answer is read from the body alone, its own mark ({@link BossData#staysOnPeaceful}), written at materialize, so
+     * it holds whatever the roster holds after a load.
      */
+    // see wiki frontiermode/architecture/boss/abilities § The Persistent ability: a loss returns the boss
     private static void onDespawnCheck(MobDespawnCheck check) {
         Mob mob = check.mob();
         if (!BossMarkers.isEligible(mob)) {

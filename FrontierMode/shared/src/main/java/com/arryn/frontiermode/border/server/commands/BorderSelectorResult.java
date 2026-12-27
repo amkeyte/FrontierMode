@@ -3,7 +3,8 @@ package com.arryn.frontiermode.border.server.commands;
 import net.minecraft.core.BlockPos;
 
 /**
- * Parsed representation of a border selector.
+ * A parsed Border selector: its mode, with the index for {@code INDEX} and the position for {@code COORD}.
+ * {@link BorderSelector} parses and resolves it.
  */
 public final class BorderSelectorResult {
 

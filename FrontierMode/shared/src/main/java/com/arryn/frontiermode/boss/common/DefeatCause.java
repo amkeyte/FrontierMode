@@ -1,8 +1,7 @@
 package com.arryn.frontiermode.boss.common;
 
-/**
- * Why a kind's {@code onDefeat} is running (wiki/frontiermode/architecture/boss.md § What counts as a defeat).
- */
+/** Why a kind's {@code onDefeat} is running. */
+// see wiki frontiermode/architecture/boss/lifecycle § What counts as a defeat
 public enum DefeatCause {
     /** A death the kind judged a defeat. */
     DEATH,

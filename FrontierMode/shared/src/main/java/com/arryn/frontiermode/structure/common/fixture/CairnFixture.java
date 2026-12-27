@@ -17,27 +17,25 @@ import java.util.UUID;
 import java.util.function.UnaryOperator;
 
 /**
- * {@code LevelScope}-hosted, persisted collection of {@link CairnRecord}s -- see
- * wiki/frontiermode/architecture/cairn.md#data-model. Real persistence wired explicitly
- * by {@code StructureModule} (see cairn.md's "Real persistence has to be wired explicitly"
- * note) -- this class itself just registers the field, the same {@code registerCustom} shape
- * {@code BossFixture} already establishes.
+ * The level's {@link CairnRecord}s. Persisted, not networked.
  *
- * <p>A boss can have several Cairns, so everything here is keyed by a record's own
- * {@code cairnId}, never by {@code bossId}.
+ * <p>A boss can have several Cairns, so everything here is keyed by a record's own {@code cairnId}, never by
+ * {@code bossId}.
  */
+// see wiki frontiermode/architecture/cairn § Data model
 public final class CairnFixture extends SatchelFixture {
 
     private static final String KEY_CAIRNS = "cairns";
 
     private final List<CairnRecord> cairns = new ArrayList<>();
 
-    // Transient, not persisted: how many candidate spots each Cairn has had rejected so far. Losing it
-    // across a restart just gives the Cairn a fresh allowance -- not worth persisting.
+    // How many candidate spots each Cairn has had rejected so far. Not saved: after a restart a Cairn starts its count
+    // again.
     private final Map<UUID, Integer> failedCandidates = new HashMap<>();
 
-    // The ground survey each Cairn with no anchor has open, of the candidate it is trying. In memory only and not networked.
-    // Every one here holds land loaded, or will, until it is released.
+    // The ground survey each unplaced Cairn has open, of the candidate it is trying. Not saved and not networked. Each
+    // one
+    // here holds land loaded, or will, until it is released.
     private final Map<UUID, GroundSurvey> surveys = new HashMap<>();
 
     public CairnFixture() {
@@ -63,10 +61,9 @@ public final class CairnFixture extends SatchelFixture {
     }
 
     /**
-     * Creates {@code count} fresh, unplaced records for {@code bossId}, all at once -- unless the
-     * boss already has any, in which case nothing is created and the existing ones are returned
-     * (defends against {@code BossPositionListeners} somehow firing twice for the same boss). Returns
-     * the records now held for the boss.
+     * Creates {@code count} fresh, unplaced records for {@code bossId}, all at once. If the boss has
+     * any already, nothing is created, so hearing about the same boss twice does no harm. Returns the
+     * records now held for the boss.
      */
     public List<CairnRecord> createForBoss(UUID bossId, BlockPos lastKnownBossPos, int count) {
         List<CairnRecord> existing = forBoss(bossId);
@@ -123,7 +120,7 @@ public final class CairnFixture extends SatchelFixture {
         }
     }
 
-    /** Drops {@code cairnId}'s record and releases its survey -- a Cairn that gave up finding ground. */
+    /** Drops {@code cairnId}'s record and releases its survey: the Cairn gave up finding ground. */
     public void remove(UUID cairnId) {
         releaseSurvey(cairnId);
         failedCandidates.remove(cairnId);

@@ -7,14 +7,15 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * The one list of boss-eligible mob types, on the common side so the server and the client both
- * reach it: the client's "is this type eligible" check is {@link #isEligible}, and the eye-texture
- * wiring walks {@link #ELIGIBLE} (and fails loudly at startup for a type with no texture). It is the
- * union of the entity types in the {@code keeper-bodies} table's default rows (boss.md § Client-side
- * visual marker, § Keeper stats): the table is server-side, so its types are mirrored here. Adding a
- * Keeper body with a new entity type means adding it here and an eye texture named for its registry
- * path. The Killer Bunny is a Rabbit variant, so it adds no type.
+ * The one list of the mob types a Keeper can have as its body, which both sides reach:
+ * {@code KeeperKind} asks {@link #isEligible}, and the eye-texture wiring walks {@link #ELIGIBLE}
+ * (and fails at startup for a type with no texture). It is the union of the entity types in the
+ * {@code keeper-bodies} table's default rows: the table is server-side, so its types are mirrored
+ * here. Adding a Keeper body with a new entity type means adding it here and an eye texture named
+ * for its registry path. The Killer Bunny is a Rabbit variant, so it adds no type.
  */
+// see wiki frontiermode/architecture/boss/presentation § Client-side visual marker,
+//     wiki frontiermode/architecture/keeper/stats § Keeper stats: authored through 20, formula past it
 public final class BossMobTypes {
 
     public static final List<EntityType<? extends Mob>> ELIGIBLE = List.of(

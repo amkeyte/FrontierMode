@@ -4,25 +4,20 @@ import com.arryn.satchel.common.tunable.Tunable;
 import com.arryn.satchel.common.util.out.OUT;
 
 /**
- * Tunables for Feral. Feral's stat growth is not here: the {@code feral} rung's
- * growth factors are {@code DifficultyRules} Tunables. The numbers are baselines, not
- * tuned against play, as in every other rules class in this codebase (e.g. {@code BorderConstants},
- * {@code SentinelRules}).
- *
- * <p>Every number here but one is {@link Tunable}-backed: an accessor
- * <b>method</b>, not a field, since a {@code Tunable} is constructed fresh at point of use rather than
- * cached (see that class's own doc). The one plain field is {@link FeralRules#DENSITY_COMPANION_SPREAD_RADIUS}.
+ * Feral's numbers. Each is a {@link Tunable} built at the read, but for one plain constant,
+ * {@link FeralRules#DENSITY_COMPANION_SPREAD_RADIUS}. How fast Feral grow tougher is not here: the {@code feral} rung's
+ * growth is in {@code DifficultyRules}.
  */
+// see wiki frontiermode/architecture/feral/code-map § Tuning
 public final class FeralRules {
 
     private FeralRules() {}
 
-    // ------------------------------------------------------------------
-    // Density -- extra hostile companions near a hostile that already spawned in the Wilds. It is an
-    // approximation of a true spawn-rate multiplier, the same shape Sick Wildlife's density boost has:
-    // FrontierMode cannot multiply vanilla's spawn attempts, only piggyback on ones that already
-    // happened. The expected count scales with raw distance and is uncapped, see
-    // FeralLogic.expectedDensityCount.
+    // ------------------------------------------------------------------ Density: extra hostiles
+    // beside one that spawned in the Wilds. FrontierMode cannot multiply vanilla's spawn attempts,
+    // only add to the ones that succeed, as Sick Wildlife does. The expected count grows with distance
+    // and has no cap, see FeralLogic.expectedDensityCount. The mechanic is switched off
+    // (FeralDensity).
     // ------------------------------------------------------------------
 
     /**
@@ -37,29 +32,25 @@ public final class FeralRules {
     }
 
     /**
-     * Safety valve, not a design cap: bounds how many companions one spawn event can create at once, so
-     * an extreme distance cannot turn one spawn into a lag spike. It is also the intended full-density
-     * value at the 100-block design target of {@link FeralRules#densityCountScale()}. How many mobs the game can
-     * hold before it lags is not measured.
+     * The most companions that one spawn can bring, so that an extreme distance cannot turn one spawn into a lag spike.
+     * {@link FeralRules#densityCountScale()} reaches it at 100 blocks out.
      */
     public static int densityMaxPerEvent() {
         return new Tunable("densityMaxPerEvent", 0, 50, 8).intValue();
     }
 
     /**
-     * Radius (blocks, both x and z, uniform) a density companion can land from the original spawn's
-     * position: a 49x49 area, wide enough that a dense event makes the player maneuver among mobs
-     * instead of sidestepping one pile. Not derived from anything else.
+     * How far (blocks, on x and z alike) a companion can land from the spawn it came with: an area 49 blocks on a side,
+     * wide enough that the player has to move among the mobs and cannot step around one pile.
      */
     public static final int DENSITY_COMPANION_SPREAD_RADIUS = 24;
 
-    // ------------------------------------------------------------------
-    // Cosmetic tell -- particles and hurt sounds on already-spawned Feral mobs, mirroring Sick
-    // Wildlife's own tell (BorderConstants.WILDLIFE_TELL_*). Purely cosmetic: it never touches health or
-    // combat, and only marks a Feral mob as afflicted the way a sick animal is marked.
+    // ------------------------------------------------------------------ Cosmetic tell: particles and
+    // hurt sounds on the Feral mobs near a player, which mark one as afflicted the way a sick animal is
+    // marked (BorderConstants.WILDLIFE_TELL_*). It never touches health or combat.
     // ------------------------------------------------------------------
 
-    /** How often (ticks) the cosmetic tell rolls per player -- mirrors WILDLIFE_TELL_INTERVAL_TICKS. */
+    /** How often (ticks) the cosmetic tell rolls for each player. */
     public static int tellIntervalTicks() {
         return new Tunable("tellIntervalTicks", 1, 200, 20).intValue();
     }
@@ -78,9 +69,8 @@ public final class FeralRules {
         return new Tunable("tellSoundChance", 0f, 1f, 0.15f).floatValue();
     }
 
-    // ------------------------------------------------------------------
-    // Feral answer armor -- each mob's own reading at every hit (feral.md § Feral answer armor). Gentler than
-    // the Keeper's: Feral come in numbers and fight close.
+    // ------------------------------------------------------------------ Feral answer armor: each mob's own
+    // reading at every hit. Gentler than the Keeper's: Feral come in numbers and fight close.
     // ------------------------------------------------------------------
 
     /** How hard a Feral counters armor that beats its layer: this to the power of the lead; 1 turns it off. */
@@ -88,10 +78,10 @@ public final class FeralRules {
         return new Tunable("feralArmorCounter", 1f, 20f, 2f).floatValue();
     }
 
-    // ------------------------------------------------------------------
-    // Re-entry kill -- a Feral mob that wanders back inside the Frontier must not survive.
-    // The sweep is level-wide, not bound to a player's radius like the cosmetic tell, because the
-    // guarantee has to hold everywhere a Feral mob might wander back to.
+    // ------------------------------------------------------------------ Re-entry kill: a Feral mob
+    // that wanders back inside the Frontier must not survive. The sweep is level-wide, not bound to
+    // a player's radius like the cosmetic tell, because the guarantee has to hold everywhere a
+    // Feral mob might wander back to.
     // ------------------------------------------------------------------
 
     /** The chance that a Feral the re-entry sweep kills leaves one tree sap. */
@@ -109,15 +99,11 @@ public final class FeralRules {
         return new Tunable("reentrySweepIntervalTicks", 1, 200, 20).intValue();
     }
 
-    // ------------------------------------------------------------------
-    // Distant despawn -- a Feral mob that is far from every player only occupies a slot in vanilla's
-    // hostile mob cap, so it is cleared. The density mechanic can only react to a spawn attempt vanilla
-    // makes, and a saturated local cap stops those attempts, so mobs left wandering far away block the
-    // cap room a fresh pack needs. A tight band of visible Feral mobs at the border is kept as a visual
-    // cue while the player decides whether to cross, and anything past it is cleared. The lingering timer
-    // below tolerates a player standing right at the border, where an instant cutoff would make mobs
-    // flicker out from under them. The sweep uses the pack and ambient rules further down; the
-    // lingering rule is switched off (FeralCleanup).
+    // ------------------------------------------------------------------ Distant despawn, the lingering
+    // rule: a Feral mob far from every player only holds a slot in vanilla's hostile mob cap, so it is
+    // cleared after a while. The timer is for a player standing right at the border, where an instant
+    // cutoff would make mobs flicker in and out. The rule is switched off (FeralCleanup): the sweep uses
+    // the pack and ambient rules further down.
     // ------------------------------------------------------------------
 
     /**
@@ -140,44 +126,37 @@ public final class FeralRules {
         return new Tunable("despawnLingerTicks", 0, 6000, 1200).intValue();
     }
 
-    // ------------------------------------------------------------------
-    // Total population cap -- vanilla's hostile mob cap is 70 per player per dimension, shared by every
-    // hostile in the level, not just Feral's own. A static wall of Feral mobs standing at the border,
-    // within the despawn radius of the player the whole time, would never time out and could take most of
-    // that cap, crowding out ordinary in-border spawns and the room a pack needs.
+    // ------------------------------------------------------------------ Total population cap: vanilla's
+    // hostile mob cap is 70 per player per dimension, shared by every hostile in the level, not just
+    // Feral's own. A static wall of Feral mobs standing at the border, within the despawn radius of the
+    // player the whole time, would never time out and could take most of that cap, crowding out ordinary
+    // in-border spawns and the room a pack needs.
     // ------------------------------------------------------------------
 
     /**
-     * Ceiling on how many Feral-tagged mobs (ambient natural spawns and pack members combined) may be
-     * alive across a level at once: a combined-population safety valve, not a per-mechanic budget (see
-     * {@link #maxAlivePackMembers()} for that). Read only by {@code FeralDensity.rollDensityCompanion},
-     * which clamps a density roll to the room left under it; that mechanic is switched off
-     * ({@code FeralDensity}), so the cap has no effect while it is off. The pack top-up does not read it:
-     * {@code FeralPlayerTick.maintainPack} is budgeted by {@link FeralRules#maxAlivePackMembers()}.
-     * It is deliberately not part of the tagging decision ({@code FeralTagging.onHostileJoining}), which
-     * stays unconditional: every hostile outside the Frontier is Feral. Only whichever mechanic is
-     * actively growing the population is throttled once the cap is reached. Well under vanilla's 70-mob
-     * hostile cap so real spawn room always remains; the number is not derived from anything else.
+     * The most Feral mobs, ambient and pack together, that may be alive in a level for the density mechanic to add
+     * more. Only {@code FeralDensity.rollDensityCompanion} reads it, and that mechanic is switched off, so it has no
+     * effect. The pack has a budget of its own, {@link FeralRules#maxAlivePackMembers()}, and tagging has none: every
+     * hostile outside the Frontier is Feral, however many there are. It is well under vanilla's cap of 70 so that
+     * ordinary spawns keep some room.
      */
     public static int maxAliveFeral() {
         return new Tunable("maxAliveFeral", 0, 70, 40).intValue();
     }
 
     /**
-     * Dedicated ceiling on pack members specifically (the Feral record's {@code pack} flag), counted
-     * independently of ambient natural spawns via {@code FeralPresence.packCount}. Ambient Wilds spawning
-     * is not capped on its own, so a shared budget would let it use every slot and leave
-     * {@code FeralPlayerTick.maintainPack} no room to spawn; this reserves headroom ambient spawns can
-     * never crowd out. Twice {@link #packTargetCount()}: enough for one full pack near the player plus a
-     * trailing previous batch still clearing out.
+     * The most pack members (the Feral record's {@code pack} flag) that may be alive in a level. They are counted apart
+     * from ambient Feral, by {@code FeralPresence.packCount}: with one budget for both, ambient spawns could use every
+     * slot and leave {@code FeralPlayerTick.maintainPack} no room. Twice {@link #packTargetCount()}: one full pack near
+     * the player, and the batch before it still clearing out.
      */
     public static int maxAlivePackMembers() {
         return new Tunable("maxAlivePackMembers", 0, 200, 40).intValue();
     }
 
-    // ------------------------------------------------------------------
-    // Pack maintenance -- vanilla's natural spawn attempts are too sparse to guarantee an encounter, so
-    // while a player is in the Wilds the pack keeps a real group of Feral mobs near that player. See
+    // ------------------------------------------------------------------ Pack maintenance: vanilla's
+    // natural spawn attempts are too sparse to guarantee an encounter, so while a player is in the
+    // Wilds the pack keeps a real group of Feral mobs near that player. See
     // FeralPlayerTick.maintainPack and FeralPackSpawner.spawnMember.
     // ------------------------------------------------------------------
 
@@ -200,25 +179,24 @@ public final class FeralRules {
     }
 
     /**
-     * Distance (blocks) beyond which an ordinary natural Wilds spawn (not a pack member) is discarded
-     * outright, see {@code FeralCleanup.despawnIfBeyondAmbientRadius}. Flat and direction-agnostic,
-     * unlike {@link #packDespawnRadius()} and {@link #packBehindDespawnRadius()}: an ambient spawn is
-     * never part of a deliberate encounter, so it does not get the pack's generous ahead-leash. It reuses
-     * {@link #packMaintainRadius()}'s value instead of its own number: a natural spawn outside the zone
-     * the pack counts as near the player was never going to be encountered.
+     * How far (blocks) an ambient Feral, a natural spawn and not a pack member, may be from the nearest player before
+     * it is discarded, see {@code FeralCleanup.despawnIfBeyondAmbientRadius}. The same in every direction, unlike
+     * {@link #packDespawnRadius()} and {@link #packBehindDespawnRadius()}: nobody was meant to meet this mob, so it
+     * gets no longer leash for being ahead. It is always {@link #packMaintainRadius()}, the area that the pack counts
+     * as near the player.
      */
     public static float ambientDespawnRadius() {
-        // Deliberately tied to packMaintainRadius() rather than its own Tunable -- see the doc above.
+        // Not a Tunable of its own, on purpose.
         return packMaintainRadius();
     }
 
     /**
      * How many ambient Feral (natural spawns, not pack members) a player may have within
      * {@link #ambientDespawnRadius()} of them before the placement gate denies another natural spawn near
-     * them (feral.md § Ambient Feral are capped). Vanilla's hostile cap is one count for the whole level, so
-     * without this the Wilds side fills it and nothing spawns inside the border. 0 turns natural Feral spawns
-     * off near a player.
+     * them. Vanilla's hostile cap is one count for the whole level, so without this the Wilds side fills it
+     * and nothing spawns inside the border. 0 turns natural Feral spawns off near a player.
      */
+    // see wiki frontiermode/architecture/feral/spawning § Ambient Feral are capped
     public static int ambientFeralCap() {
         return new Tunable("ambientFeralCap", 0, 70, 10).intValue();
     }
@@ -257,20 +235,21 @@ public final class FeralRules {
         return new Tunable("packMaintainIntervalTicks", 1, 200, 10).intValue();
     }
 
-    // ------------------------------------------------------------------
-    // Spawn placement and speed -- a sprinting player outpaces both the maintenance cadence and a
-    // zombie's walk speed, so a pack placed around the player's current position ends up behind them.
-    // Members are placed in a cone ahead of the player, far enough out to be met, and
-    // FeralPackSpawner.isAheadOfPlayer stops a pack the player has run past from blocking a fresh one.
-    // See FeralPackSpawner.spawnMember and FeralPlayerTick.maintainPack.
+    // ------------------------------------------------------------------ Spawn placement and speed: a
+    // sprinting player outpaces both the maintenance cadence and a zombie's walk speed, so a pack
+    // placed around the player's current position ends up behind them. Members are placed in a cone
+    // ahead of the player, far enough out to be met, and FeralPackSpawner.isAheadOfPlayer stops a pack
+    // the player has run past from blocking a fresh one. See FeralPackSpawner.spawnMember and
+    // FeralPlayerTick.maintainPack.
     // ------------------------------------------------------------------
 
     /**
-     * Half-angle (degrees) of the cone pack members spawn within, either side of the player's own yaw.
-     * It is also the cone {@code FeralPackSpawner.isAheadOfPlayer} tests membership against, not a plain
-     * dot product: a full 180-degree hemisphere lets stale, off-angle mobs keep blocking fresh spawns.
-     * Members are force-spawned through a real {@code ForgeEventFactory.onFinalizeSpawn} dispatch, so
-     * unlike a natural spawn they are not bound by vanilla's minimum spawn distance from the player.
+     * Half the angle (degrees) of the cone that pack members spawn in, to either side of the way the player faces.
+     * {@code FeralPackSpawner.isAheadOfPlayer} counts a mob as ahead by the same cone, since counting the whole half
+     * circle in front would let mobs far off to the side keep a fresh pack from spawning.
+     *
+     * <p>A pack member is spawned directly, so vanilla's least distance between a natural spawn and the player does not
+     * bind it.
      */
     public static float packSpawnConeHalfAngleDegrees() {
         return new Tunable("packSpawnConeHalfAngleDegrees", 1f, 180f, 40f).floatValue();
@@ -318,9 +297,8 @@ public final class FeralRules {
     }
 
     /**
-     * Duration (ticks) of the speed boost above: generous (30s) rather than tied to engagement time,
-     * since there is no cheap signal for "this mob stopped being relevant."
-     * {@link #packDespawnRadius()} is what ends a mob's relevance, not this running out.
+     * How long (ticks) the speed boost above lasts: 30 seconds, which is plenty. Nothing says cheaply when a mob has
+     * stopped mattering to a player, and it is {@link #packDespawnRadius()} that ends it, not this running out.
      */
     public static int packSpeedDurationTicks() {
         return new Tunable("packSpeedDurationTicks", 20, 6000, 600).intValue();

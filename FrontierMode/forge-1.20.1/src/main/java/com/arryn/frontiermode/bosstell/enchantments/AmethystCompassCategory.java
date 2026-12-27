@@ -6,8 +6,9 @@ import net.minecraft.world.item.enchantment.EnchantmentCategory;
 
 /**
  * What Intuition and Resonance may go on: the Amethyst compass and nothing else, not compasses generically and not
- * any other item (special-compass.md). On {@code neoforge-1.21.1} the same set is an item tag.
+ * any other item. On {@code neoforge-1.21.1} the same set is an item tag.
  */
+// see wiki frontiermode/architecture/special-compass
 @PlatformBound(reason = "enchantment")
 public final class AmethystCompassCategory {
 

@@ -11,10 +11,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/**
- * Keeper creation § Placement: which spot wins a round, when the search takes another round, and what is left when no
- * round finds a safe spot.
- */
+/** Which spot wins a round, when the search takes another round, and what is left when no round finds a safe spot. */
+// see wiki frontiermode/architecture/keeper/creation § Placement
 class PlacementSearchTest {
 
     private static final int SPOTS = 20;
@@ -57,7 +55,7 @@ class PlacementSearchTest {
         for (int round = 0; round < 500; round++) {
             Candidate[] candidates = new Candidate[20];
             for (int i = 0; i < 20; i++) {
-                // Scores repeat now and then, so the first of equal scores has to win as it did.
+                // Scores repeat now and then, so this also tests that the first of equal scores wins.
                 candidates[i] = new Candidate(i, random.nextInt(8) - 3 + (random.nextBoolean() ? 0.5 : 0.0),
                         random.nextInt(4) != 0);
             }

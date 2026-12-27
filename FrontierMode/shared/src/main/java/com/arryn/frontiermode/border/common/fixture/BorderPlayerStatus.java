@@ -4,15 +4,10 @@ import java.util.OptionalInt;
 import java.util.UUID;
 
 /**
- * Authoritative snapshot of border-related state for a player.
- * <p>
- * Constructed only by BorderPlayerStatusFixture.
- * <p>
- * {@code relevantLayer}/{@code nearestLayer} were split from a single overloaded {@code
- * layer} field (Border Vocabulary Conformance Checklist item 2.4) -- see {@link
- * BorderPlayerEval}'s own doc comment for the full reasoning. {@code relevantLayer} is the one
- * safe to feed into {@code BorderRules.layerToDifficulty(...)} for an ambient-difficulty
- * reading; {@code nearestLayer} is not a Relevance result and should not be used for that.
+ * A player's border status at one tick. Only {@link BorderPlayerStatusFixture} makes one.
+ *
+ * <p>{@code relevantLayer} is the one to read for ambient difficulty; {@code nearestLayer} is not a Relevance result
+ * outside every Border. See {@link com.arryn.frontiermode.border.common.BorderPlayerEval} for both.
  */
 public final class BorderPlayerStatus {
 
@@ -85,20 +80,13 @@ public final class BorderPlayerStatus {
         return nearestLayer;
     }
 
-    /**
-     * raw distance past the nearest point on the Frontier's boundary -- {@code 0}
-     * when the player isn't in the Wilds at all. See
-     * wiki/frontiermode/architecture/wilds.md#the-distance-to-frontier-query.
-     */
+    /** How many blocks past the Frontier the player is; 0 when not in the Wilds. */
+    // see wiki frontiermode/architecture/wilds § The distance-to-Frontier query
     public int frontierDistance() {
         return frontierDistance;
     }
 
-    /**
-     * Frontier Sickness's current climbing severity -- see
-     * {@code FrontierSicknessLogic}. Uncapped, per
-     * wiki/frontiermode/design/wilds.md#frontier-sickness's "no designed ceiling."
-     */
+    /** The player's Frontier Sickness severity now, with no ceiling. See {@code FrontierSicknessLogic}. */
     public double sicknessSeverity() {
         return sicknessSeverity;
     }

@@ -1,30 +1,20 @@
 package com.arryn.frontiermode.border.common;
 
 /**
- * Pure, Minecraft-type-free math backing Frontier Sickness's severity climb
- * and Sick Wildlife's spawn-density multiplier -- split out for
- * the same unit-testability reason {@link BorderMathLogic}/{@link BorderCurveMath} already are:
- * this project's test sourceSet has no Minecraft userdev classes on its classpath.
- *
- * <p>Both formulas here are baselines, not tuned against play, per
- * wiki/frontiermode/design/wilds.md's own framing ("Lead Dev owns picking sane initial numbers
- * to playtest against").
+ * The math of Frontier Sickness's severity climb, the ambient unease and Sick Wildlife's spawn density, free of
+ * Minecraft types. Its numbers are {@link BorderConstants}'.
  */
 public final class FrontierSicknessLogic {
 
     private FrontierSicknessLogic() {}
 
-    // ------------------------------------------------------------------
-    // Severity: a target-and-catch-up climb, per
-    // wiki/frontiermode/design/wilds.md#frontier-sickness -- "current distance sets how bad
-    // it's trying to get, and the player's actual condition climbs toward that target the longer
-    // they stay, rather than snapping straight to a fixed value."
-    // ------------------------------------------------------------------
+    // Severity (design/wilds.md § Frontier Sickness): the distance sets how bad it is trying to get, and the
+    // player's condition climbs toward that the longer they stay.
 
     /**
-     * The severity target for a given raw Frontier-distance -- uncapped, per that page's own "no
-     * designed ceiling" requirement. Linear in distance, scaled by
-     * {@code targetScale} (see {@code BorderConstants.SICKNESS_TARGET_SCALE}).
+     * The severity a player {@code frontierDistance} blocks past the Frontier is heading for. No
+     * ceiling. Linear in distance, scaled by {@code targetScale} (see
+     * {@code BorderConstants.SICKNESS_TARGET_SCALE}).
      */
     public static double severityTarget(int frontierDistance, double targetScale) {
         if (frontierDistance <= 0) {
@@ -35,11 +25,9 @@ public final class FrontierSicknessLogic {
 
     /**
      * One tick's worth of catch-up toward {@code target} from {@code previousSeverity} --
-     * exponential approach, {@code climbRate} in {@code (0, 1]} (the fraction of the remaining
-     * gap closed per tick). {@code climbRate <= 0} would never move; {@code climbRate >= 1} would
-     * snap instantly -- neither honors the design's "climbs toward that target the longer they
-     * stay, rather than snapping straight to a fixed value," so callers are expected to keep it
-     * strictly between the two.
+     * exponential approach, {@code climbRate} in {@code (0, 1]} (the fraction of the remaining gap
+     * closed per tick). A rate of 0 would never move and a rate of 1 would snap, so callers keep it
+     * between the two.
      *
      * <p>Symmetric in both directions -- this same formula carries severity back down toward 0
      * once {@code target} is 0 again (player back inside the Frontier). Never negative: floored
@@ -51,12 +39,8 @@ public final class FrontierSicknessLogic {
         return Math.max(0.0, next);
     }
 
-    // ------------------------------------------------------------------
-    // Sick Wildlife's density multiplier -- NOT
-    // a continuous climb like severity above. Pronounced right at the Frontier edge (a fast
-    // initial rise), flattening to a flat multiplier further out -- not an unbounded climb the
-    // way severity/Feral's own scaling is.
-    // ------------------------------------------------------------------
+    // Sick Wildlife's density multiplier: a fast rise right at the Frontier edge, flattening to a fixed multiplier
+    // further out, unlike the severity above and Feral's own scaling, which have no ceiling.
 
     /**
      * Spawn-density multiplier for a passive mob spawning {@code frontierDistance} blocks past

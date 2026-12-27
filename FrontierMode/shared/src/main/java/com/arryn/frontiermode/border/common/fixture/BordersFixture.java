@@ -15,38 +15,24 @@ import net.minecraft.world.level.Level;
 import java.util.*;
 
 /**
- * Facet-accessor surface onto Border's persisted state -- reach this fixture's data only through
- * {@code BorderAPI.PATH/CRUD/RULES/INFO(Level)}, never by holding a {@code BordersFixture}
- * reference directly (see the four facet fields' own doc comments below).
+ * Border's persisted state for one level: the Borders, and the path, which is the order they were grown in. Reach it
+ * only through the four facets, from {@code BorderAPI.PATH/CRUD/RULES/INFO(Level)}, and never by holding a
+ * {@code BordersFixture}.
  *
- * <p>The Java modifier is {@code public} -- Satchel's
- * {@code FixtureKey<T extends SatchelFixture>} requires {@code T} to be accessible everywhere its
- * key is constructed and consumed, which reaches this class from three sibling packages that
- * aren't part of Border's own surface: {@code FrontierKeys} (top-level key registry),
- * {@code BordersBundle} (bundle wiring, {@code border.common.bundle}), and
- * {@code BorderJig.build()}'s own {@code FixtureDecl}/schema registration
- * ({@code border}). Making this literally package-private would require moving those out of
- * their own packages. The encapsulation that matters -- nothing outside Border reaching through
- * the raw fixture -- is enforced instead by exposing only the four facets below through
- * {@code BorderAPI.PATH/CRUD/RULES/INFO(Level)}.
- *
- * <p>The compiler cannot enforce this: {@code SatchelBundle.get(FixtureKey<T>)} is public and
- * unguarded (the generic mechanism every module's own API class needs), so doc-comment
- * discipline is the accepted, permanent mitigation. See Border's wiki "Data model" section and
- * Satchel's Fixture "External Access Is Not Compiler-Enforced" section for the full ruling, not
- * re-derived here.
+ * <p>The compiler cannot hold that. The class is public because Satchel's {@code FixtureKey<T>} needs {@code T}
+ * accessible where the key is made and used ({@code FrontierKeys}, {@code BordersBundle}, {@code BorderJig}), and
+ * {@code SatchelBundle.get(FixtureKey<T>)} is open to everyone.
  */
+// see wiki frontiermode/architecture/border/runtime § Runtime state
 public final class BordersFixture
         extends SatchelFixture {
 
     private static final String KEY_BORDERS = "borders";
-    // Canonical progression order
+    // The ids of the path's Borders, first to tip.
     private static final String KEY_BORDER_PATH = "border_path";
-    // whether this level's path has ever had a border appended to it, ever -- set
-    // once inside BordersPathFacet.grow()'s own append (every caller, not just the bootstrap
-    // case), cleared by nothing. isEmpty() alone can't distinguish "brand-new world" from "an
-    // admin removed every border," so this is what the Keeper's ScopeEvent.Loaded bootstrap
-    // hook (KeeperJigHandlers.onBordersScopeLoaded) checks instead -- see Border's "Known gaps" section.
+    // Whether this level's path has ever had a Border: set in BordersPathFacet.grow(), cleared by nothing. An empty
+    // path alone cannot tell a new world from one whose Borders an admin removed, so
+    // KeeperJigHandlers.onBordersScopeLoaded checks this before it grows the first Border.
     private static final String KEY_SEEDED = "seeded";
     /**
      * Not readiness-gated on its own -- reach only through {@code BorderAPI.PATH(Level)}, never
@@ -114,7 +100,6 @@ public final class BordersFixture
         }
         root.put(KEY_BORDERS, list);
 
-        // NEW: border path
         ListTag pathTag = new ListTag();
         for (UUID id : borderPath) {
             pathTag.add(NbtUtils.createUUID(id));
@@ -125,10 +110,8 @@ public final class BordersFixture
     private void loadBorders(CompoundTag root) {
         // Both lists are cleared first, whether or not the blob carries their keys: this callback runs
         // again on every client refresh with no lifecycle transition between, so a load replaces what is
-        // here. Appending onto the old path would re-append the server's complete path on top of what is
-        // already here, duplicating every prior entry instead of replacing them. Anything sensitive to
-        // path order, contents or size (indexOf, the tip, the size a new Border's radius is read from)
-        // would see corrupted, duplicate-laden state.
+        // here. Appending would duplicate the whole path, and everything read from its order or size
+        // would be wrong (indexOf, the tip, the next radius).
         borders.clear();
         borderPath.clear();
 
@@ -146,12 +129,8 @@ public final class BordersFixture
                 borderPath.add(NbtUtils.loadUUID(tag));
             }
         }
-        // Diagnostic: compare this line's output on the server vs. a connected client right after
-        // a real border-growth event. Side is whatever this process actually is (server or the
-        // connecting client), same as every other OUT.info call in this class, which log
-        // unconditionally on both sides.
-        // Logged only when the summary changes -- this runs on every client parcel (every ~5s), and an
-        // unchanged repeat is just noise (the diagnostic only matters at a growth event).
+        // Diagnostic: compare this line on the server and on a connected client after the path grows. A load runs on
+        // every client parcel, so it is logged only when the summary changes.
         String pathSummary = "size=" + borderPath.size()
                 + ", tip=" + (borderPath.isEmpty() ? "none" : borderPath.get(borderPath.size() - 1));
         if (!pathSummary.equals(lastLoggedPathSummary)) {
@@ -199,11 +178,8 @@ public final class BordersFixture
     }
 
     /**
-     * Marks this level's path as seeded -- called once by {@link BordersPathFacet#grow()} inside
-     * its own path append, covering every caller uniformly (organic growth, an admin command, a
-     * future debug trigger). Never cleared once set, including by border removal -- see this
-     * class's {@code KEY_SEEDED} field doc and Border's "Known gaps" wiki section for why
-     * {@code isEmpty()} alone can't stand in for this.
+     * Marks this level's path as seeded, for good. {@link BordersPathFacet}'s two {@code grow} forms call it when they
+     * append, so every way a path grows is covered. See {@code KEY_SEEDED}.
      */
     void markSeeded() {
         if (!seeded) {
@@ -227,7 +203,6 @@ public final class BordersFixture
         return Collections.unmodifiableList(borders);
     }
 
-    //PROPOSAL
     // ------------------------------------------------------------------
     // New proposal entry
     // ------------------------------------------------------------------
@@ -257,11 +232,7 @@ public final class BordersFixture
         markDirty();
     }
 
-    /**
-     * the level a proposal's default geometry and organic-growth math are computed
-     * against -- moved here from the deleted {@code BorderLogic.resolveLevel()}, same body.
-     * Shared by {@link BordersPathFacet#grow()} and {@link BorderProposal}'s own defaulting.
-     */
+    /** The level this fixture belongs to. */
     Level resolveLevel() {
         if (!(scope() instanceof LevelScope levelScope)) {
             throw new IllegalStateException("Non level scope.");
@@ -281,6 +252,6 @@ public final class BordersFixture
         borders.add(border);
 
         markDirty();
-        return border;    // if applicable
+        return border;
     }
 }

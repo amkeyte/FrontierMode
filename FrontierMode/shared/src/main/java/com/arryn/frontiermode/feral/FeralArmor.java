@@ -13,11 +13,12 @@ import java.util.Optional;
 import java.util.OptionalInt;
 
 /**
- * Feral answer armor (feral.md § Feral answer armor): a Feral mob reads armor at every hit, against what the layer it
- * was tagged in expects, and divides the hit by the multiplier. Nothing is kept between hits. On Peaceful, or while
- * armor adjustment is off, nothing is read and the hit lands as it is. A mob tagged with no path tip has no layer and
- * reads nothing. Hears {@link FeralTakingDamage}.
+ * Feral answer armor: a Feral mob reads armor at every hit, against what the layer it was tagged in expects, and
+ * divides the hit by the multiplier. Nothing is kept between hits. On Peaceful, or while armor adjustment is off,
+ * nothing is read and the hit lands as it is. A mob tagged with no path tip has no layer and reads nothing. Hears
+ * {@link FeralTakingDamage}.
  */
+// see wiki frontiermode/architecture/feral/spawning § Feral answer armor
 final class FeralArmor {
 
     private FeralArmor() {

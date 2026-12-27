@@ -4,22 +4,17 @@ import java.util.Objects;
 import java.util.UUID;
 
 /**
- * Immutable named intensity-curve descriptor -- {@link BorderCurveFixture}'s sole persisted
- * record type, per wiki/frontiermode/architecture/border-curve.md. References its border by
- * {@code borderId} rather than embedding in it (see that page's "Why a sibling fixture, not a
- * field on Border" section) -- resolve the border it applies to via
- * {@code BorderAPI.borderOf(Level, BorderCurve)}.
+ * One named intensity curve of a Border: a shape, and how steep it is. Immutable, and the only record
+ * {@link BorderCurveFixture} holds. It names its Border by {@code borderId}; {@code BorderAPI.borderOf} finds the
+ * Border.
  *
- * <p>{@code purpose} is a plain string, opaque to this class and to {@link BorderCurveFixture}
- * itself -- consumers agree on keys by convention ({@code "placement"}, {@code "difficulty"},
- * {@code "tell"}, ...), the same way a {@code TargetRef}'s tag means nothing to Navigator.
+ * <p>{@code purpose} is a plain string that means nothing to Border. Its consumers agree on the keys: {@code "tell"}
+ * for the Tells, {@code "placement"} and {@code "difficulty"} for the Sentinels.
  *
- * <p>{@code steepness} is this class's concrete answer to the spec page's own open question of
- * "what {@code params} holds beyond the shape tag" -- a single tunable double, meaningful only to
- * {@code LOG} (see {@code BorderCurveMath}'s own doc); {@code LINEAR}/{@code SQUARE} ignore it.
- * Not settled by the page itself -- a starting shape, extend (or replace with a richer
- * {@code params} type) if a future curve consumer needs more than one number.
+ * <p>{@code steepness} matters only to {@code LOG}; {@code LINEAR} and {@code SQUARE} ignore it (see
+ * {@code BorderCurveMath}).
  */
+// see wiki frontiermode/architecture/border-curve § Data model
 public final class BorderCurve {
 
     private final UUID id;

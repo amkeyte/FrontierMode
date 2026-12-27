@@ -6,6 +6,7 @@ import net.minecraft.core.BlockPos;
 import java.util.ArrayList;
 import java.util.List;
 
+/** Which of the level's Borders hold a position. Reached through {@code BorderAPI.RULES(Level)}. */
 public final class BordersRulesFacet {
     private final BordersFixture setting;
 
@@ -13,11 +14,7 @@ public final class BordersRulesFacet {
         this.setting = fixture;
     }
 
-    /**
-     * inlined from the deleted {@code BorderLogic.containing(List<Border>, BlockPos)} --
-     * that method's only caller already always passed {@code setting.all()}, so the ownership
-     * check it did (redundant against this fixture's own borders) is dropped along with it.
-     */
+    /** Every Border that contains {@code pos}, in list order. Empty for a null position. */
     public List<Border> containing(BlockPos pos) {
         List<Border> all = setting.all();
 

@@ -6,21 +6,14 @@ import java.util.Objects;
 import java.util.UUID;
 
 /**
- * Opaque target reference that {@code BorderAPI.resolveTarget} resolves to a live {@link BlockPos} -- a
- * small tagged union, per
- * wiki/frontiermode/architecture/discovery-systems.md#navigation-lives-in-border. Navigator never
- * has to interpret what a reference means; only the module that owns a given variant's identifier
- * does, via {@link TargetResolverRegistry}.
+ * A reference to a target that {@code BorderAPI.resolveTarget} turns into a live {@link BlockPos}: a small tagged
+ * union. Border never interprets what an id means; the module that owns the kind does, through the resolver it
+ * registers with {@link TargetResolverRegistry}.
  *
- * <p>{@link RawPos} is the escape hatch -- a remembered position with nothing else attached, which answers
- * itself. There is no live-supplier variant: a consumer that needs a live position asks the module that
- * owns it.
- *
- * <p><b>{@link Structure}'s exact shape is not settled by the architecture page</b> (written
- * there as {@code Structure(...)}) -- represented here as a bare {@link UUID} id to match
- * {@link TargetResolverRegistry}'s stated {@code TargetType -> (UUID -> BlockPos)} shape, the same
- * identifier shape {@link Boss} and {@link Border} already use. Not guessed at further.
+ * <p>{@link RawPos} is a position with nothing else attached, which answers itself. There is no live-supplier variant:
+ * a consumer that needs a moving position asks the module that owns it.
  */
+// see wiki frontiermode/architecture/discovery-systems § Navigation lives in Border
 public sealed interface TargetRef
         permits TargetRef.Boss, TargetRef.Border, TargetRef.Structure, TargetRef.RawPos {
 

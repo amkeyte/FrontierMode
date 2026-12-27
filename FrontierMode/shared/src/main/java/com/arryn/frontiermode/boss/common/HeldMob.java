@@ -4,12 +4,12 @@ import com.arryn.frontiermode.core.LandHold;
 
 /**
  * Keeps one mob loaded with nobody near it, by holding the chunk it stands in, and says when it is missing and when it
- * stands still (boss/held-bodies.md § {@code HeldMob}). It is told once a tick where the mob is, by {@link #follow}, or
- * asked where it went, by {@link #look}.
+ * stands still. It is told once a tick where the mob is, by {@link #follow}, or asked where it went, by {@link #look}.
  *
  * <p>It takes plain values and names no boss, no server type and no mob, so a test can try it without a game. Chunks are
  * named by {@code ChunkPos.toLong}. A missed {@link #release} keeps the chunk loaded until the server stops.
  */
+// see wiki frontiermode/architecture/boss/held-bodies § HeldMob
 public final class HeldMob {
 
     /** A chunk whose mobs are not in after this many looks never will be. */

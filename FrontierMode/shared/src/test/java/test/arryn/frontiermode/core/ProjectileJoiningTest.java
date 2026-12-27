@@ -6,7 +6,8 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Which joins the arrow's refresh answers (wiki core.md § Arrow scale): a fresh join on a server level, no other. */
+/** Which joins the arrow's refresh answers: a fresh join on a server level, no other. */
+// see wiki frontiermode/architecture/core § Arrow scale
 class ProjectileJoiningTest {
 
     @Test

@@ -5,11 +5,8 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/**
- * FRO_190: the growth-wave radii quoted on border.md § Radius: growth in waves, at the default
- * Tunables (base 20, amplitude 0.5, wave length 5). Plain JUnit against {@link BorderMathLogic},
- * like {@code BorderMathLogicTest}.
- */
+/** The growth-wave radii at the default Tunables: base 20, amplitude 0.5, wave length 5. */
+// see wiki frontiermode/architecture/border/changes § Radius: growth in waves
 class BorderWaveRadiusTest {
 
     private static final int BASE = 20;

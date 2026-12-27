@@ -8,10 +8,7 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 
 /**
- * Brigadier registration for {@code /feral} -- currently just the one debug test aid
- * ({@code FeralCommandHandler.spawnTestHostiles}), mirroring {@code BorderCommands}'/
- * {@code BossCommands}' registration split. A separate command tree from {@code /border}/
- * {@code /boss} on purpose, same containment reasoning as {@code FeralModule}'s own doc.
+ * Registers {@code /feral}, which holds one debug command. A root of its own beside {@code /border} and {@code /boss}.
  */
 public final class FeralCommands {
 
@@ -28,8 +25,7 @@ public final class FeralCommands {
 
     private static ArgumentBuilder<CommandSourceStack, ?> debug() {
         return Commands.literal("debug")
-                // /feral debug spawn [count] -- same real-FinalizeSpawn shape as
-                // /border debug spawn-animal, exercising Feral's own branch on demand.
+                // /feral debug spawn [count]
                 .then(Commands.literal("spawn")
                         .executes(ctx -> FeralCommandHandler.spawnTestHostiles(ctx, 10))
                         .then(Commands.argument("count", IntegerArgumentType.integer(1, 200))

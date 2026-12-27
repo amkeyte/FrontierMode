@@ -8,9 +8,8 @@ import net.minecraft.network.FriendlyByteBuf;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Forge registry glue for {@link BossSelectorArgumentType} -- mirrors
- * {@code BorderSelectorArgumentTypeInfo} exactly (registration lives on
- * {@code FrontierRegisters.BOSS_SELECTOR}).
+ * How {@link BossSelectorArgumentType} is sent to a client in the command tree. The type has no settings, so there is
+ * nothing to write or read.
  */
 public final class BossSelectorArgumentTypeInfo
         implements ArgumentTypeInfo<BossSelectorArgumentType, BossSelectorArgumentTypeInfo.Template> {

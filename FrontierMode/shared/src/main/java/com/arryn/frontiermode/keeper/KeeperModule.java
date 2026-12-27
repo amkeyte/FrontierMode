@@ -11,11 +11,11 @@ import com.arryn.satchel.common.jig.config.JigPolicies;
 import com.arryn.satchel.common.util.out.OUT;
 
 /**
- * Entry point for the Keeper module (wiki/frontiermode/architecture/keeper.md): the Boss base's first kind.
- * Depends on Boss and Border, so it initializes after {@code BorderModule.init()} and
- * {@code BossModule.init()}, never before. The module is a root: registration lines only, and the Boss resolver
- * Border's navigator asks for.
+ * Entry point for the Keeper module: the Boss base's first kind. Depends on Boss and Border, so it initializes
+ * after {@code BorderModule.init()} and {@code BossModule.init()}. It registers the jig, the kind, the
+ * arrival's listener, and the resolver Border's navigator asks where a boss is.
  */
+// see wiki frontiermode/architecture/keeper
 public final class KeeperModule {
 
     private KeeperModule() {
@@ -29,7 +29,7 @@ public final class KeeperModule {
         registerNavigatorResolver();
     }
 
-    // TargetType.BOSS resolver: where a boss is, for Border's navigator.
+    // Where a boss is, for Border's navigator.
     private static void registerNavigatorResolver() {
         TargetResolverRegistry.register(TargetType.BOSS, (level, bossId) ->
                 BossAPI.bosses(level)

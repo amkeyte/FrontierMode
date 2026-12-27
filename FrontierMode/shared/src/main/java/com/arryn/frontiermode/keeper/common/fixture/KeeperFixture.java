@@ -34,18 +34,20 @@ import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 /**
- * Level-scoped ({@code LevelScope}), persisted and networked collection of {@link KeeperRecord}s, and the
- * {@code pendingAttach} set -- the Keeper's own data, in its own {@link
- * com.arryn.frontiermode.keeper.common.bundle.KeeperBundle} on {@code KEEPER_JIG}
- * (wiki/frontiermode/architecture/keeper.md § The Keeper record). Each record extends the base
- * {@code BossRecord} with the same {@code bossId}; the two live in different bundles, so a client receives
- * them as separate parcels, in either order. Every mutation is the server's ({@code Satchel.requireServer()}).
+ * The Keeper's own data for one level, persisted and networked, in its own
+ * {@link com.arryn.frontiermode.keeper.common.bundle.KeeperBundle} on {@code KEEPER_JIG}: the
+ * {@link KeeperRecord}s, the pads that were built, and the {@code pendingAttach} set. It also holds, in memory
+ * only, each search for a place, each open ground survey and the pings of a fall still to play. Each record
+ * extends the base {@code BossRecord} with the same {@code bossId}; the two live in different bundles, so a
+ * client receives them as separate parcels, in either order. Every mutation is the server's
+ * ({@code Satchel.requireServer()}).
  *
- * <p><b>{@code pendingAttach}</b> is the border ids that are on the path with no Keeper yet: a boss-less
- * path layer produced by removing an on-path Keeper
- * (keeper.md § Boss-less path layers and attach). It is a set of its own, since it tracks Borders with no
- * record at all.
+ * <p>{@code pendingAttach} is the ids of the Borders on the path whose Keeper was removed and that have no new
+ * one yet.
  */
+// see wiki frontiermode/architecture/keeper § The Keeper record,
+//     wiki frontiermode/architecture/keeper/creation § Boss-less path layers and attach,
+//     wiki frontiermode/architecture/keeper/pad § The pad record
 public final class KeeperFixture extends SatchelFixture {
 
     private static final String KEY_KEEPERS = "keepers";
@@ -56,8 +58,8 @@ public final class KeeperFixture extends SatchelFixture {
     private final Set<UUID> pendingAttach = new HashSet<>();
     private final Map<BlockPos, PadRecord> pads = new LinkedHashMap<>();
 
-    // The search for a place of each Keeper record with no position yet (keeper/creation.md § Placement). In memory only
-    // and not networked: it is dropped when the position commits, and a restart starts the search again.
+    // The search for a place of each Keeper record with no position yet. In memory only and not networked: it is
+    // dropped when the position commits, and a restart starts the search again. See keeper/creation § Placement.
     private final Map<UUID, PlacementSearch<BlockPos>> searches = new HashMap<>();
 
     // The sizes of pad each of those searches goes by, kept and dropped the same way.
@@ -70,12 +72,11 @@ public final class KeeperFixture extends SatchelFixture {
     // pad's land. In memory only and not networked. Every one here holds land loaded, or will, until it is released.
     private final Map<UUID, GroundSurvey> surveys = new HashMap<>();
 
-    // The pings of a Keeper's fall not yet played (keeper.md § The fall). Neither saved nor networked: a ping still
-    // waiting when the level unloads or the world stops is lost, and nothing owes it.
+    // The pings of a Keeper's fall not yet played. Neither saved nor networked: a ping still waiting when the level
+    // unloads or the world stops is lost, and nothing owes it. See keeper/defeat § The fall.
     private final ChimeQueue chimes = new ChimeQueue();
 
-    // The last mismatch reportMismatch() logged, so it logs only on a real transition and not every tick the
-    // same mismatch persists. KeeperFixture is one per level, so a plain field carries it.
+    // The mismatch reportMismatch() last logged, so that it logs a change and not every tick of the same mismatch.
     private Set<Integer> lastReportedMismatch = Set.of();
 
     public KeeperFixture() {
@@ -146,8 +147,7 @@ public final class KeeperFixture extends SatchelFixture {
         );
     }
 
-    // The same ListTag-of-UUID persistence shape BordersFixture.borderPath uses
-    // (NbtUtils.createUUID/loadUUID over a TAG_INT_ARRAY list).
+    // A list of UUIDs, each as NbtUtils writes one.
     private void savePendingAttach(CompoundTag root) {
         Satchel.requireServer();
 
@@ -223,9 +223,8 @@ public final class KeeperFixture extends SatchelFixture {
     }
 
     /**
-     * Every {@code layer} value currently on record -- the path reconciliation's input (compared against the
-     * path's set of {@code Border.layer()} values). One record per layer is the expected common case, but this
-     * returns every value, since a layer on the path with no record here is exactly what the check surfaces.
+     * Every {@code layer} that has a Keeper record. The path reconciliation compares it with the layers of the
+     * Borders on the path.
      */
     public Set<Integer> layers() {
         return records.stream()
@@ -234,12 +233,11 @@ public final class KeeperFixture extends SatchelFixture {
     }
 
     /**
-     * Whether any Keeper record sharing {@code borderId} is still alive, per the base records in
-     * {@code bosses} -- the "last one standing" half of cascade gating (keeper.md § Cascade gating). No
-     * explicit exclusion of a just-defeated Keeper is needed: a caller asks this right after its own
-     * {@code markDefeated} landed, so that record's {@code alive} is already false and only a separate sibling
-     * on the same {@code borderId} can make this true.
+     * Whether any Keeper of {@code borderId} is still alive, by the base records in {@code bosses}: the path
+     * grows only when the last one falls. A Keeper that has just been defeated does not count, since its
+     * record is marked before its kind is asked what the defeat does.
      */
+    // see wiki frontiermode/architecture/keeper/defeat § Cascade gating: on-path, and last one standing
     public boolean anyAliveWithBorderId(BossFixture bosses, UUID borderId) {
         Objects.requireNonNull(borderId, "borderId");
         return records.stream()
@@ -249,10 +247,11 @@ public final class KeeperFixture extends SatchelFixture {
 
     /**
      * The first Keeper record whose {@code borderId} is {@code borderId}, alive or defeated, materialized or not: what
-     * a Border change request asks (keeper.md § A Keeper holds its Border still). More than one record can share a
-     * Border (the cascade gating exists for that) and any one of them holds it, so which one comes back does not
-     * matter. Unlike {@link #anyAliveWithBorderId} it reads no base record and counts a defeated one.
+     * a Border change request asks. More than one record can share a Border (the cascade gating exists for that) and
+     * any one of them holds it, so which one comes back does not matter. Unlike {@link #anyAliveWithBorderId} it reads
+     * no base record and counts a defeated one.
      */
+    // see wiki frontiermode/architecture/keeper/creation § A Keeper holds its Border still
     public Optional<KeeperRecord> firstForBorder(UUID borderId) {
         Objects.requireNonNull(borderId, "borderId");
         return records.stream()
@@ -295,7 +294,7 @@ public final class KeeperFixture extends SatchelFixture {
         }
     }
 
-    /** Read-only snapshot, the same defensive-copy discipline {@link #all()} follows. */
+    /** A snapshot of the ids of the Borders waiting for {@code /boss attach}. */
     public Set<UUID> pendingAttach() {
         return Set.copyOf(pendingAttach);
     }
@@ -447,10 +446,10 @@ public final class KeeperFixture extends SatchelFixture {
     }
 
     /**
-     * Records that the Keeper's spawn platform is in place, with its base position. Once per record: a second
-     * call for a record that already has one is a logged no-op, so a respawned Keeper returns onto the
-     * platform already there and it is never re-carved. {@link RecordChange#NO_RECORD} for a missing record,
-     * {@code WRONG_STATE} for one that already has a platform.
+     * Records that the Keeper's pad is in place, by its center. Once per record: a second call for a record
+     * that already has one is a logged no-op, so a respawned Keeper returns onto the pad already there and it
+     * is never built again. {@link RecordChange#NO_RECORD} for a missing record, {@code WRONG_STATE} for one
+     * that already has a platform.
      */
     public RecordChange setPlatform(UUID bossId, BlockPos platformPos) {
         Satchel.requireServer();
@@ -473,11 +472,11 @@ public final class KeeperFixture extends SatchelFixture {
     }
 
     /**
-     * Marks {@code borderId} as awaiting {@code /boss attach} -- written by the Keeper kind's
-     * {@code onRemoved} when the removed Keeper was on-path.
+     * Marks {@code borderId} as waiting for {@code /boss attach}. The Keeper kind's {@code onRemoved} calls it
+     * when the removed Keeper's Border is on the path.
      *
-     * @return {@link SetChange#CHANGED} if {@code borderId} was newly added; {@link SetChange#UNCHANGED} if it was
-     *         already pending (a plain no-op, not an error -- {@code Set.add}'s own idempotent contract).
+     * @return {@link SetChange#CHANGED} if {@code borderId} was added; {@link SetChange#UNCHANGED} if it was
+     *         already pending, which is not an error
      */
     public SetChange addPendingAttach(UUID borderId) {
         Satchel.requireServer();
@@ -491,11 +490,11 @@ public final class KeeperFixture extends SatchelFixture {
     }
 
     /**
-     * Clears {@code borderId} from the pending set -- written by {@code /boss attach} once it has created and
-     * paired a real record for that border.
+     * Clears {@code borderId} from the pending set. {@code /boss attach} calls it once it has created a Keeper for
+     * that Border.
      *
-     * @return {@link SetChange#CHANGED} if {@code borderId} was present and removed; {@link SetChange#UNCHANGED} if it
-     *         wasn't pending (a plain no-op, not an error).
+     * @return {@link SetChange#CHANGED} if {@code borderId} was removed; {@link SetChange#UNCHANGED} if it was not
+     *         pending, which is not an error
      */
     public SetChange removePendingAttach(UUID borderId) {
         Satchel.requireServer();
@@ -513,16 +512,14 @@ public final class KeeperFixture extends SatchelFixture {
     // ------------------------------------------------------------------
 
     /**
-     * The edge-triggered compare-and-log between the path's layers and the Keeper records' layers. Resolving
-     * {@code BorderAPI.PATH}/{@code CRUD} and walking the path to build {@code pathLayers} (layer value ->
-     * that layer's border id) is the caller's; this method compares it against {@link #layers()} and logs only
-     * on a real transition, not every tick the same mismatch persists.
+     * Compares the path's layers with the Keeper records' layers and logs a path layer with no Keeper, once when
+     * it appears and once when it is gone.
      *
-     * <p>A gap whose border id is in {@link #pendingAttach()} logs at {@code OUT.info} ("awaiting attach",
-     * the sanctioned wait-state an on-path {@code /boss delete} produces)
-     * instead of the loud {@code OUT.warn} "real data bug"; an uncovered gap logs as a warning. Both halves feed
-     * the same edge trigger, keyed on the full {@code missing} set, so a gap closing, or moving from uncovered
-     * to covered by a fresh {@code pendingAttach} entry, still logs once.
+     * <p>A gap whose border id is in {@link #pendingAttach()} logs at {@code OUT.info}, since
+     * {@code /boss delete} of an on-path Keeper leaves one, and any other gap at {@code OUT.warn}, since it is a
+     * data bug.
+     *
+     * @param pathLayers each layer on the path, and the id of its Border
      */
     public void reportMismatch(Level level, Map<Integer, UUID> pathLayers) {
         Set<Integer> missing = new HashSet<>(pathLayers.keySet());

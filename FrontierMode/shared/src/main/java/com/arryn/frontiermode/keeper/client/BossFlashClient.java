@@ -14,18 +14,20 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 
 /**
- * The boss's close-range flash: shared amethyst particles hovering just outside a live
- * boss's surface, more of them for a bigger body (keeper.md, The flash grows with the body), drawn by each client that is close to it -- the same particle Cairn and the
- * sentinel trail use, so a boss, its sentinels and its Cairn read as one system up close. Client-
- * derived: "this entity is a boss" is already synced through {@code BossPublicFixture}, so nothing
- * is sent. Fire/no-fire rides {@link ClientEffectsAPI#spawnParticleOnParity}, keyed off the boss's
- * id and the world's game time. See boss.md's "Client-side visual marker" and effects.md.
+ * The Keeper's close-range flash: amethyst particles hovering just outside a living Keeper's surface, more of them for
+ * a bigger body, drawn by each client that is close to it. The Cairn and the Sentinels' trail use the same particle, so
+ * the three read as one system up close. The client works it out by itself: the boss records it holds already say which
+ * entity is a Keeper ({@link BossMarkers#kindOf}), so nothing is sent. Fire/no-fire rides
+ * {@link ClientEffectsAPI#spawnParticleOnParity}, keyed off the boss's id and the world's game time.
  *
  * <p>Range and cadence are constants: {@code Tunable}s are server-only.
  *
- * <p>Client-only; the handler that calls it guards on the client side, so this class never loads on
- * a dedicated server.
+ * <p>Client-only: {@code KeeperFlash} calls it only on the client side, so this class never loads on a dedicated
+ * server.
  */
+// see wiki frontiermode/architecture/boss/presentation § Client-side visual marker,
+//     wiki frontiermode/architecture/keeper/code-map § Client-side eyes and flash,
+//     wiki frontiermode/architecture/effects § Two dispatch paths, chosen per effect
 public final class BossFlashClient {
 
     /** A boss farther than this from the local player draws nothing. */
@@ -36,8 +38,8 @@ public final class BossFlashClient {
     private static final double PROBABILITY = 0.5;
     /**
      * Motes per checkpoint for each square block of the body's surface ({@link BodySurface}); each rolls independently
-     * (its own salt). Set by the owner's eye: at 1.0 a Zombie-sized Keeper draws about 15 motes a second and a level 5
-     * Keeper about 52.
+     * (its own salt). Set by eye: at 1.0 a Zombie-sized Keeper draws about 15 motes a second and a level 5 Keeper
+     * about 52.
      */
     private static final double MOTE_DENSITY = 1.0;
     /** The most motes a body gets per checkpoint, however big. */
@@ -50,9 +52,9 @@ public final class BossFlashClient {
     }
 
     /**
-     * A random point hovering just outside one of the box's sides or its top -- not inside it: a
-     * boss's solid model would hide a mote spawned within its body from most angles, and the flash
-     * would never be seen. Never below the feet, where the ground would hide it.
+     * A random point hovering just outside one of the box's sides or its top. Not inside it: the
+     * body would hide a mote there from most angles. Never below the feet, where the ground would
+     * hide it.
      */
     private static double[] pointOutside(AABB box, RandomSource random) {
         double x = box.minX + random.nextDouble() * box.getXsize();
@@ -68,7 +70,7 @@ public final class BossFlashClient {
         return new double[]{x, y, z};
     }
 
-    // A live boss of the Keeper kind: the draws are gated on the kind, so another kind's visuals are its own.
+    // A live boss of the Keeper kind. Another kind's visuals are its own.
     private static boolean isKeeper(Mob boss) {
         return BossMarkers.kindOf(boss).filter(KeeperKind.KEY::equals).isPresent();
     }

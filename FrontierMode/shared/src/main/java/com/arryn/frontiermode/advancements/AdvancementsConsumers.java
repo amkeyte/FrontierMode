@@ -23,10 +23,11 @@ import java.util.UUID;
 /**
  * The advancements module's global consumers, written once for both lines: the consumers of the Keeper's
  * {@link KeeperHit} and {@link KeeperDefeated}, Border's {@link WildsEntered} and the module's own
- * {@link PlayerHurtByMob} (advancements.md § How a grant runs). Vanilla keeps each player's progress, so granting
- * what a player already has does nothing and the module holds no state. Peaceful has no gate of its own: the two
- * advancements it rules out carry that in their own rules. Each line's {@code AdvancementsIngress} installs these.
+ * {@link PlayerHurtByMob}. Vanilla keeps each player's progress, so granting what a player already has does
+ * nothing and the module holds no state. Peaceful has no gate of its own: the two advancements it rules out carry
+ * that in their own rules. Each line's {@code AdvancementsIngress} installs these.
  */
+// see wiki frontiermode/architecture/advancements § How a grant runs
 public final class AdvancementsConsumers {
 
     /** The effect Gooey Goodbye asks about; no such effect exists on a line before 1.21. */

@@ -12,19 +12,21 @@ import java.util.UUID;
 
 /**
  * What a boss's body carries: the {@code frontiermode:boss} MobData namespace. It holds the damage tally,
- * {@code playerDamage}, the health players' own hits have removed from this body less what has healed back (boss.md §
- * What counts as a defeat). It is the durable copy of the working copy on {@link Boss}: written whenever the working
- * copy changes and read back when the body attaches, so a chunk unload, a quit and a restart keep it. It is saved with
- * the body and dies with it, so no record outside the body can go stale. A new body has no namespace, and a body with
- * none reads as a zero tally. Armor is read at every hit and kept nowhere.
+ * {@code playerDamage}, the health players' own hits have removed from this body less what has healed back. It is the
+ * durable copy of the working copy on {@link Boss}: written whenever the working copy changes and read back when the
+ * body attaches, so a chunk unload, a quit and a restart keep it. It is saved with the body and dies with it, so no
+ * record outside the body can go stale. A new body has no namespace, and a body with none reads as a zero tally. Armor
+ * is read at every hit and kept nowhere.
  *
  * <p>It also holds two things written at materialize: {@code bossId}, the boss this is a body of, so that one no record
- * names can be told from an ordinary mob (boss/held-bodies.md § An extra body), and {@code staysOnPeaceful}, for a body
- * whose kind stays on Peaceful, so the despawn check answers from the body alone.
+ * names can be told from an ordinary mob, and {@code staysOnPeaceful}, for a body whose kind stays on Peaceful, so the
+ * despawn check answers from the body alone.
  *
  * <p>Server-only: MobData is not synced. This class is the one place the tag is touched, so {@code Boss} and
  * {@code Recovery} see numbers and a record, never a tag.
  */
+// see wiki frontiermode/architecture/boss/lifecycle § What counts as a defeat,
+//     wiki frontiermode/architecture/boss/held-bodies § An extra body
 @PlatformBound(reason = "mob data namespace")
 public final class BossData {
 

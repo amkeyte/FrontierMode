@@ -12,12 +12,12 @@ import net.minecraft.server.MinecraftServer;
 import java.util.Optional;
 
 /**
- * The {@code /admin debug armor-adjustment} switch (wiki/frontiermode/architecture/difficulty.md § The armor
- * adjustment switch): a field, default on, of a server Trinket on the level host, so it ends with its scope and the
- * next server start has armor adjustment on. It is looked up through the Overworld's scope, so it is the world's
- * switch. Off is Peaceful for every use: no reading is taken and no hit is divided, and a reading already held stays
- * held.
+ * The {@code /admin debug armor-adjustment} switch: a field, default on, of a server Trinket on the level host, so
+ * it ends with its scope and the next server start has armor adjustment on. It is looked up through the Overworld's
+ * scope, so there is one for the whole world. Off does for every use what Peaceful does: no reading is taken and no
+ * hit is divided, and a reading already held stays held.
  */
+// see wiki frontiermode/architecture/difficulty § The armor adjustment switch
 public final class ArmorAdjustmentSwitch implements Trinket {
 
     private boolean on = true;

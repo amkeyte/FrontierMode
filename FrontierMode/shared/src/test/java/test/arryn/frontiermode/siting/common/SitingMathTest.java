@@ -12,9 +12,9 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * siting.md: ring candidates (where to look), the chunks a survey takes, and the starting-site verdict (how a disc is
- * judged).
+ * The ring candidates (where to look), the chunks a survey takes, and the starting-site verdict (how a disc is judged).
  */
+// see wiki frontiermode/architecture/siting § Where to look: candidate generators, § Judging a candidate
 class SitingMathTest {
 
     private static final SitingMath.Requirements NEED = new SitingMath.Requirements(5, 0.3, 10);

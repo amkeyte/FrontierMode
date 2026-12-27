@@ -9,13 +9,14 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 
 /**
- * Sentinels defend their Keeper (sentinels.md § Defending the boss), a Keeper ability the Keeper kind
- * subscribes on the server (wiki/frontiermode/architecture/keeper.md § Abilities). Each tick the boss is checked for a
- * new hit credited to a player; on one, its Sentinels near the fight turn on that player, once per hit.
+ * Sentinels defend their Keeper, a Keeper ability the Keeper kind subscribes on the server. Each tick the boss is
+ * checked for a new hit credited to a player; on one, its Sentinels near the fight turn on that player, once per hit.
  *
  * <p>Its one field is the boss's last-seen hurt timestamp, seeded at attach so a hit from before the attach never
  * counts. The hit is announced as a {@link KeeperHit} on Satchel's bus, which the Sentinel module answers.
  */
+// see wiki frontiermode/architecture/sentinels/behavior § Defending the boss,
+//     wiki frontiermode/architecture/keeper/code-map § Abilities
 public final class Defense implements Ticking {
 
     private final Boss boss;

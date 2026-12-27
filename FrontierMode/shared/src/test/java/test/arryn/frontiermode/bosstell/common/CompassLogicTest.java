@@ -21,9 +21,10 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * special-compass.md: what a tap and a refresh do with a lock, who sees it, how many enchants a compass has had, where
- * Intuition points, and how long a way out of the End holds.
+ * What a tap and a refresh do with a lock, who sees it, how many enchants a compass has had, where Intuition points,
+ * and how long a way out of the End holds.
  */
+// see wiki frontiermode/architecture/special-compass
 class CompassLogicTest {
 
     private static final int NONE = CompassLogic.NO_ENCHANT;

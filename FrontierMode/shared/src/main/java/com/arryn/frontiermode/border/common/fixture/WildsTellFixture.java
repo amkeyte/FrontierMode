@@ -21,48 +21,25 @@ import net.minecraft.world.entity.player.Player;
 import java.util.List;
 
 /**
- * Sick Wildlife's cosmetic tell --
- * poison-colored particles and periodic hurt sounds on already-present passive mobs found in the
- * Wilds, per wiki/frontiermode/design/wilds.md#sensory-design's "Sick wildlife" bullet.
- * Cosmetic only: nothing here damages or despawns a mob (per that page, they're only "defeated"
- * by the player carrying them back across the Frontier themselves, which needs no code here at
- * all -- a mob that walks back inside the boundary simply stops registering a positive
- * frontierDistance of its own and this fixture leaves it alone).
+ * Sick Wildlife's cosmetic tell: poison-colored particles and hurt sounds, now and then, on passive mobs out in the
+ * Wilds near a player. Nothing here harms or removes a mob, and one carried back across the Frontier is simply left
+ * alone.
  *
- * <p>Gates per ANIMAL, not per player: each nearby {@link Animal}'s own position is checked
- * against every {@code Border} (same {@code BorderAPI.MATH.distanceOutside} reduction
- * {@code SickWildlife.onMobSpawnFinalize} and {@code BorderPlayerLogic} already use). Gating on
- * the PLAYER's own {@code BorderPlayerStatusFixture} reading would be wrong: a player standing
- * just inside the boundary could stand right next to animals well out in the Wilds and never see
- * a single tell, and conversely a player deep outside would roll effects on animals that were
- * themselves still technically inside. No dependency on {@link BorderPlayerBundle}/
- * {@link BorderPlayerStatusFixture} -- only the player's position (to center the search) and each
- * animal's own position.
+ * <p>It goes by each {@link Animal}'s own position and not the player's. A player just inside the Frontier sees the
+ * tells on the animals outside it, and an animal still inside shows none to a player standing outside.
  *
- * <p>Sibling fixture to {@link BorderPlayerStatusFixture} inside {@link BorderPlayerBundle}
- * (shares the bundle for lifecycle/dispatch convenience only, not for its data), mirroring
- * {@code BossTellFixture}'s own cadence-gated tick shape and its two-independent-rolls dispatch
- * (one for particle, one for sound) -- the closest real precedent in this codebase for
- * "periodically roll a cosmetic effect near a player." Player-scoped rather than
- * {@code BossTellFixture}'s level-scoped (one instance per boss), since Sick Wildlife has no
- * Boss/border-owner to key off -- see
- * wiki/frontiermode/architecture/wilds.md#where-this-lives.
- * Zero persisted state -- no {@code registerCustom(...)} call -- for the same reason
- * {@code SentinelFixture} has none: nothing here needs to survive a restart.
+ * <p>A sibling of {@link BorderPlayerStatusFixture} in {@link BorderPlayerBundle} that uses none of its data.
+ * Player-scoped, so each player has a cadence of their own. It keeps no persisted state.
  *
- * <p>Density scaling (mobs spawning more densely with distance) is a separate
- * concern handled at spawn time by {@code SickWildlife.onMobSpawnFinalize}, not here -- this
- * fixture only ever affects mobs that already exist.
+ * <p>How densely the animals spawn is {@code SickWildlife}'s, at spawn time.
  */
+// see wiki frontiermode/design/wilds § Sensory design, wiki frontiermode/architecture/wilds § Where this lives
 public final class WildsTellFixture extends SatchelFixture {
 
-    // Shared RNG -- same static-field, not-persisted shape BossTellFixture.RNG/
-    // SentinelConversion.RNG already use.
+    // One random source for every player's fixture.
     private static final RandomSource RNG = RandomSource.create();
 
-    // Non-persisted tell-pass cadence counter, per-player (this fixture instance is itself
-    // player-scoped). Resets on server restart -- "off/on signal" discipline, no harm done, same
-    // as BossTellFixture's own tickCounter.
+    // Ticks since this player's last pass. A restart sets it back to 0, which does no harm.
     private int tickCounter = 0;
 
     @Override
@@ -79,9 +56,7 @@ public final class WildsTellFixture extends SatchelFixture {
         Player player = playerScope.player();
         Level level = player.level();
 
-        // Gate PER ANIMAL against its own position, not the player's -- see this class's own doc
-        // for why. Same distanceOutside-over-borders reduction SickWildlife.onMobSpawnFinalize
-        // already uses for the density hook.
+        // Read once for the pass; each animal below is measured against them.
         List<Border> borders = BorderAPI.CRUD(level).map(BordersCrudFacet::all).orElseGet(List::of);
         if (borders.isEmpty()) {
             return;
@@ -97,16 +72,13 @@ public final class WildsTellFixture extends SatchelFixture {
                     .min()
                     .orElse(0);
             if (frontierDistance <= 0) {
-                // This particular animal isn't in the Wilds -- not sick, even if the player
-                // standing near it is.
+                // Not in the Wilds, so not sick.
                 continue;
             }
 
             Vec3 pos = animal.position();
 
-            // Two independent rolls, same shape BossTellFixture.runTellsForPlayers uses --
-            // particle is targeted (only this player sees their own local tell), sound is an
-            // area broadcast (anyone nearby hears the wildlife, not just this one player).
+            // Two separate rolls. The particle goes to this player alone; the sound is heard by everyone near.
             if (RNG.nextDouble() < BorderConstants.WILDLIFE_TELL_PARTICLE_CHANCE) {
                 // The Wilds' tell is poison green, clear of the boss family's amethyst purple.
                 EffectsAPI.sendParticleToPlayer(

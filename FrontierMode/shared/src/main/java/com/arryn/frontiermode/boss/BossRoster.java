@@ -37,10 +37,9 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * The level-scope Trinket on {@code BOSS_JIG} that holds a level's {@link Boss}es, on each side (wiki/
- * frontiermode/architecture/boss.md § The Boss object and the roster). One per level, built by Satchel when
- * the scope loads; it keeps no state of its own that is not derived from the fixture and the mobs, apart from
- * the delayed flush.
+ * The level-scope Trinket on {@code BOSS_JIG} that holds a level's {@link Boss}es, on each side. One per level, built
+ * by Satchel when the scope loads; it keeps no state of its own that is not derived from the fixture and the mobs,
+ * apart from the delayed flush.
  *
  * <p><b>It derives from state every tick,</b> on both sides: it builds a {@code Boss} for a whole entry, drops
  * one for a removed record, and pushes or ends interest on its side's {@code BOSS_MOB_JIG} as a record's
@@ -52,11 +51,13 @@ import java.util.UUID;
  * parcels, in either order; a half entry waits, and the server follows the same rule so that both sides run
  * one code path. An entry still half after {@link #ENTRY_TIMEOUT_TICKS} is a programming error and throws.
  *
- * <p>It hands each {@code Boss} it builds to the {@link RecordAbilities} Trinket before any lifecycle step, and
- * takes it back when it drops the {@code Boss}. On the server it also has each {@code Boss} keep its body loaded and
- * take its step of the base lifecycle, removes a body that no record names (boss/held-bodies.md § An extra body), and
- * owns the delayed durability flush (boss.md § Cascade durability).
+ * <p>It hands each {@code Boss} it builds to the {@link RecordAbilities} Trinket before any lifecycle step, and takes
+ * it back when it drops the {@code Boss}. On the server it also has each {@code Boss} keep its body loaded and take
+ * its step of the base lifecycle, removes a body that no record names, and owns the delayed durability flush.
  */
+// see wiki frontiermode/architecture/boss/model § The Boss object and the roster,
+//     wiki frontiermode/architecture/boss/held-bodies § An extra body,
+//     wiki frontiermode/architecture/boss/lifecycle § Cascade durability
 public final class BossRoster implements Ticking {
 
     /**
@@ -420,12 +421,13 @@ public final class BossRoster implements Ticking {
     // ------------------------------------------------------------------
 
     /**
-     * The mob a kind spawned is in the level: the order is fixed (boss.md § Spawn). The record's materialize
-     * sets the entity id, the chunk and the scale, and the body is given its boss's id and, for a {@code Persistent}
-     * boss, made persistent. Then the entity-to-{@code Boss} map is updated, then a {@code Persistent} boss's body is
-     * held, in the same call as the spawn, since the kind may have let its site's land go. Then {@code interest}
-     * returns the mob scope and its Trinkets attach.
+     * The mob a kind spawned is in the level: the order is fixed. The record's materialize sets the entity id, the
+     * chunk and the scale, and the body is given its boss's id and, for a {@code Persistent} boss, made persistent.
+     * Then the entity-to-{@code Boss} map is updated, then a {@code Persistent} boss's body is held, in the same call
+     * as the spawn, since the kind may have let its site's land go. Then {@code interest} returns the mob scope and
+     * its Trinkets attach.
      */
+    // see wiki frontiermode/architecture/boss/lifecycle § Spawn
     void materialized(Boss boss, BossFixture fixture, Spawned spawned) {
         Mob mob = spawned.mob();
         UUID bossId = boss.bossId();
@@ -446,14 +448,15 @@ public final class BossRoster implements Ticking {
     }
 
     /**
-     * Has {@code bossId}'s body spawned with nobody near ({@code /boss mob spawn}, boss/lifecycle.md § A forced
-     * spawn): the same {@code Boss} path as the tick, except it does not wait for somebody to load the position's
-     * chunk, works on a record that has no entity or a stale one, and clears the respawn state, which is the way
-     * back from a repeat-death suspension. It loads and builds no land, so a site that is not ready answers
-     * {@code NOT_READY} and the tick goes on asking until the body is there. An entry that is not whole answers
-     * {@code NO_RECORD}. A defeated record answers {@code DEFEATED} before anything is changed: a defeated
-     * boss is done, and a body spawned for it would be one the record never adopts.
+     * Has {@code bossId}'s body spawned with nobody near ({@code /boss mob spawn}): the same {@code Boss} path as
+     * the tick, except it does not wait for somebody to load the position's chunk, works on a record that has no
+     * entity or a stale one, and clears the respawn state, which is the way back from a repeat-death suspension.
+     * It loads and builds no land, so a site that is not ready answers {@code NOT_READY} and the tick goes on
+     * asking until the body is there. An entry that is not whole answers {@code NO_RECORD}. A defeated record
+     * answers {@code DEFEATED} before anything is changed: a defeated boss is done, and a body spawned for it
+     * would be one the record never adopts.
      */
+    // see wiki frontiermode/architecture/boss/lifecycle § A forced spawn
     MaterializeOutcome forceMaterialize(Level level, BossFixture fixture, UUID bossId) {
         Boss boss = bosses.get(bossId);
         Optional<BossRecord> recordOpt = fixture.get(bossId);
@@ -516,17 +519,16 @@ public final class BossRoster implements Ticking {
         return replacing && outcome == MaterializeOutcome.SPAWNED ? MaterializeOutcome.SPAWNED_REPLACING : outcome;
     }
 
-    // ------------------------------------------------------------------
-    // The delayed durability flush (boss.md § Cascade durability), on the server
+    // ------------------------------------------------------------------ The delayed durability
+    // flush (boss/lifecycle.md § Cascade durability), on the server
     // ------------------------------------------------------------------
 
     /**
      * Schedules a single delayed {@code forceWriteToDisk()} call, or coalesces into one already pending on
-     * this level. Called after every {@code markDefeated} that returns {@code true} and after every
-     * {@code dematerialize} -- regardless of whether the kind's {@code onDefeat} then does anything, since
-     * the mark itself is a real mutation worth protecting. By the time the delay elapses, every bundle the
-     * cascade mutated has had its own automatic {@code EXECUTION_PULSE} refresh run, so the one forced write
-     * catches every sibling through the level-wide {@code save()}.
+     * this level. Called after every {@code markDefeated} that answers {@code DONE}, whatever the kind's
+     * {@code onDefeat} then does, and after every {@code dematerialize}. By the time the delay is up, every
+     * bundle the cascade changed has had its own {@code EXECUTION_PULSE} refresh, so the one forced write
+     * saves them all.
      */
     void scheduleFlush() {
         if (pendingFlush == null) {
@@ -539,8 +541,8 @@ public final class BossRoster implements Ticking {
     }
 
     /**
-     * Fires the pending delayed flush once its delay elapses, then clears it back to {@code null} rather
-     * than leaving it in its fired state, so a later defeat starts a genuinely fresh delay.
+     * Runs the pending flush once its delay is up, then clears it, so that a later defeat starts a fresh
+     * delay.
      */
     private void pollFlush(BossBundle bundle) {
         if (pendingFlush != null && pendingFlush.allow()) {

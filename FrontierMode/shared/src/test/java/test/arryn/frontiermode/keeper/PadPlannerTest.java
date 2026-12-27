@@ -10,7 +10,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** The pad's shape rules (keeper/pad.md § Shape), rolled with no level. */
+/** The pad's shape rules, rolled with no level. */
+// see wiki frontiermode/architecture/keeper/pad § Shape: plan, then build
 public class PadPlannerTest {
 
     private static final int ROLLS = 500;

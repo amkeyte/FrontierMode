@@ -12,7 +12,8 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** special-compass.md § Enchanted in the End: what is remembered for each player and what is saved, with no level. */
+/** What is remembered for each player and what is saved, with no level. */
+// see wiki frontiermode/architecture/special-compass § Enchanted in the End
 class LastGatewayFixtureTest {
 
     private static final UUID ONE = new UUID(1L, 1L);

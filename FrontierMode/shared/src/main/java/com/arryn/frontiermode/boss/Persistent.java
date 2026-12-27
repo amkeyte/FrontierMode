@@ -13,18 +13,18 @@ import net.minecraft.world.entity.Mob;
 import java.util.UUID;
 
 /**
- * The {@code Persistent} ability (wiki/frontiermode/architecture/boss.md § The {@code Persistent} ability: a loss
- * returns the boss), a record-side ability a kind subscribes to the {@code BOSS_JIG} host. It makes the body
- * persistent when it materializes, and keeps the record through a loss and brings the boss back: a loss returns the
- * record to unmaterialized, and the ordinary materialization check respawns it at its recorded position once the
- * respawn delay has run down. The respawn state itself (the repeat-death count, the pending delay and the suspended
- * flag) is transient and stays on {@link Boss}; the settings that decide it, {@code respawnDelayTicks} and
- * {@code maxConsecutiveNonPlayerDeaths}, are this ability's.
+ * The {@code Persistent} ability, a record-side ability a kind subscribes to the {@code BOSS_JIG} host. It makes
+ * the body persistent when it materializes, and keeps the record through a loss and brings the boss back: a loss
+ * returns the record to unmaterialized, and the ordinary materialization check respawns it at its recorded position
+ * once the respawn delay has run down. The respawn state itself (the repeat-death count, the pending delay and the
+ * suspended flag) is transient and stays on {@link Boss}; the settings that decide it, {@code respawnDelayTicks}
+ * and {@code maxConsecutiveNonPlayerDeaths}, are this ability's.
  *
  * <p>Server only, and not {@code Ticking}: it materializes nothing itself ({@code Boss.advance} still runs the
  * materialization check for every kind and asks {@link Boss#respawnReady}). Holding its {@code Boss}, it tells the
  * boss when it attaches and detaches, so a loss reaches it and a boss without one is transient.
  */
+// see wiki frontiermode/architecture/boss/abilities § The Persistent ability: a loss returns the boss
 public final class Persistent implements Trinket {
 
     private final Boss boss;

@@ -8,24 +8,24 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 
 /**
- * The Cairn's ambient signal: a few shared amethyst particles around the cap, drawn by the
- * client for any cap it has loaded near the local player. Client-derived from the cap's own block
- * position -- vanilla calls {@code Block#animateTick} on the client for blocks near the player, at a
- * random rate, so no fixture, packet, or event is involved -- and hard range-limited so a Cairn is
- * never a landmark visible across the map. See cairn.md's "The ambient signal".
+ * The Cairn's ambient signal: a few of the shared amethyst particles around the cap, drawn by the client for any cap it
+ * has loaded near the local player. It comes from the block alone: vanilla calls {@code Block#animateTick} on the
+ * client for blocks near the player, at a random rate, so no fixture, packet or event takes part. Its range is short,
+ * so a Cairn is never a landmark seen across the map.
  *
- * <p>Range and density are constants: {@code Tunable}s are server-only.
+ * <p>Range and density are constants, because a {@code Tunable} is read on the server only.
  *
- * <p>Client-only; {@code CairnCapBlock} calls it only on the client side, so this class never loads
- * on a dedicated server.
+ * <p>Client only: {@code CairnCapBlock} calls it only on the client side, so this class never loads on a dedicated
+ * server.
  */
+// see wiki frontiermode/architecture/cairn § The ambient signal
 public final class CairnAmbientClient {
 
     /** A cap farther than this from the local player draws nothing. */
     private static final double RANGE = 24.0;
     /** Motes per {@code animateTick} call on the cap (about 0.4 calls a second nearby). */
     private static final int MOTES = 3;
-    /** How far from the cap's top centre a mote appears, horizontally. */
+    /** How far from the cap's top center a mote appears, horizontally. */
     private static final double SPREAD = 0.4;
     /** How far above the cap's top a mote can appear. */
     private static final double RISE = 0.5;

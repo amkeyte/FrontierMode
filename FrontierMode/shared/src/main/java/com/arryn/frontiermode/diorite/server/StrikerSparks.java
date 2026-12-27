@@ -14,8 +14,8 @@ import org.joml.Vector3f;
 import java.util.Objects;
 
 /**
- * The Diorite Striker's sparks: the work that reaches the server's tick queue ({@code MinecraftServer.tell}),
- * so each spark after the first can fire a tick later than the one before it.
+ * The Diorite Striker's sparks and the Wilds' sputter. It is a server class because it queues work on the server
+ * ({@code MinecraftServer.tell}), so that each spark after the first can fire a little later than the one before it.
  */
 public final class StrikerSparks {
 
@@ -29,12 +29,14 @@ public final class StrikerSparks {
     }
 
     /**
-     * Separate sparks of one color in a circle (diorite-tools.md § The sparks): a random count each strike, from
-     * {@code strikerSparksMin} to {@code strikerSparksMax}, carrying no reading; one single-particle broadcast
-     * apiece, on a circle of {@code strikerCircleRadius} in the plane of the struck face, evenly spaced, firing
-     * clockwise as seen from outside, the whole ring turned to a random angle each strike so it doesn't land in the
-     * same places every time. It only draws: {@code color} is RGB, 0-1, worked out by the caller.
+     * Throws separate sparks of one color in a circle, one single-particle broadcast each: a random count from
+     * {@code strikerSparksMin} to {@code strikerSparksMax}, which carries no reading, evenly spaced on a circle of
+     * {@code strikerCircleRadius} in the plane of the struck face, and firing clockwise as seen from outside. The whole
+     * ring is turned to a random angle each strike, so the sparks don't land in the same places every time.
+     *
+     * <p>It only draws: {@code color} is RGB, 0-1, worked out by the caller.
      */
+    // see wiki frontiermode/architecture/diorite-tools § The sparks
     public static void spark(Level level, float[] color, Direction face, double x, double y, double z) {
         // Whichever Tunable is lower is the floor, so a crossed pair still gives a range.
         int one = DioriteRules.strikerSparksMin();
@@ -59,8 +61,7 @@ public final class StrikerSparks {
         int delay = DioriteRules.strikerSparkDelayTicks();
         // spark is server work, reached after useOn's client check, so the server is there.
         MinecraftServer server = Objects.requireNonNull(level.getServer(), "server");
-        // The sparks stay evenly spaced, but the whole ring starts at a random angle each strike, so they
-        // don't land in the same places every time. They fire clockwise.
+        // The random angle the whole ring is turned to.
         double phase = level.getRandom().nextDouble() * 2.0 * Math.PI;
         for (int i = 0; i < count; i++) {
             double angle = phase + 2.0 * Math.PI * i / count;
@@ -72,7 +73,7 @@ public final class StrikerSparks {
             double px = x + ox * radius;
             double py = y + oy * radius;
             double pz = z + oz * radius;
-            // Out along the normal, with a small push away from the centre so the circle opens as it rises.
+            // Out along the normal, with a small push away from the center so the circle opens as it rises.
             double vx = nx * 0.25 + ox * 0.06;
             double vy = ny * 0.25 + oy * 0.06;
             double vz = nz * 0.25 + oz * 0.06;

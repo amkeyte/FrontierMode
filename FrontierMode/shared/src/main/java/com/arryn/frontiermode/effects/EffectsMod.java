@@ -5,27 +5,20 @@ import net.minecraft.core.particles.DustParticleOptions;
 import org.joml.Vector3f;
 
 /**
- * Entry point for the Effects module -- cross-cutting particle/sound dispatch that other modules
- * (Boss, Border, Discovery, future systems) call into via
- * {@link com.arryn.frontiermode.effects.server.EffectsAPI} /
- * {@link com.arryn.frontiermode.effects.client.ClientEffectsAPI} rather than rolling their own.
- * See wiki/frontiermode/architecture/effects.md.
+ * Entry point for the Effects module, which plays particles, sounds and boss bars for the other modules, through
+ * {@link com.arryn.frontiermode.effects.server.EffectsAPI} and
+ * {@link com.arryn.frontiermode.effects.client.ClientEffectsAPI}, so that none of them does its own.
  *
- * <p>Deliberately near-empty: no fixture, no bundle, no {@code JigConfig} -- effect dispatch has
- * no persisted or scope-bound state identified so far. The module-shape convention (packages,
- * facade, {@code init()}) is followed for consistency and a stable place to grow into, matching
- * {@code BorderModule}/{@code BossModule}'s own {@code init()} call convention -- not because
- * there's jig/bundle machinery to register today. The trigger for this module to grow real
- * Satchel wiring is a future per-effect-type throttle/cooldown, per effects.md's own "Module
- * shape" section.
+ * <p>It has no fixture, bundle or jig: playing an effect leaves nothing to keep.
  */
+// see wiki frontiermode/architecture/effects § Module shape
 public final class EffectsMod {
 
     private EffectsMod() {
     }
 
     /**
-     * The Wilds' colour: vanilla dust in the colour of the poison effect. Purple is the Keeper's, on the shared
+     * The Wilds' color: vanilla dust in the color of the poison effect. Purple is the Keeper's, on the shared
      * amethyst particle.
      */
     public static final DustParticleOptions POISON_DUST =

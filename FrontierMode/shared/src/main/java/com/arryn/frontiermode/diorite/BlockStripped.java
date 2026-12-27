@@ -10,10 +10,11 @@ import java.util.function.Supplier;
 
 /**
  * An axe is stripping a block: the diorite module's event for the loader's tool-modification event, on both lines, on
- * the server ingress (diorite-tools.md § Tree sap). Its context is the block's position. Each line's resolver only
- * reads the loader event's values and hands them to {@link #strips}, which holds the whole decision. Heard by
- * {@code TreeSapDrops}. It is posted as the loader's event fires, a moment before the axe sets the stripped block.
+ * the server ingress. Its context is the block's position. Each line's resolver only reads the loader event's values
+ * and hands them to {@link #strips}, which holds the whole decision. Heard by {@code TreeSapDrops}. It is posted as
+ * the loader's event fires, a moment before the axe sets the stripped block.
  */
+// see wiki frontiermode/architecture/diorite-tools § Tree sap
 public interface BlockStripped extends ModuleEvent<BlockPos> {
 
     /**

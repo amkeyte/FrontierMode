@@ -7,9 +7,9 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/**
- * Keeper, The fall and Client-side eyes and flash: a body's surface is the area of its box's four sides and top.
- */
+/** A body's surface is the area of its box's four sides and top. */
+// see wiki frontiermode/architecture/keeper/defeat § The fall: burst and chime,
+//     wiki frontiermode/architecture/keeper/code-map § Client-side eyes and flash
 class BodySurfaceTest {
 
     private static AABB box(double x, double y, double z) {

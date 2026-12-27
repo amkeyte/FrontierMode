@@ -14,12 +14,13 @@ import net.minecraft.world.level.Level;
 import java.util.Optional;
 
 /**
- * The feral module's global consumers (feral.md § How Feral hooks the game), written once for both lines: one for each of
- * the six events ({@link HostileJoining}, {@link WildsPlacementCheck}, {@link WildsPositionCheck}, {@link FeralDrops},
- * {@link FeralExperience}, {@link FeralTakingDamage}), and the consumer of the Info report's {@link InfoRequest}, which
- * adds the Feral record a mob
- * carries. Each line's {@code FeralIngress} installs these.
+ * The feral module's global consumers, written once for both lines: one for each of its own six events
+ * ({@link HostileJoining}, {@link WildsPlacementCheck}, {@link WildsPositionCheck}, {@link FeralDrops},
+ * {@link FeralExperience}, {@link FeralTakingDamage}), and two that answer a request of {@code core}'s: the Info
+ * report's {@link InfoRequest}, with the Feral record a mob carries, and {@link DeathNameRequest}, with its name in a
+ * death line. Each line's {@code FeralIngress} installs these.
  */
+// see wiki frontiermode/architecture/feral/records § How Feral hooks the game
 public final class FeralConsumers {
 
     private FeralConsumers() {
@@ -40,9 +41,10 @@ public final class FeralConsumers {
     }
 
     /**
-     * A mob that carries the Feral record is a "Feral Zombie" in a death line (core.md § Death lines). A Sentinel that
-     * joined in the Wilds carries the record too, and answers as a Sentinel.
+     * A mob that carries the Feral record is a "Feral Zombie" in a death line. A Sentinel that joined in the Wilds
+     * carries the record too, and answers as a Sentinel.
      */
+    // see wiki frontiermode/architecture/core § Death lines
     private static void onDeathName(DeathNameRequest request) {
         if (FeralData.has(request.mob()) && !SentinelMarkers.isSentinel(request.mob())) {
             request.answer("frontiermode.death_name.feral");

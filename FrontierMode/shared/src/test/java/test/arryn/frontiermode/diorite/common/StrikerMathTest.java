@@ -7,7 +7,8 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** diorite-tools.md § What a strike reads: heat is the share of the player's armor the ground expects. */
+/** Heat is the share of the player's armor that the ground expects. */
+// see wiki frontiermode/architecture/diorite-tools § What a strike reads
 class StrikerMathTest {
 
     @Test
@@ -47,7 +48,10 @@ class StrikerMathTest {
         assertArrayEquals(StrikerMath.color(1.0), StrikerMath.color(4.0), 1e-6F);
     }
 
-    /** FRO_211 #29: a straight RGB mix of blue and yellow is grey (the Wilds' sputter); a hue blend never is. */
+    /**
+     * A straight RGB mix of blue and yellow is gray, which is the color of the sputter in the Wilds. A blend by hue
+     * never is.
+     */
     @Test
     void no_blend_point_reads_grey() {
         for (int i = 0; i <= 100; i++) {

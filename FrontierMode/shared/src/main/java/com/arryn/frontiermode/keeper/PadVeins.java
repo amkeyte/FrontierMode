@@ -17,9 +17,10 @@ import net.minecraft.world.level.Level;
 import java.util.Optional;
 
 /**
- * Turns a pad's veins dark once no living Keeper stands on it (keeper/pad.md § Veins): after a defeat, a forced defeat
- * or a deleted boss, and for a pad that was unloaded at the time, once it loads. Server only.
+ * Turns a pad's veins dark once no living Keeper stands on it: after a defeat, a forced defeat or a deleted boss, and
+ * for a pad that was unloaded at the time, once it loads. Server only.
  */
+// see wiki frontiermode/architecture/keeper/pad § Veins
 final class PadVeins implements Ticking {
 
     private static final int PERIOD_TICKS = 20;

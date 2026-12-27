@@ -28,16 +28,17 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * A defeated Keeper's reward (keeper.md § Defeat loot): the vanilla-format tables under
- * {@code frontiermode:keeper/} that {@link KeeperLootTables} names, rolled with the credited player as
- * the killer and dropped as real items at the death position, so the reward is something a player walks
- * over and picks up. The body's own vanilla drops are untouched: they come from the death itself, with
- * Looting, and are where an Evoker Keeper's Totem of Undying comes from.
+ * A defeated Keeper's reward: the vanilla-format tables under {@code frontiermode:keeper/} that
+ * {@link KeeperLootTables} names, rolled with the credited player as the killer and dropped as real
+ * items at the death position, so the reward is something a player walks over and picks up. The body's
+ * own vanilla drops are untouched: they come from the death itself, with Looting, and are where an
+ * Evoker Keeper's Totem of Undying comes from.
  *
  * <p>Past path position 20 the wave and milestone stacks grow by {@link KeeperLootTables#multiplier}. An
  * unstackable stack is never copied: each extra copy the multiplier would make is a roll of
  * {@code keeper/extra_piece} instead.
  */
+// see wiki frontiermode/architecture/keeper/defeat § Defeat loot
 public final class KeeperLoot {
 
     private KeeperLoot() {
@@ -45,8 +46,8 @@ public final class KeeperLoot {
 
     /**
      * Pays {@code keeper}'s defeat reward. Only reached for a counted, player-credited defeat that is the
-     * last standing on its border; never from {@code BossAPI.forceDefeat} (an admin command
-     * force-defeating bosses for loot is the riskless exploit this reward shouldn't have).
+     * last standing on its border; never for {@code BossAPI.forceDefeat}, since a command must not be a
+     * way to farm loot.
      */
     public static void pay(Level side, Mob boss, KeeperRecord keeper, Player credited) {
         // Only reached on the server, from a counted defeat; a cast, not a type guard (Code Conventions, The side

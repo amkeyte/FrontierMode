@@ -14,16 +14,14 @@ import net.minecraft.world.level.Level;
 import java.util.Optional;
 
 /**
- * Feral's two natural-spawn gates: hostiles in the Wilds spawn regardless of light level. Vanilla
- * refuses a bright spawn at two separate points -- the placement check before the mob exists, and
- * the position check after it is created and placed -- and both apply a light test to a
- * {@code Monster}, so both are lifted. See feral.md § How Feral hooks the game; the same two-gate
- * shape as sentinels in daylight ({@code SentinelJigHandlers}).
+ * Feral's two spawn gates: hostiles in the Wilds spawn in any light. Vanilla refuses a bright spawn at two points, the
+ * placement check before the mob exists and the position check after it is made and placed, and both hold a light test
+ * for a {@code Monster}, so both are lifted.
  *
- * <p>The consumers of {@link WildsPlacementCheck} and {@link WildsPositionCheck}. The ingress's
- * resolvers have already bounced every firing outside the Wilds and every non-hostile type, so a consumer
- * only decides.
+ * <p>The consumers of {@link WildsPlacementCheck} and {@link WildsPositionCheck}. The ingress's resolvers have already
+ * dropped every firing outside the Wilds and every type that is not hostile, so a consumer only decides.
  */
+// see wiki frontiermode/architecture/feral/records § How Feral hooks the game
 final class FeralSpawnGateHandlers {
 
     private FeralSpawnGateHandlers() {
@@ -37,18 +35,19 @@ final class FeralSpawnGateHandlers {
      *   <li><b>Peaceful:</b> {@link MobSpawns#refuses} says no, so the result stays unset and vanilla refuses.
      *   <li><b>Not a natural spawn</b> (a monster spawner block, a trial spawner): the player rules are skipped
      *       and it goes straight to the surface re-check and {@code allow()}.
-     *   <li><b>The nearest player is in the Wilds too:</b> {@code deny()} -- around a player out
-     *       there, the pack is the population, not natural spawns.
+     *   <li><b>The nearest player is in the Wilds too:</b> {@code deny()}. Around a player out there the hostiles
+     *       are the pack, not natural spawns.
      *   <li><b>The spot is beyond {@link FeralRules#ambientDespawnRadius()} of the nearest player, or that player
-     *       already has {@link FeralRules#ambientFeralCap()} ambient Feral within it:</b> {@code deny()}, so the
-     *       Wilds side cannot fill vanilla's one hostile cap (feral.md § Ambient Feral are capped). Neither logs
-     *       per call; the live count line carries their tallies.
+     *       already has {@link FeralRules#ambientFeralCap()} ambient Feral within it:</b> {@code deny()}, so
+     *       the Wilds side cannot fill vanilla's one hostile cap. Neither logs per call; the live count line
+     *       carries their tallies.
      *   <li><b>Otherwise</b> (or no player is found): {@code allow()}, so the Wilds reads as dangerous from
      *       inside the Frontier. {@code allow()} bypasses vanilla's whole monster predicate, not just its
      *       darkness test, so the spawn surface is re-checked first; if it fails, the result stays unset and
      *       vanilla refuses.
      * </ul>
      */
+    // see wiki frontiermode/architecture/feral/spawning § Ambient Feral are capped
     static void onPlacementCheck(WildsPlacementCheck event) {
         Level level = event.level();
         BlockPos pos = event.pos();
@@ -98,12 +97,11 @@ final class FeralSpawnGateHandlers {
     }
 
     /**
-     * Gate 2, position. After the mob is created and placed, vanilla checks
-     * {@code checkSpawnRules} (a light test for every {@code Monster}) and
-     * {@code checkSpawnObstruction}. The event is only built for a {@code MobCategory.MONSTER} standing in
-     * the Wilds -- for a natural spawn, one gate 1 allowed -- and it is allowed if nothing is in its way;
-     * {@code allow()} bypasses the obstruction test too, so it's re-checked here. On Peaceful ({@link
-     * MobSpawns#refuses}) the result stays unset and vanilla refuses.
+     * Gate 2, position. Once the mob is made and placed, vanilla asks {@code checkSpawnRules} (a light test for every
+     * {@code Monster}) and {@code checkSpawnObstruction}. The event is only built for a {@code MobCategory.MONSTER}
+     * standing in the Wilds, for a natural spawn one that gate 1 allowed, and it is allowed if nothing is in its way:
+     * {@code allow()} skips the obstruction test too, so that is asked again here. On Peaceful
+     * ({@link MobSpawns#refuses}) the result stays unset and vanilla refuses.
      */
     static void onPositionCheck(WildsPositionCheck event) {
         Mob mob = event.mob();

@@ -4,11 +4,11 @@ import com.arryn.satchel.common.util.Ids;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * The one place module code builds an identifier (Code Conventions § An identifier is built in one place), and
- * where the mod id is named. Each method calls Satchel's {@link Ids#id(String, String)}, which builds the id with a
- * call both Minecraft versions have, so this is a plain shared class: where the {@code ResourceLocation}
- * constructor is private (1.21), nothing here changes.
+ * The one place module code builds an identifier, and where the mod id is named. Each method calls Satchel's
+ * {@link Ids#id(String, String)}, which builds the id with a call both Minecraft versions have, so this is a plain
+ * shared class: where the {@code ResourceLocation} constructor is private (1.21), nothing here changes.
  */
+// see wiki reference/conventions/code-conventions § An identifier is built in one place
 public final class FrontierIds {
 
     /** The mod id. Shared code names it here, and each line's mod entry reads it. */

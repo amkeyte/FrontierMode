@@ -1,9 +1,7 @@
 package com.arryn.frontiermode.boss.common;
 
-/**
- * What polling a boss for its respawn did (wiki/frontiermode/architecture/module-graph.md § Operation outcomes). Polling counts the respawn delay down, so it is made once per
- * tick.
- */
+/** What polling a boss for its respawn did. Polling counts the respawn delay down, so it is made once per tick. */
+// see wiki frontiermode/architecture/module-graph § Operation outcomes
 public enum RespawnPoll {
     /** No respawn is pending: the boss may materialize. */
     NOT_PENDING,

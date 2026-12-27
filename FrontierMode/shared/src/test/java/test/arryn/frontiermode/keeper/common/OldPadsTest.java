@@ -13,7 +13,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Keeper creation § Placement and § An old pad in reach: which spots are crowded, and which pad a Keeper takes. */
+/** Which spots are crowded, and which pad a Keeper takes. */
+// see wiki frontiermode/architecture/keeper/creation § Placement, § An old pad in reach
 class OldPadsTest {
 
     private static final int RANGE = 10;

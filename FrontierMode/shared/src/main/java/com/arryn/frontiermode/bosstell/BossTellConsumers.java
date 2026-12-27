@@ -27,18 +27,19 @@ public final class BossTellConsumers {
     }
 
     /**
-     * A Keeper was created for a Border (keeper.md § Keeper events): the Border gets its {@code "tell"} curve if it has
-     * none. Idempotent, so a restart or a second creation is a no-op.
+     * A Keeper was created for a Border: the Border gets its {@code "tell"} curve if it has none. Idempotent, so a
+     * restart or a second creation is a no-op.
      */
+    // see wiki frontiermode/architecture/keeper/code-map § Keeper events
     private static void onKeeperCreated(KeeperCreated created) {
         OUT.debug("[BossTell] KeeperCreated reached its consumer");
         BossTellFixture.createTellCurveIfAbsent(created.level(), created.borderId());
     }
 
     /**
-     * "Blocked, never destroyed" for anyone but the Admin Compass's owner: cancels the pickup for any player
-     * who is not the stack's recorded owner, leaving the compass where it lies for a later attempt by
-     * the rightful owner, including from their own death drop.
+     * An Admin Compass can be picked up by its owner alone. For anyone else the pickup is blocked and the compass stays
+     * where it lies, so that the owner can still collect it, from their own death drop too. A compass with no recorded
+     * owner is anyone's.
      */
     private static void onPickup(CompassPickup pickup) {
         OUT.debug("[BossTell] CompassPickup reached its consumer for " + pickup.picker().getGameProfile().getName());

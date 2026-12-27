@@ -53,10 +53,10 @@ public final class AdminViewRings {
                 renderOne(border, poseStack, buffers, camera);
             }
 
-            // CRITICAL: flush buffered geometry so later passes (including particles) render correctly
+            // Draw what is buffered now, so that later passes (particles included) draw correctly.
             buffers.endBatch();
         } finally {
-            // CRITICAL: restore pose stack for subsequent render stages
+            // The render stages after this one get the pose stack back as it was.
             poseStack.popPose();
         }
     }

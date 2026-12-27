@@ -6,13 +6,13 @@ import java.util.Optional;
 import java.util.function.Function;
 
 /**
- * Client-side cache for a fixture reached through Satchel scope lookup, which is too much to do for
- * every entity on every frame. Caches per level and, while unresolved (the normal state for the
- * first moments after joining, before the first parcel lands), retries at most once a second. Used by
- * Boss's {@code BossMarkers} and the Sentinel module's {@code SentinelMarkers}; not for the server side, which
- * asks rarely and isn't cached. A holder evicts it on {@code ScopeEvent.Unloaded} through {@link #evict}
- * (new-module-checklist.md item 9), so the cache never keeps the last world's level and fixture alive. No client
- * classes here, so it loads on a dedicated server.
+ * A client-side cache for a fixture reached through Satchel's scope lookup, which is too much to do for every entity on
+ * every frame. It caches for one level and, while the fixture cannot be found (as it cannot in the first moments after
+ * joining, before the first parcel lands), tries again at most once a second. {@code BossMarkers} and
+ * {@code SentinelMarkers} each hold one. The server asks rarely and isn't cached.
+ *
+ * <p>A holder evicts it on {@code ScopeEvent.Unloaded} through {@link #evict}, so it never keeps the last world's level
+ * and fixture alive. It names no client class, so it loads on a dedicated server.
  */
 public final class ClientFixtureCache<T> {
 

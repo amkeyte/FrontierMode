@@ -8,10 +8,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * RM_FRO_037 ("Brenda")'s own done-bar line: Frontier Sickness's severity climb and Sick
- * Wildlife's density multiplier are unit-exercised, plain-JUnit style, same shape as
- * {@code BorderMathLogicTest}/{@code BorderCurveMathTest}.
+ * Frontier Sickness's severity climb, Sick Wildlife's density multiplier, and the chance and volume of the Wilds'
+ * ambient unease.
  */
+// see wiki frontiermode/architecture/wilds § Consumers: Frontier Sickness, Sick Wildlife, and Feral, § Ambient unease
 class FrontierSicknessLogicTest {
 
     private static final double DELTA = 1e-9;
@@ -60,8 +60,8 @@ class FrontierSicknessLogicTest {
 
     @Test
     void wildlifeDensityMultiplier_rises_quickly_near_the_frontier_edge() {
-        // At one falloff-distance out, the rise term (1 - e^-1) is already ~63% of the way from
-        // 1.0 to maxMultiplier -- "pronounced right at the edge," not a slow climb.
+        // One falloff distance out, the rise term (1 - e^-1) is already about 63% of the way from 1.0 to the most: the
+        // change is felt right at the edge.
         double atOneFalloff = FrontierSicknessLogic.wildlifeDensityMultiplier(10, 10.0, 2.0);
         assertEquals(1.0 + (1.0 - Math.exp(-1.0)), atOneFalloff, DELTA);
         assertTrue(atOneFalloff > 1.5, "should already be well past halfway to the flat multiplier one falloff-distance out");

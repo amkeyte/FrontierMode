@@ -14,13 +14,13 @@ import com.arryn.satchel.common.lifecycle.ScopeEvent;
 import java.util.List;
 
 /**
- * Builds {@code SENTINEL_JIG} (wiki/frontiermode/architecture/sentinels.md § The Sentinel module): a
- * {@code LevelJigConfig} holding {@link SentinelFixture}, the synced record of the Sentinels present, in
- * {@link SentinelBundle}. Networked, not persisted: the fixture rebuilds from presence after a restart. Registered as a
- * {@code BOTH} factory from {@code SentinelModule.init()}, so each side builds its own config and the registration
- * supplies the side. The factory runs once per side and a Trinket exists on both, so {@link SentinelPresence} acts on
- * the server only and {@link SentinelClient} on the client only.
+ * Builds {@code SENTINEL_JIG}: a {@code LevelJigConfig} holding {@link SentinelFixture}, the synced record of the
+ * Sentinels present, in {@link SentinelBundle}. Networked, not persisted: the fixture rebuilds from presence after a
+ * restart. Registered as a {@code BOTH} factory from {@code SentinelModule.init()}, so each side builds its own config
+ * and the registration supplies the side. The factory runs once per side and a Trinket exists on both, so
+ * {@link SentinelPresence} acts on the server only and {@link SentinelClient} on the client only.
  */
+// see wiki frontiermode/architecture/sentinels § The Sentinel module
 final class SentinelJigConfig {
 
     private SentinelJigConfig() {
@@ -41,7 +41,7 @@ final class SentinelJigConfig {
                 );
 
         // The Unloaded handler is not scoped to this jig: the per-side bus fires it for every scope, and it evicts
-        // the client's cached fixture (new-module-checklist.md item 9).
+        // the client's cached fixture.
         EventHandlers eventHandlers =
                 EventHandlers.builder()
                         .on(ScopeEvent.Unloaded.class, SentinelMarkers::onScopeUnloaded)

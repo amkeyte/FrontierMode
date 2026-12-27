@@ -5,16 +5,16 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * The bookkeeping of a Keeper's search for a place (wiki/frontiermode/architecture/keeper/creation.md § Placement): how
- * many spots have been read and in which round, the chunks they were in, and the best safe one and the best one of any
- * kind, each with its score. A search reads one spot at a time over many ticks, and this is what carries it from one to
- * the next. It is in memory only, kept on the Keeper's fixture for a record with no position and dropped when the position
- * commits. A restart starts the search again.
+ * The bookkeeping of a Keeper's search for a place: how many spots have been read and in which round, the chunks they
+ * were in, and the best safe one and the best one of any kind, each with its score. A search reads one spot at a time
+ * over many ticks, and this is what carries it from one to the next. It is in memory only, kept on the Keeper's fixture
+ * for a record with no position and dropped when the position commits. A restart starts the search again.
  *
  * <p>Plain logic with no Minecraft type, so that a whole search can be tested without a game.
  *
  * @param <T> what a spot's ground is: a {@code BlockPos} in the game
  */
+// see wiki frontiermode/architecture/keeper/creation § Placement
 public final class PlacementSearch<T> {
 
     private final int spotsPerRound;

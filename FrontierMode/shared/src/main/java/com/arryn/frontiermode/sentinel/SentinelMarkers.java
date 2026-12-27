@@ -15,16 +15,15 @@ import net.minecraft.world.level.Level;
 import java.util.Optional;
 
 /**
- * Side-agnostic "is this entity a sentinel, and how big" lookup -- the one place the scale handlers
- * ask. On the server it reads the record on the mob ({@link SentinelData}), so a sentinel enters the
- * world at its sentinel size once its writer has refreshed its dimensions; on the client it reads the
- * synced {@link SentinelFixture}. Nothing else reads either directly. Same shape as
- * {@code BossMarkers}; no client classes here, so it loads on a dedicated server.
+ * Whether an entity is a Sentinel, and how big it is, on either side: the one place that the scale handlers ask. On the
+ * server it reads the record on the mob ({@link SentinelData}), so a Sentinel enters the world at its own size once its
+ * writer has refreshed its dimensions. On the client it reads the synced {@link SentinelFixture}. It names no client
+ * class, so it loads on a dedicated server.
  *
- * <p>Reached from the {@code Entity} constructor (the {@code Size} event), so it tolerates a null
- * level, and from every rendered frame, so anything that can't be a sentinel is rejected before any
- * fixture lookup.
+ * <p>It is reached from the {@code Entity} constructor, by the size event, so it takes a null level, and from every
+ * rendered frame, so whatever can't be a Sentinel is turned away before any fixture lookup.
  */
+// see wiki frontiermode/architecture/sentinels/records § SentinelFixture: the synced record
 public final class SentinelMarkers {
 
     private static final ClientFixtureCache<SentinelFixture> CLIENT_FIXTURE =
@@ -68,9 +67,9 @@ public final class SentinelMarkers {
     }
 
     /**
-     * Subscribed to {@code ScopeEvent.Unloaded} in {@code SentinelJigConfig} (new-module-checklist.md item 9): the
-     * client cache holds the last level and its fixture, so that level's unload drops it. The per-side bus fires this
-     * for every scope on the side; the cache's own level check makes every scope but the cached client level a no-op.
+     * Drops the client's cached fixture when its level unloads. {@code SentinelJigConfig} subscribes it to
+     * {@code ScopeEvent.Unloaded}, which the side's bus fires for every scope. It needs no jig check: the cache
+     * compares levels itself, so any scope but the cached level's changes nothing.
      */
     static void onScopeUnloaded(ScopeEvent.Unloaded event) {
         if (event.info().scope() instanceof LevelScope scope) {
@@ -84,9 +83,8 @@ public final class SentinelMarkers {
     }
 
     /**
-     * The level's {@link SentinelFixture} on either side, or empty while Satchel or the level's scope isn't ready. Like
-     * {@code BossAPI.roster} it never logs: "not ready yet" is the normal state for the first moments after
-     * joining a world, and this is called from render and tick paths.
+     * The level's {@link SentinelFixture} on either side, or empty while Satchel or the level's scope isn't ready. It
+     * never logs: not being ready is normal for the first moments in a world, and render and tick code call this.
      */
     public static Optional<SentinelFixture> fixture(Level level) {
         if (!Satchel.isReady()) {

@@ -26,12 +26,11 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * The conversion decision (sentinels.md § The two curves and the conversion decision, § Size and adds): which
- * spawn types can become a Sentinel, the nearest Keeper and its two curves, the two gates, the placement roll,
- * the size that fits, the stat step and the ward, and how many extra Sentinels the leftover budget buys. Stateless:
- * what is counted, queued or lifted is {@link SentinelPresence}'s. The bodies were {@code BossSentinelsFixture}'s
- * and moved here unchanged with node G.
+ * The conversion decision: which spawn types can become a Sentinel, the nearest Keeper and its two curves, the two
+ * gates, the placement roll, the size that fits, the stat step and the ward, and how many extra Sentinels the leftover
+ * budget buys. It keeps no state: what is counted, queued or lifted is {@link SentinelPresence}'s.
  */
+// see wiki frontiermode/architecture/sentinels/conversion § The two curves and the conversion decision, § Size and adds
 public final class SentinelConversion {
 
     private static final String PURPOSE_PLACEMENT = "placement";
@@ -43,7 +42,7 @@ public final class SentinelConversion {
     private static final Shape DIFFICULTY_SHAPE = Shape.LOG;
     private static final double DIFFICULTY_STEEPNESS = 1.0;
 
-    // Shared RNG -- same static-field, not-persisted shape BossTellFixture.RNG uses.
+    // One random source for every level. Not saved.
     private static final RandomSource RNG = RandomSource.create();
 
     /** What one spawn position resolves to: its nearest boss and Keeper record, that boss's border, and the two curves. */
@@ -69,14 +68,11 @@ public final class SentinelConversion {
     }
 
     /**
-     * Ensures {@code borderId} carries a {@code "placement"} and a {@code "difficulty"}
-     * {@link BorderCurve} matching this class's own current {@code PLACEMENT_SHAPE}/
-     * {@code DIFFICULTY_SHAPE} constants -- creates either if absent (mirroring
-     * {@code BossTellFixture.createTellCurveIfAbsent}'s idempotent shape), but also
-     * reconciles an existing record whose shape/steepness has drifted from the current constants
-     * via {@link BorderCurveFixture#replace}, so a live world that seeded a curve under an older
-     * value picks up a retuned one without a world reset.
-     * Called from {@link SentinelIngress}'s consumer of {@code KeeperCreated}, and once more from
+     * Gives the Border {@code borderId} its {@code "placement"} and {@code "difficulty"} {@link BorderCurve}s if it
+     * lacks either, and replaces one whose shape or steepness differs from the constants here, so that a changed
+     * constant reaches a world already running. A second call changes nothing.
+     *
+     * <p>Called when a Keeper is created for a Border ({@link SentinelConsumers}), and again from
      * {@link #resolveNearby} when a curve is missing.
      */
     static void ensureSentinelCurves(Level level, UUID borderId) {

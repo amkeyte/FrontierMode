@@ -20,7 +20,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** siting.md § Ground surveys: when a survey holds its land, when it is ready, and that it always lets go. */
+/** When a survey holds its land, when it is ready, and that it always lets go. */
+// see wiki frontiermode/architecture/siting § Ground surveys
 class GroundSurveyTest {
 
     private static final BlockPos SPOT = new BlockPos(100, 0, -200);

@@ -21,10 +21,13 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 
 /**
- * What the Keeper module registers: the Sun Ward (keeper.md § Fire and sun), the pad's Galena blocks and their items
- * (keeper/pad.md § The pad's blocks), the pad heart's block and the three pieces of amethyst growth (keeper/growth.md § The
- * pieces), through {@link FrontierRegistrar}. The equip call that uses the Sun Ward is {@link KeeperItems}.
+ * What the Keeper module registers: the Sun Ward, the pad's Galena blocks and their items, the pad heart's block and
+ * the three pieces of amethyst growth, through {@link FrontierRegistrar}. The equip call that uses the Sun Ward is
+ * {@link KeeperItems}.
  */
+// see wiki frontiermode/architecture/keeper/stats § Fire and sun,
+//     wiki frontiermode/architecture/keeper/pad § The pad's blocks,
+//     wiki frontiermode/architecture/keeper/growth § The pieces
 @PlatformBound(reason = "registration")
 public final class KeeperRegisters {
 

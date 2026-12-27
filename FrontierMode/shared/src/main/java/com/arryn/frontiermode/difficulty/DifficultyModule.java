@@ -8,13 +8,14 @@ import com.arryn.satchel.common.trinket.Order;
 import com.arryn.satchel.common.util.out.OUT;
 
 /**
- * The stat ladder (difficulty.md): every hostile mob in a Border carries a health and a damage
- * multiplier, set once when it appears, kept on the mob in Satchel's {@code MobData}. This module owns
- * the formula, the Tunables, the hostile test and the three consumers; Boss calls it through
- * {@link DifficultyAPI} for Sentinels. It depends on Border for the ambient Difficulty lookup. The module
- * keeps no jig: it hears the game through {@link DifficultyIngress}. Its one Trinket is the armor adjustment
- * switch, on the level host.
+ * The stat ladder: every hostile mob in a Border carries a health and a damage multiplier, set once when it
+ * appears, kept on the mob in Satchel's {@code MobData}. This module owns the formula, the numbers behind
+ * it and the test of what counts as hostile, and it reads a player's armor for everything that answers it.
+ * The Keeper, Sentinel, Feral and Diorite modules call it through {@link DifficultyAPI}. It depends on
+ * Border for the ambient Difficulty lookup. It has no jig: it hears the game through
+ * {@link DifficultyIngress}. Its one Trinket is the armor adjustment switch, on the level host.
  */
+// see wiki frontiermode/architecture/difficulty
 public final class DifficultyModule {
 
     private DifficultyModule() {

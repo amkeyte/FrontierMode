@@ -29,10 +29,11 @@ import java.util.OptionalInt;
 import java.util.UUID;
 
 /**
- * The Keeper's public surface (wiki/frontiermode/architecture/keeper.md § KeeperAPI), which the compass, the
- * Cairn, the Tell module, the Sentinel module and the Info report use instead of reaching into
- * {@code BossAPI} for Keeper concepts. Mirrors {@code BossAPI}'s "standby, don't crash" discipline.
+ * What other modules call to ask about Keepers and their pads, and to create one. What belongs to every
+ * boss is {@code BossAPI}'s. Where Satchel or the level's scope is not ready yet, a query answers empty
+ * and never throws.
  */
+// see wiki frontiermode/architecture/keeper/code-map § KeeperAPI
 public final class KeeperAPI {
 
     /** The Keeper's player-facing name, which LogFilters also matches in vanilla's death log line. */
@@ -41,10 +42,7 @@ public final class KeeperAPI {
     private KeeperAPI() {
     }
 
-    /**
-     * The level's {@link KeeperFixture}, or empty when Satchel is not ready yet (the same "standby, don't
-     * crash" entry point as {@code BossAPI.bosses}).
-     */
+    /** The level's {@link KeeperFixture}, or empty while Satchel or the level's scope is not ready yet. */
     public static Optional<KeeperFixture> keepers(Level level) {
         if (!Satchel.isReady()) {
             OUT.debug("[Keeper] keepers(): Satchel not ready yet -> Optional.empty level="
@@ -71,58 +69,62 @@ public final class KeeperAPI {
     }
 
     /**
-     * A Keeper's progression number -- what players are told is its "level" -- is its home Border's path
-     * position, not its layer (keeper.md § The Keeper record). Falls back to {@code layer} for a Keeper with no
-     * path position (hand-placed, or attached to an off-path Border), so it still has a number to show.
+     * A Keeper's progression number, which players are told is its "level": its home Border's path position. A
+     * Keeper with no path position (hand-placed, or attached to an off-path Border) answers its {@code layer},
+     * so it still has a number to show.
      */
+    // see wiki frontiermode/architecture/keeper § The Keeper record
     public static int pathPositionOf(KeeperRecord record) {
         return record.pathPosition().orElse(record.layer());
     }
 
     /**
      * The armor capability a player needs to beat {@code record}'s Keeper as balanced, on Difficulty's scale of 0 to
-     * 1 (keeper.md § Armor answers back): the {@code keeper-capability} row at the record's path position, rising
-     * past 20.
+     * 1: the {@code keeper-capability} row at the record's path position, rising past 20.
      */
+    // see wiki frontiermode/architecture/keeper/stats § Armor answers back
     public static double expectedCapability(KeeperRecord record) {
         return expectedCapability(pathPositionOf(record));
     }
 
     /**
-     * The same expectation by a number (keeper.md § KeeperAPI): a Keeper's path position, or a layer's number for
-     * ground, which is how the Diorite Striker reads it. 0 below 1, and rising past 20.
+     * The same expectation by a number: a Keeper's path position, or a layer's number for ground, which is how
+     * the Diorite Striker reads it. 0 below 1, and rising past 20.
      */
+    // see wiki frontiermode/architecture/keeper/code-map § KeeperAPI
     public static double expectedCapability(int position) {
         return position < 1 ? 0.0 : KeeperBodies.expectedCapability(position);
     }
 
     /**
-     * The reading a Sentinel takes at a hit (keeper.md § KeeperAPI): the Keeper's rule applied to {@code player}
-     * alone, their armor capability against the Keeper's expected capability. {@code null} for no player answers
+     * The reading a Sentinel takes at a hit: the Keeper's rule applied to {@code player} alone, their armor
+     * capability against the Keeper's expected capability. {@code null} for no player answers
      * {@link ArmorReading#BASE}. Empty when no Keeper record has {@code bossId}.
      */
+    // see wiki frontiermode/architecture/keeper/code-map § KeeperAPI
     public static Optional<ArmorReading> armorReadingFor(Level level, UUID bossId, Player player) {
         return keepers(level).flatMap(fixture -> fixture.get(bossId)).map(keeper -> player == null
                 ? ArmorReading.BASE
                 : KeeperKind.reading(keeper, DifficultyAPI.armorCapability(player)));
     }
 
-    /** The pad whose box holds {@code pos} (keeper/pad.md § The pad record). */
+    /** The pad whose box holds {@code pos}. */
+    // see wiki frontiermode/architecture/keeper/pad § The pad record
     public static Optional<PadRecord> padAt(Level level, BlockPos pos) {
         return keepers(level).flatMap(fixture -> fixture.padAt(pos));
     }
 
     /**
-     * Whether {@code state} is one of the four Galena blocks a pad is built of, lit or dark (keeper/pad.md § The pad's
-     * blocks). The pad heart is not one.
+     * Whether {@code state} is one of the four Galena blocks a pad is built of, lit or dark. The pad heart is not one.
      */
+    // see wiki frontiermode/architecture/keeper/pad § The pad's blocks
     public static boolean isGalena(BlockState state) {
         return KeeperRegisters.isVeined(state);
     }
 
     /**
-     * {@code border}'s 1-based position on {@code level}'s path -- the value a Keeper record copies once at
-     * creation. Empty if the Border is not on the path (or the path isn't resolvable yet).
+     * {@code border}'s 1-based position on {@code level}'s path, which a Keeper record copies once at
+     * creation. Empty if the Border is not on the path, or the path cannot be read yet.
      */
     public static OptionalInt pathPositionOf(Level level, Border border) {
         int index = BorderAPI.PATH(level).map(path -> path.indexOf(border.id())).orElse(-1);
@@ -130,10 +132,10 @@ public final class KeeperAPI {
     }
 
     /**
-     * Is {@code record} a milestone Keeper -- the one on the last Border of a growth wave (keeper.md §
-     * Milestone Keepers)? Reads the record's own path position, never the layer fallback: a Keeper with no path
-     * position closes no wave, so is never a milestone.
+     * Whether {@code record} is a milestone Keeper, the one on the last Border of a growth wave. A Keeper with
+     * no path position closes no wave, so it is never one, whatever its layer.
      */
+    // see wiki frontiermode/architecture/keeper/stats § Milestone Keepers
     public static boolean isMilestone(KeeperRecord record) {
         if (record.pathPosition().isEmpty()) {
             return false;
@@ -142,11 +144,11 @@ public final class KeeperAPI {
     }
 
     /**
-     * Resolves the Keeper at the level's current {@code BordersPathFacet} tip: the one an Amethyst Compass's enchant
-     * searches for, once, when it sets its lock (special-compass.md § One shared core). A Border can carry more
-     * than one Keeper (themed multi-mob encounters share one {@code borderId}); this returns any one alive match.
-     * Empty if the level has no path yet, no tip, or the tip Border has no living Keeper.
+     * The living Keeper of the Border at the tip of the level's path: the one an Amethyst Compass's enchant searches
+     * for, once, when it sets its lock. A Border can have more than one Keeper, and this answers any one that is
+     * alive. Empty if the level has no path yet, no tip, or no living Keeper there.
      */
+    // see wiki frontiermode/architecture/special-compass § One shared core
     public static Optional<UUID> pathTipBossId(Level level) {
         Optional<KeeperFixture> keepersOpt = keepers(level);
         Optional<BossFixture> bossesOpt = BossAPI.bosses(level);
@@ -167,12 +169,13 @@ public final class KeeperAPI {
     }
 
     /**
-     * The home position of the living Keeper at the level's path tip: the pad an Amethyst Eye flies toward
-     * (amethyst-eye.md § The target). It is {@link #pathTipBossId}'s boss and that boss's base
-     * {@code BossRecord.position()}, never the live body's, so a Keeper that has wandered, or whose chunk is not
-     * loaded, does not change the answer. Empty when there is no living tip Keeper yet, when its position is still
-     * pending, or when the level has no path or is not the Keeper's.
+     * The home position of the living Keeper at the level's path tip: the pad an Amethyst Eye flies toward. It is
+     * {@link #pathTipBossId}'s boss and that boss's base {@code BossRecord.position()}, never the live body's, so
+     * a Keeper that has wandered, or whose chunk is not loaded, does not change the answer. Empty when there is no
+     * living tip Keeper yet, when its position is still pending, or when the level has no path or is not the
+     * Keeper's.
      */
+    // see wiki frontiermode/architecture/amethyst-eye § The target
     public static Optional<BlockPos> pathTipPad(Level level) {
         Optional<UUID> bossId = pathTipBossId(level);
         Optional<BossFixture> bossesOpt = BossAPI.bosses(level);

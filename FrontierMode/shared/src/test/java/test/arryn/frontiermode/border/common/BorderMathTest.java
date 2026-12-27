@@ -7,7 +7,8 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** keeper.md § Placement: a placed position is always inside its home Border. */
+/** A placed position is always inside its home Border. */
+// see wiki frontiermode/architecture/keeper/creation § Placement
 class BorderMathTest {
 
     private static final int DRAWS = 20_000;

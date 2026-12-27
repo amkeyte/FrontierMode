@@ -6,10 +6,8 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-/**
- * difficulty.md § Armor answers back: the capability of each vanilla kit at the default reference hit of 10, and the
- * multiplier. Plain JUnit against {@link ArmorMath}.
- */
+/** The capability of each vanilla kit at the default reference hit of 10, and the multiplier. */
+// see wiki frontiermode/architecture/difficulty § Armor answers back
 class ArmorMathTest {
 
     private static final double HIT = 10.0;

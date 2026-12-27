@@ -1,13 +1,14 @@
 package com.arryn.frontiermode.core;
 
 /**
- * Keeps single chunks loaded until its owner lets them go (core.md § Land holds). One for each owner: two may hold the
- * same chunk, and each lets go only of its own. An interface, so that rules built on it can be tried without a game;
- * the game's is {@code ServerLandHold}. Chunks are named by {@code ChunkPos.toLong}.
+ * Keeps single chunks loaded until its owner lets them go. One for each owner: two may hold the same chunk, and each
+ * lets go only of its own. An interface, so that rules built on it can be tried without a game; the game's is
+ * {@code ServerLandHold}. Chunks are named by {@code ChunkPos.toLong}.
  *
  * <p>Nothing is saved: a hold ends with the level. Until then a missed {@link #letGo} keeps its chunk loaded, and nothing
  * says so.
  */
+// see wiki frontiermode/architecture/core § Land holds
 public interface LandHold {
 
     /** Whether {@code chunk} is there to be read now. It never waits for one that is not. */

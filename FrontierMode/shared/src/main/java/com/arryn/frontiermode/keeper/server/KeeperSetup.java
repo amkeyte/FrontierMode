@@ -19,11 +19,11 @@ import net.minecraft.world.level.Level;
 import java.util.Optional;
 
 /**
- * How a Keeper's body is set up when it materializes (wiki/frontiermode/architecture/keeper.md § Keeper stats): the
- * vanilla spawn, then the Keeper's own steps in the spawn's {@code postSetup}: the Killer Bunny's variant, the stat
- * step through Difficulty, and the name. Persistence is {@code Persistent}'s, and fire immunity and the sun ward are
- * {@code FireAndSunProof}'s; neither is set up here.
+ * How a Keeper's body is set up when it materializes: the vanilla spawn, then the Keeper's own steps in the spawn's
+ * {@code postSetup}: the Killer Bunny's variant, the stat step through Difficulty, and the name. Persistence is
+ * {@code Persistent}'s, and fire immunity and the sun ward are {@code FireAndSunProof}'s; neither is set up here.
  */
+// see wiki frontiermode/architecture/keeper/stats § Keeper stats: authored through 20, formula past it
 public final class KeeperSetup {
 
     private KeeperSetup() {
@@ -34,20 +34,19 @@ public final class KeeperSetup {
         return KeeperBodies.body(bodyName(keeper)).getEntityType("entityType");
     }
 
-    // The body's row name. A record saved before the body field existed has none: choose it now (not saved back).
+    // The body's row name. A record loaded with no body name has it chosen here, and not saved back.
     private static String bodyName(KeeperRecord keeper) {
         int pathPosition = Math.max(KeeperAPI.pathPositionOf(keeper), 1);
         return keeper.body().isEmpty() ? KeeperBodies.chooseBody(pathPosition) : keeper.body();
     }
 
     /**
-     * Materialization -- called only once the pad is built and its land is loaded. {@code position} was scored against
-     * real ground when the Keeper's search chose it, so no in-place Y-resolution or liquid-column check happens here.
-     * Spawns the Keeper's body and puts it on the Keeper rung of the stat ladder from the Keeper stat tables. Returns
-     * empty only if the entity itself couldn't be created or added -- the caller retries, same fixed {@code position}.
+     * Called only once the pad is built and its land is loaded. {@code position} is used as it is: the Keeper's search
+     * chose it on real ground. Spawns the Keeper's body and puts it on the Keeper rung of the stat ladder from the
+     * Keeper stat tables. Empty only if the entity could not be created or added; the caller tries again at the same
+     * {@code position}.
      *
-     * <p>Deliberately does not look up the mob's scope or touch {@code BossFixture} -- both are Satchel
-     * wiring concerns owned by the roster, not a "boss design" decision.
+     * <p>It does not look up the mob's scope or touch {@code BossFixture}: the roster does both.
      */
     public static Optional<Mob> materialize(Level level, BlockPos position, KeeperRecord keeper) {
         int pathPosition = Math.max(KeeperAPI.pathPositionOf(keeper), 1);
@@ -107,8 +106,7 @@ public final class KeeperSetup {
     // Players see the name in vanilla death messages ("slain by Amethyst Keeper"), never as a tag.
     private static void name(Mob mob) {
         mob.setCustomName(Component.literal(KeeperAPI.BOSS_NAME));
-        // The tag's visibility is the client-side debug view's to turn on (AdminViewClient); the
-        // name itself stays set.
+        // Showing the tag is the client's debug view's to do (AdminView); the name itself stays set.
         mob.setCustomNameVisible(false);
     }
 }

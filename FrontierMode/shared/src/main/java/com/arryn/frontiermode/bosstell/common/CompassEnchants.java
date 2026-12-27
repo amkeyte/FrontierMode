@@ -11,10 +11,11 @@ import net.minecraft.world.item.ItemStack;
 import java.util.Optional;
 
 /**
- * How many enchants of Intuition a compass has had (special-compass.md § The enchants a compass has had): one entry on its
- * stack in a namespace of its own, read and written only through Satchel's {@link StackData}. It is no part of the lock,
- * {@link CompassAttunement}, so it outlasts a Keeper and goes only with the enchant.
+ * How many enchants of Intuition a compass has had: one entry on its stack in a namespace of its own, read and written
+ * only through Satchel's {@link StackData}. It is no part of the lock, {@link CompassAttunement}, so it outlasts a
+ * Keeper and goes only with the enchant.
  */
+// see wiki frontiermode/architecture/special-compass § The enchants a compass has had
 @PlatformBound(reason = "stack data namespace")
 public final class CompassEnchants {
 

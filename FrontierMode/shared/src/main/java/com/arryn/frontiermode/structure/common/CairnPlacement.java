@@ -4,15 +4,13 @@ import net.minecraft.core.BlockPos;
 
 import java.util.OptionalInt;
 
-/**
- * The arithmetic of where and how many Cairns a boss gets (cairn.md § Data model, § Placement), free
- * of world access so plain JUnit can test it.
- */
+/** The arithmetic of where Cairns go and how many a boss gets, with no world access, so a test needs no game. */
+// see wiki frontiermode/architecture/cairn § Data model, § Placement
 public final class CairnPlacement {
 
-    /** A Keeper at this path position and below has no Cairn: {@code floor((p - 15) / 5)} is 0. */
+    /** A boss at this path position gets no Cairn yet: the first comes one {@link #COUNT_STEP} later. */
     private static final int COUNT_OFFSET = 15;
-    /** One more Cairn on each milestone: every this-many path positions. */
+    /** One more Cairn every this many path positions. */
     private static final int COUNT_STEP = 5;
 
     /** A Cairn sits at least this fraction of the home Border's radius from its boss... */
@@ -29,9 +27,8 @@ public final class CairnPlacement {
 
     /**
      * How many Cairns a boss at {@code pathPosition} gets: {@code floor((p - 15) / 5)}, none before
-     * path position 20, one at 20, two at 25, three at 30, with no cap. A boss with no path position
-     * (hand-placed, or attached to an off-path Border) gets none -- its record's own path position, not
-     * the layer fallback {@code KeeperAPI.pathPositionOf} offers.
+     * path position 20, one at 20, two at 25, three at 30, with no upper limit. A boss with no path
+     * position (one attached to a Border off the path) gets none.
      */
     public static int count(OptionalInt pathPosition) {
         if (pathPosition.isEmpty()) {

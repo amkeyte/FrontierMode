@@ -21,13 +21,13 @@ import net.minecraft.world.entity.player.Player;
 import java.util.List;
 
 /**
- * The module's player tick (wiki/frontiermode/architecture/border.md § Trinket ticks): a Trinket declared on
- * {@code BORDER_PLAYER_JIG}, which is {@code SERVER} only, so it needs no side guard. Each tick it recomputes the
- * player's {@link BorderPlayerStatusFixture} against the level's live borders, then runs Frontier Sickness off the
- * transition: the Entry Cue on crossing out of the Frontier and the effects on their cadence. The same crossing it
- * posts as {@link WildsEntered}. It hears
+ * The module's player tick: a Trinket declared on {@code BORDER_PLAYER_JIG}, which is {@code SERVER} only, so it
+ * needs no side guard. Each tick it recomputes the player's {@link BorderPlayerStatusFixture} against the level's
+ * live borders, then runs Frontier Sickness off the transition: the Entry Cue on crossing out of the Frontier and
+ * the effects on their cadence. The same crossing it posts as {@link WildsEntered}. It hears
  * {@link SicknessRespawn} on the player's own scope and clears the sickness as a fresh start.
  */
+// see wiki frontiermode/architecture/border/runtime § Trinket ticks
 public final class BorderPlayerTick implements Ticking {
 
     @Override

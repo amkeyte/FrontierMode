@@ -13,12 +13,12 @@ import com.arryn.satchel.common.lifecycle.ScopeEvent;
 import java.util.List;
 
 /**
- * Builds {@code KEEPER_JIG}: a {@code LevelJigConfig} holding {@link KeeperFixture} in {@link KeeperBundle},
- * persisted and networked as {@code BOSS_JIG} is (wiki/frontiermode/architecture/keeper.md § The Keeper
- * record). Registered as a {@code BOTH} factory from {@code KeeperModule.init()}, so each side builds its own
- * config and the registration supplies the side. Its tick runs the path reconciliation, the pings of a Keeper's
- * fall that are due and, on the client, the flash; the creation trigger is its handler for {@code BORDERS_JIG}'s load.
+ * Builds {@code KEEPER_JIG}: a {@code LevelJigConfig} holding {@link KeeperFixture} in {@link KeeperBundle}, persisted
+ * and networked. Registered as a {@code BOTH} factory from {@code KeeperModule.init()}, so each side builds its own
+ * config. On the server its tick runs the path reconciliation, the pings of a Keeper's fall that are due and the pads'
+ * veins, and on the client the flash. The creation trigger is its handler for {@code BORDERS_JIG}'s load.
  */
+// see wiki frontiermode/architecture/keeper § The Keeper record
 public final class KeeperJigConfig {
 
     private KeeperJigConfig() {
@@ -40,16 +40,16 @@ public final class KeeperJigConfig {
 
         LevelJigConfig config = new LevelJigConfig(FrontierKeys.KEEPER_JIG);
         config.bundles().schema(new JigBundles.Schema<>(List.of(keeperBundle)));
-        // Persisted and networked: persistence is declared in three places, all required -- the capability
-        // flag, the matching policy, and KeeperBundle.required(). Networking is declared in two, both required -- the
-        // second capability flag and KeeperBundle.required().
+        // Persistence is declared in three places, all needed: the capability flag, the matching policy, and
+        // KeeperBundle.required(). Networking is declared in two, both needed: the second capability flag and
+        // KeeperBundle.required().
         config.policies().capabilities(new JigPolicies.Capabilities(true, true, false));
         config.policies().persistence(
                 new JigPolicies.Persistence(
                         true,
                         JigPolicies.FlushPolicy.EXECUTION_PULSE,
                         JigPolicies.MissingDataPolicy.WARN));
-        // withExecutionPulse(true): persistence flush and client sync only ever run from the execution pulse.
+        // The execution pulse is needed: the persistence flush and the client sync run only from it.
         config.execution()
                 .lifecycle(JigPolicies.Lifecycle.defaults().withTick(true).withExecutionPulse(true))
                 .eventHandlers(EventHandlers.builder()

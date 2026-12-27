@@ -5,30 +5,25 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Feral's math that needs no world, so plain JUnit can test it: how many extra hostiles a spawn brings, and
- * the area around a player that their pack lives in.
+ * Feral's math, free of any world so that a test needs no game: how many extra hostiles a spawn brings, and the area
+ * around a player that their pack lives in.
  *
- * <p>Every hostile spawning outside the Frontier is Feral, unconditionally, and density (how many)
- * climbs with distance, plain linear and uncapped (wilds.md#feral: no bucketed tiers, just steadily
- * more). {@link #expectedDensityCount} has the same linear-in-distance shape as
- * {@code FrontierSicknessLogic.severityTarget}, deliberately not
- * {@code wildlifeDensityMultiplier}'s flattening curve. How dangerous a Feral mob is does not follow
- * distance: it is the {@code feral} rung of the stat ladder.
- *
- * <p>The formulas are baselines, not tuned against play.
+ * <p>Every hostile that spawns outside the Frontier is Feral, and distance decides only how many there are
+ * ({@link #expectedDensityCount}). How dangerous one is does not follow distance: that is the {@code feral} rung of the
+ * stat ladder.
  */
+// see wiki frontiermode/architecture/feral/spawning § The spawn decision
 public final class FeralLogic {
 
     private FeralLogic() {}
 
     /**
-     * Expected number of extra hostiles spawning alongside one that already spawned
-     * {@code frontierDistance} blocks past the Frontier. Density scales with raw distance, not a
-     * per-mob conversion chance: plain linear and uncapped, unlike
-     * {@code FrontierSicknessLogic.wildlifeDensityMultiplier}'s flattening curve. This is a
-     * real-valued <em>expectation</em>, not an integer count -- the caller turns it into an actual
-     * spawn count (a whole part spawned unconditionally, a fractional remainder rolled once), the
-     * standard way to get an unbiased integer count out of a continuous expected value.
+     * The expected number of extra hostiles beside one that spawned {@code frontierDistance} blocks past the Frontier.
+     * It grows in a straight line with distance and has no cap, unlike
+     * {@code FrontierSicknessLogic.wildlifeDensityMultiplier}, which flattens out.
+     *
+     * <p>It is an expectation and not a count. The caller spawns the whole part and rolls once for the fraction, which
+     * gives whole counts that average to it.
      */
     public static double expectedDensityCount(int frontierDistance, double countScale) {
         if (frontierDistance <= 0) {

@@ -18,11 +18,13 @@ import net.minecraftforge.eventbus.api.EventPriority;
 import java.util.Optional;
 
 /**
- * {@code forge-1.20.1}'s ingress for the Keeper module (wiki/frontiermode/architecture/keeper.md § Class map): Forge's
- * pre-conversion and change-target events translated to {@link KeeperConversion} and {@link KeeperTargetChange}, with
- * {@link KeeperConsumers} installed. The mod entry registers {@link #build()} through a lambda, so this class loads
- * when the server side boots.
+ * {@code forge-1.20.1}'s ingress for the Keeper module, with {@link KeeperConsumers} installed. Forge's pre-conversion
+ * event is translated to {@link KeeperConversion}, its change-target event to both {@link KeeperTargetChange} (a boss
+ * is the new target) and {@link KeeperTakesTarget} (a boss takes one), and its right-click on a block to
+ * {@link PadHeartUse}. The mod entry registers {@link #build()} through a lambda, so this class loads when the server
+ * side boots.
  */
+// see wiki frontiermode/architecture/keeper/code-map § Class map
 public final class KeeperIngress {
 
     private KeeperIngress() {

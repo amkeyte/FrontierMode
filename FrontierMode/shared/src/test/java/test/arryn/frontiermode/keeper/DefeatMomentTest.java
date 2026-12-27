@@ -6,9 +6,8 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/**
- * Keeper, The fall: how many particles each layer sends, and the floors that keep a small body's burst seen.
- */
+/** How many particles each layer of the burst sends, and the floors that keep a small body's burst seen. */
+// see wiki frontiermode/architecture/keeper/defeat § The fall: burst and chime
 class DefeatMomentTest {
 
     @Test

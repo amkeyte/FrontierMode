@@ -7,10 +7,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The siting module's arithmetic that needs no world (siting.md), so plain JUnit can test it: where to
- * look, which chunks a survey takes, how a candidate that failed the starting-site check is scored, and how
- * much a chunk's used ground costs a column's hazard score.
+ * The siting module's arithmetic, which needs no world, so a test needs no game: where to look, which chunks a survey
+ * takes, how a candidate for the starting site is judged, and how much a chunk's used ground adds to a column's hazard
+ * score.
  */
+// see wiki frontiermode/architecture/siting
 public final class SitingMath {
 
     private SitingMath() {
@@ -21,11 +22,10 @@ public final class SitingMath {
             {0, -1}, {1, -1}, {1, 0}, {1, 1}, {0, 1}, {-1, 1}, {-1, 0}, {-1, -1}};
 
     /**
-     * Eight points per ring -- north, east, south, west and the four diagonals -- at {@code step},
-     * {@code 2 x step}, ... out to {@code limit}, nearest ring first. Each point is {@code k x step}
-     * blocks from {@code origin} (Euclidean, so a diagonal's offsets are the ring distance over root
-     * two); the Y of each is {@code origin}'s. A ring search stays close to its origin and can't march
-     * off in one direction into an ocean.
+     * Eight points per ring (the four compass points and the four diagonals) at {@code step}, {@code 2 x step}, ... out
+     * to {@code limit}, nearest ring first. Every point of ring {@code k} is {@code k x step} blocks from
+     * {@code origin} in a straight line, and has {@code origin}'s Y. A search by rings stays close to its origin and
+     * can't march off in one direction into an ocean.
      */
     public static List<BlockPos> ringCandidates(BlockPos origin, int step, int limit) {
         List<BlockPos> candidates = new ArrayList<>();
@@ -55,7 +55,7 @@ public final class SitingMath {
     public record Reading(int logs, double waterFraction, int stoneColumns, boolean keeperSpot) {
     }
 
-    /** The four thresholds a disc has to meet. */
+    /** The thresholds a disc has to meet. The fourth requirement, room for the first Keeper, has no number. */
     public record Requirements(int minLogs, double maxWater, int minStoneColumns) {
     }
 
@@ -64,11 +64,11 @@ public final class SitingMath {
     }
 
     /**
-     * Judges one disc: wood, mostly land, stone without tools, and room for the first Keeper
-     * (siting.md § Judging a candidate). Passes only if all four hold. A candidate that fails is still
-     * scored -- each requirement gives 1 when met and partial credit by how close it came -- so the
-     * best of a failed search can be kept.
+     * Judges one disc: wood, mostly land, stone without tools, and room for the first Keeper. Passes
+     * only if all four hold. A candidate that fails is still scored (each requirement gives 1 when
+     * met, and partial credit by how close it came), so the best of a failed search can be kept.
      */
+    // see wiki frontiermode/architecture/siting § Judging a candidate
     public static Verdict judge(Reading reading, Requirements need) {
         double wood = need.minLogs() <= 0 ? 1.0 : Math.min(1.0, reading.logs() / (double) need.minLogs());
         double land;
@@ -88,12 +88,11 @@ public final class SitingMath {
     }
 
     /**
-     * The hazard penalty for ground players have spent time on (siting.md § Used ground ranks lower):
-     * {@code maxPenalty} times the share of {@code fullTicks} the chunk's {@code inhabitedTime} has
-     * reached, rising linearly from 0 and holding at {@code maxPenalty} from {@code fullTicks} on. A
-     * {@code maxPenalty} of 0 gives 0: the rule is off. The share is divided as a double, so a chunk
-     * halfway to {@code fullTicks} pays half.
+     * The hazard penalty for ground players have spent time on. It rises linearly with the chunk's
+     * {@code inhabitedTime}, from 0 to {@code maxPenalty} at {@code fullTicks}, and stays there. A {@code maxPenalty}
+     * of 0 turns the rule off.
      */
+    // see wiki frontiermode/architecture/siting § Used ground ranks lower
     public static double usedGroundPenalty(long inhabitedTime, int fullTicks, double maxPenalty) {
         return maxPenalty * Math.min(1.0, (double) inhabitedTime / fullTicks);
     }

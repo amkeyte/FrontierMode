@@ -45,23 +45,23 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Everything the Sentinel module keeps at runtime (sentinels.md § The Sentinel module, § Presence): the Sentinels
- * present in the level ({@link Presence}), the extra Sentinels queued at conversion, the spawn positions where the
- * darkness gate was lifted, the alert windows and the defeat kill queue. It persists nothing: a Sentinel is a record
- * on the mob itself ({@link SentinelData}), so no record outside the mob can go stale. A Trinket on
- * {@code SENTINEL_JIG}, one per level scope on each side; it acts on the server only, and its client twin is
- * {@link SentinelClient}. Its tick is in two steps by phase: the writes into the synced fixture (the trail tuning,
- * adoption, drop) run before the fixtures tick, so the fixture's own tick pushes them in the tick they are made, and
- * the rest of the module logic runs after.
+ * Everything the Sentinel module keeps at runtime: the Sentinels present in the level ({@link Presence}), the extra
+ * Sentinels queued at conversion, the spawn positions where the darkness gate was lifted, the alert windows and the
+ * defeat kill queue. It persists nothing: a Sentinel is a record on the mob itself ({@link SentinelData}), so no
+ * record outside the mob can go stale. A Trinket on {@code SENTINEL_JIG}, one per level scope on each side; it acts
+ * on the server only, and its client twin is {@link SentinelClient}. Its tick is in two steps by phase: the writes
+ * into the synced fixture (the trail tuning, adoption, drop) run before the fixtures tick, so the fixture's own tick
+ * pushes them in the tick they are made, and the rest of the module logic runs after.
  *
  * <p>Conversion runs at spawn finalization, before the mob is in the world: it writes the record onto the mob. The
- * mob's join queues it in presence, and this Trinket's tick adopts it. The bodies were {@code BossSentinelsFixture}'s
- * and moved here with node G; the decision itself is {@link SentinelConversion}'s.
+ * mob's join queues it in presence, and this Trinket's tick adopts it. The decision itself is
+ * {@link SentinelConversion}'s.
  */
+// see wiki frontiermode/architecture/sentinels § The Sentinel module,
+//     wiki frontiermode/architecture/sentinels/records § Presence: the Sentinels in the level now
 public final class SentinelPresence implements Ticking {
 
-    // Transient: the spawn positions where the darkness gate was lifted (see the daylight rule),
-    // cleared on the tick.
+    // Not saved: the spawn positions where the darkness gate was lifted, cleared on the tick.
     private final Set<Long> liftedPositions = new HashSet<>();
 
     /** The Sentinels in the level now, and the joins waiting to be adopted. */
@@ -87,7 +87,7 @@ public final class SentinelPresence implements Ticking {
                               int keeperPathPosition, double difficultyIntensity) {
     }
 
-    // Transient. Spawned on the tick, never inside the finalize-spawn dispatch that queued them.
+    // Not saved. Spawned on the tick, never inside the finalize-spawn dispatch that queued them.
     private final List<PendingAdd> pendingAdds = new ArrayList<>();
 
     /** A sentinel of a defeated boss queued for its staggered kill, and the player credited with it (null: uncredited). */
@@ -100,7 +100,7 @@ public final class SentinelPresence implements Ticking {
     private record Alert(UUID playerUuid, long alertedUntil) {
     }
 
-    // Transient, never persisted -- vanilla doesn't save a mob's target either. Sentinel UUID -> its alert.
+    // Each alerted Sentinel's alert. Not saved, as vanilla doesn't save a mob's target either.
     private final Map<UUID, Alert> alerts = new HashMap<>();
 
     // Vertical half-height of the alert box: HurtByTargetGoal.alertOthers's own.
@@ -109,10 +109,7 @@ public final class SentinelPresence implements Ticking {
     // Candidate spots MobSpawns.scatter tries for one extra sentinel.
     private static final int ADD_SCATTER_TRIES = 4;
 
-    /**
-     * This level's presence; empty while Satchel or the level's scope isn't ready ("standby, don't crash").
-     * Server thread.
-     */
+    /** This level's presence, or empty while Satchel or the level's scope isn't ready. Server thread. */
     public static Optional<SentinelPresence> of(Level level) {
         if (!Satchel.isReady()) {
             return Optional.empty();
@@ -187,9 +184,9 @@ public final class SentinelPresence implements Ticking {
     /**
      * {@code player} just hit the boss {@code bossId} (entity {@code boss}): its sentinels in a box
      * around it turn on the player, and each one's alert window opens or is pushed out to
-     * {@code sentinelAlertMemoryTicks} from now. Sentinels of any other boss don't join in. See
-     * sentinels.md § Defending the boss.
+     * {@code sentinelAlertMemoryTicks} from now. Sentinels of any other boss don't join in.
      */
+    // see wiki frontiermode/architecture/sentinels/behavior § Defending the boss
     public void alertSentinelsOf(Level level, UUID bossId, Mob boss, Player player) {
         double radius = SentinelRules.sentinelAlertRadius();
         long alertedUntil = level.getGameTime() + SentinelRules.sentinelAlertMemoryTicks();
@@ -233,7 +230,7 @@ public final class SentinelPresence implements Ticking {
             it.remove();
             // Server-wide, not this level: a player who took a portal is revived as the same object in
             // another level, still alive, so the sentinel keeps chasing unless released. Only a player
-            // who logged out (null) needs no call -- vanilla drops a removed target itself.
+            // who logged out (null) needs no call: vanilla drops a removed target itself.
             Player player = level.getServer().getPlayerList().getPlayer(alert.playerUuid);
             if (player != null) {
                 SentinelRules.releaseSentinel(sentinel, player);
@@ -260,12 +257,13 @@ public final class SentinelPresence implements Ticking {
     // ── the tick ─────────────────────────────────────────────────────────────
 
     /**
-     * Server only, before the fixtures tick: the phase for writing into them (trinket-tick.md § The tick, in three
-     * steps), so {@code SentinelFixture}'s own tick pushes each change in the tick it is made. Waits for the boss
-     * records (a Sentinel is adopted against them), then copies the trail's tuning into the synced fixture, adopts the
-     * Sentinels that joined and drops the ones that left. Presence goes first so a parent that joined this tick is
-     * present when {@link #onTickAfter} spawns its adds.
+     * Server only, before the fixtures tick: the phase for writing into them, so {@code SentinelFixture}'s own tick
+     * pushes each change in the tick it is made. Waits for the boss records (a Sentinel is adopted against them), then
+     * copies the trail's tuning into the synced fixture, adopts the Sentinels that joined and drops the ones that
+     * left. Presence goes first so a parent that joined this tick is present when {@link #onTickAfter} spawns its
+     * adds.
      */
+    // see wiki satchel/architecture/trinket-tick § The tick, in three steps
     @Override
     public void onTickBefore(ScopeInfo info) {
         Optional<ServerLevel> ready = readyServerLevel(info);
@@ -397,24 +395,17 @@ public final class SentinelPresence implements Ticking {
     // ── conversion ───────────────────────────────────────────────────────────
 
     /**
-     * Sentinel conversion's entry point: called by {@code SpawnCoordinator}, the one consumer of
-     * {@code MobSpawnFinalizing}, in its fixed order after Feral's Slime/MagmaCube deny.
-     *
-     * <p>Never cancels the spawn either way -- Sentinels is a modifier on an already-happening
-     * spawn, not a summon. "Standby, don't crash": a {@link SentinelPresence} that isn't
-     * resolvable yet (Satchel not ready, scope not known) is a silent no-op -- the vanilla spawn
-     * proceeds unmodified either way. {@code level} is already confirmed a real {@link ServerLevel}
-     * by the caller.
+     * {@code mob} is about to finalize its spawn in {@code level}. {@code SpawnCoordinator} calls this in its fixed
+     * order, after Feral's refusal of a Slime or Magma Cube. While this level's presence isn't ready the spawn goes on
+     * unchanged.
      */
     public static void finalizing(Mob mob, ServerLevel level) {
         of(level).ifPresent(presence -> presence.onMobSpawnFinalize(mob, level));
     }
 
     /**
-     * Called by {@code SentinelPresence.finalizing} for every mob about to finalize-spawn on this
-     * Trinket's own level. Rolls whether this spawn becomes a sentinel; on a hit, converts it in
-     * place. Never cancels or blocks the spawn -- this is a modifier on an already-happening spawn,
-     * not a summon. Standby, don't crash: nothing resolvable means the spawn proceeds unmodified.
+     * Rolls whether this spawn becomes a Sentinel, and on a hit converts the mob in place. It changes a spawn that is
+     * already happening and never cancels one. With no Keeper or curves to read, the spawn goes on unchanged.
      */
     public void onMobSpawnFinalize(Mob mob, Level level) {
         if (!SentinelConversion.canBeSentinel(mob.getType())) {
@@ -487,8 +478,8 @@ public final class SentinelPresence implements Ticking {
 
     /**
      * The placement roll for a spawn that hasn't happened yet: true if {@code pos} is inside the
-     * nearest boss's placement radius, the two conversion gates pass, and the roll hits. Standby, don't
-     * crash: nothing resolvable means no.
+     * nearest boss's placement radius, the two conversion gates pass, and the roll hits. False while
+     * the boss records or the curves aren't ready.
      */
     public boolean rollPlacementAt(Level level, BlockPos pos) {
         Optional<BossFixture> bossOpt = BossAPI.bosses(level);

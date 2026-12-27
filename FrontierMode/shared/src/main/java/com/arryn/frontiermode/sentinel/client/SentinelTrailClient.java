@@ -12,26 +12,23 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.Level;
 
 /**
- * What the client does for the Sentinels it knows (sentinels.md § The trail), driven by the client Trinket's tick: the
- * trail. The client hitbox is {@code ScaleRefresh}'s, in {@code core}.
+ * The Sentinels' trail, drawn on the client by the client Trinket's tick: a short-lived line of the shared amethyst
+ * particle at the feet of every Sentinel near the local player. Each client draws it from what it has already, so no
+ * packet is needed: the synced {@link SentinelFixture} says which mobs are Sentinels, and a tracked mob's position is
+ * known.
  *
- * <p><b>The trail:</b> a short-lived line of the shared amethyst particle at the feet of every
- * sentinel near the local player, drawn by each client from state it already has. Whether a mob is a
- * sentinel comes from the synced {@link SentinelFixture}, and a tracked mob's position is
- * already known to the client, so no packet is needed. Each drop is {@code trailParticleCount} particles, each at a
- * random spot across the block the sentinel stands in and at a random height from the sentinel's feet up to
- * {@code TRAIL_HEIGHT} above them, so a moving sentinel leaves a wide line and one standing
- * still fills its block, marked either way. Each particle stays exactly where it
- * is dropped: the shared amethyst particle has no gravity and its speed is zeroed. The particle's size is the shared
- * particle's, not the trail's: it is the Cairn's and the Keeper's flash as well.
+ * <p>Each drop is {@code trailParticleCount} particles, each at a random spot across the block the Sentinel stands in
+ * and at a random height from its feet up to {@code TRAIL_HEIGHT} above them, so a moving Sentinel leaves a wide line
+ * and one standing still fills its block. A particle stays where it is dropped: the shared one has no gravity and its
+ * speed is zeroed. Its size is the shared particle's and not the trail's, since the Cairn and the Keeper's flash use it
+ * too.
  *
- * <p>Short range and short lifetime are design constraints, not tuning accidents: a long-lived trail
- * would become a visible path to the boss. The four numbers are {@code Tunable}s on the server that
- * reach the client through the fixture.
+ * <p>The trail has to be short in reach and in lifetime: a longer one would be a visible path to the boss. The four
+ * numbers are {@code Tunable}s on the server that reach the client through the fixture.
  *
- * <p>Client-only; the Trinket that calls it guards on the client side, so this class never loads on
- * a dedicated server.
+ * <p>Client only: the Trinket that calls it checks its side first, so this class never loads on a dedicated server.
  */
+// see wiki frontiermode/architecture/sentinels/behavior § The trail
 public final class SentinelTrailClient {
 
     /** How far above the sentinel's feet a mark may land, in blocks; each lands at a random height up to this. */

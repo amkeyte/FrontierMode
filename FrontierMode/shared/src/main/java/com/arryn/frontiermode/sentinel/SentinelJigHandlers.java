@@ -11,12 +11,9 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.Level;
 
 /**
- * Consumers of the Sentinel module's events: the join that queues a Sentinel in presence, the daylight gates, and
- * the conversion cancel. A Sentinel is a record on the mob ({@link SentinelData}), and
- * {@link SentinelPresence} tracks the ones present in the level. Conversion itself is
- * {@link SentinelPresence#onMobSpawnFinalize}; the direct mob calls are {@link SentinelRules}'.
- *
- * <p>{@link SentinelIngress} registers them, and the filters that decide which firings reach them.
+ * The bodies of the consumers that {@link SentinelConsumers} declares for four of the module's events: the join that
+ * queues a Sentinel in presence, the two daylight gates, and the conversion that is cancelled. Which firings reach them
+ * is each event's own {@code passes}. Conversion at a spawn is {@link SentinelPresence#onMobSpawnFinalize}.
  */
 final class SentinelJigHandlers {
 
@@ -44,13 +41,14 @@ final class SentinelJigHandlers {
     }
 
     /**
-     * The daylight rule's placement gate (gate 1 of 2; see {@link #onSpawnPositionCheck}). Inside a boss's sentinel placement radius, and only there,
-     * the darkness gate lifts for a spawn that will become a sentinel: the same placement roll
-     * conversion uses runs here, before the mob exists, and on a hit the spawn is allowed and its
-     * position recorded so conversion skips its own roll. Feral owns the Wilds' gate, so this
-     * acts inside the Frontier only. Types that can't be sentinels (see
-     * {@code SentinelConversion#canBeSentinel}) are left alone.
+     * The placement gate, the first of the two that a natural spawn passes ({@link #onSpawnPositionCheck} is the
+     * second). Inside a boss's Sentinel placement radius, and only there, the darkness test is lifted for a spawn that
+     * will become a Sentinel. The placement roll that conversion uses runs here, before the mob exists: on a hit the
+     * spawn is allowed and its position recorded, so that conversion skips its own roll. It acts inside the Frontier
+     * only, since the Wilds' gate is Feral's, and leaves alone the types that can't be Sentinels
+     * ({@link SentinelConversion#canBeSentinel}).
      */
+    // see wiki frontiermode/architecture/sentinels/behavior § Sentinels in daylight
     static void onSpawnPlacementCheck(SentinelPlacementCheck check) {
         EntityType<?> type = check.entityType();
         Level level = check.level();
@@ -63,7 +61,7 @@ final class SentinelJigHandlers {
                 return;
             }
             // allow() bypasses all of Monster.checkMonsterSpawnRules, not just its darkness test, so
-            // the one other rule -- a valid block to stand on -- is re-checked here.
+            // the one other rule, a valid block to stand on, is asked again here.
             @SuppressWarnings("unchecked")
             EntityType<? extends Mob> mobType = (EntityType<? extends Mob>) type;
             if (MobSpawns.surfaceAllows(level, mobType, check.spawnType(), pos)) {
@@ -74,12 +72,12 @@ final class SentinelJigHandlers {
     }
 
     /**
-     * The daylight rule's position gate, the second gate a natural spawn passes: after the mob is
-     * created and placed, vanilla checks {@code checkSpawnRules} (a light test for a {@code Monster})
-     * and {@code checkSpawnObstruction}. A mob standing on a lifted position is allowed if nothing is
-     * in its way; {@code allow()} bypasses the obstruction test too, so it's re-checked here. Reads the
-     * lifted record and leaves it in place -- finalize-spawn consumes it.
+     * The position gate, the second that a natural spawn passes: once the mob is made and placed, vanilla asks
+     * {@code checkSpawnRules} (a light test for a {@code Monster}) and {@code checkSpawnObstruction}. A mob standing on
+     * a lifted position is allowed if nothing is in its way: {@code allow()} skips the obstruction test too, so that is
+     * asked again here. It reads the lifted position and leaves it in place for finalize-spawn to consume.
      */
+    // see wiki frontiermode/architecture/sentinels/behavior § Sentinels in daylight
     static void onSpawnPositionCheck(SentinelPositionCheck check) {
         Level level = check.level();
         Mob mob = check.mob();

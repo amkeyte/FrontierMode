@@ -10,8 +10,9 @@ import net.neoforged.fml.common.EventBusSubscriber;
 /**
  * Registering an item does not put it in any creative tab. Dust, shard, tree sap and the Wick go under
  * Ingredients, the Striker and the Edge Stone under Tools and Utilities, and the Frontier lantern under
- * Functional Blocks (diorite-tools.md § Module shape).
+ * Functional Blocks.
  */
+// see wiki frontiermode/architecture/diorite-tools § Module shape
 @PlatformBound(reason = "registration")
 @EventBusSubscriber(modid = FrontierIds.MOD_ID)
 public final class DioriteCreativeTabs {

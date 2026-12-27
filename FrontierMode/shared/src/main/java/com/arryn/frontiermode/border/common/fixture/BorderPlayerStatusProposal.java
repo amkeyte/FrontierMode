@@ -4,12 +4,8 @@ import java.util.Objects;
 import java.util.UUID;
 
 /**
- * Player status evaluation request.
- * <p>
- * This proposal intentionally carries NO derived border data.
- * It exists only to anchor evaluation to a player identity and
- * to provide a stable mutation seam for future player-authored
- * status inputs.
+ * A request to {@link BorderPlayerStatusFixture#accept} to recompute a player's status. It carries who the player is
+ * and no derived Border data.
  */
 public final class BorderPlayerStatusProposal {
 

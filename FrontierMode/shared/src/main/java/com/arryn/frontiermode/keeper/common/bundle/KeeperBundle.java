@@ -10,10 +10,7 @@ import net.minecraft.world.level.Level;
 
 import java.util.Optional;
 
-/**
- * World-scoped bundle hosting {@link KeeperFixture}. Intentionally boring: no logic, no state beyond fixtures
- * -- the same shape as {@code BossBundle}.
- */
+/** The bundle that holds {@link KeeperFixture}, one for each level. It has no logic and no state of its own. */
 public final class KeeperBundle extends SatchelBundle {
 
     public KeeperBundle(
@@ -24,11 +21,10 @@ public final class KeeperBundle extends SatchelBundle {
     }
 
     /**
-     * {@link KeeperFixture} holds the Keepers' durable records and must survive a restart; the engine gates
-     * hydration and flush on the bundle's own declaration as well as the jig's persistence policy. It is networked
-     * too: the fixture pushes its changes with {@code forceSync()}, which the engine refuses on a bundle that does not
-     * declare NETWORKING, and a client bundle that does not declare it never receives a parcel, as
-     * with {@code BordersBundle}.
+     * Persistent, since the records must survive a restart: the engine asks for the bundle's own declaration as well
+     * as the jig's persistence policy. Networked, since the fixture pushes its changes with {@code forceSync()}: the
+     * engine refuses that on a bundle that does not declare NETWORKING, and a client bundle that does not declare it
+     * never receives a parcel.
      */
     @Override
     public int required() {

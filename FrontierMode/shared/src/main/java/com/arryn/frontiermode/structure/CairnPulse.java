@@ -18,15 +18,16 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * What the Cairn's pulse looks and sounds like, and where it points. See cairn.md's "The pulse" and
- * the Cairn design page.
+ * What the Cairn's pulse looks and sounds like, and where it points.
  *
- * <p>One stream of dust leaves the cap upward, leaning to one side, then bends in a single smooth arc -- a
- * quadratic curve, like a fountain -- into the bearing, with no kink at the top. The lean, the launch
- * height and the length after the bend are rolled fresh every trigger. <b>Secrecy:</b> only the bearing
- * direction and those three independent rolls shape the stream; the raw target coordinate, and how
- * far away it is, never reach the client, and the curve's shape never depends on that distance.
+ * <p>One stream of dust leaves the cap upward, leaning to one side, then bends into the bearing in a single smooth arc
+ * (a quadratic curve, like a fountain), with no kink at the top. The lean, the launch height and the length after the
+ * bend are rolled fresh every trigger.
+ *
+ * <p><b>Secrecy:</b> only the direction of the bearing and those three rolls shape the stream. The target's position,
+ * and how far away it is, never reach the client, and the shape never depends on that distance.
  */
+// see wiki frontiermode/architecture/cairn § The pulse
 public final class CairnPulse {
 
     private static final int DEAD_SPHERE_RADIUS = 100;
@@ -36,10 +37,7 @@ public final class CairnPulse {
     private CairnPulse() {
     }
 
-    /**
-     * The pulse -- right-click and redstone both call this identical handler
-     * ({@code CairnCapBlock.use}/{@code neighborChanged}). Resolves where the pulse points, then fires it.
-     */
+    /** The pulse: works out where it points, then fires it. A right-click and redstone both come here. */
     public static void triggerPulse(Level level, BlockPos capPos) {
         if (level.isClientSide) {
             return;
@@ -61,8 +59,7 @@ public final class CairnPulse {
 
         BlockPos target;
         if (BossAPI.isBossAlive(level, bossId)) {
-            // "Just points to what it knows" -- overwrite this Cairn's cache on a successful live read,
-            // leave it untouched (and still use it) on failure. No fallback chain beyond this.
+            // The Cairn points at what it knows: a live read updates what it last knew, and a failed one leaves it.
             Optional<BlockPos> liveOpt = BossAPI.resolveLivePosition(level, bossId);
             if (liveOpt.isPresent()) {
                 fixture.updateLastKnownBossPos(cairn.cairnId(), liveOpt.get());
@@ -71,14 +68,14 @@ public final class CairnPulse {
                 target = cairn.lastKnownBossPos();
             }
         } else {
-            // Dead path touches no boss state at all -- re-rolled every trigger, never cached.
+            // A dead boss: a random point, drawn again on every trigger and never kept.
             target = randomPointInSphere(CairnPlacer.RNG, anchorPos, DEAD_SPHERE_RADIUS);
         }
 
         fire(level, capPos, target);
     }
 
-    /** Uniform random point within a sphere of {@code radius} centered on {@code center}. */
+    /** A random point, uniform by volume, within a sphere of {@code radius} centered on {@code center}. */
     @SuppressWarnings("SameParameterValue")
     static BlockPos randomPointInSphere(RandomSource rng, BlockPos center, int radius) {
         double u = rng.nextDouble();

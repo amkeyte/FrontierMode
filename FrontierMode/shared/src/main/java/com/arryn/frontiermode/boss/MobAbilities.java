@@ -16,16 +16,17 @@ import net.minecraft.world.level.Level;
 import java.util.Optional;
 
 /**
- * The mob-abilities Trinket on {@code BOSS_MOB_JIG} (wiki/frontiermode/architecture/boss.md § Abilities). Satchel's
- * {@link DynamicTrinket} is the host that holds the subscribers and forwards {@code Leaving} to them, declared before
- * this Trinket on the jig; this one, once a mob scope attaches, finds the mob's {@link Boss} through the roster and
- * subscribes, in order: the {@code Boss} itself (server only), {@link NoRiding} (server only, always, so no kind opts
- * in or out), then the kind's own abilities through {@link BossKind#subscribeAbilities}, each on the side it applies
- * to. No {@code Loaded} or {@code Unloaded} handler is involved, and the subscriptions live with the scope.
+ * The mob-abilities Trinket on {@code BOSS_MOB_JIG}. Satchel's {@link DynamicTrinket} is the host that holds the
+ * subscribers and forwards {@code Leaving} to them, declared before this Trinket on the jig; this one, once a mob
+ * scope attaches, finds the mob's {@link Boss} through the roster and subscribes, in order: the {@code Boss} itself
+ * (server only), {@link NoRiding} (server only, always, so no kind opts in or out), then the kind's own abilities
+ * through {@link BossKind#subscribeAbilities}, each on the side it applies to. No {@code Loaded} or {@code Unloaded}
+ * handler is involved, and the subscriptions live with the scope.
  *
  * <p>A boss whose record is defeated (a forced defeat while it was unloaded) subscribes only the {@code Boss}, which
  * dismisses the body at attach; nothing else subscribes.
  */
+// see wiki frontiermode/architecture/boss/abilities § Abilities
 public final class MobAbilities implements Trinket {
 
     @Override

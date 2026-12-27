@@ -9,6 +9,12 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+/**
+ * The level's path: the Borders in the order they were grown, the last being the tip. A Border added by command is not
+ * on it. Reached through {@code BorderAPI.PATH(Level)}. Positions here are 0-based; the path position that radius and
+ * difficulty use is 1-based.
+ */
+// see wiki frontiermode/architecture/border-vocabulary § Path
 public final class BordersPathFacet {
 
     private final BordersFixture fixture;
@@ -51,23 +57,16 @@ public final class BordersPathFacet {
     }
 
     /**
-     * Advance the canonical border progression by one step. Builds and applies the proposal
-     * directly, not through a separate logic class. An empty path takes the bootstrap branch
-     * ({@link BorderRules#chooseInitialCenter},
-     * layer 1); a non-empty path grows from the tip ({@link BorderRules#chooseNextCenter}, layer
-     * {@code previous.layer() + 1}). Either way the radius is
-     * {@link BorderRules#radiusForPathPosition} for the new Border's position (the path's size
-     * plus one).
+     * Advance the canonical border progression by one step. An empty path starts at
+     * {@link BorderRules#chooseInitialCenter} on layer 1; any other grows from the tip, at
+     * {@link BorderRules#chooseNextCenter} on the tip's layer plus one. Either way the radius is
+     * {@link BorderRules#radiusForPathPosition} for the new Border's position (the path's size plus
+     * one).
      *
-     * <p>Returns whatever {@link Result} {@link BordersCrudFacet#applyProposal} produces --
-     * on failure, the path is left untouched (no partial append). On success, appends to the path
-     * tip and marks this level's path {@code seeded} -- once, inside this same append, covering
-     * every caller uniformly (organic growth, an admin command, a future debug trigger). Never
-     * cleared once set, even by later removing every border -- see {@code BordersFixture}'s
-     * {@code KEY_SEEDED} field doc.
+     * <p>Returns {@link BordersCrudFacet#applyProposal}'s {@link Result}. A failure leaves the path
+     * untouched; a success appends the Border and marks the path seeded, which nothing clears.
      *
-     * <p>See {@link #grow(BlockPos)} for the overload taking an explicit center in place of
-     * whichever center this form would otherwise choose.
+     * <p>{@link #grow(BlockPos)} takes the center instead.
      */
     public Result grow() {
         Satchel.requireServer();
@@ -101,16 +100,10 @@ public final class BordersPathFacet {
     }
 
     /**
-     * Overload of {@link #grow()} that takes an explicit center instead of deferring to
-     * {@link BorderRules#chooseNextCenter}/{@link BorderRules#chooseInitialCenter}. Same
-     * two-branch shape as the no-arg form either way -- tip present grows from it
-     * ({@code previous.layer() + 1}), tip absent bootstraps via the same empty-path branch
-     * (layer 1), radius from path position in both -- only the center source differs. An absent tip is
-     * not a special or failure case for this overload: it bootstraps exactly like the no-arg
-     * form's own empty-path branch, the same mechanism a level's very first border already needs,
-     * not a corruption case unique to a caller-supplied center. See Border's wiki "Mutation
-     * surface" section for the full contract. Reached via {@code BorderAPI.grow(Level, BlockPos)}.
+     * {@link #grow()} with the center given: the layer, the radius and the answer are the same, and an empty path
+     * starts at {@code center}. Reached through {@code BorderAPI.grow(Level, BlockPos)}.
      */
+    // see wiki frontiermode/architecture/border/changes § Mutation surface
     public Result grow(BlockPos center) {
         Satchel.requireServer();
 
@@ -134,7 +127,6 @@ public final class BordersPathFacet {
             return result;
         }
 
-        // append to canonical path -- same uniform seeding/dirty behavior as the no-arg form
         fixture.borderPath.add(result.border().id());
         fixture.markSeeded();
         fixture.markPathDirty();

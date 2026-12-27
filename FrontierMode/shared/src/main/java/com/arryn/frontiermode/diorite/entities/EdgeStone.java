@@ -17,12 +17,12 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.HitResult;
 
 /**
- * The thrown Edge Stone (diorite-tools.md § The Edge Stone): poofs the instant it crosses the
- * Frontier line, in flight. The crossing test is server-side only -- the first server tick records
- * whether the stone is outside the Frontier, and a later change of that state is the crossing, in
- * either direction. The state is not saved. A stone that hits something first just breaks, as a
- * snowball does, with no damage and no drop.
+ * The thrown Edge Stone. It poofs the instant it crosses the Frontier line, in flight and in either direction. The test
+ * runs on the server only: the first tick records whether the stone is outside the Frontier, and a later change of that
+ * is the crossing. It is not saved. A stone that hits something first just breaks, as a snowball does, with no damage
+ * and no drop.
  */
+// see wiki frontiermode/architecture/diorite-tools § The Edge Stone
 public final class EdgeStone extends ThrowableItemProjectile {
 
     /** Vanilla snowball's entity event for "show break particles". */

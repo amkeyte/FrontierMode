@@ -12,11 +12,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * RM_FRO_026 ("Dorothy")'s own done-bar line: {@code BorderMath.distanceTo()/direction()} exist
- * and are unit-exercised against at least one real pair of points. Mirrors
- * Satchel's {@code TickDelayTest}/{@code TickThrottlerTest} plain-JUnit, no-mocking style --
- * targets {@link BorderMathLogic} directly rather than {@code BorderMath} itself, since the
- * latter's {@code BlockPos} parameters aren't on this project's test classpath.
+ * The X/Z geometry: the distance and direction between two points, the distance to a Border's edge, and whether the
+ * Frontier line is within reach.
  */
 class BorderMathLogicTest {
 
@@ -60,13 +57,8 @@ class BorderMathLogicTest {
     }
 
     // ------------------------------------------------------------------
-    // FRO_099 ("Frontier Sickness core build" -- RM_FRO_037): distanceToEdge, the shared core
-    // behind BorderMath.distanceToSurface()'s bugfix and BorderMath.distanceOutside(). Named
-    // "a real (100, 0) point against a radius-40 circle centered at origin" as the regression
-    // case for the old squared-vs-linear bug: the buggy formula
-    // (distanceSqToCenter - radius = 100*100 - 40 = 9960) was wildly larger than the true answer
-    // (100 - 40 = 60) for anything more than a few blocks from the edge -- this pins the correct
-    // linear answer down explicitly so that bug can't silently come back.
+    // distanceToEdge: a plain length, positive outside the circle and negative inside. The (100, 0) point against a
+    // radius of 40 catches a squared distance used by mistake, which would give 100 * 100 - 40 and not 60.
     // ------------------------------------------------------------------
 
     @Test
@@ -81,9 +73,7 @@ class BorderMathLogicTest {
 
     @Test
     void distanceToEdge_is_positive_outside_the_circle_and_matches_the_real_pre_bugfix_regression_case() {
-        // (100,0) against a radius-40 circle centered at (0,0): centerDistance=100, so the true
-        // answer is 100-40=60 -- not the old buggy 100*100-40=9960 the squared-distance formula
-        // produced.
+        // (100, 0) against a radius of 40 around (0, 0): 100 - 40.
         assertEquals(60.0, BorderMathLogic.distanceToEdge(100.0, 40), DELTA);
     }
 
@@ -93,7 +83,8 @@ class BorderMathLogicTest {
     }
 
     // ------------------------------------------------------------------
-    // lineWithin: the Frontier line within reach, on either side (wilds.md § Near the Frontier line).
+    // lineWithin: the Frontier line within reach, from either side of it.
+    // see wiki frontiermode/architecture/wilds § Near the Frontier line
     // ------------------------------------------------------------------
 
     private static final List<Disc> ONE = List.of(new Disc(0, 0, 100));

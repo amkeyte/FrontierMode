@@ -17,14 +17,14 @@ import org.joml.Matrix4f;
 import java.util.Map;
 
 /**
- * The debug view's marker: a coloured diamond drawn above every mob {@link AdminView} is
- * marking, seen through walls, so a playtester can find a tracked mob and tell what it's there for.
- * Gold for a boss, purple for a sentinel, green for a Feral.
+ * The debug view's marker: a colored diamond drawn above every mob {@link AdminView} is marking, seen through walls,
+ * so a playtester can find a tracked mob and tell what it's there for. Gold for a boss, purple for a sentinel, green
+ * for a Feral.
  *
  * <p>A flat, half-opaque quad that faces the camera, drawn with {@code RenderType.guiOverlay()}, which tests no
- * depth, so a wall does not hide it. {@code forge-1.20.1} draws a font glyph instead; on 1.21.1 the glyph never drew
- * in the level, though flat geometry did. It has a fixed size in the world, so it shrinks with distance -- its size
- * reads as how far away the mob is. Called from {@code Rendering}'s {@code RenderLevelStageEvent} subscriber.
+ * depth, so a wall does not hide it. A font glyph would not do, because one does not draw in the level on 1.21.1. It
+ * has a fixed size in the world, so it shrinks with distance: its size reads as how far away the mob is. Called from
+ * {@code Rendering}'s {@code RenderLevelStageEvent} subscriber.
  */
 @PlatformBound(reason = "render")
 public final class AdminViewMarkers {
@@ -32,7 +32,7 @@ public final class AdminViewMarkers {
     // Seven and a half times vanilla's name-tag scale (0.025): the diamond is about one and a half blocks tall.
     private static final float MARKER_SCALE = 0.1875F;
 
-    // The diamond's half-width and half-height in those units, and the height of its centre above the anchor.
+    // The diamond's half-width and half-height in those units, and the height of its center above the anchor.
     private static final float HALF = 5.0F;
     private static final float CENTRE = 6.0F;
 
@@ -74,7 +74,7 @@ public final class AdminViewMarkers {
             pose.mulPose(camera.rotation());
             pose.scale(-MARKER_SCALE, -MARKER_SCALE, MARKER_SCALE);
             Matrix4f matrix = pose.last().pose();
-            // Half opaque: the role's colour with its alpha replaced.
+            // Half opaque: the role's color with its alpha replaced.
             int colour = (ALPHA << 24) | (role.color() & 0xFFFFFF);
             float top = -CENTRE - HALF;
             float bottom = -CENTRE + HALF;

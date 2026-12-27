@@ -6,10 +6,11 @@ import java.util.Objects;
 import java.util.UUID;
 
 /**
- * Immutable materialized border.
- * <p>
- * Borders can only be constructed within this package: {@link BorderProposal#create()} builds a new one, and
- * {@code BordersFixture} builds one for each it loads.
+ * One Border of a level: a full-height cylinder with a center, a radius and a layer. Immutable, and equal to another by
+ * id.
+ *
+ * <p>Build one through a {@link BorderProposal}, whose {@link BorderProposal#create()} makes it; {@code BordersFixture}
+ * makes one for each it loads. The constructor is public, so nothing but this rule keeps other code from it.
  */
 @SuppressWarnings("ClassCanBeRecord")
 public final class Border {
@@ -47,7 +48,7 @@ public final class Border {
             int layerIndex
     ) {
         this.id = Objects.requireNonNull(id, "id");
-        this.displayName = displayName; // nullable is allowed
+        this.displayName = displayName; // may be null
         this.center = Objects.requireNonNull(center, "center");
         this.radius = radius;
         this.layerIndex = layerIndex;

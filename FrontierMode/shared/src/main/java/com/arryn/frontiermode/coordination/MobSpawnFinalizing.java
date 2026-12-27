@@ -10,8 +10,8 @@ import net.minecraft.world.level.Level;
  * A mob is about to be finalized: the module's event for the loader's finalize-spawn event, on both lines. Unscoped,
  * because a spawn has no scope to resolve to. {@link SpawnCoordinator} is its one consumer.
  *
- * <p>Each line's constructor runs for every spawn while the event has a subscriber, so it does only three reads. Valid
- * only during dispatch: the three copied facts stay readable.
+ * <p>Each line's constructor runs for every spawn while the event has a subscriber, so it does only three reads: the
+ * mob, its level and the spawn type. Valid only during dispatch, though those three copied facts stay readable.
  */
 public interface MobSpawnFinalizing extends ModuleEvent<Void> {
 

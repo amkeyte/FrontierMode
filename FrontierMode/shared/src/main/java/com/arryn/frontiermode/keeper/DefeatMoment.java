@@ -22,15 +22,16 @@ import net.minecraft.world.phys.Vec3;
 import java.util.Optional;
 
 /**
- * The moment a Keeper falls (wiki/frontiermode/architecture/keeper.md, The fall: burst and chime): an amethyst shatter of
- * thrown shards, sparkle and a pale glow where the body stood, two vanilla break sounds, and three pings of the Cairn's
- * chime that follow. {@code KeeperKind.onDefeat} calls {@link DefeatMoment#play} when a player is credited, in the same tick as the loot
- * and the defeat line. It is for show only: nothing here damages, pushes, burns or breaks, and no entity is spawned.
+ * The moment a Keeper falls: an amethyst shatter of thrown shards, sparkle and a pale glow where the body stood, two
+ * vanilla break sounds, and three pings of the Cairn's chime that follow. {@code KeeperKind.onDefeat} calls
+ * {@link DefeatMoment#play} when a player is credited, in the same tick as the loot and the defeat line. It is for show
+ * only: nothing here damages, pushes, burns or breaks, and no entity is spawned.
  *
- * <p>It is server-broadcast through {@link EffectsAPI}, since the fall is a server event no client could derive. The numbers
- * are named constants of this class, set by the owner's eye, and nothing is synced. The one {@code Tunable} is
+ * <p>It is server-broadcast through {@link EffectsAPI}, since the fall is a server event no client could derive. The
+ * numbers are named constants of this class, set by eye, and nothing is synced. The one {@code Tunable} is
  * {@link DefeatMoment#fallChimeGain}.
  */
+// see wiki frontiermode/architecture/keeper/defeat § The fall: burst and chime
 public final class DefeatMoment {
 
     /** A burst is sized by at least this surface, about a Zombie's, so a small body's burst is a Zombie's. */
@@ -71,9 +72,10 @@ public final class DefeatMoment {
     }
 
     /**
-     * Gain of the Cairn's ping played as the chime at a Keeper's fall (effects.md, Sound gain): multiplies a volume of 1.0.
-     * Read where the ping is played, each time.
+     * Gain of the Cairn's ping played as the chime at a Keeper's fall: multiplies a volume of 1.0. Read where the ping
+     * is played, each time.
      */
+    // see wiki frontiermode/architecture/effects § Sound gain
     public static float fallChimeGain() {
         return new Tunable("fallChimeGain", 0f, 4f, 1.0f).floatValue();
     }

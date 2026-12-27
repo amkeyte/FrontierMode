@@ -15,11 +15,12 @@ import java.util.List;
 
 /**
  * Builds {@code BORDERS_JIG}: a {@code LevelJigConfig} holding the three fixtures of {@link BordersBundle},
- * persisted and networked (wiki/frontiermode/architecture/border.md § Runtime wiring). Registered as a
- * {@code BOTH} factory from {@code BorderModule.init()}, so each side builds its own config and the
- * registration supplies the side. {@code BorderModule.init()} runs first of the Border, Boss and Keeper
- * modules, because the Keeper's creation trigger is a handler for this jig's {@code Loaded} event.
+ * persisted and networked. Registered as a {@code BOTH} factory from {@code BorderModule.init()}, so each
+ * side builds its own config and the registration supplies the side. {@code BorderModule.init()} runs first
+ * of the Border, Boss and Keeper modules, because the Keeper's creation trigger is a handler for this jig's
+ * {@code Loaded} event.
  */
+// see wiki frontiermode/architecture/border/runtime § Runtime wiring
 final class BorderJig {
 
     private BorderJig() {

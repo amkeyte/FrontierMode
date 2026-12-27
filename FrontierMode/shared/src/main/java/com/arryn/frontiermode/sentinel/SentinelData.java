@@ -14,15 +14,15 @@ import java.util.UUID;
 
 /**
  * A Sentinel's record on the mob: the {@code frontiermode:sentinel} MobData namespace holding
- * {@code bossId} and {@code scale} (sentinels.md § The Sentinel record on the mob). "Is a Sentinel" is
- * "carries the namespace". The server's answer is this record; the client's is the synced
- * {@code SentinelFixture}, because MobData is server-only. Module code touches the mob's data only
- * through {@link MobData}.
+ * {@code bossId} and {@code scale}. "Is a Sentinel" is "carries the namespace". The server's answer is
+ * this record; the client's is the synced {@code SentinelFixture}, because MobData is server-only.
+ * Module code touches the mob's data only through {@link MobData}.
  *
  * <p>Written once, before the mob joins the level, with {@code writeIfAbsent}: the first conversion
- * wins. The writer then calls {@code mob.refreshDimensions()}, because {@code EntityEvent.Size} fires
+ * wins. The writer then calls {@code mob.refreshDimensions()}, because the loader's size event fires
  * inside the {@code Entity} constructor, before MobData's container is attached.
  */
+// see wiki frontiermode/architecture/sentinels/records § The Sentinel record on the mob
 @PlatformBound(reason = "mob data namespace")
 public final class SentinelData {
 

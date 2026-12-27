@@ -9,9 +9,9 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * One spot's land, built, loaded and held while whoever opened the survey reads it (siting.md § Ground surveys). The
- * server never waits for it: {@link #poll} once a tick, read the spot when it answers {@link SurveyState#READY}, then
- * {@link #release}. {@code SitingAPI.survey} opens one.
+ * One spot's land, built, loaded and held while whoever opened the survey reads it. The server never waits for it:
+ * {@link #poll} once a tick, read the spot when it answers {@link SurveyState#READY}, then {@link #release}.
+ * {@code SitingAPI.survey} opens one.
  *
  * <p>Satchel builds the land and the survey only holds it, and never before all of it is built: holding a missing chunk
  * makes the game build it, outside the pace the land builder keeps for the whole server.
@@ -19,6 +19,7 @@ import java.util.Optional;
  * <p>It names no server type, so a fixture may keep one and a test may run one without a game. It is in memory only. A
  * release that is missed keeps the land loaded until the server stops, and nothing says so.
  */
+// see wiki frontiermode/architecture/siting § Ground surveys
 public final class GroundSurvey {
 
     /** Held land that is not loaded after this many polls never will be. */

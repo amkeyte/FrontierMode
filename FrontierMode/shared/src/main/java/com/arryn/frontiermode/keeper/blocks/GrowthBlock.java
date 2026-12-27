@@ -18,10 +18,11 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * A piece of a milestone Keeper's amethyst growth (keeper/growth.md § The pieces): a mushroom or a crystal, which differ
- * only in how they look, or a vine, which is a {@link GrowthVineBlock}. It breaks when what it holds to is gone, and never
- * spreads. {@link AmethystGrowth} puts it in the world and schedules the tick that shatters it.
+ * A piece of a milestone Keeper's amethyst growth: a mushroom or a crystal, which differ only in how they look, or a
+ * vine, which is a {@link GrowthVineBlock}. It breaks when what it holds to is gone, and never spreads.
+ * {@link AmethystGrowth} puts it in the world and schedules the tick that shatters it.
  */
+// see wiki frontiermode/architecture/keeper/growth § The pieces
 @PlatformBound(reason = "registration")
 @SuppressWarnings("deprecation")
 public class GrowthBlock extends Block {

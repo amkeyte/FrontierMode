@@ -21,16 +21,17 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * A boss's health bar (wiki/frontiermode/architecture/boss.md § Health bar), on or off per kind: the
- * Keeper subscribes it only for a milestone Keeper. Each tick, a player holding the boss's kill credit -- their hit,
- * projectile, or tamed pet -- starts watching, if they are alive and in the boss's level; a viewer stops
- * {@code bossBarLingerTicks} after they last held it, or at once if they die, disconnect, or leave the level. The one
- * audience that exists is the credited players. Nobody sees it while the body is in {@link Boss#inStasis stasis}: the game
- * forgets who hit a mob last only as the mob ticks, so the credit, and the bar, would never run out.
+ * A boss's health bar, on or off per kind: the Keeper subscribes it only for a milestone Keeper. Each tick, a player
+ * holding the boss's kill credit -- their hit, projectile, or tamed pet -- starts watching, if they are alive and in
+ * the boss's level; a viewer stops {@code bossBarLingerTicks} after they last held it, or at once if they die,
+ * disconnect, or leave the level. The one audience that exists is the credited players. Nobody sees it while the body
+ * is in {@link Boss#inStasis stasis}: the game forgets who hit a mob last only as the mob ticks, so the credit, and the
+ * bar, would never run out.
  *
  * <p>The bar and its viewers are this ability's own state, and live and die with the mob's scope: a respawned boss is a
  * new entity with a fresh scope and a fresh bar, and the bar goes away for everyone when the scope detaches.
  */
+// see wiki frontiermode/architecture/boss/abilities § Health bar
 public final class HealthBar implements Ticking {
 
     private final Boss boss;

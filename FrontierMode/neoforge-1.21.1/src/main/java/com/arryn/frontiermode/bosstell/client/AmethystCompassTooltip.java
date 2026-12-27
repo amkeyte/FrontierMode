@@ -11,11 +11,12 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 
 /**
- * The Amethyst Compass's tooltip line on {@code neoforge-1.21.1} (Two Lines § Overrides whose form differs): the item
- * tooltip event, which both loaders post, adds the line {@link AmethystCompassItem#tooltipLine} gives for the stack
- * and the player looking at it. It replaces an override of the item's tooltip method, whose form differs by line.
- * Client-only ({@code Dist.CLIENT}).
+ * The Amethyst Compass's tooltip line on {@code neoforge-1.21.1}: the item tooltip event, which both loaders post,
+ * adds the line {@link AmethystCompassItem#tooltipLine} gives for the stack and the player looking at it. It is an
+ * event and not an override of the item's tooltip method, because that method's form differs by line. Client-only
+ * ({@code Dist.CLIENT}).
  */
+// see wiki frontiermode/architecture/two-lines § Overrides whose form differs
 @PlatformBound(reason = "render")
 @EventBusSubscriber(modid = FrontierIds.MOD_ID, value = Dist.CLIENT)
 public final class AmethystCompassTooltip {

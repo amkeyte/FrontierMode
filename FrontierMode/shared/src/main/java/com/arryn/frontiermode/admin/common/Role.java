@@ -1,8 +1,8 @@
 package com.arryn.frontiermode.admin.common;
 
 /**
- * What a marked mob is there for in the debug view, and its marker colour (ARGB, fully opaque). A common
- * class, so the common-typed {@link DebugViewTick} can hold it without naming a client type.
+ * What a marked mob is in the debug view, and its marker color (ARGB, fully opaque). A common class, so
+ * the common-typed {@link DebugViewTick} can hold it without naming a client type.
  */
 public enum Role {
     BOSS(0xFFFFAA00, true),

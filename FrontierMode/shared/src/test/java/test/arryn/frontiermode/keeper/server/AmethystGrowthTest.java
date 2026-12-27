@@ -15,7 +15,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** How a strand of vine runs, when the pieces break and how far they reach (keeper/growth.md), with no level. */
+/** How a strand of vine runs, when the pieces break and how far they reach, with no level. */
+// see wiki frontiermode/architecture/keeper/growth
 public class AmethystGrowthTest {
 
     @Test

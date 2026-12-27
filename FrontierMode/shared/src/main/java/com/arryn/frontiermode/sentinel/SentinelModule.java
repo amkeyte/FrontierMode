@@ -7,15 +7,15 @@ import com.arryn.satchel.common.jig.config.JigPolicies;
 import com.arryn.satchel.common.util.out.OUT;
 
 /**
- * Entry point for the Sentinel module (wiki/frontiermode/architecture/sentinels.md): hostile mobs converted at spawn near a
- * Keeper. Depends on Keeper, so it initializes after {@code KeeperModule.init()}, never before; {@code boss} and
- * {@code keeper} know nothing of it. The module is a root: registration lines only, and the one entry point
- * {@code SpawnCoordinator} calls.
+ * Entry point of the Sentinel module: hostile mobs converted at spawn near a Keeper. It depends on Keeper, so it
+ * initializes after {@code KeeperModule.init()}, and {@code boss} and {@code keeper} know nothing of it. The module is
+ * a root, holding registration lines only.
  *
- * <p>A Sentinel is a record on the mob ({@link SentinelData}); the ones present in the level are
- * {@link SentinelPresence}, a Trinket on {@code SENTINEL_JIG}; the synced record clients read is
- * {@code SentinelFixture} in that jig's bundle. Nothing is persisted.
+ * <p>A Sentinel is a record on the mob ({@link SentinelData}). The ones present in the level are
+ * {@link SentinelPresence}, a Trinket on {@code SENTINEL_JIG}, which {@code SpawnCoordinator} calls for each spawn, and
+ * the synced record that clients read is {@code SentinelFixture} in that jig's bundle. Nothing is saved.
  */
+// see wiki frontiermode/architecture/sentinels
 public final class SentinelModule {
 
     private SentinelModule() {

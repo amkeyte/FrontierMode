@@ -60,8 +60,8 @@ public final class SickWildlife {
 
     /**
      * Spawns one extra copy of {@code mob}'s own type near {@code nearPos}: an approximation of a spawn-rate
-     * multiplier, since the finalize-spawn event fires per already-decided attempt and does not control how many
-     * attempts vanilla makes. {@code VANILLA} setup: vanilla's {@code Mob#finalizeSpawn} runs but the Forge event
+     * multiplier, since the finalize-spawn event fires for an attempt already decided on and has no say in how
+     * many vanilla makes. {@code VANILLA} setup: vanilla's {@code Mob#finalizeSpawn} runs but the loader's event
      * does not, so this never re-enters {@link #onMobSpawnFinalize} for the companion it creates.
      */
     private static void spawnDensityCompanion(Mob mob, ServerLevel level, BlockPos nearPos) {

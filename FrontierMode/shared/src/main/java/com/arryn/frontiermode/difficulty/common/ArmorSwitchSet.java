@@ -1,8 +1,7 @@
 package com.arryn.frontiermode.difficulty.common;
 
-/**
- * What setting the armor adjustment switch did (wiki/frontiermode/architecture/module-graph.md § Operation outcomes).
- */
+/** What setting the armor adjustment switch did. */
+// see wiki frontiermode/architecture/module-graph § Operation outcomes
 public enum ArmorSwitchSet {
     /** The switch was found and now holds the value. */
     SET,

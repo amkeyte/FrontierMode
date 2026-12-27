@@ -10,16 +10,14 @@ import org.apache.logging.log4j.core.config.LoggerConfig;
 import org.apache.logging.log4j.core.filter.AbstractFilter;
 
 /**
- * drops vanilla's per-death INFO line for a boss.
+ * Drops vanilla's INFO line for the death of a boss.
  *
- * <p>{@code LivingEntity.die()} logs {@code "Named entity {} died: {}"} for every entity with a
- * custom name. A boss always carries one (shown only in the debug view; it also reaches death
- * messages). The line comes from vanilla's own logger, so mod logging code can't reach it; this installs a log4j filter on that one logger instead. Done from
- * mod code, not a config file, so it applies on any server and any dev run.
+ * <p>{@code LivingEntity.die()} logs {@code "Named entity {} died: {}"} for every entity with a custom name, and a boss
+ * always has one. The line comes from vanilla's own logger, so a log4j filter goes on that logger. It is installed from
+ * code and not from a config file, so it holds on any server and any dev run.
  *
- * <p>Deliberately narrow: only lines naming a boss-named entity are denied. A tamed
- * pet or a player-renamed mob dying still logs, since that line is useful and isn't ours -- unless
- * the player named it exactly like a boss.
+ * <p>Only a line that names a boss is dropped. A tamed pet or a mob a player renamed still logs its death, unless the
+ * player gave it a boss's name.
  */
 final class LogFilters {
 
@@ -32,8 +30,8 @@ final class LogFilters {
         LoggerContext ctx = (LoggerContext) LogManager.getContext(false);
         Configuration config = ctx.getConfiguration();
 
-        // A dedicated LoggerConfig for just this logger name (additive, so it still writes to
-        // the parents' appenders); the filter is scoped to it and touches nothing else.
+        // A LoggerConfig for this logger name alone. It is additive, so it still writes to the parents' appenders, and
+        // the filter touches nothing else.
         LoggerConfig loggerConfig = new LoggerConfig(LIVING_ENTITY_LOGGER, Level.INFO, true);
         loggerConfig.addFilter(new OwnNamedMobDeathFilter());
         config.addLogger(LIVING_ENTITY_LOGGER, loggerConfig);

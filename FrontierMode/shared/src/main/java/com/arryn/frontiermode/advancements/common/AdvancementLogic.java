@@ -4,10 +4,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The advancements' rules (advancements.md § The set), pure and with no Minecraft types, so the deep rungs are tested
- * without a run that reaches them: each advancement's id path, what a counted defeat grants, and whether a Keeper's
- * hit can earn I Will Survive!. A level is the number players are told, a Keeper's path position.
+ * The advancements' rules, pure and with no Minecraft types, so the deep rungs are tested without a run that reaches
+ * them: each advancement's id path, what a counted defeat grants, and whether a Keeper's hit can earn I Will
+ * Survive!. A level is the number players are told, a Keeper's path position.
  */
+// see wiki frontiermode/architecture/advancements § The set
 public final class AdvancementLogic {
 
     public static final String FINDERS_KEEPERS = "finders_keepers";
@@ -32,8 +33,8 @@ public final class AdvancementLogic {
     }
 
     /**
-     * The paths of the one-criterion advancements a counted defeat grants, in the page's order. Keepers Hunted is not
-     * among them: it takes the body's name as its criterion.
+     * The paths of the one-criterion advancements a counted defeat grants. Keepers Hunted is not among them: it takes
+     * the body's name as its criterion.
      */
     public static List<String> forDefeat(int level, String body, boolean oozing, boolean peaceful) {
         List<String> earned = new ArrayList<>();

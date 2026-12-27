@@ -20,14 +20,14 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * {@code neoforge-1.21.1}'s ingress for the Sentinel module (wiki/frontiermode/architecture/sentinels.md § Class map):
- * NeoForge's join, damage ({@code Pre}), placement-check, position-check and pre-conversion events translated to
- * {@link SentinelJoining}, {@link SentinelTakingDamage}, {@link SentinelPlacementCheck}, {@link SentinelPositionCheck}
- * and {@link SentinelConverting}, with {@link SentinelConsumers} installed. Each resolver is the cheap filter and calls
- * the test its interface holds. The two spawn checks each carry their own result type, which their classes bind in the
- * constructor. The mod entry registers {@link #build()} through a lambda, so this class loads when the server side
- * boots.
+ * {@code neoforge-1.21.1}'s ingress for the Sentinel module: NeoForge's join, damage ({@code Pre}), placement-check,
+ * position-check and pre-conversion events translated to {@link SentinelJoining}, {@link SentinelTakingDamage},
+ * {@link SentinelPlacementCheck}, {@link SentinelPositionCheck} and {@link SentinelConverting}, with
+ * {@link SentinelConsumers} installed. Each resolver is the cheap filter and calls the test its interface holds. The
+ * two spawn checks each carry their own result type, which their classes bind in the constructor. The mod entry
+ * registers {@link #build()} through a lambda, so this class loads when the server side boots.
  */
+// see wiki frontiermode/architecture/sentinels/code-map § Class map
 public final class SentinelIngress {
 
     private SentinelIngress() {

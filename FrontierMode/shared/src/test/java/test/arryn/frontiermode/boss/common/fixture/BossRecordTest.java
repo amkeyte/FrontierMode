@@ -13,7 +13,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** boss/held-bodies.md: what a record remembers of its body, and which bodies are not its own. */
+/** What a record remembers of its body, and which bodies are not its own. */
+// see wiki frontiermode/architecture/boss/held-bodies § What the record remembers
 class BossRecordTest {
 
     private static final UUID BODY = UUID.randomUUID();

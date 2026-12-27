@@ -5,11 +5,11 @@ import com.arryn.frontiermode.core.FrontierIds;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * The ids of the advancements code grants (advancements.md § The data files), built from
- * {@link AdvancementLogic}'s paths, and the name of a one-criterion advancement's criterion. Each advancement is a
- * data file in each line folder. The tab's root is a data file too, and is not here: vanilla grants it by its own
- * trigger, so no code names it.
+ * The ids of the advancements code grants, built from {@link AdvancementLogic}'s paths, and the name of a
+ * one-criterion advancement's criterion. Each advancement is a data file in each line folder. The tab's root is a
+ * data file too, and is not here: vanilla grants it by its own trigger, so no code names it.
  */
+// see wiki frontiermode/architecture/advancements § The data files
 public final class AdvancementIds {
 
     public static final ResourceLocation FINDERS_KEEPERS = FrontierIds.of(AdvancementLogic.FINDERS_KEEPERS);
@@ -24,7 +24,8 @@ public final class AdvancementIds {
             FrontierIds.of(AdvancementLogic.NASTY_BIG_POINTY_TEETH);
     public static final ResourceLocation GOOEY_GOODBYE = FrontierIds.of(AdvancementLogic.GOOEY_GOODBYE);
 
-    /** The criterion of an advancement that has one (advancements.md § Vanilla advancements, granted by code). */
+    /** The criterion of an advancement that has one. */
+    // see wiki frontiermode/architecture/advancements § Vanilla advancements, granted by code
     public static final String GRANTED = "granted";
 
     private AdvancementIds() {

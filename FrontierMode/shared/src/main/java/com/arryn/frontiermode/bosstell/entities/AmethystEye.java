@@ -9,14 +9,15 @@ import net.minecraft.world.entity.projectile.EyeOfEnder;
 import net.minecraft.world.level.Level;
 
 /**
- * The thrown Amethyst Eye (amethyst-eye.md § The flight is vanilla's): vanilla's {@link EyeOfEnder} under its
- * own entity type, so it drops and renders as the Amethyst Eye. {@code signalTo} does the whole flight, as it does
- * for vanilla's Eye, so the range, the lifetime and the odds of a drop are vanilla's and none of them is written
- * here. It holds no state and ticks nothing of its own. The one change is the end-of-flight sound: vanilla plays
- * {@code ENDER_EYE_DEATH}, and this plays the amethyst chime in its place.
+ * The thrown Amethyst Eye: vanilla's {@link EyeOfEnder} under its own entity type, so it drops and renders as the
+ * Amethyst Eye. {@code signalTo} does the whole flight, as it does for vanilla's Eye, so the range, the lifetime
+ * and the odds of a drop are vanilla's and none of them is written here. It holds no state and ticks nothing of
+ * its own. The one change is the end-of-flight sound: vanilla plays {@code ENDER_EYE_DEATH}, and this plays the
+ * amethyst chime in its place.
  *
  * <p>The whole class is a subclass of a vanilla entity, which is why it carries the marker.
  */
+// see wiki frontiermode/architecture/amethyst-eye § The flight is vanilla's
 @PlatformBound(reason = "entity")
 public final class AmethystEye extends EyeOfEnder {
 

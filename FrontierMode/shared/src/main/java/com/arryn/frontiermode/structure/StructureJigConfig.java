@@ -12,10 +12,11 @@ import java.util.List;
 
 /**
  * Builds {@code STRUCTURE_JIG}: a {@code SERVER}-only {@code LevelJigConfig} holding {@link CairnFixture} in
- * {@link StructureBundle} (wiki/frontiermode/architecture/cairn.md#data-model). Persisted, not networked; it
- * ticks, with the execution pulse on, and {@link CairnPlacementTick} and {@link CairnChime} are its Trinkets.
- * Registered from {@code StructureModule.init()} as a {@code SERVER} factory.
+ * {@link StructureBundle}. Persisted, not networked; it ticks, with the execution pulse on, and
+ * {@link CairnPlacementTick} and {@link CairnChime} are its Trinkets. Registered from
+ * {@code StructureModule.init()} as a {@code SERVER} factory.
  */
+// see wiki frontiermode/architecture/cairn § Data model
 public final class StructureJigConfig {
 
     private StructureJigConfig() {
@@ -41,8 +42,7 @@ public final class StructureJigConfig {
 
         LevelJigConfig config = new LevelJigConfig(FrontierKeys.STRUCTURE_JIG);
         config.bundles().schema(schema);
-        // CairnFixture is real, persisted, world-anchored state -- both calls are needed explicitly
-        // (see boss.md's "Module wiring").
+        // Persistence takes both of these calls, and StructureBundle.required() as well.
         config.policies().capabilities(new JigPolicies.Capabilities(true, false, false));
         config.policies().persistence(
                 new JigPolicies.Persistence(

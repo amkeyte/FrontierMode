@@ -13,20 +13,13 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * Sibling fixture to {@link BordersFixture} inside
- * {@link com.arryn.frontiermode.border.common.bundle.BordersBundle} -- zero-to-many named
- * intensity curves per border, per
- * wiki/frontiermode/architecture/border-curve.md. Registered alongside its siblings in
- * {@code BorderJig.build()}.
+ * The level's intensity curves, any number of named ones to a Border. A sibling of {@link BordersFixture} in
+ * {@link com.arryn.frontiermode.border.common.bundle.BordersBundle}, declared in {@code BorderJig.build()}. Curves are
+ * set once and read on demand, so there is no tick.
  *
- * <p>No tick wiring, per that page's own "Data model" section -- these are static descriptors,
- * set once and read on demand.
- *
- * <p>Deletion cascade lives in {@code BorderAPI.removeBorder} (see that page's "Deletion:
- * explicit, not orphaned" section) -- {@link #removeForBorder(UUID)} is the method it calls,
- * chosen over an existing Satchel referential-integrity mechanism since none was found for this
- * shape of problem; a Lead Dev call flagged in this fixture's own doc rather than the wiki.
+ * <p>A Border's curves go when it does: {@code BorderAPI.removeBorder} calls {@link #removeForBorder(UUID)}.
  */
+// see wiki frontiermode/architecture/border-curve § Deletion: explicit, not orphaned
 public final class BorderCurveFixture extends SatchelFixture {
 
     private static final String KEY_CURVES = "curves";
@@ -116,20 +109,12 @@ public final class BorderCurveFixture extends SatchelFixture {
     }
 
     /**
-     * Upsert: replaces the named {@code (borderId, purpose)} curve with a fresh one carrying
-     * {@code shape}/{@code steepness} if one already exists (a new record, new {@code id} --
-     * nothing outside this fixture holds a curve by its own {@code id}, every real caller resolves
-     * via {@link #forBorder(UUID, String)}), or creates one if absent -- same net effect as
-     * {@link #create} on a border with no such curve yet.
+     * Sets the Border's curve for {@code purpose}, replacing the one it has or creating it. The
+     * replacement is a new record with a new {@code id}; callers find a curve through
+     * {@link #forBorder(UUID, String)} and hold no ids.
      *
-     * <p>Covers exactly the gap {@code create}-if-absent helpers like
-     * {@code BossTellFixture.createTellCurveIfAbsent}/{@code SentinelConversion
-     * .ensureSentinelCurves} can't cover on their own: a curve's shape/steepness is tuning
-     * territory, not tuned against play, and a live world that already seeded a curve under
-     * different constants
-     * would otherwise be stuck with them until the world resets, since {@code create}-if-absent
-     * never touches an existing record. This lets a consumer's own "ensure current shape" helper
-     * reconcile forward instead.
+     * <p>For a consumer whose shape or steepness may be retuned: creating only when absent would
+     * leave a world with the numbers it was first given.
      *
      * <p>[Arryn] examine why the Result value is never used.
      */
@@ -148,11 +133,9 @@ public final class BorderCurveFixture extends SatchelFixture {
     }
 
     /**
-     * Purges every curve referencing {@code borderId} -- the delete-cascade
-     * {@code BorderAPI.removeBorder} calls, per this fixture's own class doc.
+     * Removes every curve of {@code borderId}, for {@code BorderAPI.removeBorder}.
      *
-     * @return the number of records removed (0 is a normal, expected outcome -- a border with no
-     *         curves is the common case, not an error).
+     * @return how many were removed; 0 is normal, for a Border with no curves.
      *
      * <p>[Arryn] examine why the Result value is never used.
      */

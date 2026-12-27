@@ -7,11 +7,12 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.Mob;
 
 /**
- * On Peaceful a Keeper takes no target (wiki/frontiermode/architecture/keeper.md § It harms no one), a Keeper ability
- * the Keeper kind subscribes on the server. Every attack a Keeper body has starts from a target, so refusing one is
- * enough. It cancels {@link KeeperTakesTarget}, and on its tick clears a target already held, so a world turned
- * Peaceful mid-fight ends the fight. On any other difficulty it does nothing.
+ * On Peaceful a Keeper takes no target, a Keeper ability the Keeper kind subscribes on the server. Every attack a
+ * Keeper body has starts from a target, so refusing one is enough. It cancels {@link KeeperTakesTarget}, and on its
+ * tick clears a target already held, so a world turned Peaceful mid-fight ends the fight. On any other difficulty it
+ * does nothing.
  */
+// see wiki frontiermode/architecture/keeper/pad § It harms no one: Harmless
 public final class Harmless implements Ticking {
 
     @Override

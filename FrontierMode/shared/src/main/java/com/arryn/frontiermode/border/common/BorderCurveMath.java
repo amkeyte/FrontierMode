@@ -3,31 +3,21 @@ package com.arryn.frontiermode.border.common;
 import com.arryn.frontiermode.border.common.fixture.Shape;
 
 /**
- * Pure, Minecraft-type-free curve evaluation backing
- * {@link BorderMath#intensityAt(com.arryn.frontiermode.border.common.fixture.BorderCurve, double)}
- * -- split out for the same unit-testability reason {@link BorderMathLogic} exists (see its own
- * doc).
- *
- * <p>Per wiki/frontiermode/architecture/border-curve.md's "Open questions", the exact shape
- * functions and what {@code params} holds beyond the shape tag are this node's own Lead Dev call,
- * not settled by the spec -- these three are baseline shapes, not tuned against play, each mapping
- * {@code normalizedDistance} (0 at the border's center, 1 at its edge) to an intensity in
- * {@code [0, 1]} that climbs as distance to center shrinks, per the worked Sentinels example:
- *
+ * The curve evaluation behind {@link BorderMath#intensityAt(com.arryn.frontiermode.border.common.fixture.BorderCurve,
+ * double)}, free of Minecraft types. Each shape maps {@code normalizedDistance} (0 at the Border's center, 1 at its
+ * edge) to an intensity in {@code [0, 1]} that climbs toward the center:
  * <ul>
  *   <li>{@code LINEAR}: a straight-line falloff, {@code 1 - d} (ignores {@code steepness}).</li>
- *   <li>{@code LOG}: a concave falloff via {@code log1p} -- steep near the center, flattening out
- *       toward the edge ("a sharper spike close to the boss, flattening further out", per that
- *       page's worked example), scaled by {@code steepness}.</li>
- *   <li>{@code SQUARE}: a convex falloff, {@code 1 - d^2} (ignores {@code steepness}) -- stays
- *       high longer near the center, then drops off sharply near the edge; the opposite curvature
- *       from {@code LOG}.</li>
+ *   <li>{@code LOG}: a falloff through {@code log1p}, steep near the center and flattening out toward the edge, scaled
+ * by {@code steepness}.</li>
+ *   <li>{@code SQUARE}: {@code 1 - d^2} (ignores {@code steepness}), which stays high near the center and drops off
+ * sharply near the edge: the opposite curvature from {@code LOG}.</li>
  * </ul>
  *
- * <p>{@code normalizedDistance} is clamped into {@code [0, 1]} before evaluation -- a point
- * outside the border ({@code normalizedDistance > 1}) reads as "at the edge," not extrapolated
- * past it.
+ * <p>{@code normalizedDistance} is clamped into {@code [0, 1]} first, so a point outside the Border reads as "at the
+ * edge".
  */
+// see wiki frontiermode/architecture/border-curve § Evaluation: BorderMath, not a service class
 public final class BorderCurveMath {
 
     private BorderCurveMath() {}

@@ -10,11 +10,11 @@ import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import java.util.Optional;
 
 /**
- * {@code neoforge-1.21.1}'s ingress for the advancements module (advancements.md § Registration): it installs
- * {@link AdvancementsConsumers} and translates NeoForge's damage event ({@code Post}) into
- * {@link PlayerHurtByMob}. The mod entry registers {@link #build()} through a lambda, server side, so this class loads
- * when the server side boots.
+ * {@code neoforge-1.21.1}'s ingress for the advancements module: it installs {@link AdvancementsConsumers} and
+ * translates NeoForge's damage event ({@code Post}) into {@link PlayerHurtByMob}. The mod entry registers
+ * {@link #build()} through a lambda, server side, so this class loads when the server side boots.
  */
+// see wiki frontiermode/architecture/advancements § Registration
 public final class AdvancementsIngress {
 
     private AdvancementsIngress() {

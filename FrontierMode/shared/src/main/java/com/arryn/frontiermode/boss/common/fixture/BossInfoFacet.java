@@ -3,12 +3,10 @@ package com.arryn.frontiermode.boss.common.fixture;
 import java.util.List;
 
 /**
- * Boss's queries/diagnostics facet, mirroring {@code BordersInfoFacet}'s shape -- the
- * read-only tick-cadence queries {@code BOSS_JIG}'s own tick walks every cycle
- * ({@link #unmaterialized()}/{@link #unpositioned()}, see {@code boss.md}'s "Three questions,
- * three different mechanisms"). The Keeper's path/record reconciliation diagnostic lives with the
- * Keeper's records, on {@code KeeperFixture}.
+ * The boss records by stage: those still without a position, and those with one and no body yet. Reached through
+ * {@code BossAPI.INFO(Level)}.
  */
+// see wiki frontiermode/architecture/boss/lifecycle § Three questions, three different mechanisms
 public final class BossInfoFacet {
     private final BossFixture setting;
 

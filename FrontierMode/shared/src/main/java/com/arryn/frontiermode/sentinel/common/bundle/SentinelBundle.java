@@ -10,12 +10,13 @@ import com.arryn.satchel.common.jig.level.LevelScope;
 import java.util.Optional;
 
 /**
- * Level-scoped bundle hosting {@link SentinelFixture} on {@code SENTINEL_JIG} -- its own bundle, so sentinel
- * churn never resends the boss records. See sentinels.md's "SentinelFixture: the synced record".
+ * The Sentinel module's level bundle on {@code SENTINEL_JIG}, holding {@link SentinelFixture}. It is a bundle of its
+ * own so that Sentinels coming and going never send the boss records again.
  *
- * <p>Declares NETWORKING only: the fixture holds sentinels currently present, which rebuild from
- * presence after a restart, so nothing is persisted.
+ * <p>It requires networking only: the fixture holds the Sentinels present now, which rebuild from presence after a
+ * restart, so nothing is saved.
  */
+// see wiki frontiermode/architecture/sentinels/records § SentinelFixture: the synced record
 public final class SentinelBundle extends SatchelBundle {
 
     public SentinelBundle(

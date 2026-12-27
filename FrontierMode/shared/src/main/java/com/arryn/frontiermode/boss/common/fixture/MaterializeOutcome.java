@@ -1,9 +1,6 @@
 package com.arryn.frontiermode.boss.common.fixture;
 
-/**
- * Outcome of a {@code BossAPI.forceMaterialize} call -- distinguishable cases so
- * {@code /boss mob spawn}'s chat feedback can give a specific reason in each situation.
- */
+/** What {@code BossAPI.forceMaterialize} did, so that {@code /boss mob spawn} can say why. */
 public enum MaterializeOutcome {
     /** A new entity was spawned at the record's spot. */
     SPAWNED,
@@ -11,6 +8,7 @@ public enum MaterializeOutcome {
     SPAWNED_REPLACING,
     /** The boss is alive out in the world, so it was teleported back to its spot instead. */
     TELEPORTED_HOME,
+    /** No record has this id, its entry is not whole, or the level's boss data is not available yet. */
     NO_RECORD,
     /** The record is defeated, and a defeated boss is done: nothing was changed. A new boss is a new record. */
     DEFEATED,
@@ -18,6 +16,6 @@ public enum MaterializeOutcome {
     NOT_POSITIONED,
     /** Its site is not ready yet ({@code prepareSite} answered wait). The boss spawns by itself once it is. */
     NOT_READY,
-    /** The spot was reached but the entity couldn't be created or added. */
+    /** The kind spawned nothing: the body could not be created or added to the level. */
     DECLINED
 }

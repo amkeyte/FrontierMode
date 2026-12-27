@@ -7,14 +7,14 @@ import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.Level;
 
 /**
- * A hostile mob is joining a level, fresh or loaded from disk: the module's event for the loader's entity-join event, on
- * both lines (feral.md § How Feral hooks the game). Its context is the mob. Each line's resolver passes only a mob whose
- * type {@link #passes}, so a non-mob entity and a passive mob are dropped before an event is built, and the ingress is
- * {@code SERVER}, so a join on the client's thread never reaches it. {@link FeralTagging#onHostileJoining} is its one
- * consumer.
+ * A hostile mob is joining a level, fresh or loaded from disk: the module's event for the loader's entity-join event,
+ * on both lines. Its context is the mob. Each line's resolver passes only a mob whose type {@link #passes}, so a
+ * non-mob entity and a passive mob are dropped before an event is built, and the ingress is {@code SERVER}, so a join
+ * on the client's thread never reaches it. {@link FeralTagging#onHostileJoining} is its one consumer.
  *
  * <p>It offers no veto. Valid only during dispatch.
  */
+// see wiki frontiermode/architecture/feral/records § How Feral hooks the game
 public interface HostileJoining extends ModuleEvent<Mob> {
 
     /**

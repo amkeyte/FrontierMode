@@ -3,8 +3,8 @@ package com.arryn.frontiermode.structure.common;
 import com.arryn.satchel.common.tunable.Tunable;
 
 /**
- * Tunables for the Cairn's pulse, the numbers meant to be tuned by eye and ear in play. Accessor
- * methods, not fields: a {@link Tunable} is constructed fresh at point of use.
+ * The Cairn's numbers: how long placement tries, and how its pulse looks and sounds. Each is a {@link Tunable} built at
+ * the read.
  */
 public final class CairnRules {
 
@@ -12,14 +12,16 @@ public final class CairnRules {
     }
 
     /**
-     * How many candidate spots a Cairn tries before giving up (cairn.md § Placement), one after another, so
-     * a boss ringed by water or the Wilds gets fewer Cairns instead of a placement loop that never ends.
+     * How many candidate spots a Cairn tries before giving up, one after another, so a boss ringed by water
+     * or the Wilds gets fewer Cairns instead of a placement loop that never ends.
      */
+    // see wiki frontiermode/architecture/cairn § Placement
     public static int cairnMaxAttempts() {
         return new Tunable("cairnMaxAttempts", 10, 2000, 200).intValue();
     }
 
-    /** Gain of the ping played at the cap when the pulse fires (effects.md § Sound gain). */
+    /** Gain of the ping played at the cap when the pulse fires. */
+    // see wiki frontiermode/architecture/effects § Sound gain
     public static float pingGain() {
         return new Tunable("pingGain", 0f, 4f, 1.0f).floatValue();
     }
@@ -38,13 +40,14 @@ public final class CairnRules {
     }
 
     /**
-     * The pulse stream's launch height range, in blocks: how far the arc rises before it bends into
-     * the bearing. Rolled fresh every trigger; never depends on how far the target is.
+     * The lowest the pulse's stream rises before it bends into the bearing, in blocks. Rolled between this and
+     * {@link #launchHeightMax()} on every trigger, whatever the target's distance.
      */
     public static float launchHeightMin() {
         return new Tunable("launchHeightMin", 0f, 32f, 3.0f).floatValue();
     }
 
+    /** The highest the stream rises, in blocks. */
     public static float launchHeightMax() {
         return new Tunable("launchHeightMax", 0f, 32f, 7.0f).floatValue();
     }
@@ -58,14 +61,15 @@ public final class CairnRules {
     }
 
     /**
-     * The pulse stream's length range after the bend, in blocks: how far it travels along the bearing
-     * before ending. Well short of the boss's real distance -- enough to read the direction, not a
-     * beam to the target. Rolled fresh every trigger.
+     * The shortest the pulse's stream runs along the bearing after the bend, in blocks. Rolled between this and
+     * {@link #streamLengthMax()} on every trigger. It is well short of the boss: enough to read the direction, not a
+     * beam to the target.
      */
     public static float streamLengthMin() {
         return new Tunable("streamLengthMin", 0f, 64f, 5.0f).floatValue();
     }
 
+    /** The longest the stream runs along the bearing, in blocks. */
     public static float streamLengthMax() {
         return new Tunable("streamLengthMax", 0f, 64f, 15.0f).floatValue();
     }

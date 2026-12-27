@@ -11,16 +11,15 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Mob;
 
 /**
- * The one consumer of {@link MobSpawnFinalizing}, fanning out to the modules that each need a turn on
- * a spawn, in a fixed order: Feral's Wilds Slime/MagmaCube deny first, then the Sentinel module (sentinel
- * conversion), Border (Sick Wildlife's density roll), and Feral (its density roll). The fan-out is
- * right to exist -- one place that states the order -- but it depends on all three modules and is
- * depended on by none, so it lives here, not in any of them. Each module's own decision logic stays
- * inside that module; this only calls them. See sentinels.md, "Hooking the spawn event", and
- * coordination.md.
+ * The one consumer of {@link MobSpawnFinalizing}, and the one place that states the order in which modules get their
+ * turn at a spawn: Feral's refusal of a Slime or Magma Cube in the Wilds, then the Sentinel conversion, then Border's
+ * Sick Wildlife roll, then Feral's density roll. It depends on all three modules and none of them depends on it, so it
+ * is in none of them. What each module decides stays inside that module.
  *
- * <p>The module keeps no state: the ingress is registered server side from {@link SpawnIngress}.
+ * <p>The module keeps no state. Its ingress, {@link SpawnIngress}, is on the server side only.
  */
+// see wiki frontiermode/architecture/sentinels/conversion § Hooking the spawn event,
+//     wiki frontiermode/architecture/coordination § The fan-out
 public final class SpawnCoordinator {
 
     private SpawnCoordinator() {
@@ -30,8 +29,8 @@ public final class SpawnCoordinator {
     }
 
     /**
-     * Denies via {@link MobSpawnFinalizing#denySpawn()}, not a cancel: cancelling the native event only
-     * skips {@code Mob#finalizeSpawn}'s initialization and still lets the entity spawn.
+     * Gives each module its turn. When Feral refuses the spawn it is denied and nobody else gets a
+     * turn.
      */
     public static void onFinalizing(MobSpawnFinalizing spawn) {
         // The event is server-only by construction; the check spares a raw cast.

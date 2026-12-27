@@ -20,13 +20,13 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * The Keeper's global consumers (wiki/frontiermode/architecture/keeper.md § Class map), written once for both lines: one
- * consumer of Border's {@link BorderChangeRequest}, which refuses the removal of a Border that has a Keeper, one of
- * the Info report's {@link InfoRequest}, which adds the {@code keeper:} line, and one of {@link PadHeartUse}, the click
- * that finishes a Keeper on Peaceful. The events the Keeper's mob abilities hear, {@link KeeperConversion},
- * {@link KeeperTargetChange} and {@link KeeperTakesTarget}, are heard on the boss's own scope. Each line's
- * {@code KeeperIngress} installs these.
+ * The Keeper's global consumers, written once for both lines: one consumer of Border's {@link BorderChangeRequest},
+ * which refuses the removal of a Border that has a Keeper, one of the Info report's {@link InfoRequest}, which adds the
+ * {@code keeper:} line, and one of {@link PadHeartUse}, the click that finishes a Keeper on Peaceful. The events the
+ * Keeper's mob abilities hear, {@link KeeperConversion}, {@link KeeperTargetChange} and {@link KeeperTakesTarget}, are
+ * heard on the boss's own scope. Each line's {@code KeeperIngress} installs these.
  */
+// see wiki frontiermode/architecture/keeper/code-map § Class map
 public final class KeeperConsumers {
 
     private KeeperConsumers() {
@@ -42,11 +42,11 @@ public final class KeeperConsumers {
     }
 
     /**
-     * A right-click on a pad heart (keeper.md § The click). On Peaceful, with a living Keeper behind it, the click is
-     * cancelled and the Keeper is finished where the heart is: a given defeat, which does not go through while the
-     * Keeper's body is not loaded. Off Peaceful, or with no living Keeper behind it, the heart turns to pad floor and the
-     * click goes on.
+     * A right-click on a pad heart. On Peaceful, with a living Keeper behind it, the click is cancelled and the Keeper
+     * is finished where the heart is: a given defeat, which does not go through while the Keeper's body is not loaded.
+     * Off Peaceful, or with no living Keeper behind it, the heart turns to pad floor and the click goes on.
      */
+    // see wiki frontiermode/architecture/keeper/pad § The click: PadHeartUse
     private static void onPadHeartUse(PadHeartUse use) {
         Level level = use.player().level();
         BlockPos heart = use.heart();
@@ -71,11 +71,11 @@ public final class KeeperConsumers {
     }
 
     /**
-     * A Border that has a Keeper record is held still (keeper.md § A Keeper holds its Border still): the request is
-     * refused for any record, alive or defeated, materialized or not, positioned or not.
-     * The reason names the Border and the Keeper by short id and says to {@code /boss delete} the Keeper first. A
-     * Keeper fixture that is not resolvable yet refuses nothing: standby, don't crash.
+     * A Border that has a Keeper record is held still: the request is refused for any record, alive or defeated,
+     * materialized or not, positioned or not. The reason names the Border and the Keeper by short id and says to
+     * {@code /boss delete} the Keeper first. While the Keeper data cannot be read yet, nothing is refused.
      */
+    // see wiki frontiermode/architecture/keeper/creation § A Keeper holds its Border still
     private static void onBorderChangeRequest(BorderChangeRequest request) {
         OUT.debug("[Keeper] BorderChangeRequest reached its consumer");
         UUID borderId = request.border().id();
@@ -87,9 +87,9 @@ public final class KeeperConsumers {
 
     /**
      * Registers the Keeper answer; the work happens in the supplier, once per report. The {@code keeper:} line is for a
-     * Keeper's mob (found through the roster) or its {@code BossRecord} (keeper.md § Info lines), and left out for any
-     * other subject.
+     * Keeper's mob (found through the roster) or its {@code BossRecord}, and left out for any other subject.
      */
+    // see wiki frontiermode/architecture/keeper/code-map § Info lines
     private static void onInfo(InfoRequest request) {
         OUT.debug("[Keeper] InfoRequest reached its consumer");
 

@@ -17,10 +17,11 @@ import java.util.Map;
 
 /**
  * The debug view's hit number: the damage of the player's own hit, to one decimal, in white just above the mob's head
- * for 2 seconds (admin-tools.md § Debug view). Drawn through walls at full opacity, facing the camera, at vanilla's
- * name-tag scale and fixed in the world, so it shrinks with distance. Called from {@code Rendering}'s
- * {@code RenderLevelStageEvent} subscriber beside the markers.
+ * for 2 seconds. Drawn through walls at full opacity, facing the camera, at vanilla's name-tag scale and fixed in the
+ * world, so it shrinks with distance. Called from {@code Rendering}'s {@code RenderLevelStageEvent} subscriber beside
+ * the markers.
  */
+// see wiki frontiermode/architecture/admin-tools § Debug view
 @PlatformBound(reason = "render")
 public final class AdminViewHits {
 
@@ -59,7 +60,7 @@ public final class AdminViewHits {
             pose.scale(-SCALE, -SCALE, SCALE);
             Matrix4f matrix = pose.last().pose();
             String text = String.format(Locale.ROOT, "%.1f", hit.amount());
-            // The see-through mode with an opaque colour: vanilla's own see-through pass uses a faint one.
+            // The see-through mode with an opaque color: vanilla's own see-through pass uses a faint one.
             font.drawInBatch(text, -font.width(text) / 2.0F, 0, 0xFFFFFFFF, false, matrix, buffers,
                     Font.DisplayMode.SEE_THROUGH, 0, FULL_LIGHT);
             pose.popPose();

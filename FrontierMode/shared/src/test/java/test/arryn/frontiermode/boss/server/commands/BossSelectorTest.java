@@ -12,10 +12,8 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/**
- * Boss commands, Selector scheme: {@code @nearest} is the nearest living boss with a position, whether or not its body
- * has appeared yet.
- */
+/** {@code @nearest} is the nearest living boss with a position, whether or not its body has appeared yet. */
+// see wiki frontiermode/architecture/boss-commands § Selector scheme
 class BossSelectorTest {
 
     private static BossRecord record(BlockPos position, boolean appeared, boolean alive) {

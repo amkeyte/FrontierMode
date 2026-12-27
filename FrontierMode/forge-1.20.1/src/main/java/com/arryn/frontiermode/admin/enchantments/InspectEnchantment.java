@@ -7,15 +7,14 @@ import net.minecraft.world.item.enchantment.EnchantmentCategory;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Admin/debug enchant: a hit landed with a stick carrying it is cancelled before it happens, and the
- * holder is told what the target is (see {@code AdminToolHandlers#onPlayerAttack}, the actual
- * mechanism; enchant classes get no combat hook from Forge). See wiki admin-tools.md.
+ * Admin enchantment: a swing with a stick carrying it is stopped before anything of it happens, and the holder is told
+ * what the target is. The work is {@code AdminToolHandlers#onInspectSwing}'s.
  *
- * <p>Treasure-only, not discoverable and not tradeable -- never offered at a table, found as loot, or
- * sold by a villager; the only sanctioned path onto a stack is {@code /admin inspectstick}. Declares
- * itself incompatible with {@link DeathTouchEnchantment}: vanilla checks compatibility from both sides,
- * so a stick is one tool or the other.
+ * <p>Treasure-only, not discoverable and not tradeable: never offered at the table, found as loot or sold by a
+ * villager. The one way onto a stack is {@code /admin inspectstick}. It is incompatible with
+ * {@link DeathTouchEnchantment}, which vanilla checks from both sides, so a stick is one tool or the other.
  */
+// see wiki frontiermode/architecture/admin-tools
 @PlatformBound(reason = "enchantment")
 public class InspectEnchantment extends Enchantment {
 

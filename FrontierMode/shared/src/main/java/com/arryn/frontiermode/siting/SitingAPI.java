@@ -18,10 +18,11 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * The siting module's public surface (siting.md): is this ground good, how to get its land ready to read, and
- * where to look. Server-side only. The Keeper, structure (Cairn) and the starting-site search depend on it; it
- * depends on Border for geometry and never the reverse.
+ * The siting module's public surface: whether ground is good, how to get its land ready to read, and where to look.
+ * Server side only. The Keeper, the structure module (Cairns) and the starting-site search use it. It uses Border for
+ * geometry, and Border never uses it.
  */
+// see wiki frontiermode/architecture/siting
 public final class SitingAPI {
 
     /** The one shared clearance, in blocks: a Keeper's standing room and a Cairn's 3-tall pillar plus a spare. */
@@ -79,7 +80,10 @@ public final class SitingAPI {
         return SitingRules.hazardScore(level, ground);
     }
 
-    /** Footprint mode: pass/fail over a {@code size x size} area, with {@code clearance} blocks of air above. */
+    /**
+     * Whether every column of a {@code size x size} area is flat enough and free of hazards, with {@code clearance}
+     * blocks of air above it.
+     */
     public static boolean footprintSuitable(Level level, BlockPos center, int size, int clearance) {
         return SitingRules.footprintSuitable(level, center, size, clearance);
     }

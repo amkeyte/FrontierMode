@@ -6,14 +6,12 @@ import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * {@code TargetType -> (UUID -> BlockPos)} resolver registry, per
- * wiki/frontiermode/architecture/discovery-systems.md#navigation-lives-in-border: whichever module owns a
- * target type registers its own resolver at init time (the Keeper's {@code init()} registers
- * {@link TargetType#BOSS}), and {@code BorderAPI.resolveTarget} looks it up by tag without ever importing
- * that module's types. Border hosts this registry without needing to know what any given
- * {@link TargetType} means. A static map filled once at init; moving it to the bus, like the other
- * registries, is a later option.
+ * The {@link TargetResolver} of each {@link TargetType}. The module that owns a type registers its resolver at init,
+ * and {@code BorderAPI.resolveTarget} looks it up by tag without importing that module's types. The Keeper module
+ * registers {@link TargetType#BOSS}; the other two types have no resolver, so a reference to one resolves to nothing. A
+ * static map filled once at init.
  */
+// see wiki frontiermode/architecture/discovery-systems § Navigation lives in Border
 public final class TargetResolverRegistry {
 
     private TargetResolverRegistry() {}

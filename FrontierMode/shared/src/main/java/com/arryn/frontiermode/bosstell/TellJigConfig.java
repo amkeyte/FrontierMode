@@ -16,18 +16,19 @@ import net.minecraft.world.level.Level;
 import java.util.List;
 
 /**
- * Builds {@code TELL_JIG} (wiki/frontiermode/architecture/discovery-systems.md § Environmental Tells): a
- * {@code SERVER}-only {@code LevelJigConfig} holding {@link BossTellFixture} in {@link TellBundle}, and the compass's
- * {@link LastGatewayFixture} in {@link LastGatewayBundle} (special-compass.md § Enchanted in the End). The client does
- * nothing with either (tells are broadcast sound and particles), so there is no networking. It ticks, with the execution
- * pulse on, and the tell fixture's tick is the tell pass. The bundles are created when the jig's scope loads, because a
- * bundle exists only once something creates it and nothing else creates these.
+ * Builds {@code TELL_JIG}: a {@code SERVER}-only {@code LevelJigConfig} holding {@link BossTellFixture} in
+ * {@link TellBundle}, and the compass's {@link LastGatewayFixture} in {@link LastGatewayBundle}. The client does
+ * nothing with either (tells are broadcast sound and particles), so there is no networking. It ticks, with the
+ * execution pulse on, and the tell fixture's tick is the tell pass. The bundles are created when the jig's scope loads,
+ * because a bundle exists only once something creates it and nothing else creates these.
  *
  * <p>The jig allows persistence for {@link LastGatewayBundle}, which is saved. {@link TellBundle} is not: its fixture
  * keeps nothing durable. Its cadence counter, RNG and per-boss sound rotation are transient, and the Border's
  * {@code "tell"} curve is Border's own record, so a persisted bundle would write an empty file per level. Registered from
  * {@code BossTellModule.init()} as a {@code SERVER} factory.
  */
+// see wiki frontiermode/architecture/discovery-systems § Environmental Tells,
+//     wiki frontiermode/architecture/special-compass § Enchanted in the End
 final class TellJigConfig {
 
     private TellJigConfig() {

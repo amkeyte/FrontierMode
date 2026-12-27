@@ -1,24 +1,22 @@
 package com.arryn.frontiermode.border.common;
 
 /**
- * Central location for numeric constants related to border gameplay: the radius and name limits, and the Frontier
- * Sickness tiers, effect cadence and Sick Wildlife density and tell numbers. The border's other numbers are in
- * {@link BorderRules}.
+ * Central location for numeric constants related to border gameplay: the radius and name limits, the Frontier
+ * Sickness tiers and effect cadence, the ambient unease, the low loop, and the Sick Wildlife density and tell
+ * numbers. The border's other numbers are in {@link BorderRules}.
  *
- * <p>Frontier Sickness thresholds and climb/decay rates are baselines, not tuned against play --
- * wiki/frontiermode/design/wilds.md's "Open questions" section leaves exact thresholds and climb/decay rates to Lead
- * Dev to pick and playtest against.
+ * <p>The sickness thresholds and rates are starting values, open to change from play.
  */
+// see wiki frontiermode/design/wilds § Open questions
 public final class BorderConstants {
 
     private BorderConstants() {}
 
-    // No maximum: growth continues indefinitely (border.md § Radius: growth in waves).
+    // No maximum: growth never stops (border/changes.md § Radius: growth in waves).
     public static final int MIN_RADIUS = 1;
 
-    // a UI-sane bound, not a gameplay number -- 32 comfortably covers the longest
-    // existing default name in BorderRules.DEFAULT_BORDER_NAMES ("Shadowmere") with
-    // headroom. See border.md's "Proposal identity and validation" section.
+    // A bound for the UI, not a gameplay number: the longest name in BorderRules.DEFAULT_BORDER_NAMES is 11 letters
+    // (border/changes.md § Proposal identity and validation).
     public static final int MAX_DISPLAY_NAME_LENGTH = 32;
 
     // ------------------------------------------------------------------
@@ -30,19 +28,13 @@ public final class BorderConstants {
 
     /**
      * Fraction of the remaining gap to the target closed per tick -- small, so a quick dash past
-     * the edge to scout stays cheap and only camping actually climbs toward the target, per the
-     * design page's own framing. At 0.01/tick (20 ticks/sec), severity closes roughly two-thirds
-     * of the gap to a fixed target in about 3-4 real seconds -- a starting point, not tuned.
+     * the edge to scout stays cheap and only staying out climbs toward the target. At 0.01 a tick,
+     * severity closes about two-thirds of the gap to a fixed target in five and a half seconds.
      */
     public static final double SICKNESS_CLIMB_RATE = 0.01;
 
-    // ------------------------------------------------------------------
-    // Effect tiers -- illustrative, non-binding sketch from
-    // wiki/frontiermode/design/wilds.md#frontier-sickness, turned into concrete severity
-    // breakpoints. Each tier is additive (a higher tier keeps every lower tier's effects too).
-    // Differs from that page's sketch in order: weakness shows up first, and nausea sits in the
-    // last tier alongside blindness/damage.
-    // ------------------------------------------------------------------
+    // Effect tiers: the severity each starts at. Additive, so a higher tier keeps every lower tier's effects.
+    // Weakness shows up first, and nausea sits in the last tier with blindness and the damage.
 
     public static final double SICKNESS_TIER_1_WEAKNESS = 10.0;
     public static final double SICKNESS_TIER_2_FATIGUE = 30.0;
@@ -82,19 +74,15 @@ public final class BorderConstants {
     public static final float WILDS_LOOP_SNOW_TEMPERATURE = 0.15F;
 
     /**
-     * How often (in ticks) an active tier's effects get refreshed on the afflicted player.
-     * Matches {@code BossTellFixture}'s {@code tellTickInterval} cadence-gate shape -- no need to touch
-     * {@code MobEffectInstance}s every single tick.
+     * How often (in ticks) an active tier's effects get refreshed on the afflicted player. There is no
+     * need to touch the {@code MobEffectInstance}s every tick.
      */
     public static final int SICKNESS_EFFECT_REFRESH_INTERVAL_TICKS = 20;
 
     /**
-     * Base duration (ticks) granted to each refreshed effect instance, plus a jitter range added
-     * on top -- "each active effect runs down and clears independently, after its own short
-     * randomized delay" (design page). Deliberately short: once a tier stops being refreshed
-     * (severity has decayed below it), the last-granted duration is what actually runs out, so
-     * "short" here is what makes the independent per-effect clearing feel prompt rather than
-     * lingering.
+     * How long each refreshed effect is granted for, in ticks, with a random extra of up to
+     * {@link #SICKNESS_EFFECT_JITTER_TICKS}, so that each effect runs down and clears on its own. Short on purpose:
+     * once a tier stops being refreshed, what was last granted is all that is left to run out.
      */
     public static final int SICKNESS_EFFECT_BASE_DURATION_TICKS = 100; // 5s
     public static final int SICKNESS_EFFECT_JITTER_TICKS = 40; // up to +2s
@@ -110,7 +98,7 @@ public final class BorderConstants {
     /** Flat multiplier the density boost saturates toward far past the Frontier edge. */
     public static final double WILDLIFE_DENSITY_MAX_MULTIPLIER = 2.0;
 
-    /** How often (ticks) the cosmetic tell rolls per player -- mirrors tellTickInterval(). */
+    /** How often, in ticks, the cosmetic tell rolls for each player. */
     public static final int WILDLIFE_TELL_INTERVAL_TICKS = 20;
 
     /** Radius (blocks) around a player the cosmetic tell searches for passive mobs. */

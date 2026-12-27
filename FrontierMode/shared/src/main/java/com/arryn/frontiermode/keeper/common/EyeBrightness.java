@@ -1,10 +1,11 @@
 package com.arryn.frontiermode.keeper.common;
 
 /**
- * How bright a Keeper's eyes are, a decision the draw class takes from here (keeper.md § Client-side eyes and flash): the
- * brightness scales with the body's health over its maximum, down to {@link #FLOOR} so a hurt Keeper stays findable.
- * Each line's {@code BossEyesLayer} turns the number into the colour arguments of its own draw call.
+ * How bright a Keeper's eyes are, a decision the draw class takes from here: the brightness scales with the body's
+ * health over its maximum, down to {@link #FLOOR} so a hurt Keeper stays findable. Each line's {@code BossEyesLayer}
+ * turns the number into the colour arguments of its own draw call.
  */
+// see wiki frontiermode/architecture/keeper/code-map § Client-side eyes and flash
 public final class EyeBrightness {
 
     /** How bright the eyes are at no health: they never go fully dark. Set by eye. */

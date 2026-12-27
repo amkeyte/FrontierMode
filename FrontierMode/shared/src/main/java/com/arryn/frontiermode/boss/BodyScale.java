@@ -9,11 +9,11 @@ import com.arryn.satchel.common.util.out.OUT;
 import net.minecraft.world.entity.Mob;
 
 /**
- * Makes the entity's hitbox follow the record's {@code scale} (wiki/frontiermode/architecture/boss.md § Abilities), on
- * both sides. The mob was constructed before it was known to be a boss, so its hitbox is still unscaled: at attach it
- * refreshes its dimensions, and the scale source ({@link BossScaleSource}) answers from the record, which is written
- * before interest is pushed. It replaces the refresh the attach handler did and the client's per-tick poll.
+ * Makes the entity's hitbox follow the record's {@code scale}, on both sides. The mob was constructed before it was
+ * known to be a boss, so its hitbox is still unscaled: at attach it refreshes its dimensions, and the scale source
+ * ({@link BossScaleSource}) answers from the record, which is written before interest is pushed.
  */
+// see wiki frontiermode/architecture/boss/abilities § Abilities
 public final class BodyScale implements Trinket {
 
     @Override

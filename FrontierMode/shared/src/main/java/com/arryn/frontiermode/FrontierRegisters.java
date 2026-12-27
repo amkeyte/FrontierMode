@@ -11,8 +11,8 @@ import net.minecraft.sounds.SoundEvent;
 import java.util.function.Supplier;
 
 /**
- * The mod's own registrations: the two command argument types, the sounds and the amethyst particle. Each is registered through
- * {@link FrontierRegistrar}, and each line's mod entry installs that first.
+ * The mod's own registrations: the two command argument types, the sounds and the amethyst particle. Each is registered
+ * through {@link FrontierRegistrar}, and each line's mod entry installs that first.
  */
 @PlatformBound(reason = "registration")
 public final class FrontierRegisters {
@@ -27,28 +27,29 @@ public final class FrontierRegisters {
     public static final Supplier<ArgumentTypeInfo<?, ?>> BORDER_SELECTOR =
             FrontierRegistrar.argumentType("border_selector", BorderSelectorArgumentTypeInfo::new);
 
-    // /boss's own selector argument type, same registration shape as BORDER_SELECTOR above.
     public static final Supplier<ArgumentTypeInfo<?, ?>> BOSS_SELECTOR =
             FrontierRegistrar.argumentType("boss_selector", BossSelectorArgumentTypeInfo::new);
 
-    // Everything purple that means a Keeper (effects.md § A shared amethyst particle).
+    // Everything purple that means a Keeper.
+    // see wiki frontiermode/architecture/effects § A shared amethyst particle
     public static final Supplier<SimpleParticleType> AMETHYST_PARTICLE = FrontierRegistrar.particle("amethyst");
 
-    // Entry Cue's real sound.
+    // The sound a player hears on crossing out of the Frontier.
     public static final Supplier<SoundEvent> ENTRY_CUE = FrontierRegistrar.sound("entry_cue");
 
-    // Round-robin clips for BossTellFixture's ambient tell sound (see that class's own
-    // TELL_SOUNDS doc), BOSS_TELL_1 through BOSS_TELL_5.
+    // The five clips of a boss's ambient tell, played in turn (BossTellFixture).
     public static final Supplier<SoundEvent> BOSS_TELL_1 = FrontierRegistrar.sound("boss_tell_1");
     public static final Supplier<SoundEvent> BOSS_TELL_2 = FrontierRegistrar.sound("boss_tell_2");
     public static final Supplier<SoundEvent> BOSS_TELL_3 = FrontierRegistrar.sound("boss_tell_3");
     public static final Supplier<SoundEvent> BOSS_TELL_4 = FrontierRegistrar.sound("boss_tell_4");
     public static final Supplier<SoundEvent> BOSS_TELL_5 = FrontierRegistrar.sound("boss_tell_5");
 
-    // Ambient unease in the Wilds, one event over several one-shot clips (wilds.md § Ambient unease).
+    // Ambient unease in the Wilds, one event over several one-shot clips.
+    // see wiki frontiermode/architecture/wilds § Ambient unease
     public static final Supplier<SoundEvent> WILDS_UNEASE = FrontierRegistrar.sound("wilds_unease");
 
-    // The low loop under the Wilds, one looping event for each kind (wilds.md § The low loop).
+    // The low loop under the Wilds, one looping event for each kind.
+    // see wiki frontiermode/architecture/wilds § The low loop
     public static final Supplier<SoundEvent> WILDS_LOOP_SCOURGE = FrontierRegistrar.sound("wilds_loop_scourge");
     public static final Supplier<SoundEvent> WILDS_LOOP_FOREST = FrontierRegistrar.sound("wilds_loop_forest");
     public static final Supplier<SoundEvent> WILDS_LOOP_SWAMP = FrontierRegistrar.sound("wilds_loop_swamp");

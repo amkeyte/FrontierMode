@@ -1,14 +1,15 @@
 package com.arryn.frontiermode.diorite.common;
 
 /**
- * The Diorite Striker's color arithmetic (diorite-tools.md § What a strike reads), free of Minecraft
- * types so plain JUnit can test it. The color is what the ground expects of armor against the striking player's own,
- * blended blue through yellow to red -- in hue, never in RGB: blue and yellow are near-complements, so a straight RGB
- * mix passes through grey (about 0.6, 0.65, 0.6), the Wilds' own sputter color. Each stop is held as
- * hue, saturation and value; the blend moves all three linearly, hue the short way round (blue about
- * 225 degrees to yellow about 53 by way of cyan and green, then yellow to red at 0), so every blend point
- * keeps its saturation.
+ * The Diorite Striker's color arithmetic, free of Minecraft types so that a test needs no game. The color says how the
+ * armor the ground expects compares with the striking player's own: blue through yellow to red.
+ *
+ * <p>The blend is in hue, never in RGB. Blue and yellow are near-complements, so a straight RGB mix passes through grey
+ * (about 0.6, 0.65, 0.6), which is the Wilds' sputter color. Each stop is held as hue, saturation and value, and the
+ * blend moves all three linearly, hue the short way round (blue at about 225 degrees to yellow at about 53 by way of
+ * cyan and green, then yellow to red at 0), so every blend point keeps its saturation.
  */
+// see wiki frontiermode/architecture/diorite-tools § What a strike reads
 public final class StrikerMath {
 
     // The three stops as RGB, 0-1 (the colors the design names); the blend runs on their HSV.

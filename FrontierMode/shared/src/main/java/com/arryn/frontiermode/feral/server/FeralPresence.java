@@ -31,9 +31,9 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * The Feral mobs in the level now (feral.md § Presence), a Trinket contributed to the level host on the
- * server. It is the shared {@link Presence} helper with Feral's two hooks, plus the level-side tick work
- * that reads it: the re-entry sweep, both despawn rules and the pack diagnostic log, whose bodies are
+ * The Feral mobs in the level now, a Trinket contributed to the level host on the server. It is the
+ * shared {@link Presence} helper with Feral's two hooks, plus the level-side tick work that reads it: the
+ * re-entry sweep, both despawn rules and the pack diagnostic log, whose bodies are
  * {@link FeralCleanup}'s. Feral keeps no jig, so nothing here is declared on one and nothing is saved.
  *
  * <ul>
@@ -48,13 +48,14 @@ import java.util.UUID;
  * tick it joins the Feral mobs already in the level: a mob in a chunk loaded before this level's scope
  * was ready joined with no presence to take it.
  */
+// see wiki frontiermode/architecture/feral/records § Presence: the Feral mobs in the level now
 public final class FeralPresence implements Ticking {
 
     private final Presence present = new Presence();
     private final Set<UUID> packIds = new HashSet<>();
 
-    // Per-mob lingering despawn timers, for the built-off linger rule (FeralCleanup). Entries end with
-    // the mob, in onDrop.
+    // Each mob's despawn timer, for the lingering rule that is switched off (FeralCleanup). An entry ends with the mob,
+    // in onDrop.
     private final Map<UUID, TickDelay> despawnTimers = new HashMap<>();
 
     private TickThrottler reentrySweep;
@@ -83,10 +84,7 @@ public final class FeralPresence implements Ticking {
         }
     };
 
-    /**
-     * This level's presence; empty while Satchel or the level's scope isn't ready ("standby, don't
-     * crash"). Server thread.
-     */
+    /** This level's presence, or empty while Satchel or the level's scope isn't ready. Server thread. */
     public static Optional<FeralPresence> of(Level level) {
         if (!Satchel.isReady()) {
             return Optional.empty();
@@ -110,8 +108,9 @@ public final class FeralPresence implements Ticking {
 
     /**
      * How many ambient Feral (not pack members) are within {@code radius} blocks of {@code player} now. What the
-     * placement gate caps (feral.md § Ambient Feral are capped). Server thread.
+     * placement gate caps. Server thread.
      */
+    // see wiki frontiermode/architecture/feral/spawning § Ambient Feral are capped
     public int ambientNear(Player player, double radius) {
         double radiusSqr = radius * radius;
         int n = 0;
@@ -180,10 +179,11 @@ public final class FeralPresence implements Ticking {
     }
 
     /**
-     * Once a minute per level (feral.md § Ambient Feral are capped): the ambient and pack counts in presence, the
-     * level's hostile count against vanilla's cap, and the minute's two denial tallies, which then reset. The
-     * hostile part is skipped while vanilla has not yet run a spawn pass.
+     * Once a minute per level: the ambient and pack counts in presence, the level's hostile count against
+     * vanilla's cap, and the minute's two denial tallies, which then reset. The hostile part is skipped while
+     * vanilla has not yet run a spawn pass.
      */
+    // see wiki frontiermode/architecture/feral/spawning § Ambient Feral are capped
     private void logLiveCount(ServerLevel level) {
         if (liveCount == null) {
             liveCount = new TickThrottler(1200, level::getGameTime);
@@ -204,11 +204,12 @@ public final class FeralPresence implements Ticking {
     }
 
     /**
-     * The one catch-up scan, run on the first tick and never repeated (feral.md § Presence): a Feral mob in
-     * a chunk that loaded before this level's scope was ready joined with no presence to take it, so this
-     * finds the ones that carry the record and queues them as loaded from disk. Every later join reaches
-     * presence through {@link HostileJoining}.
+     * The one catch-up scan, run on the first tick and never repeated: a Feral mob in a chunk that loaded
+     * before this level's scope was ready joined with no presence to take it, so this finds the ones that
+     * carry the record and queues them as loaded from disk. Every later join reaches presence through
+     * {@link HostileJoining}.
      */
+    // see wiki frontiermode/architecture/feral/records § Presence: the Feral mobs in the level now
     private void joinFeralAlreadyInLevel(ServerLevel level) {
         for (Entity entity : level.getAllEntities()) {
             if (entity instanceof Mob mob && FeralData.has(mob)) {

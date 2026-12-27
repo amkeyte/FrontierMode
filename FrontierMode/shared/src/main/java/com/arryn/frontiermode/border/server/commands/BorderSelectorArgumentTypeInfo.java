@@ -7,6 +7,10 @@ import net.minecraft.commands.synchronization.ArgumentTypeInfo;
 import net.minecraft.network.FriendlyByteBuf;
 import org.jetbrains.annotations.NotNull;
 
+/**
+ * How {@link BorderSelectorArgumentType} is sent to a client in the command tree. The type has no settings, so there is
+ * nothing to write or read.
+ */
 public final class BorderSelectorArgumentTypeInfo
         implements ArgumentTypeInfo<
         BorderSelectorArgumentType,

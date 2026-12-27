@@ -10,20 +10,8 @@ import java.util.Objects;
 import java.util.UUID;
 
 /**
- * Player-scoped facet owning the authoritative BorderPlayerStatus snapshot.
- * <p>
- * This facet is the sole authority that:
- * - accepts player status evaluation requests
- * - computes derived border context internally
- * - materializes BorderPlayerStatus
- * - tracks dirty state
- * <p>
- * Deliberately not persisted --
- * {@link BorderPlayerStatus}/{@link BorderPlayerEval}'s own docs already call this data
- * "not persisted or synced": it's a live-recomputed snapshot derived from world state
- * ({@code borders}, player position) each time {@link #accept} runs, not source-of-truth state
- * that needs to survive a restart. {@code markDirty()} is still called on real change so the
- * bundle's dirty-tracking stays accurate if a future consumer (sync, health-check) needs it.
+ * Holds a player's {@link BorderPlayerStatus} and is the only thing that computes one. Not persisted or synced: it is
+ * recomputed from the level's Borders and the player's position each time {@link #accept} runs, every tick.
  */
 public final class BorderPlayerStatusFixture extends SatchelFixture {
 
@@ -36,11 +24,8 @@ public final class BorderPlayerStatusFixture extends SatchelFixture {
     // ---------------------------------------------------------------------
 
     /**
-     * Accepts a player status evaluation request and updates authoritative
-     * player border state if it has changed.
-     * <p>
-     * The proposal carries identity only; all derived values are computed
-     * internally by this facet.
+     * Recomputes the player's status and keeps it if it has changed. The proposal carries identity only; every derived
+     * value is worked out here.
      */
     public BorderPlayerStatus accept(
             BorderPlayerStatusProposal proposal,
@@ -69,10 +54,7 @@ public final class BorderPlayerStatusFixture extends SatchelFixture {
             List<Border> borders,
             BlockPos pos
     ) {
-        // `current` (this fixture's own previous snapshot, or null before the first
-        // tick) is threaded in so sicknessSeverity's target-and-catch-up climb has continuity to
-        // climb from -- see BorderPlayerLogic.evaluate's own doc for why that state lives here
-        // rather than on the stateless evaluator.
+        // The previous snapshot goes in so that the sickness severity climbs on from where it was.
         BorderPlayerEval eval = logic.evaluate(borders, pos, current);
 
         return new BorderPlayerStatus(
@@ -93,31 +75,19 @@ public final class BorderPlayerStatusFixture extends SatchelFixture {
     // ---------------------------------------------------------------------
 
     /**
-     * Returns the last authoritative player border status snapshot.
+     * The status as of the last {@link #accept}; null before the first and just after {@link #resetSicknessSeverity()}.
      */
     public BorderPlayerStatus status() {
         return current;
     }
 
     /**
-     * {@code sicknessSeverity}'s target-and-catch-up
-     * climb carries forward from {@code current} tick to tick (see {@link #compute}'s own doc) --
-     * death and respawn never reset it on their own, so a player who died deep in the Wilds
-     * kept decaying down from whatever severity they died at, at {@code BorderConstants
-     * .SICKNESS_CLIMB_RATE}'s own slow per-tick rate, regardless of their new (possibly safe)
-     * respawn position -- re-triggering {@code FrontierSickness.applySicknessEffects} on every
-     * refresh interval until it organically decayed below tier 1, which can take well over ten
-     * seconds from a high starting severity. Clearing the active {@code MobEffectInstance}s on
-     * respawn did nothing to this separate, underlying numeric state, which is why the debuff
-     * kept reappearing after being cleared.
+     * Restarts the sickness severity from 0 by forgetting the current status, which the next tick recomputes. The
+     * severity climbs and decays from the last status, and a death does not touch it. Without this, a player who died
+     * deep in the Wilds would go on decaying from there, and {@code FrontierSickness} would grant the effects again at
+     * each refresh wherever they respawned.
      *
-     * <p>Clears {@code current} entirely rather than patching just the severity field -- the next
-     * real tick recomputes everything fresh anyway (this fixture's own "not persisted, live-
-     * recomputed" contract), and {@link BorderPlayerLogic#evaluate}'s own {@code previous == null}
-     * branch already treats that as "start severity at 0," so this is the minimal change that
-     * achieves the reset. A momentarily-null {@link #status()} between this call and the next
-     * real tick is the same transient state every caller of it already handles (see
-     * {@code BorderAPI.playerStatus}'s own "standby, don't crash" doc).
+     * <p>{@link #status()} is null until the next tick, as it is before the first one.
      */
     public void resetSicknessSeverity() {
         current = null;

@@ -1,8 +1,7 @@
 package com.arryn.frontiermode.boss.common;
 
-/**
- * What counting a boss's loss against the repeat-death cap did (wiki/frontiermode/architecture/module-graph.md § Operation outcomes).
- */
+/** What counting a boss's loss against the repeat-death cap did. */
+// see wiki frontiermode/architecture/module-graph § Operation outcomes
 public enum LossOutcome {
     /** Under the cap: a respawn delay is running. */
     RESPAWN_PENDING,

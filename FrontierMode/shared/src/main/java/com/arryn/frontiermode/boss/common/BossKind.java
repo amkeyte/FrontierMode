@@ -14,13 +14,14 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * The strategy a boss's kind supplies (boss.md § BossKind): what differs between kinds, while the base
- * record and the {@code Boss} lifecycle supply what does not. A hook takes the {@code Level} so a kind
- * reaches its own fixture and the other modules' APIs, and makes no platform calls itself.
+ * The strategy a boss's kind supplies: what differs between kinds, while the base record and the
+ * {@code Boss} lifecycle supply what does not. A hook takes the {@code Level} so a kind reaches its
+ * own fixture and the other modules' APIs, and makes no platform calls itself.
  *
  * <p>A kind that keeps a record of its own writes it in {@link #onCreate} and drops it in
  * {@link #onRemoved}. Registered in {@link BossKinds} by the module that owns the kind.
  */
+// see wiki frontiermode/architecture/boss/model § BossKind
 public interface BossKind {
 
     /** The key a base record names this kind by, and {@link BossKinds} registers it under. */
@@ -85,20 +86,20 @@ public interface BossKind {
 
     /**
      * Subscribes the kind's mob-side abilities, with their settings, to {@code host}, the dynamic host of the boss's
-     * mob scope, on the side this runs on (boss.md § Abilities, § Sides). Called as the scope attaches, after the base
-     * has subscribed its own, for a boss whose record is alive. A subscriber lives with the scope, so nothing here
-     * is saved.
+     * mob scope, on the side this runs on. Called as the scope attaches, after the base has subscribed its own, for a
+     * boss whose record is alive. A subscriber lives with the scope, so nothing here is saved.
      */
+    // see wiki frontiermode/architecture/boss/abilities § Abilities, wiki frontiermode/architecture/boss § Sides
     void subscribeAbilities(Level level, Boss boss, DynamicTrinket host);
 
     /**
      * Subscribes the kind's record-side abilities, with their settings, to {@code host}, the dynamic host of the
-     * level scope, on the side this runs on (boss.md § Abilities, § Sides). Called by the roster the moment it
-     * builds the {@code Boss}, before any lifecycle step, for every {@code Boss} it builds, alive or not: a record's
-     * {@code alive} changes while its {@code Boss} exists, and an ability decides for itself what a defeated record
-     * means. A subscriber lives with the scope, so nothing here is saved; the roster takes the subscribers back out
-     * when it drops the {@code Boss}.
+     * level scope, on the side this runs on. Called by the roster the moment it builds the {@code Boss}, before any
+     * lifecycle step, for every {@code Boss} it builds, alive or not: a record's {@code alive} changes while its
+     * {@code Boss} exists, and an ability decides for itself what a defeated record means. A subscriber lives with
+     * the scope, so nothing here is saved; the roster takes the subscribers back out when it drops the {@code Boss}.
      */
+    // see wiki frontiermode/architecture/boss/abilities § Abilities, wiki frontiermode/architecture/boss § Sides
     void subscribeRecordAbilities(Level level, Boss boss, DynamicTrinket host);
 
     /**

@@ -7,7 +7,8 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Keeper creation § Placement: a spot is moved to its chunk's center only where that stays in the Keeper's ring. */
+/** A spot is moved to its chunk's center only where that stays in the Keeper's ring. */
+// see wiki frontiermode/architecture/keeper/creation § Placement
 class KeeperPlacementTest {
 
     private static double distance(BlockPos a, BlockPos b) {

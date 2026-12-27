@@ -17,10 +17,12 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.entity.player.Player;
 
 /**
- * {@code /admin}: hands the caller an admin tool. Each is a plain vanilla stick carrying an
- * admin-only enchantment, named so it reads clearly as the tool it is -- direct construction, never
- * through the recipe book or a creative tab. Permission level 2.
+ * {@code /admin}, permission level 2. {@code deathstick} and {@code inspectstick} each hand the caller an admin tool: a
+ * plain vanilla stick carrying an admin-only enchantment, with the tool's name. That is the only way to get one, since
+ * neither is in the recipe book or a creative tab. {@code debug armor-adjustment} turns armor adjustment on or off for
+ * the world.
  */
+// see wiki frontiermode/architecture/admin-tools § The tools, § The armor adjustment switch
 public final class AdminCommands {
 
     private AdminCommands() {

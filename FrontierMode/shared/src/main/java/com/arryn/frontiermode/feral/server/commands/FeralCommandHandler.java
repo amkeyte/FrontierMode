@@ -15,14 +15,9 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.entity.player.Player;
 
 /**
- * Backs {@code /feral debug spawn} -- same real-{@code FinalizeSpawn} shape as
- * {@code BorderCommandHandler.spawnTestAnimals}, a hostile instead of a passive so
- * {@code FeralTagging.onHostileJoining}'s tagging can be exercised on demand instead of waiting
- * on natural spawn RNG. Unlike {@code /summon} (which loads a raw entity from NBT and never
- * touches {@code Mob#finalizeSpawn} at all), this routes each spawned zombie through the real
- * Forge dispatch -- {@code ForgeEventFactory.onFinalizeSpawn} constructs and posts the actual
- * {@code MobSpawnEvent.FinalizeSpawn}, then calls {@code finalizeSpawn} itself if nothing cancels
- * it -- the same event {@code SpawnCoordinator} fans out to {@code FeralAPI.onMobSpawnFinalize}.
+ * Backs {@code /feral debug spawn}: zombies around the player on demand, so that Feral can be tried without waiting for
+ * natural spawns. Each goes through the loader's real finalize-spawn event, which {@code SpawnCoordinator} hears, and
+ * joins the level as a natural spawn does. {@code /summon} loads its mob from NBT and skips the first of these.
  */
 @SuppressWarnings("SameReturnValue")
 public final class FeralCommandHandler {

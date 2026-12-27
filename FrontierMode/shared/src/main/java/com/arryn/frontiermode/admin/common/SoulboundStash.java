@@ -20,9 +20,9 @@ import java.util.List;
  * <p>A Trinket on the player host: the player's scope outlives the death (it unloads at logout only) and
  * looks its player up fresh on every call, so the respawned player instance reaches the same Trinket. A
  * player who quits at the death screen loses the stash; the tools are regenerable with {@code /admin}.
- * Neither saved nor synced, so the stash is a field and ends with the scope. See wiki admin-tools.md,
- * "Soulbound".
+ * Neither saved nor synced, so the stash is a field and ends with the scope.
  */
+// see wiki frontiermode/architecture/admin-tools § Soulbound
 public final class SoulboundStash implements Trinket {
 
     private final List<ItemStack> stash = new ArrayList<>();

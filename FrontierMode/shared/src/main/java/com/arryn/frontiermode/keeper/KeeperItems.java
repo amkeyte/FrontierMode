@@ -8,9 +8,10 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * The Keeper's items (wiki/frontiermode/architecture/keeper.md § Fire and sun): the holder class beside the Sun Ward,
- * and the equip call the Sentinel module uses too. The Sun Ward itself is registered in {@link KeeperRegisters}.
+ * The Keeper's items: the holder class beside the Sun Ward, and the equip call the Sentinel module uses too. The Sun
+ * Ward itself is registered in {@link KeeperRegisters}.
  */
+// see wiki frontiermode/architecture/keeper/stats § Fire and sun
 public final class KeeperItems {
 
     private static final ResourceLocation BINDING_CURSE = FrontierIds.of("minecraft", "binding_curse");
@@ -24,8 +25,8 @@ public final class KeeperItems {
      */
     public static void equipSunWard(Mob mob) {
         ItemStack ward = new ItemStack(KeeperRegisters.SUN_WARD.get());
-        // Mob#canReplaceCurrentItem refuses to replace an item with Curse of Binding, so a
-        // sentinel that picks up a real helmet keeps the ward.
+        // Mob#canReplaceCurrentItem refuses to replace an item with Curse of Binding, so a mob that picks up a real
+        // helmet keeps the ward.
         StackData.enchant(ward, mob.level(), BINDING_CURSE, 1);
         mob.setItemSlot(EquipmentSlot.HEAD, ward);
         mob.setDropChance(EquipmentSlot.HEAD, 0.0F);

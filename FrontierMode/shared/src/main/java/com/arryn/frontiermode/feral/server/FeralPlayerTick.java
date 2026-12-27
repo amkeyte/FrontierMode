@@ -25,22 +25,20 @@ import net.minecraft.world.entity.player.Player;
 import java.util.Optional;
 
 /**
- * Feral's work for one player each tick (feral.md § How Feral hooks the game): the pack top-up and the
- * cosmetic tell. A Trinket contributed to the player host on the server, running after
- * {@link FeralPresence} (order {@code NORMAL}, presence {@code EARLY}), so it reads this tick's presence.
- * Feral keeps no jig, so nothing here is declared on one and nothing is saved.
+ * Feral's work for one player each tick: the pack top-up and the cosmetic tell. A Trinket on the player host, on the
+ * server, that runs after {@link FeralPresence} (order {@code NORMAL}, and presence is {@code EARLY}), so it reads this
+ * tick's presence.
  *
- * <p>A dead player and a spectator get neither. A dead player's {@code tickCount} stops until the respawn, so
- * a check by interval could pass on every tick, and the pack despawn never takes either of them for the
- * nearest player, so it would delete each member as it was made. A player who is flying or gliding gets the
- * tell and no new members, and neither does one too high above the ground for a spot to be near them
- * ({@link FeralPackSpawner#spawnMember}).
+ * <p>A dead player and a spectator get neither. A dead player's {@code tickCount} stops until the respawn, so a check
+ * by interval could pass on every tick, and the pack's despawn never takes either of them for the nearest player, so it
+ * would delete each member as it was made. A player who is flying or gliding gets the tell and no new members, and so
+ * does one too high above the ground for a spot to be near them ({@link FeralPackSpawner#spawnMember}).
  *
- * <p>Both pieces are gated on {@code player.tickCount} with the modulo shape {@code
- * FrontierSickness.applySicknessEffects} uses, rather than a per-player counter field. The player's scope
- * outlives death, respawn and a dimension change and looks its player up fresh on every call, so one
- * instance serves a player for the whole login; its random source is the one field it keeps.
+ * <p>Each piece runs when {@code player.tickCount} divides by its interval, so there is no counter to keep. The
+ * player's scope outlives death, respawn and a change of dimension, and looks its player up at every call, so one
+ * instance serves a player for the whole login. Its random source is the one field.
  */
+// see wiki frontiermode/architecture/feral/records § How Feral hooks the game
 public final class FeralPlayerTick implements Ticking {
 
     private final RandomSource random = RandomSource.create();
@@ -83,25 +81,21 @@ public final class FeralPlayerTick implements Ticking {
     }
 
     /**
-     * The cosmetic tell on an already-spawned Feral mob -- poison particles and hurt sounds, mirroring
-     * {@code WildsTellFixture}'s Sick Wildlife tell (two independent rolls, particle targeted and sound
-     * broadcast). Never touches health or combat.
+     * The cosmetic tell on one Feral mob: poison particles that only this player sees and a hurt sound that everyone
+     * nearby hears, each with a roll of its own. It never touches health or combat.
      */
     private void rollTell(Player player, Level level, Mob monster) {
         Vec3 pos = monster.position();
 
-        // Two independent rolls, same shape WildsTellFixture/BossTellFixture already use --
-        // particle is targeted (only this player sees their own local tell), sound is an area
-        // broadcast (anyone nearby hears it, not just this one player).
         if (random.nextDouble() < FeralRules.tellParticleChance()) {
-            // The same poison-green dust as WildsTellFixture's tell.
+            // The same poison-green dust as a sick animal's (WildsTellFixture).
             EffectsAPI.sendParticleToPlayer(
                     player, EffectsMod.POISON_DUST,
                     pos.x, pos.y + monster.getBbHeight() * 0.5, pos.z,
                     6, 0.2, 0.2, 0.2, 0.01);
         }
         if (random.nextDouble() < FeralRules.tellSoundChance()) {
-            // The same generic hurt sound WildsTellFixture uses.
+            // The same hurt sound as a sick animal's.
             EffectsAPI.broadcastSound(
                     level, pos.x, pos.y, pos.z,
                     SoundEvents.GENERIC_HURT, SoundSource.HOSTILE,
@@ -113,17 +107,17 @@ public final class FeralPlayerTick implements Ticking {
      * While a player is in the Wilds, tops up the pack near them: counts the Feral mobs in presence within
      * {@link FeralRules#packMaintainRadius()} ({@link FeralLogic#packArea}) that are ahead of the player
      * ({@link FeralPackSpawner#countAhead}), and if there are fewer than {@link FeralRules#packTargetCount()},
-     * force-spawns the shortfall in that same area with {@link FeralPackSpawner#spawnMember}, clamped to the
-     * room under {@link FeralRules#maxAlivePackMembers()}. The budget counts pack members only, so ambient
-     * spawns can never crowd the pack out. A no-op outside the Wilds, and for a player who is flying or gliding.
-     * Runs on its own cadence ({@link FeralRules#packMaintainIntervalTicks()}), independent of the tell's.
+     * spawns the shortfall in that same area with {@link FeralPackSpawner#spawnMember}, clamped to the room
+     * under {@link FeralRules#maxAlivePackMembers()}. The budget counts pack members only, so ambient spawns can
+     * never crowd the pack out. A no-op outside the Wilds, and for a player who is flying or gliding. Runs on
+     * its own cadence ({@link FeralRules#packMaintainIntervalTicks()}), independent of the tell's.
      */
     private void maintainPack(ServerPlayer player) {
         if (player.tickCount % FeralRules.packMaintainIntervalTicks() != 0) {
             return;
         }
 
-        // warn (never clamp) if the pack Tunables' documented relationships are broken.
+        // Warns if the pack's Tunables contradict each other, and changes none of them.
         FeralRules.warnIfPackTunablesInconsistent();
 
         ServerLevel level = player.serverLevel();

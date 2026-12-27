@@ -9,12 +9,14 @@ import net.minecraft.world.level.Level;
 
 /**
  * A Feral mob is about to take damage, and the amount can still be changed: the feral module's event for the loader's
- * damage event at the stage after armor and magic reduction (Two Lines § Damage stages on each line), server only
- * (feral.md § Feral answer armor). Its context is the mob. The loader's event fires for every entity that takes
- * damage, so each line's resolver asks {@link #passes}. {@code FeralArmor} is its one consumer.
+ * damage event at the stage after armor and magic reduction, server only. Its context is the mob. The loader's event
+ * fires for every entity that takes damage, so each line's resolver asks {@link #passes}. {@code FeralArmor} is its
+ * one consumer.
  *
  * <p>{@link #amount()} reads the live event. Valid only during dispatch.
  */
+// see wiki frontiermode/architecture/two-lines § Damage stages on each line,
+//     wiki frontiermode/architecture/feral/spawning § Feral answer armor
 public interface FeralTakingDamage extends ModuleEvent<Mob> {
 
     /**

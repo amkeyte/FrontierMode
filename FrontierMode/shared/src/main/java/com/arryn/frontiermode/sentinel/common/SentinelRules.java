@@ -8,15 +8,14 @@ import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.player.Player;
 
 /**
- * The Sentinels' numbers and behaviours (wiki/frontiermode/architecture/sentinels.md): placement, the per-level cap,
- * heal, kill, alert and release, size, adds and the trail. The conversion decision that reads them is
- * {@link SentinelConversion}. A Tunable's key includes its class, so these keys are {@code SentinelRules:<name>}.
- * The numbers are Tunable-backed, constructed inside their own accessor
- * methods rather than cached as fields.
+ * The Sentinels' numbers (placement, the cap for a level, heal, kill, alert and release, size, adds and the trail),
+ * each a {@link Tunable} built at the read, and the calls that heal, kill, alert and release one. The conversion
+ * decision that reads the numbers is {@code SentinelConversion}'s.
  */
+// see wiki frontiermode/architecture/sentinels
 public final class SentinelRules {
 
-    // HurtByTargetGoal's own alert conditions -- vanilla's combat rules, no sight test.
+    // HurtByTargetGoal's own alert conditions: vanilla's combat rules, with no sight test.
     private static final TargetingConditions SENTINEL_ALERT_TARGETING =
             TargetingConditions.forCombat().ignoreLineOfSight().ignoreInvisibilityTesting();
 
@@ -24,37 +23,27 @@ public final class SentinelRules {
     }
 
     /**
-     * probability coefficient for the Sentinels placement roll -- applied as
-     * {@code placementIntensity x sentinelPlacementCoefficient()} against a [0,1) uniform draw.
+     * The chance that a spawn right on top of the boss becomes a Sentinel. It falls with the placement intensity. Low,
+     * so that Sentinels spread over the ring and don't clump, and don't fill the level's hostile spawn pool.
      */
     public static double sentinelPlacementCoefficient() {
-        // Max chance per spawn attempt at intensity 1.0 (right on top of the boss), decaying with
-        // placementIntensity. Low, so Sentinels disperse across the ring instead of clumping and do not
-        // fill the level's hostile spawn pool. A starting value, tuned in play. [0,1] bound -- a probability.
         return new Tunable("sentinelPlacementCoefficient", 0f, 1f, 0.25f).floatValue();
     }
 
     /**
-     * The {@code "placement"} roll divides its normalized
-     * distance by {@code border.radius() * sentinelPlacementRadiusFraction()}, a smaller reference circle concentric
-     * with the border, so the ramp from "certain" to "never" is actually noticeable as a tell while a player closes in.
+     * How much of the Border's radius the placement ramp covers, measured from the boss. Half, so that the ramp is
+     * steep enough for a player closing in to notice: over a whole large Border it would be too thin to see, and a flat
+     * chance would have no slope at all.
      */
     public static double sentinelPlacementRadiusFraction() {
-        // Normalized against half the border's own radius, not the whole thing: a full-border-radius
-        // reference reads as "clustered right on the boss, nothing beyond ~30 blocks" on a large
-        // border (the LINEAR ramp is correct but imperceptibly thin across the whole disc), and a
-        // FLAT/uniform one gives no gradient to notice, so it doesn't act as a tell. Same LINEAR
-        // formula, same direction (climbs toward the boss), but a real, noticeable ramp concentrated
-        // in a smaller ring around the boss. Set by playtest, the same as
-        // sentinelPlacementCoefficient above. [0,1] bound -- a fraction of radius.
         return new Tunable("sentinelPlacementRadiusFraction", 0f, 1f, 0.5f).floatValue();
     }
 
     /**
-     * The lowest path position of the nearest Keeper at which a spawn near it may become a Sentinel
-     * (sentinels.md § The two curves and the conversion decision). Starting value 6, the first Border with room for a
-     * real gradient; set it to 1 to test on an early Keeper.
+     * The lowest path position of the nearest Keeper at which a spawn near it may become a Sentinel. 6 is the first
+     * whose Border has room for a real gradient; set it to 1 to test on an early Keeper.
      */
+    // see wiki frontiermode/architecture/sentinels/conversion § The two curves and the conversion decision
     public static int sentinelFirstPathPosition() {
         return new Tunable("sentinelFirstPathPosition", 1, 1000, 6).intValue();
     }
@@ -62,7 +51,6 @@ public final class SentinelRules {
     /**
      * The most Sentinels one level holds at once, counted over every Keeper's, with queued extra sentinels included.
      * Conversion and the daylight lift stop at it, so a Sentinel zone does not fill the level's hostile spawn pool.
-     * Starting value 10.
      */
     public static int sentinelMaxPerLevel() {
         return new Tunable("sentinelMaxPerLevel", 1, 1000, 10).intValue();
@@ -95,9 +83,10 @@ public final class SentinelRules {
     }
 
     /**
-     * sentinels defend the boss (sentinels.md § Defending the boss). Horizontal half-width, in blocks, of the
-     * box around a boss whose sentinels turn on a player who hits it. A flat number, not tied to the placement ring.
+     * How near a Sentinel must be to defend its boss: the horizontal half-width, in blocks, of the box around a
+     * boss whose sentinels turn on a player who hits it. A flat number, not tied to the placement ring.
      */
+    // see wiki frontiermode/architecture/sentinels/behavior § Defending the boss
     public static int sentinelAlertRadius() {
         return new Tunable("sentinelAlertRadius", 4, 64, 24).intValue();
     }
@@ -129,7 +118,7 @@ public final class SentinelRules {
 
     /**
      * An alert on {@code sentinel} lapsed: clears its target if it is still {@code player} and the sentinel can't see
-     * them within its own follow range -- which a player in another level never is. One that can see them keeps the
+     * them within its own follow range, as it never can a player in another level. One that can see them keeps the
      * target, and vanilla's own targeting and forgiveness take over; any other target is left alone.
      */
     public static void releaseSentinel(Mob sentinel, Player player) {
@@ -148,7 +137,8 @@ public final class SentinelRules {
         }
     }
 
-    // Sentinel size and adds: starting values for playtest (sentinels.md, "Size and adds").
+    // Size and adds.
+    // see wiki frontiermode/architecture/sentinels/conversion § Size and adds
 
     /**
      * A sentinel's uncapped target scale for its Keeper's path position:
@@ -156,8 +146,7 @@ public final class SentinelRules {
      * of that growth, so the boss stays the largest thing on the field.
      */
     public static double sentinelTargetScale(int keeperPathPosition) {
-        // The Sentinels' own size curve (the per-step growth bosses used before their size became a
-        // table), kept so Sentinel sizes don't follow a table built for Keepers.
+        // The Sentinels' own size curve: the table that sizes Keepers is built for Keepers alone.
         double step = new Tunable("sentinelScaleStep", 0f, 1f, 0.1f).floatValue();
         double ratio = new Tunable("sentinelScaleRatio", 0f, 1f, 0.5f).floatValue();
         return 1.0 + Math.max(keeperPathPosition, 0) * step * ratio;

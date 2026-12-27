@@ -12,11 +12,12 @@ import net.minecraft.world.entity.Mob;
 import java.util.OptionalDouble;
 
 /**
- * The ladder's data on a mob: the {@code frontiermode:ladder} MobData namespace, holding the rung and
- * the two multipliers (difficulty.md § Where the multipliers live). Module code touches a mob's
- * stats only through {@link MobData}; nothing here reads or writes a raw attribute. This class is the one place
- * the namespace's tag is touched: what leaves it is a rung, a step, a multiplier or a line of text, never the tag.
+ * The ladder's data on a mob: the {@code frontiermode:ladder} MobData namespace, holding the rung and the two
+ * multipliers. Module code touches a mob's stats only through {@link MobData}; nothing here reads or writes a raw
+ * attribute. This class is the one place the namespace's tag is touched: what leaves it is a rung, a step, a
+ * multiplier or a line of text, never the tag.
  */
+// see wiki frontiermode/architecture/difficulty § Where the multipliers live
 @PlatformBound(reason = "mob data namespace")
 public final class Ladder {
 
@@ -39,7 +40,7 @@ public final class Ladder {
     private Ladder() {
     }
 
-    /** True if some rung has already reached this mob ("the first rung to reach a mob wins"). */
+    /** Whether some rung has already reached this mob. The first rung to reach a mob wins. */
     public static boolean claimed(Mob mob) {
         return !MobData.read(mob, NAMESPACE).isEmpty();
     }

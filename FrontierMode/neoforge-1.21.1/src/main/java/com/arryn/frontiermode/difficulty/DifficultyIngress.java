@@ -18,9 +18,10 @@ import java.util.OptionalDouble;
  * {@code neoforge-1.21.1}'s ingress for the difficulty module: NeoForge's join, incoming-damage and tame events
  * translated to {@link MobJoining}, {@link LadderHit} and {@link WolfTaming}, each with a resolver that bounces every
  * firing the module has no business with, with {@link DifficultyConsumers} installed. The incoming-damage event is the
- * stage before armor (Two Lines § Damage stages on each line). The mod entry registers {@link #build()} through a
- * lambda, so this class loads when the server side boots.
+ * stage before armor. The mod entry registers {@link #build()} through a lambda, so this class loads when the server
+ * side boots.
  */
+// see wiki frontiermode/architecture/two-lines § Damage stages on each line
 public final class DifficultyIngress {
 
     private DifficultyIngress() {

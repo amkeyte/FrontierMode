@@ -17,10 +17,10 @@ import java.util.OptionalDouble;
 /**
  * {@code forge-1.20.1}'s ingress for the difficulty module: Forge's join, hurt and tame events translated to
  * {@link MobJoining}, {@link LadderHit} and {@link WolfTaming}, each with a resolver that bounces every firing the
- * module has no business with, with {@link DifficultyConsumers} installed. Forge's hurt event is the stage before armor
- * (Two Lines § Damage stages on each line). The mod entry registers {@link #build()} through a lambda, so this class
- * loads when the server side boots.
+ * module has no business with, with {@link DifficultyConsumers} installed. Forge's hurt event is the stage before
+ * armor. The mod entry registers {@link #build()} through a lambda, so this class loads when the server side boots.
  */
+// see wiki frontiermode/architecture/two-lines § Damage stages on each line
 public final class DifficultyIngress {
 
     private DifficultyIngress() {

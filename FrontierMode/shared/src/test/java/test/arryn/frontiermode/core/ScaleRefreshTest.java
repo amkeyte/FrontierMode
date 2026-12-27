@@ -6,7 +6,8 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** The client scale refresh's one decision (wiki core.md § Scale refresh): refresh when the answer is new or changed. */
+/** The client scale refresh's one decision: refresh when the answer is new or changed. */
+// see wiki frontiermode/architecture/core § Scale refresh
 class ScaleRefreshTest {
 
     @Test

@@ -6,15 +6,13 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Resonance, per
- * wiki/frontiermode/architecture/special-compass.md#intuition-and-resonance-what-the-enchant-classes-need-to-do-and-dont.
- * Thin, same reasoning as {@link IntuitionEnchantment}'s own doc.
+ * Resonance, which has one level. Numbers and nothing else: what the compass does with the enchantment is
+ * {@code AmethystCompassItem}'s own refresh.
  *
- * <p>Cost curve copied from vanilla's {@code MendingEnchantment} -- the closest real treasure-
- * only parallel (flat single level, {@code RARE}): {@code getMinCost(level) = level * 25}. Base
- * {@link Enchantment#getMaxLevel()} already defaults to 1 -- not overridden, per that class's
- * own doc ("flat, no Resonance II").
+ * <p>The cost is that of vanilla's Mending ({@code level * 25}), the nearest enchantment vanilla has: treasure-only,
+ * {@code RARE} and one level.
  */
+// see wiki frontiermode/architecture/special-compass § Intuition and Resonance
 @PlatformBound(reason = "enchantment")
 public class ResonanceEnchantment extends Enchantment {
 
@@ -33,8 +31,7 @@ public class ResonanceEnchantment extends Enchantment {
         return getMinCost(level) + 50;
     }
 
-    /** Never offered at the enchant table -- loot/trade/fishing-only find, same flag Mending/
-     * Soul Speed use. */
+    /** Never offered at the table. Like Mending, it is found as loot, by fishing or in a trade. */
     @Override
     public boolean isTreasureOnly() {
         return true;

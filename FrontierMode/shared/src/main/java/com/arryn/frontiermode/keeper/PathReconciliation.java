@@ -15,12 +15,12 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * The path-reconciliation check (wiki/frontiermode/architecture/keeper.md § Path reconciliation): a Trinket on
- * {@code KEEPER_JIG}'s tick that derives everything from state and keeps none. It computes the path's set of
- * {@code layer()} values and hands it to the Keeper fixture, which compares it with its own records' layers and logs a
- * gap. One-directional only: it catches a path Border with no Keeper record, and stops there. Server only: the jig is
- * {@code BOTH}, so the Trinket exists on a client too and returns there.
+ * The path-reconciliation check: a Trinket on {@code KEEPER_JIG}'s tick that derives everything from state and keeps
+ * none. It computes the path's set of {@code layer()} values and hands it to the Keeper fixture, which compares it
+ * with its own records' layers and logs a gap. One-directional only: it catches a path Border with no Keeper record,
+ * and stops there. Server only: the jig is {@code BOTH}, so the Trinket exists on a client too and returns there.
  */
+// see wiki frontiermode/architecture/keeper/creation § Path reconciliation
 final class PathReconciliation implements Ticking {
 
     @Override

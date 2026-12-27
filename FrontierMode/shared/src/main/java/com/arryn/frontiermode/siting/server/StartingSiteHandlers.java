@@ -9,13 +9,13 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 
 /**
- * The starting-site consumer (siting.md § When it runs): once, as a brand-new Overworld picks its spawn
- * and before any player exists, run the search, claim the spawn, which also cancels vanilla's own choice,
- * and place the bonus chest vanilla would have. The first Border centers on {@code getSharedSpawnPos()},
- * so it follows with no change to Border. Existing worlds never see the event.
+ * Answers {@link WorldSpawnChoosing}: once, as a brand-new Overworld picks its spawn and before any player exists, it
+ * runs the search, claims the spawn (which also cancels vanilla's own choice) and places the bonus chest vanilla would
+ * have. The first Border is centered on the world's spawn, so it follows. An existing world never fires the event.
  *
- * <p>A throw from the search is a programming error and crashes world creation; nothing here catches it.
+ * <p>A throw from the search is a programming error and crashes world creation: nothing here catches it.
  */
+// see wiki frontiermode/architecture/siting § When it runs
 public final class StartingSiteHandlers {
 
     private static final ResourceLocation BONUS_CHEST = FrontierIds.of("minecraft", "bonus_chest");

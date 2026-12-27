@@ -20,10 +20,11 @@ import java.util.Optional;
 /**
  * {@code forge-1.20.1}'s ingress for the boss module: Forge's mount, damage, death and join events translated to
  * {@link BossMount}, {@link BossTakingDamage}, {@link BossDamaged}, {@link BossDied} and {@link BossBodyJoining}, with
- * {@link BossConsumers} installed. Forge has one damage event, so the two damage stages are two translations of it at two priorities (Two
- * Lines § Damage stages on each line). The mod entry registers {@link #build()} through a lambda, so this class loads
- * when the server side boots.
+ * {@link BossConsumers} installed. Forge has one damage event, so the two damage stages are two translations of it at
+ * two priorities. The mod entry registers {@link #build()} through a lambda, so this class loads when the server side
+ * boots.
  */
+// see wiki frontiermode/architecture/two-lines § Damage stages on each line
 public final class BossIngress {
 
     private BossIngress() {

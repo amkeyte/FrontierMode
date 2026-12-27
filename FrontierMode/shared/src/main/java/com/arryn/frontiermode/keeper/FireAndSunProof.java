@@ -9,9 +9,9 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 
 /**
- * Keepers take no fire damage and never ignite in sunlight (wiki/frontiermode/architecture/keeper.md § Fire and sun),
- * a boss invariant. The Keeper kind subscribes it on the server; at attach it applies two mechanisms, neither a
- * damage-event subscription, and checks before it applies so a reload or a cleared effect is repaired:
+ * Keepers take no fire damage and never ignite in sunlight, a boss invariant. The Keeper kind subscribes it on the
+ * server; at attach it applies two mechanisms, neither a damage-event subscription, and checks before it applies so a
+ * reload or a cleared effect is repaired:
  * <ul>
  *   <li>A permanent Fire Resistance effect covers everything in {@code #minecraft:is_fire} (burning, in-fire, lava,
  *   magma) with no listener. Infinite duration, no particles or icon; effects persist in the entity's NBT, so this
@@ -20,6 +20,7 @@ import net.minecraft.world.entity.Mob;
  *   doesn't visibly burn in daylight.</li>
  * </ul>
  */
+// see wiki frontiermode/architecture/keeper/stats § Fire and sun
 public final class FireAndSunProof implements Trinket {
 
     @Override

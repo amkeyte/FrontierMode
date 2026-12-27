@@ -14,10 +14,11 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * The last gateway each player was near on the End's outer islands (special-compass.md § Enchanted in the End), in
- * {@code LastGatewayBundle} on {@code TELL_JIG}. Saved with the End's level, so it outlasts a logout and a restart.
- * {@code EndGateways} is what looks for one and what answers for a player.
+ * The last gateway each player was near on the End's outer islands, in {@code LastGatewayBundle} on
+ * {@code TELL_JIG}. Saved with the End's level, so it outlasts a logout and a restart. {@code EndGateways} is what
+ * looks for one and what answers for a player.
  */
+// see wiki frontiermode/architecture/special-compass § Enchanted in the End
 public final class LastGatewayFixture extends SatchelFixture {
 
     private static final String KEY_GATEWAYS = "gateways";

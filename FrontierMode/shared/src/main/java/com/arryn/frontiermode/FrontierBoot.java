@@ -29,9 +29,10 @@ import net.minecraft.commands.synchronization.ArgumentTypeInfo;
 import net.minecraft.commands.synchronization.ArgumentTypeInfos;
 
 /**
- * The mod's start-up sequence, written once for both lines (Two Lines § The mod entry). Each line's {@code FrontierMode}
- * calls {@link #init()} from its constructor and {@link #commonSetup()} from its common-setup listener.
+ * The mod's start-up sequence, written once for both lines. Each line's {@code FrontierMode} calls {@link #init()} from
+ * its constructor and {@link #commonSetup()} from its common-setup listener.
  */
+// see wiki frontiermode/architecture/two-lines § The mod entry, start-up and commands
 @PlatformBound(reason = "commands")
 public final class FrontierBoot {
 
@@ -39,11 +40,12 @@ public final class FrontierBoot {
     }
 
     /**
-     * Loads the registers classes, installs the log filters and runs each module's {@code init()}. The line's mod
-     * entry has installed the registrar by now, which a registers class needs to load. The rule (Module Graph § Init order): a module's
-     * {@code init()} runs after the {@code init()} of every module it registers with. Modules on one line may run in
-     * any order among themselves.
+     * Loads the registers classes, installs the log filters and runs each module's {@code init()}. The line's mod entry
+     * has installed the registrar by now, which a registers class needs to load. The rule: a module's {@code init()}
+     * runs after the {@code init()} of every module it registers with. Modules on one line may run in any order among
+     * themselves.
      */
+    // see wiki frontiermode/architecture/module-graph § Init order
     public static void init() {
         OUT.info("[FrontierMode] FrontierBoot.init(): Module initialization started.");
 
@@ -57,7 +59,7 @@ public final class FrontierBoot {
         KeeperRegisters.load();
         StructureRegisters.load();
 
-        // silence vanilla's per-death log line for our own named mobs (Feral, Boss).
+        // Keep vanilla's log line for a dying named mob from firing for bosses.
         LogFilters.install();
 
         // 1. core, where code lives that two or more modules use, and effects, the cross-cutting particle and
@@ -88,8 +90,8 @@ public final class FrontierBoot {
         FeralModule.init();
         AdminToolsModule.init();
 
-        // 7. The one consumer of the mob-spawn-finalizing event: fans out to Boss, Border and Feral in a fixed
-        // order. Depends on all three and none depends on it, so it inits last.
+        // 7. The one consumer of the mob-spawn-finalizing event: it hands each spawn to Feral, the Sentinel module and
+        // Border in a fixed order. It depends on all three and none depends on it, so it comes last.
         SpawnCoordinator.init();
     }
 

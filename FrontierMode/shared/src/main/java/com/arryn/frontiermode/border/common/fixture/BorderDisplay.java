@@ -2,10 +2,7 @@ package com.arryn.frontiermode.border.common.fixture;
 
 import net.minecraft.core.BlockPos;
 
-/**
- * Human-readable formatting helpers for Border feedback.
- * Intentionally presentation-only.
- */
+/** Formats a Border as text for command feedback. */
 public final class BorderDisplay {
 
     private BorderDisplay() {}
@@ -14,7 +11,7 @@ public final class BorderDisplay {
      * @param pathIndex this border's position in the canonical path order (0-based), or -1 if the
      *                   border is off-path. Rendered as {@code LEV-<pathIndex>}, or {@code LEV--}
      *                   when off-path -- distinct from {@code LAY}, which is {@link Border#layer()}
-     *                   and is definitionally unrelated to path position.
+     *                   and has nothing to do with path position.
      */
     public static String fullInfo(Border b, int pathIndex) {
         BlockPos c = b.center();

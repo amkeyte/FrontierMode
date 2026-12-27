@@ -13,9 +13,10 @@ import java.util.UUID;
 /**
  * The game's {@link LandHold}, made of chunk tickets.
  *
- * <p>It asks whether a chunk is there with {@code getChunkNow} and nothing else: {@code getChunk} with {@code false} still
- * waits once the chunk is on order.
+ * <p>It asks whether a chunk is there with {@code getChunkNow} and nothing else, because {@code getChunk} with
+ * {@code false} still waits once the chunk is on order.
  */
+// see wiki frontiermode/architecture/core § Land holds
 @PlatformBound(reason = "chunk ticket")
 public final class ServerLandHold implements LandHold {
 

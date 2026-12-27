@@ -11,11 +11,11 @@ import net.minecraft.world.level.block.state.BlockState;
 import java.util.Objects;
 
 /**
- * How Keepers plan a path through Galena, whose form differs by line (keeper/pad.md § Passing through). A block tells
- * path finding its type without saying which mob is asking, so a passable Galena block calls itself a type every mob is
- * blocked by, and a Keeper is told what that type costs it. Each line's mod entry installs its source once, before the
- * blocks are built.
+ * How Keepers plan a path through Galena, whose form differs by line. A block tells path finding its type without
+ * saying which mob is asking, so a passable Galena block calls itself a type every mob is blocked by, and a Keeper is
+ * told what that type costs it. Each line's mod entry installs its source once, before the blocks are built.
  */
+// see wiki frontiermode/architecture/keeper/pad § Passing through
 @PlatformBound(reason = "vanilla calls that differ by line")
 public final class KeeperLine {
 

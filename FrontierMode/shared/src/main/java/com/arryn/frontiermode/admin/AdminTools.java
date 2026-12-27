@@ -4,10 +4,11 @@ import com.arryn.satchel.common.util.StackData;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * "Is this an admin tool": the stack carries any admin enchantment. The one check the soulbound paths
- * (the toss cancel and the death-drop stash) share, so a new tool is soulbound by adding its
- * enchantment here, not by adding a path. See wiki admin-tools.md, "Soulbound".
+ * Whether a stack is an admin tool: it carries any admin enchantment. The toss cancel and the
+ * death-drop stash both ask here, so a new tool becomes soulbound by adding its enchantment to this
+ * check.
  */
+// see wiki frontiermode/architecture/admin-tools § Soulbound
 public final class AdminTools {
 
     private AdminTools() {

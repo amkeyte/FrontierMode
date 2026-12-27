@@ -18,6 +18,12 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Parses a Border selector and finds the Borders it means: a number from {@code /border info}, {@code @containing},
+ * {@code @coord <x> <y> <z>}, {@code @all}, {@code @relevant}, {@code @nearest} or {@code @none}. Anything that starts
+ * with neither a digit nor {@code @} reads as {@code @relevant}.
+ */
+// see wiki frontiermode/architecture/border/code-map § Commands and client surface
 public final class BorderSelector {
 
     private BorderSelector() {
@@ -117,12 +123,8 @@ public final class BorderSelector {
     }
 
     /**
-     * literal nearest-by-raw-distance-to-center, mirroring {@code BossSelector
-     * .resolveNearest}'s shape exactly -- deliberately distinct from {@code @relevant}, which
-     * (per wiki/frontiermode/architecture/border-vocabulary.md's Relevance definition) sorts by
-     * Layer first and only tie-breaks on distance. No {@code materialized}-style filter needed
-     * the way Boss's own {@code @nearest} has one -- every {@code Border} already in the CRUD
-     * facet's list is real.
+     * The Border whose center is nearest the player. Not {@code @relevant}, which goes by layer first and by distance
+     * only to break a tie.
      */
     private static List<Border> resolveNearest(List<Border> borders, Player player) {
         double px = player.getX();
@@ -164,14 +166,11 @@ public final class BorderSelector {
     }
 
     private static List<Border> resolveRelevant(Player player) {
-        // BorderAPI.getRelevant(ServerPlayer) is backed by the
-        // PlayerJig-scoped BorderPlayerStatusFixture BorderPlayerTick keeps current every tick.
-        // Empty here is a real, honest result (no nearest border yet -- e.g. an empty dimension,
-        // or the player hasn't ticked since logging in), same as every other selector mode's
-        // empty case.
+        // Empty is a real answer: no Border in this level, or a player who has not ticked since logging in.
         return BorderAPI.getRelevant(player).stream().toList();
     }
 
+    /** The one Border {@code sel} means. None, or more than one, is a command error. */
     public static Border resolveSingle(BorderSelectorResult sel, Player player) throws CommandSyntaxException {
 
         List<Border> resolved = resolve(sel, player);
@@ -187,6 +186,7 @@ public final class BorderSelector {
         return resolved.get(0);
     }
 
+    /** The Border {@code sel} means, or empty for none. More than one is a command error. */
     public static Optional<Border> resolveOptional(BorderSelectorResult sel, Player player) throws CommandSyntaxException {
 
         List<Border> resolved = resolve(sel, player);

@@ -13,11 +13,10 @@ import java.util.function.Function;
 import java.util.function.Predicate;
 
 /**
- * A boss that players meet better armored than it expects is tougher (wiki/frontiermode/architecture/boss.md § The
- * ArmorAnswer ability): its health is multiplied by {@code m}, which the boss does by letting each hit land at
- * {@code 1/m} of its amount. Nothing is set on the body. The ability is the mechanism; the kind passes the numbers: an
- * {@code on} check, whether armor adjustment is on in a level, and a {@code rule} from one player to an
- * {@link ArmorReading}.
+ * A boss that players meet better armored than it expects is tougher: its health is multiplied by {@code m}, which the
+ * boss does by letting each hit land at {@code 1/m} of its amount. Nothing is set on the body. The ability is the
+ * mechanism; the kind passes the numbers: an {@code on} check, whether armor adjustment is on in a level, and a
+ * {@code rule} from one player to an {@link ArmorReading}.
  *
  * <p>It hears {@link BossTakingDamage}, where the amount is after armor and can still be changed. At every hit: on
  * Peaceful, or while the {@code on} check answers false, nothing. Otherwise the rule runs over the hit's causing
@@ -30,6 +29,7 @@ import java.util.function.Predicate;
  *
  * <p>Server only: the kind subscribes it under {@code Satchel.isServer()}. It keeps no state of its own.
  */
+// see wiki frontiermode/architecture/boss/abilities § The ArmorAnswer ability: a hit lands at 1/m
 public final class ArmorAnswer implements Trinket {
 
     private final Boss boss;

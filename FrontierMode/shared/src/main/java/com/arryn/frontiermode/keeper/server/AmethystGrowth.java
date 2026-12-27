@@ -30,10 +30,11 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * The purple vines, mushrooms and crystals around a milestone Keeper's pad (keeper/growth.md): puts them there when the
- * pad is built, shatters them when the Keeper falls, and tells a piece whether it should still be there. What stands in
- * the world is the only record of them.
+ * The purple vines, mushrooms and crystals around a milestone Keeper's pad: puts them there when the pad is built,
+ * shatters them when the Keeper falls, and tells a piece whether it should still be there. What stands in the world is
+ * the only record of them.
  */
+// see wiki frontiermode/architecture/keeper/growth
 @PlatformBound(reason = "block placement")
 public final class AmethystGrowth {
 

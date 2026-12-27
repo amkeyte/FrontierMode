@@ -15,14 +15,13 @@ import java.util.Map;
 import java.util.WeakHashMap;
 
 /**
- * The client's hitbox follows the scale lookup, every tick (wiki/frontiermode/architecture/core.md § Scale refresh). An
- * entity's size can be known after the entity is: a mob joins a level before the first parcel of the synced fixture
- * lands, and {@code ClientFixtureCache} answers empty for 20 ticks after a miss. A refresh made once, at attach, reads
- * whatever the lookup held then, and a miss would leave the client's hitbox at 1.0 for the whole session. So this
- * Trinket on the client player host polls: for every entity in the local player's level that {@link EntityScales}
- * claims, it asks {@link EntityScales#scaleOf}, and when it holds no answer for the entity or a different one, it keeps
- * this one and calls {@code refreshDimensions()}. The first answer is applied too, which changes nothing when the
- * constructor read it right.
+ * The client's hitbox follows the scale lookup, every tick. An entity's size can be known after the entity is: a mob
+ * joins a level before the first parcel of the synced fixture lands, and {@code ClientFixtureCache} answers empty for
+ * 20 ticks after a miss. A refresh made once, at attach, reads whatever the lookup held then, and a miss would leave
+ * the client's hitbox at 1.0 for the whole session. So this Trinket on the client player host polls: for every entity
+ * in the local player's level that {@link EntityScales} claims, it asks {@link EntityScales#scaleOf}, and when it holds
+ * no answer for the entity or a different one, it keeps this one and calls {@code refreshDimensions()}. The first
+ * answer is applied too, which changes nothing when the constructor read it right.
  *
  * <p>The answers are a weak map keyed by the entity, a field of the Trinket, so each ends with its entity and all with
  * the world. This is the client's only dimension refresh; the server refreshes where it writes a record or adopts a
@@ -31,6 +30,7 @@ import java.util.WeakHashMap;
  * <p>A contribution names its class at mod init on every side, so it is contributed with a lambda: a dedicated server
  * never constructs one, and never loads the client types its body names.
  */
+// see wiki frontiermode/architecture/core § Scale refresh
 public final class ScaleRefresh implements Ticking {
 
     private final Map<Entity, Float> answers = new WeakHashMap<>();

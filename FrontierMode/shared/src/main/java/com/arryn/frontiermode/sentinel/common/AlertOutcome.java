@@ -1,8 +1,7 @@
 package com.arryn.frontiermode.sentinel.common;
 
-/**
- * What turning a Sentinel on a player did (wiki/frontiermode/architecture/module-graph.md § Operation outcomes).
- */
+/** What turning a Sentinel on a player did. */
+// see wiki frontiermode/architecture/module-graph § Operation outcomes
 public enum AlertOutcome {
     /** The Sentinel now targets the player. */
     ALERTED,

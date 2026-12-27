@@ -18,10 +18,11 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Brigadier registration for {@code /boss}. Mirrors {@code BorderCommands}' registration/
- * handler split and selector-application shape exactly; the full command-tree design space is
- * wiki/frontiermode/architecture/boss-commands.md.
+ * The {@code /boss} command tree, for operators (permission level 2): {@code info}, {@code attach}, {@code delete},
+ * {@code mob spawn}, {@code defeat} and {@code debug}. {@link BossCommandHandler} does the work, and
+ * {@link BossSelector} finds the bosses a selector means.
  */
+// see wiki frontiermode/architecture/boss-commands
 public final class BossCommands {
 
     private BossCommands() {
@@ -40,8 +41,8 @@ public final class BossCommands {
         );
     }
 
-    // ------------------------------------------------------------
-    // Shared selector application (mirrors BorderCommands.applySelector)
+    // ------------------------------------------------------------ Runs one operation on every boss
+    // a selector matches
     // ------------------------------------------------------------
 
     private static int applySelector(
@@ -103,8 +104,8 @@ public final class BossCommands {
         int run(CommandContext<CommandSourceStack> ctx, UUID id) throws CommandSyntaxException;
     }
 
-    // ------------------------------------------------------------
-    // INFO -- default @all, matching Border's own no-arg default
+    // ------------------------------------------------------------ INFO: with no selector, all of
+    // them
     // ------------------------------------------------------------
 
     private static ArgumentBuilder<CommandSourceStack, ?> info() {
@@ -122,9 +123,8 @@ public final class BossCommands {
         return bosses.isEmpty() ? 0 : BossCommandHandler.info(ctx, bosses);
     }
 
-    // ------------------------------------------------------------
-    // ATTACH -- nests BorderSelectorArgumentType directly; see BossCommandHandler.attach
-    // for why this isn't wired through BossSelectorResult's own four-mode-only chain.
+    // ------------------------------------------------------------ ATTACH: takes a Border selector,
+    // see BossCommandHandler.attach
     // ------------------------------------------------------------
 
     private static ArgumentBuilder<CommandSourceStack, ?> attach() {
@@ -137,8 +137,8 @@ public final class BossCommands {
                 );
     }
 
-    // ------------------------------------------------------------
-    // DELETE -- selector required, no bare default (mirrors Border's own delete())
+    // ------------------------------------------------------------ DELETE: a selector is required,
+    // so a bare delete does not clear the level
     // ------------------------------------------------------------
 
     private static ArgumentBuilder<CommandSourceStack, ?> delete() {
@@ -190,8 +190,7 @@ public final class BossCommands {
                 );
     }
 
-    // ------------------------------------------------------------
-    // DEBUG GOTO
+    // ------------------------------------------------------------ DEBUG: goto and distance
     // ------------------------------------------------------------
 
     private static ArgumentBuilder<CommandSourceStack, ?> debug() {
@@ -205,7 +204,6 @@ public final class BossCommands {
                                 ))
                         )
                 )
-                // see BossCommandHandler.debugDistance's own doc comment.
                 .then(Commands.literal("distance")
                         .then(Commands.argument("selector", BossSelectorArgumentType.selector())
                                 .executes(ctx -> applySelector(

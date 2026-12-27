@@ -6,9 +6,10 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * difficulty.md § Module shape: the zombie health table at the default Tunables (ordinary growth
- * 0.075, Sentinel share 0.01 far to 0.1 near). Plain JUnit against {@link LadderMath}.
+ * A zombie's health up the ladder at the default Tunables: ordinary growth 0.075, and a Sentinel's share 0.01 far from
+ * the boss to 0.1 near it.
  */
+// see wiki frontiermode/architecture/difficulty § Module shape
 class LadderMathTest {
 
     private static final double ORDINARY = 0.075;

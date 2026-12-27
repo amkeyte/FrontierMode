@@ -10,11 +10,11 @@ import net.minecraft.world.level.Level;
 import java.util.Optional;
 
 /**
- * The Tell module's level-scoped bundle on {@code TELL_JIG}, hosting {@link BossTellFixture}
- * (wiki/frontiermode/architecture/discovery-systems.md § Environmental Tells). Intentionally boring: no logic, no state
- * beyond its fixture. It requires nothing of Satchel: the fixture keeps nothing durable (its cadence counter, RNG and
- * per-boss sound rotation are all transient), and the Border's {@code "tell"} curve lives in Border's own curve fixture.
+ * The Tell module's level bundle on {@code TELL_JIG}, holding {@link BossTellFixture} and nothing else. It is not
+ * saved: the fixture's tick counter, random source and sound rotation are all runtime, and the Border's {@code "tell"}
+ * curve is in Border's own fixture.
  */
+// see wiki frontiermode/architecture/discovery-systems § Environmental Tells
 public final class TellBundle extends SatchelBundle {
 
     public TellBundle(LevelScope scope, BundleKey<TellBundle> key) {

@@ -10,9 +10,9 @@ import java.util.Optional;
 /**
  * A player is right-clicking a pad heart: the module's event for the loader's right-click-block event, on both lines,
  * on the server ingress. Its context is the heart's position. Each line's resolver is {@link #clickedHeart}, so every
- * other right-click is dropped before an event is built. {@code KeeperConsumers} is its one consumer (keeper.md § The
- * click).
+ * other right-click is dropped before an event is built. {@code KeeperConsumers} is its one consumer.
  */
+// see wiki frontiermode/architecture/keeper/pad § The click: PadHeartUse
 public interface PadHeartUse extends ModuleEvent<BlockPos> {
 
     /**

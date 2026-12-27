@@ -3,10 +3,11 @@ package com.arryn.frontiermode.difficulty.common;
 import com.arryn.satchel.common.tunable.Tunable;
 
 /**
- * The stat ladder's tuning (difficulty.md § Module shape): safe-baseline numbers, Tunable-backed and constructed
- * fresh at each read; the Tunables live here, in the Rules class, by convention. Health and damage use the same
- * {@code 1 + growth x (n - 1)} shape with separate growth factors, so they can be tuned apart.
+ * The stat ladder's numbers, each built on a Tunable at each read, and the reference hit of the armor
+ * read. Health and damage use the same {@code 1 + growth x (n - 1)} shape with separate growth factors,
+ * so they can be tuned apart.
  */
+// see wiki frontiermode/architecture/difficulty § Module shape
 public final class DifficultyRules {
 
     private DifficultyRules() {
@@ -39,7 +40,8 @@ public final class DifficultyRules {
         return new Tunable("sentinelDamageGrowthNear", 0f, 1f, 0.1f).floatValue();
     }
 
-    /** A Feral mob's growth per path position (the feral rung; difficulty.md § The stat ladder). */
+    /** A Feral mob's growth per path position. */
+    // see wiki frontiermode/architecture/difficulty § The stat ladder
     public static double feralHealthGrowth() {
         return new Tunable("feralHealthGrowth", 0f, 1f, 0.075f).floatValue();
     }
@@ -57,7 +59,7 @@ public final class DifficultyRules {
         return new Tunable("keeperDamageGrowth", 0f, 2f, 0.31f).floatValue();
     }
 
-    /** Damage per hit of a vex an Evoker Keeper summons (vanilla health and size; boss.md § The Evoker). */
+    /** Damage per hit of a vex an Evoker Keeper summons. Its health and size are vanilla's. */
     public static double keeperVexDamage() {
         return new Tunable("keeperVexDamage", 0f, 100f, 12f).floatValue();
     }
@@ -72,9 +74,10 @@ public final class DifficultyRules {
     }
 
     /**
-     * The size, in points, of the hit the armor read runs vanilla's two reductions on (difficulty.md § Armor answers
-     * back); a larger hit makes armor toughness count for more.
+     * The size, in points, of the hit the armor read runs vanilla's two reductions on; a larger hit makes armor
+     * toughness count for more.
      */
+    // see wiki frontiermode/architecture/difficulty § Armor answers back
     public static double armorReferenceHit() {
         return new Tunable("armorReferenceHit", 1f, 100f, 10f).floatValue();
     }

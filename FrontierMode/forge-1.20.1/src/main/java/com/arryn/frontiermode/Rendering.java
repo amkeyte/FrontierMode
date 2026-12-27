@@ -11,14 +11,11 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 /**
- * Client-side rendering and visual tick hooks.
- * <p>
- * This class is responsible only for visual affordances:
- *  - the debug view's border rings and markers
- *  - particle effects
- * <p>
- * No authority, no level mutation.
+ * Draws the debug view in the level: the border rings, the markers over tracked mobs and the hit numbers. Nothing is
+ * drawn while the view is off. Client only: the class is subscribed for {@code Dist.CLIENT} and never loads on a
+ * dedicated server.
  */
+// see wiki frontiermode/architecture/admin-tools § Debug view
 @PlatformBound(reason = "render")
 @Mod.EventBusSubscriber(
         modid = FrontierIds.MOD_ID,
@@ -35,8 +32,7 @@ public final class Rendering {
 
     @SubscribeEvent
     public static void onRenderLevel(RenderLevelStageEvent event) {
-        // No side check: this method is reached only through Forge's Dist-gated @SubscribeEvent dispatch, and
-        // RenderLevelStageEvent never fires on a dedicated server.
+        // No side check: the class is subscribed on the client only.
 
         // The debug view's border rings; draws nothing while the view is off.
         if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS) {

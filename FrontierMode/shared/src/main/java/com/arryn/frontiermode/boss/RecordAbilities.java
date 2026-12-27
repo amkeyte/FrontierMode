@@ -15,17 +15,17 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * The record-abilities Trinket on {@code BOSS_JIG} (wiki/frontiermode/architecture/boss.md § Abilities). Satchel's
- * {@link DynamicTrinket} is the host that holds the subscribers, declared before this Trinket on the jig; this one
- * is handed each {@link Boss} by the {@link BossRoster} the moment it builds it, and asks the boss's kind to
- * subscribe its record-side abilities to the host through {@code BossKind.subscribeRecordAbilities}. When the roster
- * drops a {@code Boss}, it takes the same subscribers back out. It runs on both sides; the kind subscribes each
- * ability on the side it applies to.
+ * The record-abilities Trinket on {@code BOSS_JIG}. Satchel's {@link DynamicTrinket} is the host that holds the
+ * subscribers, declared before this Trinket on the jig; this one is handed each {@link Boss} by the
+ * {@link BossRoster} the moment it builds it, and asks the boss's kind to subscribe its record-side abilities to the
+ * host through {@code BossKind.subscribeRecordAbilities}. When the roster drops a {@code Boss}, it takes the same
+ * subscribers back out. It runs on both sides; the kind subscribes each ability on the side it applies to.
  *
  * <p>It does not tick: the roster calls it, before any {@code advance}, so a body that materializes on the roster's
  * first tick already has its {@code Persistent}. It holds only what it subscribed for each {@code Boss}, which lives
  * and dies with the scope.
  */
+// see wiki frontiermode/architecture/boss/abilities § Abilities
 public final class RecordAbilities implements Trinket {
 
     private DynamicTrinket host;

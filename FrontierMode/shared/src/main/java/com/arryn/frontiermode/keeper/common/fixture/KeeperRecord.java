@@ -8,8 +8,8 @@ import java.util.OptionalInt;
 import java.util.UUID;
 
 /**
- * Immutable Keeper record -- the Keeper's own facts, in {@link KeeperFixture}, under the {@code bossId} of the
- * base {@code BossRecord} it extends (wiki/frontiermode/architecture/keeper.md § The Keeper record).
+ * One Keeper's own facts, immutable, in {@link KeeperFixture}, under the {@code bossId} of the base
+ * {@code BossRecord} it adds to.
  *
  * <p>{@code layer} is a plain copy of the originating Border's {@code layer()} taken once at creation, never
  * re-read: the record holds no live reference to any Border. {@code pathPosition} is copied the same way, the
@@ -19,6 +19,7 @@ import java.util.UUID;
  * Border centers on when this Keeper falls, null until its position commits. {@code platformPos} is the center of the
  * Keeper's pad, null until it is built or taken over; several records can name one pad.
  */
+// see wiki frontiermode/architecture/keeper § The Keeper record
 public final class KeeperRecord {
 
     private final UUID bossId;
@@ -57,8 +58,8 @@ public final class KeeperRecord {
     }
 
     /**
-     * The home Border's 1-based position on the path, copied once at creation (the Keeper's progression number
-     * -- what players are told is its "level"); empty for a Keeper with no path position. Read through
+     * The home Border's 1-based position on the path, copied once at creation: the Keeper's progression
+     * number, which players are told is its "level". Empty for a Keeper with no path position. Read through
      * {@code KeeperAPI.pathPositionOf}, which falls back to {@link #layer()} when this is empty.
      */
     public OptionalInt pathPosition() {
@@ -73,28 +74,28 @@ public final class KeeperRecord {
         return body;
     }
 
-    /** Empty for a hand-placed off-path Keeper; set once at creation for anything paired with real border-growth. */
+    /** The Border the Keeper was created for. Empty for a hand-placed off-path Keeper. */
     public Optional<UUID> borderId() {
         return borderId;
     }
 
     /**
-     * The point the path grows from when this Keeper falls: its pad is here, or is an old one near by. Nullable -- null
-     * until its search ends, and set in the tick the base record's position commits.
+     * The point the path grows from when this Keeper falls: its pad is here, or is an old one near by. Null until its
+     * search ends, and set in the tick the base record's position commits.
      */
     public BlockPos anchor() {
         return anchor;
     }
 
     /**
-     * The center of the Keeper's pad (the floor block below the standing position); nullable -- null until the
-     * platform is built or taken over. Check {@link #platformBuilt()} first.
+     * The center of the Keeper's pad (the floor block below the standing position). Null until the pad is
+     * built or taken over. Check {@link #platformBuilt()} first.
      */
     public BlockPos platformPos() {
         return platformPos;
     }
 
-    /** True once this record's spawn platform is in place, built for it or taken over. Once, never re-carved. */
+    /** Whether this Keeper's pad is in place, built for it or taken over. */
     public boolean platformBuilt() {
         return platformPos != null;
     }
@@ -105,7 +106,7 @@ public final class KeeperRecord {
                 platformPos);
     }
 
-    /** Returns a copy of this record with {@code platformPos} set: the platform is in place. */
+    /** Returns a copy of this record with {@code platformPos} set: its pad is in place. */
     public KeeperRecord withPlatform(BlockPos pos) {
         return new KeeperRecord(bossId, layer, pathPosition, body, borderId, anchor,
                 Objects.requireNonNull(pos, "pos"));

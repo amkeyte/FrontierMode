@@ -12,14 +12,14 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
- * The calls into Minecraft that shared logic makes on a {@link ServerLevel} and whose form differs by line (Two Lines
- * The vanilla calls that differ). It has {@link com.arryn.frontiermode.core.FrontierLine}'s shape, with its own
- * {@link Source}; each line's one source class implements both, and the mod entry installs it in both before
- * anything calls here.
+ * The calls into Minecraft that shared logic makes on a {@link ServerLevel} and whose form differs by line: the
+ * server's half of {@link com.arryn.frontiermode.core.FrontierLine}, with its own {@link Source}. Each line's one
+ * source class implements both, and the mod entry installs it in both before anything calls here.
  *
  * <p>
  * Asking before a source is installed throws. That is a programming error, and it crashes in every build.
  */
+// see wiki frontiermode/architecture/two-lines § The vanilla calls that differ
 @PlatformBound(reason = "vanilla calls that differ by line")
 public final class FrontierServerLine {
 

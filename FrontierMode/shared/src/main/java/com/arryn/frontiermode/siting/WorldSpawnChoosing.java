@@ -7,12 +7,13 @@ import net.minecraft.world.level.Level;
 
 /**
  * A brand-new world's Overworld is about to choose its spawn: the module's event for the loader's spawn-position event,
- * on both lines (siting.md § When it runs). It fires once per world, ever, before any player exists, so it is unscoped:
- * a world that is still being created has no scope to resolve to. {@link StartingSiteHandlers} holds its one consumer.
+ * on both lines. It fires once per world, ever, before any player exists, so it is unscoped: a world that is still
+ * being created has no scope to resolve to. {@link StartingSiteHandlers} holds its one consumer.
  *
  * <p>{@link #claimSpawn} is the one veto. It sets the spawn and cancels vanilla's own choice together, so a consumer
  * cannot skip vanilla's choice without having set a spawn. Valid only during dispatch.
  */
+// see wiki frontiermode/architecture/siting § When it runs
 public interface WorldSpawnChoosing extends ModuleEvent<Void> {
 
     /** The Overworld being created. */
@@ -28,8 +29,9 @@ public interface WorldSpawnChoosing extends ModuleEvent<Void> {
      *
      * <p>It also sets the world's {@code spawnRadius} game rule to 0. Vanilla places a player by reading that rule and
      * trying the columns within that radius of the spawn, so at 0 the one column it tries is the spawn's own: every
-     * player appears on the claimed spawn, on every difficulty (siting.md § Every player appears on the spawn). It is
-     * written here once, at world creation, so an operator's later {@code /gamerule spawnRadius} is obeyed.
+     * player appears on the claimed spawn, on every difficulty. It is written here once, at world creation, so an
+     * operator's later {@code /gamerule spawnRadius} is obeyed.
      */
+    // see wiki frontiermode/architecture/siting § Every player appears on the spawn
     void claimSpawn(BlockPos site);
 }

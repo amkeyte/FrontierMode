@@ -1,8 +1,7 @@
 package com.arryn.frontiermode.core;
 
-/**
- * What a write-if-absent of a mob's record did (wiki/frontiermode/architecture/module-graph.md § Operation outcomes). Built from Satchel's {@code MobData.writeIfAbsent}.
- */
+/** What a write-if-absent of a mob's record did. Built from Satchel's {@code MobData.writeIfAbsent}. */
+// see wiki frontiermode/architecture/module-graph § Operation outcomes
 public enum WriteOutcome {
     /** The mob carried no record and now has one. */
     WRITTEN,

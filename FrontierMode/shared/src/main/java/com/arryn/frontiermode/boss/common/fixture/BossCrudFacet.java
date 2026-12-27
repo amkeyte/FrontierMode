@@ -10,15 +10,9 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * Boss's record-lifecycle/mutation facet, mirroring {@code BordersCrudFacet}'s shape --
- * record creation, single-record lookup, position finalization, materialization, defeat, and
- * removal. A thin pass-through onto {@link BossFixture}'s own methods: unlike
- * {@code BordersFixture} (whose mutating methods are package-private, reached only through its
- * facets), {@link BossFixture}'s methods stay {@code public} -- {@code BossCommandHandler} and
- * {@code BossSelector} already hold direct {@link BossFixture} references from
- * {@code BossAPI.bosses(Level)}, and narrowing that surface is a separate encapsulation ticket.
- * Each method here forwards straight to the identically-named {@link BossFixture} method, which
- * already guards {@code Satchel#requireServer()} and its own validation/{@code markDirty()} itself.
+ * The boss records' lookups and changes: create, find, commit a position, materialize, defeat, remove. Each method
+ * forwards to the {@link BossFixture} method of the same name, which does the checking. Reached through
+ * {@code BossAPI.CRUD(Level)}.
  */
 public class BossCrudFacet {
     private final BossFixture fixture;

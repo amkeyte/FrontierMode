@@ -10,11 +10,11 @@ import java.util.EnumMap;
 import java.util.Map;
 
 /**
- * The low loop's gains as the client sees them (wiki wilds.md § The low loop): a Tunable is the server's and the loop is
- * the client's, so the level carries them. A sibling fixture in the Borders' bundle. On the server its tick copies
- * {@code BorderRules}' values in and marks a change only when one differs; the client reads them, and every gain is 1
- * until the first parcel lands.
+ * The low loop's gains as the client sees them: a Tunable is the server's and the loop is the client's, so the level
+ * carries them. A sibling fixture in the Borders' bundle. On the server its tick copies {@code BorderRules}' values in
+ * and marks a change only when one differs; the client reads them, and every gain is 1 until the first parcel lands.
  */
+// see wiki frontiermode/architecture/wilds § The low loop
 public final class WildsLoopMixFixture extends SatchelFixture {
 
     private static final String KEY_GAINS = "gains";

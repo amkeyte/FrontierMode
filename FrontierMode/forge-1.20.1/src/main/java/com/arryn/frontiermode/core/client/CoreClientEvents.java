@@ -9,10 +9,11 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 /**
- * Client wiring for the arrow's look (core.md § Arrow scale): {@link ScaledArrowRenderer} replaces vanilla's renderer
- * for arrows, so a mod that replaces it too wins or loses by load order. MOD-bus, {@code Dist.CLIENT}-only, so no client
- * class loads on a dedicated server.
+ * Client wiring for the arrow's look: {@link ScaledArrowRenderer} replaces vanilla's renderer for arrows, so a mod that
+ * replaces it too wins or loses by load order. MOD-bus, {@code Dist.CLIENT}-only, so no client class loads on a
+ * dedicated server.
  */
+// see wiki frontiermode/architecture/core § Arrow scale
 @PlatformBound(reason = "render")
 @Mod.EventBusSubscriber(modid = FrontierIds.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public final class CoreClientEvents {

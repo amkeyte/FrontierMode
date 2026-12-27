@@ -21,7 +21,8 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.BlockIgnorePr
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 
-/** Places a pad's plan in the world, and turns a placed pad's veins on and off (keeper/pad.md § Shape). */
+/** Places a pad's plan in the world, and turns a placed pad's veins on and off. */
+// see wiki frontiermode/architecture/keeper/pad § Shape: plan, then build, § Veins
 @PlatformBound(reason = "block placement")
 public final class PadBuilder {
 

@@ -31,9 +31,10 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Reading and checking the pad file (keeper/pad.md § The pad file): a made-up one with each mistake the page lists, and
- * the one that ships, with the kit files of the line this runs on.
+ * Reading and checking the pad file: a made-up one with each mistake the page lists, and the one that ships, with the
+ * kit files of the line this runs on.
  */
+// see wiki frontiermode/architecture/keeper/pad § The pad file
 public class PadKitsTest {
 
     private static final Map<String, PadKits.Size> SIZES = Map.of(

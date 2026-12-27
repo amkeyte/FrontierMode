@@ -9,19 +9,11 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.BiConsumer;
 
 /**
- * where a consumer registers to hear "a boss record's position just finalized"
- * without {@code Boss} importing that consumer directly -- the same
- * one-directional-dependency discipline of a listener registry. Cairn's own record creation is paired with exactly this
- * moment (see wiki/frontiermode/architecture/cairn.md's "Data model" section: "the moment a
- * qualifying boss's own position commits, not raw boss-record creation"), but {@code
- * StructureModule} is a third module Boss has never heard of and never will -- {@code
- * StructureModule} depends on Boss (reads {@code BossAPI}/registers here), never the reverse,
- * mirroring {@code Feral}'s own one-directional relationship with Border/Boss.
- *
- * <p>Deliberately simple -- not keyed by {@code JigKey}, since
- * there's only ever one thing to notify about ("boss position finalized"), not a per-consumer
- * interest set to look up. A plain list of listeners is the whole mechanism.
+ * Where another module registers to hear that a boss's position has just been committed, so that Boss names none of
+ * them. The Keeper module and the structure module do: a Cairn is planned at that moment, not when the record is
+ * created.
  */
+// see wiki frontiermode/architecture/cairn § Data model
 public final class BossPositionListeners {
 
     private BossPositionListeners() {
@@ -34,10 +26,7 @@ public final class BossPositionListeners {
         LISTENERS.add(Objects.requireNonNull(listener, "listener"));
     }
 
-    /**
-     * Called from exactly one place, {@code Boss.advance}, right after a position commits. Not meant
-     * as a general-purpose entry point for other callers.
-     */
+    /** Called from one place, {@code Boss.advance}, right after a position commits. */
     static void fire(Level level, BossRecord record) {
         for (BiConsumer<Level, BossRecord> listener : LISTENERS) {
             listener.accept(level, record);

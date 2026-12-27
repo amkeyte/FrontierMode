@@ -16,24 +16,25 @@ import java.util.List;
 
 /**
  * The admin tools' consumers: Inspect's cancel-and-report, Death Touch's damage override, and the
- * soulbound toss cancel. Stateless; the ingress registers them ({@link AdminIngress}) and the stash that
- * carries a tool through a death is a Trinket ({@code SoulboundStash}). See wiki admin-tools.md.
+ * soulbound toss cancel. It holds no state. {@link AdminConsumers} registers them, and the stash that
+ * carries a tool through a death is a Trinket ({@code SoulboundStash}).
  */
+// see wiki frontiermode/architecture/admin-tools
 final class AdminToolHandlers {
 
     private AdminToolHandlers() {
     }
 
     /**
-     * Inspect: a swing with an Inspect stick is stopped before anything of it happens (no damage,
-     * knockback, aggro, or kill-credit window), and the holder gets a report on the target instead --
-     * chat to that player only, and the same text in the server log. The event is delivered server-side
-     * only; the client's own predicted swing still plays, which is cosmetic.
+     * Inspect: a swing with an Inspect Stick is stopped before anything of it happens (no damage, knockback, aggro or
+     * kill-credit window), and the holder gets a report on the target instead: chat to that player only, and the same
+     * text in the server log. The event reaches the server only. The client still plays its own predicted swing, which
+     * is cosmetic.
      *
-     * <p>Admin knows the entity and asks the modules about it: it adds the entity's type, short UUID,
-     * health, position and category itself, ahead of what the modules add, and hands the request to the
-     * shared printer.
+     * <p>Admin adds the entity's type, short UUID, health, position and category itself, ahead of what the other
+     * modules add, and hands the request to the shared printer.
      */
+    // see wiki frontiermode/architecture/admin-tools § Inspect
     static void onInspectSwing(InspectSwing swing) {
         OUT.debug("[Admin] InspectSwing reached its consumer");
 
@@ -67,9 +68,9 @@ final class AdminToolHandlers {
     }
 
     /**
-     * Soulbound, "can't be dropped": cancels the toss and hands the stack straight back to the player's
-     * own inventory rather than just cancelling -- {@code Player#drop} already removed it from the
-     * inventory slot by the time the event fires, so cancelling alone would delete it.
+     * Soulbound, "can't be dropped": cancels the toss and hands the stack back to the player.
+     * {@code Player#drop} has already taken it out of the inventory slot by the time the event fires,
+     * so cancelling alone would delete it.
      */
     static void onSoulboundToss(SoulboundToss toss) {
         OUT.debug("[Admin] SoulboundToss reached its consumer");

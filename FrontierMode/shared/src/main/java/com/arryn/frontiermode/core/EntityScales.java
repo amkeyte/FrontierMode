@@ -6,14 +6,14 @@ import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
- * The list of {@link ScaleSource}s and the one size multiplier the hitbox and render handlers apply to any entity
- * (wiki/frontiermode/architecture/core.md § Scale sources). The one static in {@code core}: it holds code registered
- * at {@code init()}, never world data.
+ * The list of {@link ScaleSource}s and the one size multiplier the hitbox and render handlers apply to any entity. The
+ * list is static because it holds code registered at {@code init()}, never world data.
  *
- * <p>Registered at {@code init()}, frozen at the first read, which is after every module's {@code init()}: a late
- * registration throws, like a late Trinket contribution. A mob is a boss or a Sentinel, never both, so the sources are
- * exclusive and nothing compounds.
+ * <p>It is frozen at the first read, which is after every module's {@code init()}: a late registration throws, like a
+ * late Trinket contribution. A mob is a boss or a Sentinel, never both, so the sources are exclusive and nothing
+ * compounds.
  */
+// see wiki frontiermode/architecture/core § Scale sources
 public final class EntityScales {
 
     private static final List<ScaleSource> SOURCES = new CopyOnWriteArrayList<>();

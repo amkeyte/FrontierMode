@@ -18,20 +18,22 @@ import java.util.stream.Collectors;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Platform-Bound Code, The check, all three rules, on FrontierMode's two source roots: {@code shared}, which every line
- * compiles, and the line folder this test runs in. The first rule: a class with a direct loader listener carries
- * {@code @PlatformBound} with a reason. The second: what a file may import. In {@code shared} (the module form of the
- * rule) a loader class is never allowed, a marker excuses nothing, and a Minecraft class of one side is named only
- * in a package of that side, or, for a server class, in a kind package ({@code items}, {@code blocks} and the like).
- * In the line folder a platform import is on Satchel's authorized
- * list, or its file carries {@code @PlatformBound} with a reason, or a class in it extends or implements a Satchel
- * type. The third: no file builds a {@code ResourceLocation} with its constructor; an id is built through
- * {@code FrontierIds}. The scanner and the list are Satchel's own, pulled in at build time by
- * {@code syncPlatformCheck} (build.gradle), so there is no copy to drift.
+ * Satchel's platform check, all three rules, on FrontierMode's source roots: {@code shared}, which every line compiles,
+ * and each line folder beside it.
+ * <ul>
+ * <li>A class with a direct loader listener carries {@code @PlatformBound} with a reason.</li>
+ * <li>What a file may import. In {@code shared} (the module form of the rule) a loader class is never allowed, a marker
+ * excuses nothing, and a Minecraft class of one side is named only in a package of that side, or, for a server class,
+ * in a kind package ({@code items}, {@code blocks} and the like). In a line folder a platform import is on Satchel's
+ * authorized list, or its file carries {@code @PlatformBound} with a reason, or a class in it extends or implements a
+ * Satchel type.</li>
+ * <li>No file builds a {@code ResourceLocation} with its constructor: an id is built through {@code FrontierIds}.</li>
+ * </ul>
  *
- * <p>
- * There is no baseline: an offender fails here.
+ * <p>The scanner and the list are Satchel's own, pulled in at build time by {@code syncPlatformCheck} (build.gradle),
+ * so there is no copy to drift. There is no baseline: an offender fails here.
  */
+// see wiki satchel/architecture/platform-bound § The check
 class PlatformBoundCheckTest {
 
     @Test

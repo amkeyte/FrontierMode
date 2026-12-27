@@ -29,8 +29,8 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * Side-agnostic ingress API for interacting with Bosses -- mirrors {@code BorderAPI}'s shape and
- * "standby, don't crash" discipline exactly.
+ * What other modules and the commands call to reach a level's bosses, on either side. Where Satchel or the level's
+ * scope is not ready yet, a query answers empty and never throws.
  */
 public final class BossAPI {
 
@@ -73,12 +73,7 @@ public final class BossAPI {
         }
     }
 
-    // ---------------------------------------------------------------------
-    // facet resolvers, mirroring BorderAPI.PATH/CRUD/INFO's own shape -- Boss's
-    // fixture stays reachable directly via bosses(Level) above (see BossFixture's own doc for
-    // why, unlike Border's now-private resolveFixture()), but these give callers that only need
-    // one specific facet the same resolve-and-map convenience BorderAPI's own callers get.
-    // ---------------------------------------------------------------------
+    // The two facets, for a caller that needs only one. The fixture itself is reachable too, through bosses(Level).
 
     public static Optional<BossCrudFacet> CRUD(Level level) {
         return bosses(level).map(f -> f.CRUD);
@@ -89,13 +84,10 @@ public final class BossAPI {
     }
 
     /**
-     * public query surface boss.md's own "Aliveness checking and despawn"
-     * section describes but never actually built until now -- gates Cairn's own pulse (alive:
-     * point at {@code lastKnownBossPos}; dead: a fresh random sphere point, per cairn.md's "The
-     * pulse" section). {@code false} for a record that doesn't exist or isn't resolvable yet, the
-     * same "standby, don't crash" default every other {@code BossAPI} boolean/{@code Optional}
-     * query in this class uses.
+     * Whether the boss is alive; {@code false} for one with no record, and while the level's boss data is not
+     * available.
      */
+    // see wiki frontiermode/architecture/boss/lifecycle § Aliveness and removal
     public static boolean isBossAlive(Level level, UUID bossId) {
         return bosses(level)
                 .flatMap(fixture -> fixture.CRUD.get(bossId))
@@ -104,17 +96,11 @@ public final class BossAPI {
     }
 
     /**
-     * the live-position resolver shared by every compass lock that follows its boss,
-     * and reused as-is by Cairn's own {@code lastKnownBossPos} pulse -- one resolver, not
-     * two, per special-compass.md's "Live position resolution" section. Reads {@code bossId}'s
-     * actual materialized mob position via {@code ForgeEgress.getEntity} if the entity is
-     * currently loaded, falling back to the record's own (possibly unfinalized) {@link
-     * BossRecord#position()} otherwise -- the same "standby, don't crash" degrade every other
-     * cross-module Boss query in this codebase uses. {@code Optional.empty()} only when the
-     * record itself doesn't exist or the level's Boss data isn't resolvable yet; an unmaterialized
-     * or unpositioned record still returns whatever {@code position()} holds (nullable, so this
-     * still filters it through {@code Optional.ofNullable}).
+     * Where {@code bossId} is now: its body's position if the body is loaded, otherwise the record's own. Every compass
+     * lock that follows its boss reads it, and the Cairns' pulse. Empty for a boss with no record or no position yet,
+     * and while the level's boss data is not available.
      */
+    // see wiki frontiermode/architecture/special-compass § Live position resolution
     public static Optional<BlockPos> resolveLivePosition(Level level, UUID bossId) {
         Optional<BossFixture> fixtureOpt = bosses(level);
         if (fixtureOpt.isEmpty()) {
@@ -138,9 +124,9 @@ public final class BossAPI {
     }
 
     /**
-     * The level's {@link BossRoster}, or empty when Satchel is not ready or the roster has not seen its first
-     * parcel yet (the same "standby, don't crash" discipline as {@link #bosses(Level)}). {@code bosses}
-     * answers the base records; the roster answers the {@link Boss}es built from the whole entries.
+     * The level's {@link BossRoster}, or empty while Satchel is not ready or the roster has not seen its
+     * first parcel. {@link #bosses(Level)} answers the base records; the roster answers the {@link Boss}es
+     * built from the whole entries.
      */
     public static Optional<BossRoster> roster(Level level) {
         if (!Satchel.isReady()) {
@@ -150,13 +136,13 @@ public final class BossAPI {
     }
 
     /**
-     * Has {@code bossId}'s body spawned with nobody near -- used by {@code /boss mob spawn}. Goes through the
-     * same {@link Boss} path as the tick, with the differences the admin command has: it does not wait for
-     * somebody to load the position's chunk, works on a record that has no entity or a stale one, and clears the
-     * respawn state. The server never waits for the land: {@code NOT_READY} means the body comes by itself once
-     * its site is ready. An entry that is not whole answers {@code NO_RECORD}, and a defeated record answers
-     * {@code DEFEATED} with nothing changed.
+     * Has {@code bossId}'s body spawned with nobody near, for {@code /boss mob spawn}. It takes the tick's own
+     * path through {@link Boss}, except that it does not wait for somebody to load the position's chunk, works
+     * on a record that names a missing body, and clears the respawn state. The server never waits for the land:
+     * {@code NOT_READY} means the body comes by itself once its site is ready. An entry that is not whole
+     * answers {@code NO_RECORD}, and a defeated record answers {@code DEFEATED} with nothing changed.
      */
+    // see wiki frontiermode/architecture/boss/lifecycle § A forced spawn
     public static MaterializeOutcome forceMaterialize(Level level, UUID bossId) {
         Optional<BossFixture> fixtureOpt = bosses(level);
         Optional<BossRoster> rosterOpt = roster(level);
@@ -169,27 +155,21 @@ public final class BossAPI {
     }
 
     /**
-     * Explicit admin removal ({@code /boss delete}), in the page's order: mark the {@link Boss}
-     * retiring and despawn the live entity, then delete the record via {@link BossCrudFacet#remove(UUID)},
-     * which announces the removal to the record's kind (the Keeper's marks the removed record's border
-     * {@code pendingAttach} if it was still on-path). See
-     * wiki/frontiermode/architecture/boss.md#aliveness-and-removal.
+     * Removes a boss for an admin ({@code /boss delete}): marks the {@link Boss} retiring, discards its body if
+     * that is loaded, then deletes the record through {@link BossCrudFacet#remove(UUID)}, which tells the
+     * record's kind (the Keeper's marks the removed record's Border {@code pendingAttach} if it was still on the
+     * path).
      *
-     * <p>If the removed record was materialized, its live
-     * entity is despawned via {@code Satchel.require().egress().getEntity(...)} -- the same
-     * sanctioned live-entity surface {@link #resolveLivePosition} already uses, not a bare
-     * fixture-record edit. {@code discard()}, deliberately not {@code kill()}: deletion is an
-     * administrative removal ("get rid of this record"), not a "boss died" event, and
-     * {@code kill()} would run real death handling and could re-enter {@code BossJigHandlers
-     * .onBossDied}'s own defeat-detection listener -- growing a border and queuing a next boss for
-     * an admin cleanup action, which is exactly the cascade that must not happen. An
-     * unmaterialized record has no entity to despawn and is simply removed. A body that is not
-     * loaded is removed when it next loads, since no record names it (boss/held-bodies.md § An extra body).
+     * <p>The body is discarded and not killed: a kill is a death, which {@code BossJigHandlers.onBossDied} would
+     * settle as a defeat, growing a Border and queuing the next boss for a cleanup. A body that is not loaded is
+     * removed when it next loads, since no record names it.
      *
      * @return {@link RecordChange#DONE} if a record with this id existed and was removed;
-     *         {@link RecordChange#NO_RECORD} otherwise, including when the level's boss data is not available yet
-     *         (same contract as {@link BossFixture#remove(UUID)}/{@link BossCrudFacet#remove(UUID)}).
+     *         {@link RecordChange#NO_RECORD} otherwise, including when the level's boss data is not available
+     *         yet.
      */
+    // see wiki frontiermode/architecture/boss/lifecycle § Aliveness and removal,
+    //     wiki frontiermode/architecture/boss/held-bodies § An extra body
     public static RecordChange removeBoss(Level level, UUID bossId) {
         Optional<BossFixture> fixtureOpt = bosses(level);
         if (fixtureOpt.isEmpty()) {
@@ -208,8 +188,7 @@ public final class BossAPI {
         // discard as a loss.
         roster(level).flatMap(roster -> roster.boss(bossId)).ifPresent(Boss::retire);
 
-        // despawn the live entity, silently -- see this method's own doc for why
-        // discard() (not kill()) is the deliberate choice.
+        // discard() and not kill(): see this method's Javadoc.
         recordOpt
                 .filter(BossRecord::materialized)
                 .flatMap(record -> Satchel.require().egress().getEntity(level, record.bossEntityId()))
@@ -219,17 +198,17 @@ public final class BossAPI {
     }
 
     /**
-     * Force-defeats a boss record without combat (boss.md § Commands and the Info report; {@code /boss defeat}). The
-     * base marks the record defeated, clears the respawn state, dismisses a loaded body, schedules the flush, then
-     * calls the kind's {@code onDefeat} with the record's own position, no body and no credited player, and returns its
-     * outcome; a boss with no {@code Persistent} then drops its record. It pays no reward -- an admin command
-     * force-defeating bosses for loot is exactly the riskless exploit a reward should not have -- and the combat path
-     * and this one share only the kind's hook. Nothing is mutated unless every check passes, so a rejected call leaves
-     * the record untouched rather than defeated with nothing done.
+     * Defeats a boss without a fight, for {@code /boss defeat}. The base marks the record defeated, clears the respawn
+     * state, dismisses a loaded body, schedules the flush, then calls the kind's {@code onDefeat} with the record's own
+     * position, no body and no credited player, and returns its outcome; a boss with no {@code Persistent} then drops
+     * its record. It pays no reward, since a command must not be a way to farm loot. Every check comes before the first
+     * change, so a refused call leaves the record as it was.
      *
      * @return the kind's outcome, or one that did not go through if the level's boss data is not resolvable yet,
      *         there is no such record, its entry is not whole, it has no position yet, or it is already defeated
      */
+    // see wiki frontiermode/architecture/boss/lifecycle § What counts as a defeat,
+    //     wiki frontiermode/architecture/boss/presentation § Commands and the Info report
     public static DefeatOutcome forceDefeat(Level level, UUID bossId) {
         Optional<BossFixture> fixtureOpt = bosses(level);
         if (fixtureOpt.isEmpty()) {
@@ -254,17 +233,14 @@ public final class BossAPI {
         Boss boss = bossOpt.get();
         BossKind kind = BossKinds.get(record.kind()).orElseThrow();
 
-        // The position is nullable until BOSS_JIG's own tick finalizes it (see BossRecord's own
-        // doc) -- a kind needs a real place to defeat the boss at, so a still-pending record can't be
-        // force-defeated yet. Checked before markDefeated() so a rejected call leaves the record untouched.
+        // A kind needs a place to defeat the boss at. Asked before markDefeated(), so a refused call changes nothing.
         if (!record.positioned()) {
             return new DefeatOutcome(false, "it has no finalized position yet (still looking for a spot)"
                     + " -- cannot force-defeat.");
         }
 
-        // markDefeated() guards against an already-defeated record itself, answering WRONG_STATE rather than
-        // mutating -- without this check, forcing a defeat a second time against the same dead boss re-ran the
-        // whole cascade with no real defeat behind it (boss.md's "Mutation validation boundary").
+        // markDefeated() answers WRONG_STATE for a record already defeated, so a second forced defeat does not run the
+        // kind's cascade again.
         if (fixture.CRUD.markDefeated(bossId) != RecordChange.DONE) {
             return new DefeatOutcome(false, "it is already defeated.");
         }
@@ -286,8 +262,8 @@ public final class BossAPI {
                     });
         }
 
-        // the defeat mark itself is a real mutation worth protecting even when the kind's cascade then
-        // withholds everything -- see boss.md's "Cascade durability".
+        // The mark is worth saving even when the kind's cascade then does nothing (boss/lifecycle.md § Cascade
+        // durability).
         roster(level).ifPresent(BossRoster::scheduleFlush);
 
         DefeatOutcome outcome = kind.onDefeat(level, bossId, record.position(), Optional.empty(), Optional.empty(),
@@ -297,14 +273,15 @@ public final class BossAPI {
     }
 
     /**
-     * A given defeat (boss.md § What counts as a defeat): ends the boss for {@code player} without a fight. Its body is
-     * moved to {@code at} and killed through vanilla's own death, credited to the player, and the kind's
-     * {@code onDefeat} runs with {@link DefeatCause#GIVEN}.
+     * A given defeat: ends the boss for {@code player} without a fight. Its body is moved to {@code at} and killed
+     * through vanilla's own death, credited to the player, and the kind's {@code onDefeat} runs with
+     * {@link DefeatCause#GIVEN}.
      *
      * @return the kind's outcome, or one that did not go through if the level's boss data is not resolvable yet, there
      *         is no such record, its entry is not whole, it has no position yet, it is already defeated, or its body is
      *         not loaded
      */
+    // see wiki frontiermode/architecture/boss/lifecycle § What counts as a defeat
     public static DefeatOutcome giveDefeat(Level level, UUID bossId, Player player, BlockPos at) {
         Optional<BossFixture> fixtureOpt = bosses(level);
         if (fixtureOpt.isEmpty()) {

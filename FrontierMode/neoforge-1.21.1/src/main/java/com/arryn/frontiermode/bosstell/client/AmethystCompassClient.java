@@ -25,13 +25,9 @@ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
  * client's own player and not the entity vanilla hands over, which is whatever holds the stack: another player, or an
  * item frame. Vanilla's own compass points at the world's spawn instead, and this one has no such fallback.
  *
- * <p><b>Visual: 32 edited texture frames, no runtime tint.</b> The needle is recolored
- * directly, per-frame, in the actual texture files
- * ({@code textures/item/amethyst_compass_00.png}..{@code _31.png}, the needle's red half
- * repainted purple, casing and the needle's white half left untouched). Color is baked into the
- * pixels, so {@code models/item/amethyst_compass_XX.json} is a single
- * {@code layer0} pointing at those files directly, and no {@code RegisterColorHandlersEvent}
- * registration is needed at all -- only the "angle" property below applies.
+ * <p><b>The look is 32 texture frames, with no tint.</b> Each frame ({@code textures/item/amethyst_compass_00.png} to
+ * {@code _31.png}) is vanilla's with the red half of the needle painted purple. The color is in the pixels, so each
+ * {@code models/item/amethyst_compass_XX.json} is a single {@code layer0} and no item color is registered.
  */
 @PlatformBound(reason = "registration")
 @EventBusSubscriber(modid = FrontierIds.MOD_ID, value = Dist.CLIENT)
@@ -54,12 +50,8 @@ public final class AmethystCompassClient {
     }
 
     /**
-     * Not wired anywhere else -- registering an {@code Item} does not, by itself, put it in any
-     * creative-inventory tab. Never craftable (no recipe exists at all), but creative-menu
-     * pickup is a separate, legitimate acquisition path for an admin/debug tool -- same
-     * category as vanilla's own command-block or spawn-egg items, which have no recipe either
-     * but are still grabbable from creative. Placed in Tools and Utilities, matching where
-     * vanilla's own {@code Compass} lives. The Amethyst Eye sits beside it.
+     * Registering an item does not put it in any creative tab. The compass and the Amethyst Eye go under Tools and
+     * Utilities, where vanilla's own compass is.
      */
     @SubscribeEvent
     public static void onBuildCreativeModeTabContents(BuildCreativeModeTabContentsEvent event) {

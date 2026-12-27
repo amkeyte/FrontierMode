@@ -23,23 +23,26 @@ import net.minecraft.world.level.Level;
 import java.util.OptionalInt;
 
 /**
- * The ladder's three consumers (difficulty.md § Module shape): the rung as a mob joins the level, damage
- * scaling as a hit lands, and the heal and rung fallback as a wolf is tamed. {@link DifficultyIngress}'s
- * resolvers have already bounced everything the module has no business with, so each consumer does the
- * rest of the rules.
+ * The ladder's three consumers: the rung as a mob joins the level, damage scaling as a hit lands, and
+ * the heal and rung fallback as a wolf is tamed. {@link DifficultyIngress}'s resolvers have already
+ * dropped what is not a fresh join, a scaled hit or a wolf.
  */
+// see wiki frontiermode/architecture/difficulty § Module shape
 public final class DifficultyHandlers {
 
     private DifficultyHandlers() {
     }
 
     /**
-     * A fresh join (the resolver passes only those: a reloaded mob already has its values) of a ladder
-     * hostile that no rung has reached takes the ordinary rung, if the ambient Difficulty at its own
-     * position is 2 or more; an iron golem or any wolf, wild or tame ({@link DifficultyAPI#isLadderAlly}),
-     * takes the ally rung on the same condition. Joining the level, not spawn-finalize, catches spawners,
-     * reinforcements, raids and slime splits as well as natural spawns.
+     * Puts a mob that has just appeared on its rung, if no rung has reached it yet. A ladder hostile takes the ordinary
+     * rung, and an iron golem or any wolf ({@link DifficultyAPI#isLadderAlly}) the ally rung, each if the ambient
+     * Difficulty at its own position is 2 or more. In the Nether a hostile reads the Overworld's path tip in place of
+     * that. A vex summoned by an Evoker Keeper takes the summon's own values.
+     *
+     * <p>A reloaded mob already has its values and never comes here. Joining the level is the moment, not
+     * spawn-finalize, because it also catches spawners, reinforcements, raids and slime splits.
      */
+    // see wiki frontiermode/architecture/difficulty § When it's set: once, as the mob joins the level, § The Nether
     public static void onMobJoining(MobJoining joining) {
         Mob mob = joining.mob();
         if (!(joining.level() instanceof ServerLevel level) || Ladder.claimed(mob)) {
@@ -65,12 +68,11 @@ public final class DifficultyHandlers {
     }
 
     /**
-     * Taming a wolf (the event fires just before it applies), difficulty.md § Allies. A wolf is on the
-     * ally rung from the moment it joins the level, so this does two things and neither is the rung
-     * change: it falls back to the rung for a wolf that has none (it spawned where there is no Relevant
-     * Border and is tamed on claimed ground), and it heals every wolf to its real maximum health. Other
-     * animals never reach it.
+     * Heals a wolf to its real maximum health as it is tamed, and puts it on the ally rung if it has none: one that
+     * spawned where there is no Relevant Border and is tamed on claimed ground. Any other wolf has had its rung since
+     * it joined the level. The event fires just before the tame applies.
      */
+    // see wiki frontiermode/architecture/difficulty § Allies
     public static void onWolfTaming(WolfTaming taming) {
         Wolf wolf = taming.wolf();
         if (!(wolf.level() instanceof ServerLevel level)) {
@@ -110,11 +112,12 @@ public final class DifficultyHandlers {
     }
 
     /**
-     * Damage isn't a stat: it is scaled here, as it lands, by the multiplier on whatever dealt it --
-     * melee, arrow, blast or fangs alike (difficulty.md § Damage scales when it lands). The event
-     * fires before armor, so armor still reduces a scaled hit. The resolver passes only a hit whose
-     * attacker's record holds the multiplier.
+     * Damage isn't a stat: it is scaled here, as it lands, by the multiplier on whatever dealt it,
+     * for melee, arrows, blasts and fangs alike. The event fires before armor, so armor still
+     * reduces a scaled hit. The resolver passes only a hit whose attacker's record holds the
+     * multiplier.
      */
+    // see wiki frontiermode/architecture/difficulty § Damage scales when it lands
     public static void onLadderHit(LadderHit hit) {
         double multiplier = hit.multiplier();
         hit.setAmount((float) (hit.amount() * multiplier));
@@ -130,10 +133,11 @@ public final class DifficultyHandlers {
     }
 
     /**
-     * The Nether has no Borders and so no ground to read (difficulty.md § The Nether): its hostiles
-     * take the Overworld path tip's 1-based position as {@code n}. Empty with no path or before the
-     * Overworld's Border facet is ready, so the mob stays vanilla.
+     * The Nether has no Borders and so no ground to read: its hostiles take the Overworld path
+     * tip's 1-based position as {@code n}. Empty with no path or before the Overworld's Border
+     * facet is ready, so the mob stays vanilla.
      */
+    // see wiki frontiermode/architecture/difficulty § The Nether
     private static OptionalInt netherDifficulty(ServerLevel nether) {
         return DifficultyAPI.pathTipPosition(nether.getServer());
     }

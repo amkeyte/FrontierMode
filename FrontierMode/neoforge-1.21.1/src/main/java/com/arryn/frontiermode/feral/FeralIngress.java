@@ -19,15 +19,15 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
- * {@code neoforge-1.21.1}'s ingress for the feral module (feral.md § How Feral hooks the game): NeoForge's join,
- * placement-check, position-check, drops, experience and damage events translated to {@link HostileJoining},
- * {@link WildsPlacementCheck}, {@link WildsPositionCheck}, {@link FeralDrops}, {@link FeralExperience} and
- * {@link FeralTakingDamage}, with {@link FeralConsumers} installed. Each resolver bounces every firing the module has
- * no business with, by the test its
- * interface holds, so the hot loader events cost a type test and not an event. The two spawn checks each carry their own
- * result type, which their classes bind in the constructor. The mod entry registers {@link #build()} through a lambda,
- * so this class loads when the server side boots.
+ * {@code neoforge-1.21.1}'s ingress for the feral module: NeoForge's join, placement-check, position-check, drops,
+ * experience and damage events translated to {@link HostileJoining}, {@link WildsPlacementCheck},
+ * {@link WildsPositionCheck}, {@link FeralDrops}, {@link FeralExperience} and {@link FeralTakingDamage}, with
+ * {@link FeralConsumers} installed. Each resolver bounces every firing the module has no business with, by the test its
+ * interface holds, so the hot loader events cost a type test and not an event. The two spawn checks each carry their
+ * own result type, which their classes bind in the constructor. The mod entry registers {@link #build()} through a
+ * lambda, so this class loads when the server side boots.
  */
+// see wiki frontiermode/architecture/feral/records § How Feral hooks the game
 public final class FeralIngress {
 
     private FeralIngress() {

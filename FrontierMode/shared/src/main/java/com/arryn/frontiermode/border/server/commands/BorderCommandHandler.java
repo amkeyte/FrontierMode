@@ -21,6 +21,10 @@ import net.minecraft.world.entity.player.Player;
 
 import java.util.UUID;
 
+/**
+ * What each {@code /border} command does. {@link BorderCommands} parses them and calls in here once per Border its
+ * selector matched; each answers the player and returns how many it acted on.
+ */
 @SuppressWarnings("SameReturnValue")
 public final class BorderCommandHandler {
 
@@ -43,8 +47,6 @@ public final class BorderCommandHandler {
     ) {
         Level level = ctx.getSource().getLevel();
 
-        // BorderAPI.addBorder now returns Result instead of throwing -- same rejection
-        // (bad radius, negative layer), but read as data instead of an IllegalStateException.
         Result result = BorderAPI.addBorder(level, pos, radius, layer);
         if (!result.isSuccess()) {
             ctx.getSource().sendFailure(msg("Rejected: " + result.message()));
@@ -74,7 +76,6 @@ public final class BorderCommandHandler {
                 layer
         );
         if (!result.isSuccess()) {
-            // See addExplicit()'s matching comment above.
             sp.sendSystemMessage(msg("Rejected: " + result.message()));
             return 0;
         }
@@ -94,8 +95,6 @@ public final class BorderCommandHandler {
             CommandContext<CommandSourceStack> ctx,
             UUID id
     ) {
-        // removeBorder now returns Result instead of boolean -- carries the real reason
-        // (not-ready vs. not-found) instead of a single generic failure message.
         Result result = BorderAPI.removeBorder(ctx.getSource().getLevel(), id);
 
         if (!result.isSuccess()) {
@@ -123,9 +122,8 @@ public final class BorderCommandHandler {
 
         BorderAPI.border(level, id).ifPresentOrElse(
                 b -> {
-                    // LEV is this border's position in the canonical path order, distinct from LAY
-                    // (Border.layer()) -- the two are definitionally unrelated, so both are
-                    // shown rather than conflated.
+                    // LEV is the Border's position on the path and LAY its layer. The two are unrelated, so both are
+                    // shown.
                     int pathIndex = BorderAPI.PATH(level)
                             .map(p -> p.indexOf(id))
                             .orElse(-1);
@@ -170,12 +168,8 @@ public final class BorderCommandHandler {
         return borders.size();
     }
 
-    // ------------------------------------------------------------------
-    // DEBUG SICKNESS. Global debug state (not per-player),
-    // same "/boss debug glow" shape -- no retroactive-apply concern here though: unlike glow (a
-    // synced entity flag set once), sickness is re-evaluated every refresh interval already, so
-    // toggling the switch just changes what the very next refresh does.
-    // ------------------------------------------------------------------
+    // DEBUG SICKNESS: one switch for the whole server. Sickness is looked at again at every refresh, so the switch
+    // needs no pass over players already affected.
     public static int setSicknessEnabled(CommandContext<CommandSourceStack> ctx, boolean value) {
         if (SicknessSwitch.set(ctx.getSource().getServer(), value) == SwitchSet.NOT_AVAILABLE) {
             ctx.getSource().sendFailure(msg("[Border][Debug] The sickness switch is not available yet: the"
@@ -193,14 +187,9 @@ public final class BorderCommandHandler {
         return 1;
     }
 
-    // ------------------------------------------------------------------
-    // Test aid: unlike /summon (which loads a raw entity from NBT and never
-    // touches Mob#finalizeSpawn at all), this spawns each rabbit with DISPATCHED setup -- the real
-    // Forge finalize-spawn event, which SpawnIngress translates into
-    // MobSpawnFinalizing, which SpawnCoordinator fans out to SickWildlife
-    // (Sick Wildlife's density hook) and the other modules. A deterministic way to exercise that hook on
-    // demand instead of waiting on natural spawn RNG.
-    // ------------------------------------------------------------------
+    // Test aid: spawns rabbits with DISPATCHED setup, so the loader's finalize-spawn event fires, which SpawnIngress
+    // turns into MobSpawnFinalizing and SpawnCoordinator hands to SickWildlife and the other modules. /summon fires no
+    // such event. This way the density roll can be tried on demand, without waiting for a natural spawn.
     private static final RandomSource DEBUG_RNG = RandomSource.create();
 
     public static int spawnTestAnimals(CommandContext<CommandSourceStack> ctx, int count) throws CommandSyntaxException {

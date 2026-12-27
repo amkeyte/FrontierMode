@@ -12,8 +12,8 @@ import net.minecraft.world.phys.Vec3;
  * A bed used in the Wilds does what a bed does in the Nether: both halves are removed and the head's position
  * explodes, with vanilla's power, fire, block damage and damage source, and the respawn point stays where it was.
  * Hears {@link WildsBedUse}. On Peaceful there is no blast and the click is only refused.
- * See wiki/frontiermode/architecture/wilds.md#beds.
  */
+// see wiki frontiermode/architecture/wilds § Beds
 public final class WildsBeds {
 
     // Vanilla's own figure for a bed used where beds do not work.

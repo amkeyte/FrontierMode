@@ -13,26 +13,19 @@ import com.mojang.brigadier.CommandDispatcher;
 import net.minecraft.commands.CommandSourceStack;
 
 /**
- * Entry point for Feral -- corrupted hostile mobs native to the Wilds, as tough
- * as the path tip's position (the highest level the player has attained) and, while that mechanic is
- * on, denser the farther out. See wiki/frontiermode/architecture/feral.md for the technical shape.
+ * Entry point of the Feral module: in the Wilds every hostile is Feral, as tough as the path tip's position (the
+ * highest level the player has attained) makes it.
  *
- * <p><b>Its own module, deliberately, not folded into {@code BorderModule}.</b> Feral reads
- * {@link BorderAPI#frontierDistanceAt(net.minecraft.world.level.Level, net.minecraft.core.BlockPos)}
- * (Border) through its public API, and depends on Border, never the reverse. Kept separate on purpose:
- * this feature is expected to grow, and containment now is cheaper than untangling it from Border's
- * files later.
+ * <p>Feral asks Border where the Wilds are ({@link BorderAPI#frontierDistanceAt(net.minecraft.world.level.Level,
+ * net.minecraft.core.BlockPos)}), and Border knows nothing of Feral.
  *
- * <p>Feral persists nothing of its own. Which mobs are Feral, and which of those are pack members, is the
- * record on the mob ({@link FeralData}); the Feral mobs in the level now are {@link FeralPresence}, a
- * Trinket on the level host; everything else is resolved live.
- *
- * <p>The module is a root: the ingress ({@link FeralIngress}), the two Trinkets ({@link FeralPresence}
- * and {@link FeralPlayerTick}) and command registration, which is Feral's one direct Forge touch
- * ({@link #registerCommands}, a permanently-accepted exception per
- * wiki/satchel/spec/forge-integration.md). It registers no jig. The two entry points
- * {@code SpawnCoordinator} calls are {@link FeralAPI}.
+ * <p>Feral saves nothing of its own and has no jig. Which mobs are Feral, and which of those are pack members, is the
+ * record on the mob ({@link FeralData}). The Feral mobs in the level now are {@link FeralPresence}, a Trinket on the
+ * level host, and what Feral does for each player is {@link FeralPlayerTick}, a Trinket on the player host. Each line's
+ * mod entry registers the ingress ({@code FeralIngress}), and {@code SpawnCoordinator} calls the two entry points of
+ * {@link FeralAPI}.
  */
+// see wiki frontiermode/architecture/feral § Its own module, not folded into Border or Boss
 public final class FeralModule {
 
     private FeralModule() {

@@ -4,6 +4,12 @@ import org.joml.Vector3f;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * The color of each Border's ring in the debug view, by layer. The outermost layer asked for so far is purple and the
+ * ones inside it are spread evenly round the color wheel back toward red, so asking for a farther layer than before
+ * works every color out again. Layer 0, or less, is white.
+ */
+// see wiki frontiermode/architecture/admin-tools § Debug view
 public final class RingColorPalette {
 
     private static final List<Vector3f> cache = new ArrayList<>();
@@ -32,7 +38,7 @@ public final class RingColorPalette {
             return new Vector3f(1, 1, 1);
 
         float t = layer / (float) maxLayer;
-        float hue = t * 270f; // purple→blue gradient
+        float hue = t * 270f; // red at 0, purple at 270
         float sat = 1f;
         float val = 1f;
 

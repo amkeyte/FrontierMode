@@ -9,14 +9,13 @@ import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
 
 /**
- * The siting module's one rules helper (siting.md): the shared terrain-suitability check, the used-ground penalty
- * on {@code hazardScore}, and every Tunable the starting-site search and the penalty read. Safe-baseline numbers,
- * Tunable-backed and constructed fresh at each read. Server-side only.
+ * The siting module's rules: the shared check of the ground, with its penalty for used ground, and every number that
+ * check and the starting-site search read. Each number is a {@link Tunable} built at the read. Server side only.
  */
+// see wiki frontiermode/architecture/siting
 public final class SitingRules {
 
-    // flatnessScore() compares the candidate's height against four points this far
-    // out in each cardinal direction. A tuning number, not an architecture decision.
+    // How far out flatnessScore() reads its four points, one in each compass direction.
     private static final int FLATNESS_SAMPLE_DISTANCE = 4;
 
     // How far the widest footprint any caller asks for, 3 x 3, reaches from its center.
@@ -25,12 +24,11 @@ public final class SitingRules {
     /** The farthest a check here reads from a candidate, in blocks: a footprint's edge column, and its flatness points. */
     public static final int SURVEY_REACH = FOOTPRINT_REACH + FLATNESS_SAMPLE_DISTANCE;
 
-    // flatnessScore(): a height delta at or above this many blocks scores 0 (steepest); below it
-    // scales linearly toward 1 (flattest). A tuning number.
+    // The height difference at which flatnessScore() answers 0 (steepest). Below it the score rises linearly to 1
+    // (flat).
     private static final double FLATNESS_MAX_DELTA = 8.0;
 
-    // Footprint mode's flatness floor: where to draw a boolean pass/fail line on the continuous
-    // flatness score is this implementation's call, same as every other threshold here.
+    // The lowest flatness score a column of a footprint may have.
     private static final double FOOTPRINT_MIN_FLATNESS = 0.5;
 
     // Whether the first above-zero used-ground penalty has been logged. A static, so it logs once per launch,
@@ -62,11 +60,11 @@ public final class SitingRules {
         return chunk;
     }
 
-    /** 0 (steepest) to 1 (flat) for a column's immediate footprint. A baseline, not tuned against play. */
+    /**
+     * 0 (steepest) to 1 (flat) for a column: how far its height is from the ground a few blocks away in each compass
+     * direction. A flat plateau scores near 1, a cliff edge near 0.
+     */
     public static double flatnessScore(Level level, BlockPos candidate) {
-        // Compares candidate's own resolved height against its four cardinal
-        // neighbors, FLATNESS_SAMPLE_DISTANCE blocks over -- a flat plateau scores near 1.0, a
-        // sharp cliff edge scores near 0.0. Not a locked algorithm.
         int centerY = groundAt(level, candidate).getY();
 
         int maxDelta = 0;
@@ -91,8 +89,6 @@ public final class SitingRules {
      * well-used one: a rank, never a veto. {@link SitingRules#footprintSuitable} ignores the penalty.
      */
     public static double hazardScore(Level level, BlockPos candidate) {
-        // 1.0 (worst, disqualifying) for a disqualifying hazard, otherwise the used-ground penalty,
-        // which the Tunable ranges keep below 1. Not a locked algorithm.
         if (disqualified(level, candidate)) {
             return 1.0;
         }
@@ -100,14 +96,15 @@ public final class SitingRules {
     }
 
     /**
-     * Whether the column has any of three real hazards --
-     *   - the resolved position itself sits in a fluid (open water/lava);
-     *   - the column bottoms out at/near the world floor (a genuine "nothing found" void
-     *     column reads back at the heightmap's own floor sentinel);
-     *   - the block directly underfoot isn't actually solid. A ravine or cave mouth
-     *     breaching the surface can pull MOTION_BLOCKING_NO_LEAVES's own result down into
-     *     open space well above the world floor, which the two checks above can't see.
-     * The footprint check asks this directly, so it never pays for the used-ground penalty.
+     * Whether the column has a hazard that rules it out:
+     * <ul>
+     * <li>the position itself is in a fluid;</li>
+     * <li>the column bottoms out at the world floor, which is what the heightmap answers for the void;</li>
+     * <li>the block underfoot isn't solid. A ravine or cave mouth that breaches the surface can pull the heightmap down
+     * into open space well above the world floor, which the two checks above can't see.</li>
+     * </ul>
+     *
+     * <p>The footprint check asks this directly, so it never pays the used-ground penalty.
      */
     private static boolean disqualified(Level level, BlockPos candidate) {
         if (!level.getBlockState(candidate).getFluidState().isEmpty()) {
@@ -120,7 +117,8 @@ public final class SitingRules {
         return !level.getBlockState(below).isFaceSturdy(level, below, Direction.UP);
     }
 
-    /** The penalty for the chunk's inhabited time (siting.md § Used ground ranks lower); 0 with the rule off. */
+    /** The penalty for the chunk's inhabited time; 0 with the rule off. */
+    // see wiki frontiermode/architecture/siting § Used ground ranks lower
     private static double usedGroundPenalty(Level level, BlockPos candidate) {
         double maxPenalty = sitingUsedGroundMaxPenalty();
         if (maxPenalty <= 0.0) {
@@ -139,8 +137,8 @@ public final class SitingRules {
     }
 
     /**
-     * Footprint mode: pass/fail over a {@code size x size} area centered on {@code center}, every column
-     * flat enough and hazard-free, with {@code clearance} blocks of air above each.
+     * Whether every column of a {@code size x size} area centered on {@code center} is flat enough and free of hazards,
+     * with {@code clearance} blocks of air above it.
      */
     public static boolean footprintSuitable(Level level, BlockPos center, int size, int clearance) {
         int half = size / 2;
@@ -165,7 +163,7 @@ public final class SitingRules {
         return true;
     }
 
-    /** Logs the first Border's disc must hold, for wood without a trip into the Wilds. */
+    /** How many logs the first Border's disc must hold, so there is wood without a trip into the Wilds. */
     public static int startingSiteMinLogs() {
         return new Tunable("startingSiteMinLogs", 0, 100, 5).intValue();
     }
@@ -185,20 +183,25 @@ public final class SitingRules {
         return new Tunable("startingSiteMinStoneColumns", 0, 500, 10).intValue();
     }
 
+    /** How far below a column's surface natural stone counts, to be reached without tools. */
     public static int startingSiteStoneDepth() {
         return new Tunable("startingSiteStoneDepth", 0, 16, 4).intValue();
     }
 
-    /** Distance between rings of candidates, and the farthest ring searched. */
+    /** Blocks from one ring of candidates to the next. */
     public static int startingSiteRingStep() {
         return new Tunable("startingSiteRingStep", 16, 1000, 100).intValue();
     }
 
+    /** The farthest ring searched, in blocks from vanilla's own spawn. */
     public static int startingSiteSearchLimit() {
         return new Tunable("startingSiteSearchLimit", 100, 10000, 1500).intValue();
     }
 
-    /** The real time bound: full checks (each generates a disc) before taking the best one seen. */
+    /**
+     * How many full checks to run before taking the best one seen. Each generates a disc, so this is what bounds the
+     * search in time.
+     */
     public static int startingSiteMaxFullChecks() {
         return new Tunable("startingSiteMaxFullChecks", 1, 200, 24).intValue();
     }

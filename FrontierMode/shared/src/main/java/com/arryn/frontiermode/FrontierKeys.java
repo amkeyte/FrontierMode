@@ -28,11 +28,15 @@ import com.arryn.satchel.common.jig.mob.MobJig;
 import com.arryn.satchel.common.jig.player.PlayerJig;
 
 
+/**
+ * The mod's Satchel keys, every bundle, fixture, jig and ingress in one flat list. The comment above an entry, or above
+ * a group wired the same way, says what it is for and where it is wired.
+ */
 public final class FrontierKeys {
 
-    // The Border module's own jig -- BordersFixture in BordersBundle on
-    // BORDERS_JIG, a LevelJig. See BorderJig.build() for the schema wiring and
-    // wiki/frontiermode/architecture/border.md for the design.
+    // The Border module's jig: BordersFixture in BordersBundle on BORDERS_JIG, a LevelJig. See BorderJig.build() for
+    // the registration.
+    // see wiki frontiermode/architecture/border
 
     public static final BundleKey<BordersBundle> BORDERS_BUNDLE =
             new BundleKey<>(
@@ -52,9 +56,8 @@ public final class FrontierKeys {
                     LevelJig.class
             );
 
-    // BorderCurve intensity-curve fixture -- another sibling fixture inside
-    // BORDERS_BUNDLE. See BorderJig.build() for the schema wiring and
-    // wiki/frontiermode/architecture/border-curve.md for the design this backs.
+    // The Borders' intensity curves, a second fixture in BORDERS_BUNDLE. See BorderJig.build() for the registration.
+    // see wiki frontiermode/architecture/border-curve
 
     public static final FixtureKey<BorderCurveFixture> CURVE =
             new FixtureKey<>(
@@ -62,8 +65,9 @@ public final class FrontierKeys {
                     BorderCurveFixture.class
             );
 
-    // The low loop's gains, synced to the client -- another sibling fixture inside BORDERS_BUNDLE
-    // (wilds.md § The low loop).
+    // The gains of the Wilds' low loop, synced to the client: a third fixture in BORDERS_BUNDLE. See BorderJig.build()
+    // for the registration.
+    // see wiki frontiermode/architecture/wilds § The low loop
 
     public static final FixtureKey<WildsLoopMixFixture> LOOP_MIX =
             new FixtureKey<>(
@@ -71,8 +75,8 @@ public final class FrontierKeys {
                     WildsLoopMixFixture.class
             );
 
-    // Per-player border evaluation, PlayerJig-scoped (see BorderPlayerJig.build()
-    // for the schema/config wiring these three keys back).
+    // Where each player stands against the Borders: BorderPlayerStatusFixture in BorderPlayerBundle on
+    // BORDER_PLAYER_JIG, a PlayerJig. See BorderPlayerJig.build() for the registration.
 
     public static final BundleKey<BorderPlayerBundle> BORDER_PLAYER_BUNDLE =
             new BundleKey<>(
@@ -92,10 +96,9 @@ public final class FrontierKeys {
                     PlayerJig.class
             );
 
-    // WildsTellFixture -- Sick Wildlife's
-    // cosmetic tell, a sibling fixture inside BORDER_PLAYER_BUNDLE alongside
-    // BorderPlayerStatusFixture. See BorderPlayerJig.build() for the schema wiring and
-    // wiki/frontiermode/design/wilds.md#sensory-design for the design.
+    // The tell on the animals near a player out in the Wilds, a second fixture in BORDER_PLAYER_BUNDLE. See
+    // BorderPlayerJig.build() for the registration.
+    // see wiki frontiermode/architecture/wilds
 
     public static final FixtureKey<WildsTellFixture> WILDS_TELL =
             new FixtureKey<>(
@@ -103,10 +106,10 @@ public final class FrontierKeys {
                     WildsTellFixture.class
             );
 
-    // Boss entity/spawn system. Two independent jigs -- BOSS_JIG is LevelJig-scoped (one
-    // record collection per level, persisted and networked), BOSS_MOB_JIG is MobJig-scoped (the mob-side abilities
-    // of each currently-present boss entity, with no bundle). See BossModule.init() for the wiring, and
-    // wiki/frontiermode/architecture/boss.md for the design these keys back.
+    // The Boss base's two jigs. BOSS_JIG is a LevelJig: one collection of records for a level, saved and networked.
+    // BOSS_MOB_JIG is a MobJig for the abilities of each boss's body in the level, and has no bundle. See
+    // BossModule.init() for the registration.
+    // see wiki frontiermode/architecture/boss
 
     public static final BundleKey<BossBundle> BOSS_BUNDLE =
             new BundleKey<>(
@@ -132,9 +135,9 @@ public final class FrontierKeys {
                     MobJig.class
             );
 
-    // The Tell module's own jig. TELL_JIG is a SERVER-only
-    // LevelJig holding BossTellFixture in TellBundle, and the compass's bundle below. See TellJigConfig for the wiring and
-    // wiki/frontiermode/architecture/discovery-systems.md#environmental-tells for the design.
+    // The Tell module's jig: BossTellFixture in TellBundle on TELL_JIG, a LevelJig on the server only, which holds the
+    // compass's bundle below too. See TellJigConfig for the registration.
+    // see wiki frontiermode/architecture/discovery-systems § Environmental Tells
 
     public static final BundleKey<TellBundle> TELL_BUNDLE =
             new BundleKey<>(
@@ -154,8 +157,9 @@ public final class FrontierKeys {
                     LevelJig.class
             );
 
-    // The compass's saved bundle, on TELL_JIG and in the End alone: the last gateway each player was near out there. See
-    // wiki/frontiermode/architecture/special-compass.md#enchanted-in-the-end for the design.
+    // The compass's saved bundle, on TELL_JIG and in the End alone: the last gateway each player was near out there.
+    // See TellJigConfig for the registration.
+    // see wiki frontiermode/architecture/special-compass § Enchanted in the End
 
     public static final BundleKey<LastGatewayBundle> LAST_GATEWAY_BUNDLE =
             new BundleKey<>(
@@ -169,9 +173,9 @@ public final class FrontierKeys {
                     LastGatewayFixture.class
             );
 
-    // The Keeper's own records -- KeeperFixture in KeeperBundle on KEEPER_JIG, a
-    // LevelJig of its own beside BOSS_JIG. See KeeperModule.init() for the registration and
-    // wiki/frontiermode/architecture/keeper.md#the-keeper-record for the design.
+    // The Keeper module's jig: KeeperFixture in KeeperBundle on KEEPER_JIG, a LevelJig of its own beside BOSS_JIG. See
+    // KeeperModule.init() for the registration.
+    // see wiki frontiermode/architecture/keeper § The Keeper record
 
     public static final BundleKey<KeeperBundle> KEEPER_BUNDLE =
             new BundleKey<>(
@@ -192,10 +196,10 @@ public final class FrontierKeys {
             );
 
 
-    // The Sentinel module's jig -- SentinelFixture (the synced record of the Sentinels present) in
-    // SentinelBundle on SENTINEL_JIG, BOTH, networked and not persisted, with SentinelPresence on the server and the
-    // client Trinket. Its own jig so Sentinel churn never resends the boss records. See SentinelModule.init() for the
-    // registration and wiki/frontiermode/architecture/sentinels.md#sentinelfixture-the-synced-record for the design.
+    // The Sentinel module's jig: SentinelFixture, the synced record of the Sentinels present, in SentinelBundle on
+    // SENTINEL_JIG, a LevelJig on both sides, networked and not saved. A jig of its own, so that Sentinels coming and
+    // going never send the boss records again. See SentinelModule.init() for the registration.
+    // see wiki frontiermode/architecture/sentinels/records § SentinelFixture: the synced record
 
     public static final BundleKey<SentinelBundle> SENTINEL_BUNDLE =
             new BundleKey<>(
@@ -216,10 +220,10 @@ public final class FrontierKeys {
             );
 
 
-    // Every ingress below is built by its own <Name>Ingress.build() in each line folder, and each line's mod entry
-    // registers it (registerIngresses()).
+    // Each ingress is built by its own <Name>Ingress.build() in each line folder, and that line's mod entry registers
+    // it (registerIngresses()).
 
-    // The bosstell ingress, which carries CompassPickup and its one consumer.
+    // The Tell module's ingress, which carries CompassPickup and its one consumer, and the consumer of KeeperCreated.
 
     public static final IngressKey BOSSTELL_INGRESS =
             new IngressKey("frontiermode:bosstell");
@@ -229,9 +233,9 @@ public final class FrontierKeys {
     public static final IngressKey STRUCTURE_INGRESS =
             new IngressKey("frontiermode:structure");
 
-    // StructureModule's own bundle, fixture and jig (the Cairn) -- not BossBundle,
-    // not BossTellModule's bundle. See StructureModule.init()
-    // for the schema/config wiring and wiki/frontiermode/architecture/cairn.md for the design.
+    // The Cairn's jig: CairnFixture in StructureBundle on STRUCTURE_JIG, a LevelJig. See StructureModule.init() for the
+    // registration.
+    // see wiki frontiermode/architecture/cairn
 
     public static final BundleKey<StructureBundle> STRUCTURE_BUNDLE =
             new BundleKey<>(
@@ -261,42 +265,43 @@ public final class FrontierKeys {
     public static final IngressKey ADMIN_INGRESS =
             new IngressKey("frontiermode:admin");
 
-    // The Info report's ingresses, one per module that adds a line to it.
+    // The Boss base's ingress, which carries the module events its mob abilities hear, a boss's death and its body's
+    // join, the despawn check, and its line of the Info report.
 
     public static final IngressKey BOSS_INGRESS =
             new IngressKey("frontiermode:boss");
 
     // The Keeper's ingress, which carries the consumer of Border's BorderChangeRequest, the module events the Keeper's
-    // mob abilities hear, and the right-click on a pad heart.
+    // mob abilities hear, the right-click on a pad heart, and its line of the Info report.
 
     public static final IngressKey KEEPER_INGRESS =
             new IngressKey("frontiermode:keeper");
 
-    // The Sentinel module's ingress, which carries its consumers of the Keeper's KeeperCreated, KeeperHit and
-    // KeeperDefeated and of the Info report's InfoRequest.
+    // The Sentinel module's ingress, which carries its spawn, join, conversion and damage events, its consumers of
+    // KeeperCreated, KeeperHit and KeeperDefeated, a Sentinel's name in a death line, and its line of the Info report.
 
     public static final IngressKey SENTINEL_INGRESS =
             new IngressKey("frontiermode:sentinel");
 
-    // Core's ingress, which carries HitboxResize and its one consumer.
+    // Core's ingress, which carries HitboxResize, PlayerDying, PetDying and ProjectileJoining with their consumers.
 
     public static final IngressKey CORE_INGRESS =
             new IngressKey("frontiermode:core");
 
-    // The Border ingress, which carries the Info report's InfoRequest consumer and the loader's player respawn,
-    // translated into SicknessRespawn.
+    // The Border ingress, which carries SicknessRespawn, WildsBedUse and its line of the Info report.
 
     public static final IngressKey BORDER_INGRESS =
             new IngressKey("frontiermode:border");
 
-    // The feral ingress also carries HostileJoining, WildsPlacementCheck, WildsPositionCheck, FeralDrops and
-    // FeralExperience with their consumers. The player tick is FeralPlayerTick, a Trinket on the player host, so no
-    // jig.
+    // The Feral ingress, which carries HostileJoining, WildsPlacementCheck, WildsPositionCheck, FeralDrops,
+    // FeralExperience and FeralTakingDamage with their consumers, a Feral mob's name in a death line, and its line of
+    // the Info report.
 
     public static final IngressKey FERAL_INGRESS =
             new IngressKey("frontiermode:feral");
 
-    // The difficulty ingress also carries MobJoining, LadderHit and WolfTaming with their consumers.
+    // The difficulty ingress, which carries MobJoining, LadderHit and WolfTaming with their consumers, and its line of
+    // the Info report.
 
     public static final IngressKey DIFFICULTY_INGRESS =
             new IngressKey("frontiermode:difficulty");
@@ -306,8 +311,7 @@ public final class FrontierKeys {
     public static final IngressKey DIORITE_INGRESS =
             new IngressKey("frontiermode:diorite");
 
-    // The advancements ingress, which installs the module's consumers and translates a player's damage into
-    // PlayerHurtByMob. Wired in each line's AdvancementsIngress and registered server side by its mod entry.
+    // The advancements ingress, which carries PlayerHurtByMob and the module's consumers.
 
     public static final IngressKey ADVANCEMENTS_INGRESS =
             new IngressKey("frontiermode:advancements");

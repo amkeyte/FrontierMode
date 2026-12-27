@@ -16,13 +16,14 @@ import net.minecraft.world.level.storage.loot.LootParams;
 import java.util.Objects;
 
 /**
- * The calls into Minecraft that shared logic makes and whose form differs by line (Two Lines § The vanilla calls that
- * differ). Each is one static method; the line's {@link Source} makes the call the way that line has it. Each line's
- * mod entry installs its source once, before anything calls here.
+ * The calls into Minecraft that shared logic makes and whose form differs by line. Each is one static method; the
+ * line's {@link Source} makes the call the way that line has it. Each line's mod entry installs its source once,
+ * before anything calls here.
  *
  * <p>
  * Asking before a source is installed throws. That is a programming error, and it crashes in every build.
  */
+// see wiki frontiermode/architecture/two-lines § The vanilla calls that differ
 @PlatformBound(reason = "vanilla calls that differ by line")
 public final class FrontierLine {
 

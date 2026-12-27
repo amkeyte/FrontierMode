@@ -10,10 +10,10 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 /**
- * Client wiring for the Amethyst Eye's flight (amethyst-eye.md § The flight is vanilla's): vanilla's
- * {@link ThrownItemRenderer} draws the thrown Eye as the item it carries. MOD-bus, {@code Dist.CLIENT}-only, so no
- * client class loads on a dedicated server.
+ * Client wiring for the Amethyst Eye's flight: vanilla's {@link ThrownItemRenderer} draws the thrown Eye as the
+ * item it carries. MOD-bus, {@code Dist.CLIENT}-only, so no client class loads on a dedicated server.
  */
+// see wiki frontiermode/architecture/amethyst-eye § The flight is vanilla's
 @PlatformBound(reason = "render")
 @Mod.EventBusSubscriber(modid = FrontierIds.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public final class BossTellClientEvents {

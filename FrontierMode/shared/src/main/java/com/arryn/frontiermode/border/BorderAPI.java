@@ -62,12 +62,11 @@ import java.util.concurrent.ConcurrentHashMap;
  *   <li>Satchel scope / bundle infrastructure</li>
  * </ul>
  *
- * <p>
- * If Borders are not available for a given level, query methods degrade to {@code Optional.empty()}
- * / an empty list, and mutating methods return a failed {@link Result} -- see each method's own
- * doc. {@link BordersFixture} itself is never handed to another module; the four facet resolvers
- * below ({@link #PATH}, {@link #CRUD}, {@link #RULES}, {@link #INFO}) are the only way anything
- * outside {@code border.common.fixture} reaches Border's state.
+ * <p> If Borders are not available for a given level, a query answers {@code Optional.empty()}, an
+ * empty list or 0, and a mutation returns a failed {@link Result}. {@link #bordersContaining} is
+ * the exception: it throws. {@link BordersFixture} itself is never handed to another module; the
+ * four facet resolvers below ({@link #PATH}, {@link #CRUD}, {@link #RULES}, {@link #INFO}) are the
+ * only way outside code reaches it.
  */
 public final class BorderAPI {
 
@@ -83,9 +82,8 @@ public final class BorderAPI {
     }
 
     /**
-     * Internal helper backing {@link #resolveFixture(Level)}/{@link #resolveBordersBundle(Level)}
-     * below. Private: it does not check {@code isReady()}, so only the resolvers in this class,
-     * which gate on it themselves, call it.
+     * The Borders' jig. Private: it does not check {@code isReady()}, so only the resolvers in this class, which do,
+     * call it.
      */
     private static LevelJig levelJig() {
         return (LevelJig)
@@ -93,8 +91,8 @@ public final class BorderAPI {
     }
 
     /**
-     * the {@code PlayerJig} analogue of {@link #levelJig()} above -- backs
-     * {@link #playerStatus(Player)}/{@link #getRelevant(Player)} below.
+     * The jig of the per-player border status. Does not check {@code isReady()}: {@link #playerStatus(Player)} and
+     * {@link #resetSicknessSeverity(Player)} do that first.
      */
     public static PlayerJig playerJig() {
         return (PlayerJig)
@@ -102,22 +100,17 @@ public final class BorderAPI {
     }
 
     /**
-     * Internal helper backing {@link #resolveFixture(Level)}/{@link #resolveBordersBundle(Level)}
-     * below -- constructs a fresh {@link LevelScope} for {@code level}. Private for the same
-     * reason as {@link #levelJig()} above: it does not check {@code isReady()}.
+     * {@code level}'s scope. Private for the same reason as {@link #levelJig()}: building one throws while Satchel is
+     * not ready.
      */
     private static LevelScope scope(Level level) {
         return new LevelScope(level);
     }
 
-    // Edge-triggered "not ready" logging for resolveFixture() below -- same shape
-    // BossInfoFacet.lastReportedMismatch already uses. A caller on a render or tick loop asks
-    // again for as long as this keeps returning empty, so logging every attempt at DEBUG level
-    // would spam identical lines through the pre-ready window on world join. Tracks whether the last
-    // attempt for this level was "not ready", so this only logs on the true -> false -> true
-    // transition, not every retry.
-    // One message covers every not-ready cause (Satchel not ready, scope not yet known, scope
-    // not ready): the dedup is what matters, not the reason text.
+    // Levels whose last resolveFixture() found nothing ready, so the "not ready" line is logged once per stretch and
+    // not on every retry: a render or tick loop asks again for as long as the answer is empty, which would fill the log
+    // while a world is joined. One message covers every cause (Satchel not ready, scope not yet known, scope not
+    // ready).
     private static final Map<Level, Boolean> LAST_ATTEMPT_NOT_READY = new ConcurrentHashMap<>();
 
     private static void logNotReadyOnce(Level level) {
@@ -129,11 +122,9 @@ public final class BorderAPI {
     }
 
     /**
-     * resolves this level's {@link BordersFixture} -- kept private. {@link #PATH}/
-     * {@link #CRUD}/{@link #RULES}/{@link #INFO} below are the only way outside code reaches into
-     * it; the fixture type itself never crosses this method's boundary as a return value.
-     * Same "standby, don't crash" contract -- falls through to
-     * {@code Optional.empty()} rather than throwing whenever Satchel or this scope isn't ready.
+     * This level's {@link BordersFixture}, empty while Satchel or the level's scope is not ready. Private:
+     * {@link #PATH}, {@link #CRUD}, {@link #RULES} and {@link #INFO} are the only way outside code reaches into the
+     * fixture.
      */
     private static Optional<BordersFixture> resolveFixture(Level level) {
         // The isReady() gate comes before scope construction: scope(level) constructs a LevelScope
@@ -156,9 +147,7 @@ public final class BorderAPI {
 
         var info = infoOpt.get();
 
-        // Past the not-ready gate -- clear this level's tracked state so a future stretch of
-        // not-ready (a relog, a reconnect) logs fresh instead of being silently deduped against a
-        // stale flag from before this success.
+        // Ready now, so clear this level's mark: a later stretch of not-ready (a relog, a reconnect) logs again.
         LAST_ATTEMPT_NOT_READY.remove(level);
 
         try {
@@ -186,11 +175,9 @@ public final class BorderAPI {
     }
 
     /**
-     * resolves this level's {@code BordersBundle} itself, for the sibling fixtures
-     * ({@link BorderCurveFixture}, {@link WildsLoopMixFixture}) that aren't part of
-     * {@link BordersFixture}'s own four-facet split -- same "standby, don't crash" body as
-     * {@link #resolveFixture(Level)}, just stopping one level higher (the bundle, not a
-     * specific fixture inside it).
+     * This level's {@code BordersBundle}, for the sibling fixtures ({@link BorderCurveFixture},
+     * {@link WildsLoopMixFixture}) that are not part of {@link BordersFixture}. Empty while Satchel or the scope is not
+     * ready, as {@link #resolveFixture(Level)} is.
      */
     private static Optional<BordersBundle> resolveBordersBundle(Level level) {
         // isReady() gate stays ahead of scope construction -- see resolveFixture()'s own comment
@@ -236,10 +223,8 @@ public final class BorderAPI {
     }
 
     /**
-     * unlike {@link #PATH}/{@link #CRUD}/{@link #RULES}/{@link #INFO}
-     * above (each a facet carved out of {@link BordersFixture} itself), {@link BorderCurveFixture}
-     * is a whole separate sibling fixture in the same bundle -- resolved via
-     * {@link #resolveBordersBundle(Level)} rather than {@link #resolveFixture(Level)}.
+     * The level's intensity curves. {@link BorderCurveFixture} is a sibling fixture in the same bundle and not a facet
+     * of {@link BordersFixture}.
      */
     public static Optional<BorderCurveFixture> CURVE(Level level) {
         return resolveBordersBundle(level).flatMap(BordersBundle::curve);
@@ -259,30 +244,19 @@ public final class BorderAPI {
     }
 
     /**
-     * the reverse lookup per
-     * wiki/frontiermode/architecture/border-curve.md#query-surface -- resolves a held
-     * {@link BorderCurve} record back to the border geometry (center, radius) it applies to.
-     * Implemented here rather than on {@link BorderCurveFixture} itself, composing
-     * {@link #border(Level, UUID)} the same way {@link #getRelevant(Player)} already
-     * composes {@link #playerStatus(Player)} with a border lookup -- cross-facet
-     * composition lives at this API layer, not inside one fixture reaching into a sibling.
+     * The Border {@code curve} belongs to, for its center and radius. Empty when the Border is gone or the level is not
+     * ready.
      */
+    // see wiki frontiermode/architecture/border-curve § Query and mutation surface
     public static Optional<Border> borderOf(Level level, BorderCurve curve) {
         return border(level, curve.borderId());
     }
 
     /**
-     * throws {@code SatchelException.ScopeNotReady} when the level's Border facet isn't
-     * resolvable yet -- same shape this method always had, just resolved via {@link #RULES}
-     * instead of the raw fixture. Not-ready is only ever a routine, expected state for callers
-     * reachable from a render/tick loop before something else is confirmed ready ({@link
-     * BordersFixture}'s own doc) -- this method's
-     * actual callers ({@code BorderSelector}'s {@code @containing}/{@code @coord} selectors) run
-     * from ordinary server-side command dispatch, where the Border facet is expected to already
-     * be resolvable by the time a player can even type a command. A not-ready call from there
-     * isn't a routine state to quietly route around -- it would mean something else is already
-     * wrong, and that should surface loudly rather than be swallowed into an empty list a caller
-     * never explicitly asked to distinguish from a real "nothing here."
+     * Every Border that contains {@code pos}. Throws {@code SatchelException.ScopeNotReady} while the level's Border
+     * facet is not ready. The {@code @containing} and {@code @coord} selectors call it from a command, where the facet
+     * is always ready, so not-ready there means something else is wrong and must not read as "nothing here". A caller
+     * that may run before the facet is ready checks {@link #RULES} first.
      */
     public static List<Border> bordersContaining(Level level, BlockPos pos) {
         BordersRulesFacet rules = RULES(level)
@@ -297,15 +271,9 @@ public final class BorderAPI {
 
 
     /**
-     * resolves {@code player}'s live {@link BorderPlayerStatus} snapshot -- the
-     * per-player, {@code PlayerJig}-scoped derived-evaluation state ({@code BorderPlayerTick}
-     * keeps this current every tick). Follows the same
-     * "standby, don't crash" discipline as {@link #resolveFixture(Level)}: not ready yet (Satchel
-     * not booted, scope not yet known, scope known but not ready) all fall through to
-     * {@code Optional.empty()} rather than throwing, since callers like
-     * {@code BorderSelector.resolveRelevant} run in ordinary command-dispatch context and a
-     * player who hasn't ticked even once yet (e.g. mid-login) is a real, expected transient state,
-     * not an error.
+     * {@code player}'s live {@link BorderPlayerStatus}, which {@code BorderPlayerTick} recomputes every tick. Empty
+     * while Satchel or the player's scope is not ready, and for a player who has not ticked yet (just logged in or
+     * respawned), which is a normal passing state and not an error.
      */
     public static Optional<BorderPlayerStatus> playerStatus(Player player) {
         if (!Satchel.isReady()) {
@@ -339,13 +307,9 @@ public final class BorderAPI {
     }
 
     /**
-     * resets {@code player}'s own Frontier Sickness
-     * severity climb back to 0 -- see {@link BorderPlayerStatusFixture#resetSicknessSeverity}'s
-     * own doc for why this is the real fix (death/respawn otherwise leave that stateful climb
-     * untouched, so it just keeps decaying from wherever it was at death, re-triggering the
-     * debuff regardless of the new respawn position). Same resolution chain as
-     * {@link #playerStatus(Player)}, just reaching the mutable fixture instead of its
-     * read-only snapshot.
+     * Restarts {@code player}'s Frontier Sickness severity from 0. Death and respawn do not touch it, so without this
+     * it would decay from wherever it stood at death and go on granting the effects at the new respawn position. See
+     * {@link BorderPlayerStatusFixture#resetSicknessSeverity}.
      *
      * <p>Does nothing while Satchel or the player's scope is not ready.
      */
@@ -369,13 +333,11 @@ public final class BorderAPI {
     }
 
     /**
-     * The border {@code player}'s live {@link BorderPlayerStatus} considers nearest, resolved
-     * back to a real {@link Border} in their current level. Backs {@code @relevant} in
-     * {@link com.arryn.frontiermode.border.server.commands.BorderSelector}. Empty whenever
-     * {@link #playerStatus(Player)} is empty (not ready yet), or when it's present but
-     * genuinely has no nearest border (empty dimension, or the player hasn't ticked since
-     * entering one) -- {@code nearestBorderId} is null in that case per
-     * {@code BorderPlayerLogic.evaluate}'s own no-borders branch.
+     * The border {@code player}'s live {@link BorderPlayerStatus} considers nearest, resolved back
+     * to a real {@link Border} in their current level. Backs {@code @relevant} in
+     * {@link com.arryn.frontiermode.border.server.commands.BorderSelector}. Empty when
+     * {@link #playerStatus(Player)} is, and when the level has no Border, which leaves
+     * {@code nearestBorderId} null.
      */
     public static Optional<Border> getRelevant(Player player) {
         return playerStatus(player)
@@ -384,9 +346,10 @@ public final class BorderAPI {
     }
 
     /**
-     * The Relevant Border at {@code pos} (border-vocabulary.md, Relevance): of the Borders that contain it, the one
-     * Border's rules pick. Empty when no Border contains {@code pos}, or before the Border facet is ready.
+     * The Relevant Border at {@code pos}: of the Borders that contain it, the one Border's rules pick. Empty when
+     * no Border contains {@code pos}, or before the Border facet is ready.
      */
+    // see wiki frontiermode/architecture/border-vocabulary § Relevance
     public static Optional<Border> getRelevant(Level level, BlockPos pos) {
         return RULES(level)
                 .map(rules -> rules.containing(pos))
@@ -405,7 +368,8 @@ public final class BorderAPI {
         return BorderRules.ambientDifficultyAt(containing.get(), pos);
     }
 
-    /** The length of a growth wave, in path positions (border.md § Radius: growth in waves). */
+    /** The length of a growth wave, in path positions. */
+    // see wiki frontiermode/architecture/border/changes § Radius: growth in waves
     public static int waveLength() {
         return BorderRules.borderWaveLength();
     }
@@ -415,23 +379,18 @@ public final class BorderAPI {
         return BorderRules.waveStep(pathPosition);
     }
 
-    /** The radius a Border at {@code pathPosition} is given (border.md § Radius: growth in waves). */
+    /** The radius a Border at {@code pathPosition} is given. */
+    // see wiki frontiermode/architecture/border/changes § Radius: growth in waves
     public static int radiusForPathPosition(Level level, int pathPosition) {
         return BorderRules.radiusForPathPosition(level, pathPosition);
     }
 
     /**
-     * raw distance past the nearest point on the Frontier's
-     * boundary at an arbitrary position -- {@code min} over every {@link Border} in this level's
-     * list of {@link MATH#distanceOutside(BlockPos, BlockPos, int)}, per
-     * wiki/frontiermode/architecture/wilds.md#the-distance-to-frontier-query. {@code 0} means
-     * {@code pos} isn't in the Wilds at all (inside or on at least one Border), matching
-     * {@code distanceOutside}'s own zero-inside convention. Not resolvable yet, or no Borders
-     * established, both degrade to {@code 0} rather than throwing -- same "standby, don't crash"
-     * discipline as every other query on this class. {@code SickWildlife.onMobSpawnFinalize} used
-     * to compute this inline per spawn (Sick Wildlife's own density hook); this is that same
-     * reduction, promoted to a real accessor so Feral's own consumer isn't a second copy of it.
+     * How far {@code pos} is past the Frontier: the least {@link MATH#distanceOutside(BlockPos, BlockPos, int)} over
+     * the level's Borders. 0 means {@code pos} is not in the Wilds: it is inside or on at least one Border. A level
+     * with no Borders, or none resolvable yet, answers 0 too.
      */
+    // see wiki frontiermode/architecture/wilds § The distance-to-Frontier query
     public static int frontierDistanceAt(Level level, BlockPos pos) {
         List<Border> borders = CRUD(level).map(BordersCrudFacet::all).orElseGet(List::of);
         return borders.stream()
@@ -442,9 +401,10 @@ public final class BorderAPI {
 
     /**
      * Whether the Frontier line, every stretch of Border edge that no other Border covers, lies
-     * within {@code reach} blocks of {@code pos} on either side (wilds.md § Near the Frontier line).
-     * No Borders, or none resolvable yet, answer {@code false}.
+     * within {@code reach} blocks of {@code pos} on either side. No Borders, or none resolvable yet,
+     * answer {@code false}.
      */
+    // see wiki frontiermode/architecture/wilds § Near the Frontier line
     public static boolean frontierLineWithin(Level level, BlockPos pos, int reach) {
         List<Border> borders = CRUD(level).map(BordersCrudFacet::all).orElseGet(List::of);
         return BorderMath.lineWithin(borders, pos, reach);
@@ -458,13 +418,10 @@ public final class BorderAPI {
      * Thin wrapper over {@link BordersPathFacet#grow()} -- not-ready degrades to
      * {@link Result#notReady}.
      *
-     * @deprecated use the explicit-center {@link #grow(Level, BlockPos)} overload instead --
-     * this no-center form defers to
-     * {@link com.arryn.frontiermode.border.common.BorderRules#chooseNextCenter}/
-     * {@code chooseInitialCenter} with no way for a caller to override it. Not removed:
-     * {@code KeeperJigHandlers.onBordersScopeLoaded}'s level-bootstrap listener is a real,
-     * legitimate remaining caller -- a fresh level's very first border genuinely has no natural
-     * center to supply, which is exactly the case this overload exists for.
+     * @deprecated use {@link #grow(Level, BlockPos)}, which takes the center. This form lets
+     * {@link com.arryn.frontiermode.border.common.BorderRules} choose it, and is kept for the one
+     * caller with no center to give: {@code KeeperJigHandlers.onBordersScopeLoaded}, which grows a
+     * level's first Border.
      */
     @Deprecated
     public static Result grow(Level level) {
@@ -477,10 +434,9 @@ public final class BorderAPI {
     }
 
     /**
-     * Overload of {@link #grow(Level)} taking an explicit center -- mirrors
-     * {@link BordersPathFacet#grow(BlockPos)} one layer up, same not-ready degrade as the no-arg
-     * form. {@code KeeperKind}'s defeat handler uses it to grow a border centered on the defeated
-     * Keeper's anchor.
+     * Thin wrapper over {@link BordersPathFacet#grow(BlockPos)}, with the same not-ready answer as
+     * {@link #grow(Level)}. {@code KeeperKind}'s defeat handler uses it to grow a Border centered
+     * on the defeated Keeper's anchor.
      */
     public static Result grow(Level level, BlockPos center) {
         return PATH(level)
@@ -516,12 +472,11 @@ public final class BorderAPI {
     }
 
     /**
-     * returns a {@link Result} -- looks the border up first so a successful removal can still
-     * hand the caller the {@link Border} that was removed, same "Border on success" shape every
-     * other mutating operation here follows. Before it removes anything it posts a {@link BorderChangeRequest},
-     * and a refusal changes nothing and answers {@link Result#validationRejected(String)} (border.md § Change
-     * requests).
+     * Removes a Border and its curves. On success the {@link Result} carries the {@link Border} that was
+     * removed. Before it removes anything it posts a {@link BorderChangeRequest}, and a refusal changes nothing
+     * and answers {@link Result#validationRejected(String)}.
      */
+    // see wiki frontiermode/architecture/border/changes § Change requests
     public static Result removeBorder(Level level, UUID id) {
         Optional<BordersCrudFacet> crudOpt = CRUD(level);
         if (crudOpt.isEmpty()) {
@@ -544,15 +499,12 @@ public final class BorderAPI {
         }
 
         if (crud.remove(id) != RecordChange.DONE) {
-            // Shouldn't happen given the get() above just succeeded, but stay defensive rather
-            // than assume -- same discipline the rest of this refactor follows.
+            // Cannot happen: the get() above just found it.
             return Result.notFound("No such border: " + id);
         }
 
-        // "explicit, not orphaned" -- deleting a Border explicitly deletes
-        // its BorderCurve records too, per border-curve.md's "Deletion" section. A missing
-        // CURVE fixture (not ready yet) is not itself a reason to fail a border deletion that
-        // already succeeded above -- best-effort cleanup, logged rather than escalated.
+        // A Border's curves go with it (border-curve.md § Deletion: explicit, not orphaned). A missing CURVE fixture
+        // is no reason to fail a removal that already happened, so it is logged.
         CURVE(level).ifPresentOrElse(
                 curveFixture -> curveFixture.removeForBorder(id),
                 () -> OUT.warn("[Border] removeBorder(): BorderCurveFixture not available "
@@ -573,22 +525,9 @@ public final class BorderAPI {
         return request.refusal();
     }
 
-    // ---------------------------------------------------------------------
-    // Math -- BorderMath's own operations, routed through BorderAPI's surface so every
-    // cross-module touch point into Border -- stateful or not -- goes through the one facade
-    // consistently, rather than "state goes through BorderAPI, math doesn't." Namespaced under
-    // MATH (BorderAPI.MATH.isInside(...), etc.) rather than flat static methods directly on
-    // BorderAPI, mirroring PATH/CRUD/RULES/INFO's own grouped-facet shape above -- Math has no
-    // per-level state to resolve (it's stateless geometry), so MATH is a plain nested holder, not
-    // a resolver method returning Optional<Facet> the way those four are.
-    //
-    // BorderMath itself stays public (see its own doc) -- it's used directly by several border.*
-    // sub-packages internally (fixtures, player logic, rules), and it can't be
-    // made package-private to just BorderAPI's own package the way PATH/CRUD/RULES/INFO's
-    // backing fixture is, since BorderAPI and BorderMath don't share a package. MATH is the
-    // sanctioned path for everything outside border.common -- enforced by doc-comment discipline
-    // here, not the compiler, same mitigation BordersFixture's own doc already accepts.
-    // ---------------------------------------------------------------------
+    // Border's geometry for other modules, so that every touch into Border goes through this one facade. MATH is a
+    // plain holder and not a resolver like PATH/CRUD/RULES/INFO, since geometry has no per-level state. BorderMath
+    // itself is public only because Border's own sub-packages use it; outside Border, call MATH.
 
     public static final class MATH {
         private MATH() {
@@ -606,11 +545,7 @@ public final class BorderAPI {
             return BorderMath.distanceToSurface(border, pos);
         }
 
-        /**
-         * {@link BorderMath#distanceOutside}
-         * mirrored per the facade convention -- every cross-module touch point into
-         * Border, stateful or not, goes through this one surface.
-         */
+        /** See {@link BorderMath#distanceOutside}. */
         public static int distanceOutside(BlockPos p, BlockPos center, int radius) {
             return BorderMath.distanceOutside(p, center, radius);
         }
@@ -624,9 +559,8 @@ public final class BorderAPI {
         }
 
         /**
-         * area-uniform sample in the annulus {@code [innerRadius, outerRadius]} around
-         * {@code center} -- {@code KeeperPlacement}'s edge-biased boss placement
-         * uses it.
+         * A random point in the ring from {@code innerRadius} to {@code outerRadius} around {@code center}, uniform by
+         * area. See {@link BorderMath#randomPointInAnnulus}.
          */
         public static BlockPos randomPointInAnnulus(RandomSource rng, BlockPos center, int innerRadius, int outerRadius) {
             return BorderMath.randomPointInAnnulus(rng, center, innerRadius, outerRadius);
@@ -655,11 +589,12 @@ public final class BorderAPI {
     }
 
     /**
-     * Resolves {@code ref} to a live position in {@code level} (border.md, Navigator). A {@link TargetRef.RawPos}
-     * answers itself; any other reference goes to the {@link TargetResolverRegistry} resolver of its type, which
-     * the module that owns the type registered at init. Empty means "not resolvable now": nothing registered for
-     * the type yet, or the resolver has no record for the id in this level. A normal outcome, not an error.
+     * Resolves {@code ref} to a live position in {@code level}. A {@link TargetRef.RawPos} answers itself; any
+     * other reference goes to the {@link TargetResolverRegistry} resolver of its type, which the module that owns
+     * the type registered at init. Empty means "not resolvable now": nothing registered for the type yet, or the
+     * resolver has no record for the id in this level. A normal outcome, not an error.
      */
+    // see wiki frontiermode/architecture/border/code-map § Navigator
     public static Optional<BlockPos> resolveTarget(Level level, TargetRef ref) {
         if (ref instanceof TargetRef.RawPos raw) {
             return Optional.of(raw.pos());

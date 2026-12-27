@@ -14,7 +14,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** boss/held-bodies.md § HeldMob: which chunk is held, when a mob is missing, and when it stands still. */
+/** Which chunk is held, when a mob is missing, and when it stands still. */
+// see wiki frontiermode/architecture/boss/held-bodies § HeldMob
 class HeldMobTest {
 
     private static final int LIMIT = 2400;

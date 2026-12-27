@@ -6,6 +6,12 @@ import net.minecraft.world.level.Level;
 
 import java.util.UUID;
 
+/**
+ * A Border to be: its fields start at the defaults of a first Border, the caller sets what it wants, and
+ * {@link BordersCrudFacet#applyProposal(BorderProposal)} validates it and makes the {@link Border}. Get one from
+ * {@link BordersCrudFacet#getProposal()}. A proposal is used once: after it has been applied, every setter throws.
+ */
+// see wiki frontiermode/architecture/border/changes § Proposal identity and validation
 public final class BorderProposal {
 
     private final BordersFixture fixture;
@@ -80,14 +86,9 @@ public final class BorderProposal {
     // ============================================================
 
     /**
-     * {@link #insert(Border)} is the one sanctioned way to build a proposal that
-     * intentionally collides with an existing border's id (a replace) -- see border.md's
-     * "Proposal identity and validation" section. A raw {@code id(existingId)} call outside that
-     * path collides on identity alone while every other field keeps this proposal's own fresh
-     * defaults (a new random {@code displayName}, a fresh default {@code center}), which is the
-     * actually risky shape, not the collision itself. This method stays public and unvalidated by
-     * design -- the type is deliberately general-purpose (see "Mutation surface") -- this is a
-     * documented contract, not an enforced one.
+     * Replaces the fresh id. A proposal that carries an existing Border's id replaces that Border. Use
+     * {@link #insert(Border)} for that, which copies every field: setting the id alone keeps this proposal's own
+     * default name, center and radius. Nothing enforces it.
      */
     public BorderProposal id(UUID id) {
         requireNotConsumed();
@@ -96,10 +97,8 @@ public final class BorderProposal {
     }
 
     /**
-     * validated at {@link BordersCrudFacet#applyProposal(BorderProposal)} time
-     * (blank/whitespace-only rejected, capped at {@link
-     * com.arryn.frontiermode.border.common.BorderConstants#MAX_DISPLAY_NAME_LENGTH}) -- not here,
-     * since a proposal's fields are meant to be freely mutable up to that point.
+     * Not checked here: {@link BordersCrudFacet#applyProposal(BorderProposal)} rejects a blank name and one over {@link
+     * com.arryn.frontiermode.border.common.BorderConstants#MAX_DISPLAY_NAME_LENGTH}.
      */
     public BorderProposal displayName(String name) {
         requireNotConsumed();
@@ -129,6 +128,7 @@ public final class BorderProposal {
     // Insert
     // ============================================================
 
+    /** Copies every field of {@code b}, id included, so that applying this proposal replaces it. */
     public BorderProposal insert (Border b){
         requireNotConsumed();
 

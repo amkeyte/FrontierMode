@@ -28,30 +28,30 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * The debug view: one toggle, like F3, that shows everything a playtester wants to see -- a coloured
- * marker above bosses, sentinels and Ferals ({@code AdminViewMarkers}, a draw class in each line folder), the name tag on
- * bosses, and the border rings ({@code AdminViewRings}, a draw class in each line folder, over the cache
- * {@code DebugViewTick} holds).
- * Entirely client-side and per player: nothing is sent, the server never sets the flags, and normal
- * play always shows none of it. {@code /admin debug view <true|false>}, operators only, default off, not persisted.
- * Each line's {@code AdminViewClient} registers the command from its client-command listener.
+ * The debug view: one toggle, like F3, that shows what a playtester wants to see: a colored marker above bosses,
+ * Sentinels and Ferals, the name tag on bosses, the damage of each hit the player lands, and the border rings. Each
+ * line folder draws the markers, the numbers and the rings ({@code AdminViewMarkers}, {@code AdminViewHits},
+ * {@code AdminViewRings}) from what {@code DebugViewTick} holds, which they read through this class.
  *
- * <p>The client already knows which mobs to mark: bosses and sentinels through the synced
- * {@link BossMarkers}/{@link SentinelMarkers}, Ferals by position ({@link #isFeral}). While
- * on, each tick {@link #mark} rebuilds the set of marked mobs and their roles (which {@code AdminViewMarkers} draws) and
- * sets name-tag visibility on each boss's local copy -- re-applied each tick in case the server resends it. The tick and
- * all of that state belong to {@code DebugViewTick}, a Trinket on the client player host, which puts back what it touched
- * when the view goes off. That includes the on/off flag, so the view ends with the player's scope: a quit, a new world and
- * a join to a server each start with it off, and a change of dimension keeps it. This class keeps no state.
+ * <p>It is entirely client-side and per player: nothing is sent, the server never sets the flags, and normal play shows
+ * none of it. {@code /admin debug view <true|false>}, operators only, default off, not persisted.
  *
- * <p>No glow: vanilla's outline draws only from a server-synced entity flag that client code can't
- * set ({@code Entity#setGlowingTag} on the client writes the flag's own current value back), so the
- * marker replaces it.
+ * <p>The client already knows which mobs to mark: bosses and Sentinels through the synced {@link BossMarkers} and
+ * {@link SentinelMarkers}, Ferals by position. While the view is on, each tick {@link #mark} rebuilds the set of marked
+ * mobs and their roles and shows the name tag on each boss's local copy, again every tick in case the server resends
+ * it. The tick and all of the state, the on/off flag included, belong to {@code DebugViewTick}, a Trinket on the client
+ * player host, which puts back what it touched when the view goes off. So the view ends with the player's scope: a
+ * quit, a new world and a join to a server each start with it off, and a change of dimension keeps it. This class keeps
+ * no state.
  *
- * <p>The command is registered on the client command dispatcher: the loader's client and server command graphs are
- * separate, so this runs locally regardless of the server's own {@code /admin} tree, and only for an operator
- * (permission level 2), as that tree is.
+ * <p>It draws markers and not vanilla's glow outline, because the outline is drawn only from an entity flag the server
+ * syncs: {@code Entity#setGlowingTag} on the client writes the flag's own current value back.
+ *
+ * <p>The command is registered on the client's command dispatcher by each line's {@code AdminViewClient}. The client's
+ * and the server's commands are separate, so this one runs locally whatever the server's own {@code /admin} holds, and
+ * only for an operator (permission level 2), as that one does.
  */
+// see wiki frontiermode/architecture/admin-tools § Debug view
 @PlatformBound(reason = "commands")
 public final class AdminView {
 
@@ -149,11 +149,12 @@ public final class AdminView {
 
     /**
      * Counts each hit number down a tick, dropping the spent and the removed, then compares each living entity's health
-     * with its reading from the tick before (admin-tools.md § Debug view). A drop whose last damage source names
-     * {@code player} puts a number of the amount lost on that entity, replacing any it has, for 40 ticks. A rise
-     * updates the reading and shows nothing, and an entity seen for the first time is read and shows nothing. Called
-     * every client tick by {@code DebugViewTick} while the view is on.
+     * with its reading from the tick before. A drop whose last damage source names {@code player} shows the amount lost
+     * on that entity for 40 ticks, in place of any number it has. A rise updates the reading and shows nothing, and an
+     * entity seen for the first time is read and shows nothing. Called every client tick by {@code DebugViewTick} while
+     * the view is on.
      */
+    // see wiki frontiermode/architecture/admin-tools § Debug view
     public static void trackHits(Player player, Map<LivingEntity, Float> readings,
                                  Map<LivingEntity, DebugViewTick.Hit> hits) {
         if (!(player.level() instanceof ClientLevel clientLevel)) {

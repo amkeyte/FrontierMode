@@ -6,8 +6,11 @@ import net.minecraft.world.level.Level;
 import java.util.UUID;
 
 
-// per convention, always pull data direct off of setting class. not using
-// INFO public helpers. this prevents problems with interactive dependency.
+/**
+ * Facts about the level's Border state itself: its level and scope, whether it is ready, whether its path was ever
+ * seeded. Reached through {@code BorderAPI.INFO(Level)}. Border's own classes read the fixture and not this facet, so
+ * that the facets do not depend on each other.
+ */
 public final class BordersInfoFacet {
     private final BordersFixture setting;
 
@@ -32,20 +35,16 @@ public final class BordersInfoFacet {
     }
 
     /**
-     * whether this level's path has ever had a border appended to it, ever. See
-     * {@code BordersFixture}'s {@code KEY_SEEDED} field doc and Border's "Known gaps" wiki
-     * section -- {@code KeeperJigHandlers}'s bootstrap hook reads this, not {@code PATH.isEmpty()}.
+     * Whether this level's path has ever had a Border. {@code KeeperJigHandlers} reads this and not
+     * {@code PATH.isEmpty()} before it grows the first one, since an admin may have removed them all.
      */
     public boolean seeded() {
         return setting.seeded();
     }
 
     /**
-     * exposes {@code SatchelFixture.isReady()} without leaking the fixture itself --
-     * a reader that caches the borders needs this specifically (a fixture can be resolved via
-     * {@code BorderAPI}'s facet resolvers -- scope known, world-identity token bound -- while
-     * still mid-hydration, a narrower and later readiness state than what those resolvers already
-     * gate on).
+     * Whether the fixture has finished loading. {@code BorderAPI}'s facet resolvers can answer earlier than that, while
+     * it is still hydrating, so a reader that caches the Borders asks this first.
      */
     public boolean isReady() {
         return setting.isReady();
@@ -53,11 +52,7 @@ public final class BordersInfoFacet {
 
     //package private accessors
 
-    /**
-     * package private. use only as a last resort for compatibility.
-     * @return
-     * the owning BordersFixture object
-     */
+    /** The fixture itself. Package-private, a last resort. */
 
     BordersFixture owner() {
         return  setting;

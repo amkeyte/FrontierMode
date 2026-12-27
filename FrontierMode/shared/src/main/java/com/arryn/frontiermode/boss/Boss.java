@@ -40,18 +40,19 @@ import java.util.UUID;
 import java.util.function.Function;
 
 /**
- * A boss's runtime view (wiki/frontiermode/architecture/boss.md § The Boss object and the roster): built by
- * the {@link BossRoster} from a whole entry, never saved. It holds the boss's identity and kind, the mob (empty
- * until the mob loads), and the transient state the lifecycle needs: the damage tally, the
+ * A boss's runtime view: built by the {@link BossRoster} from a whole entry, never saved. It holds the boss's identity
+ * and kind, the mob (empty until the mob loads), and the transient state the lifecycle needs: the damage tally, the
  * respawn delay, the repeat-death count, the suspended flag, the asked-for mark, the retiring flag and the hold on its
  * body's chunk. It reads the base record from the fixture and keeps no copy.
  *
- * <p>On the server it keeps the body of a boss that has {@link Persistent} loaded (boss/held-bodies.md), and runs the
- * base lifecycle (position, site, spawn) and the endings: a death is settled at
- * the death, and the endings that are not deaths reach it through {@link Leaving}. A loss goes to the
- * {@link Persistent} ability when the kind subscribed one: the record returns to unmaterialized and the boss
- * respawns at home. Without one the boss is transient, and a defeat or a loss drops its record.
+ * <p>On the server it keeps the body of a boss that has {@link Persistent} loaded, and runs the base lifecycle
+ * (position, site, spawn) and the endings: a death is settled at the death, and the endings that are not deaths reach
+ * it through {@link Leaving}. A loss goes to the {@link Persistent} ability when the kind subscribed one: the record
+ * returns to unmaterialized and the boss respawns at home. Without one the boss is transient, and a defeat or a loss
+ * drops its record.
  */
+// see wiki frontiermode/architecture/boss/model § The Boss object and the roster,
+//     wiki frontiermode/architecture/boss/held-bodies
 public final class Boss implements Leaving {
 
     private final UUID bossId;
@@ -258,7 +259,8 @@ public final class Boss implements Leaving {
         }
     }
 
-    /** Schedules the roster's delayed, coalesced durability flush (boss.md § Cascade durability). */
+    /** Schedules the roster's delayed, coalesced durability flush. */
+    // see wiki frontiermode/architecture/boss/lifecycle § Cascade durability
     void scheduleFlush() {
         roster.scheduleFlush();
     }
@@ -268,19 +270,21 @@ public final class Boss implements Leaving {
     // ------------------------------------------------------------------
 
     /**
-     * Whether the game is not ticking the body, which nobody is near: it stands where it was, and its abilities tick on.
-     * An ability that would do the wrong thing then asks this first (boss/held-bodies.md § Stasis). Never for a
-     * transient boss, whose body is not kept loaded.
+     * Whether the game is not ticking the body, which nobody is near: it stands where it was, and its abilities tick
+     * on. An ability that would do the wrong thing then asks this first. Never for a transient boss, whose body is not
+     * kept loaded.
      */
+    // see wiki frontiermode/architecture/boss/held-bodies § Stasis
     public boolean inStasis() {
         return persistent != null && heldBody != null && heldBody.inStasis();
     }
 
     /**
-     * Keeps the body of a boss that has {@code Persistent} loaded, whether or not anybody is near, and has a missing one
-     * replaced (boss/held-bodies.md § Each tick). A boss with no body to keep, one just defeated or lost included, has
-     * its chunk let go. Before {@link #advance}, so a new body for a missing one can come in the same tick.
+     * Keeps the body of a boss that has {@code Persistent} loaded, whether or not anybody is near, and has a missing
+     * one replaced. A boss with no body to keep, one just defeated or lost included, has its chunk let go. Before
+     * {@link #advance}, so a new body for a missing one can come in the same tick.
      */
+    // see wiki frontiermode/architecture/boss/held-bodies § Each tick
     void keepBody(Level level, BossFixture fixture) {
         Optional<BossRecord> named = fixture.get(bossId).filter(record -> record.alive() && record.materialized());
         if (persistent == null || named.isEmpty()) {
@@ -347,12 +351,13 @@ public final class Boss implements Leaving {
     // ------------------------------------------------------------------
 
     /**
-     * One step of the lifecycle (boss.md § Three questions). A record with no position asks the kind's
-     * {@code positionReady}, and commits what it answers. A record that is alive, positioned and has no
-     * entity waits out its respawn delay and for its chunk to load (a non-forcing check, which a boss that was asked
-     * for skips), then has its site prepared and its mob spawned by the kind. Both steps run in one tick, so a boss
-     * whose position commits this tick doesn't lose an extra cycle.
+     * One step of the lifecycle. A record with no position asks the kind's {@code positionReady}, and commits what
+     * it answers. A record that is alive, positioned and has no entity waits out its respawn delay and for its chunk
+     * to load (a non-forcing check, which a boss that was asked for skips), then has its site prepared and its mob
+     * spawned by the kind. Both steps run in one tick, so a boss whose position commits this tick doesn't lose an
+     * extra cycle.
      */
+    // see wiki frontiermode/architecture/boss/lifecycle § Three questions, three different mechanisms
     void advance(Level level, BossFixture fixture) {
         Optional<BossRecord> recordOpt = fixture.get(bossId);
         if (recordOpt.isEmpty() || !recordOpt.get().alive()) {
@@ -371,8 +376,7 @@ public final class Boss implements Leaving {
                     + chosen.getX() + ", " + chosen.getY() + ", " + chosen.getZ()
                     + ". Will materialize once that chunk is loaded.");
 
-            // "the moment a qualifying boss's own position commits" is exactly this point.
-            // finalizePosition already committed it, so this re-read reflects the real, final state.
+            // The position is committed: tell whoever registered, with the record as it now stands.
             fixture.CRUD.get(bossId).ifPresent(updated -> BossPositionListeners.fire(level, updated));
             recordOpt = fixture.get(bossId);
             if (recordOpt.isEmpty()) {
@@ -442,10 +446,11 @@ public final class Boss implements Leaving {
     // ------------------------------------------------------------------
 
     /**
-     * A given defeat (boss.md § What counts as a defeat): moves {@code body} to {@code at} and kills it through
-     * vanilla's own death, credited to {@code player}, so vanilla drops what the body drops to a player's kill. The
-     * death is settled by {@link #onDeath} inside the kill, which asks no judgement of it.
+     * A given defeat: moves {@code body} to {@code at} and kills it through vanilla's own death, credited to
+     * {@code player}, so vanilla drops what the body drops to a player's kill. The death is settled by
+     * {@link #onDeath} inside the kill, which asks no judgement of it.
      */
+    // see wiki frontiermode/architecture/boss/lifecycle § What counts as a defeat
     DefeatOutcome give(Mob body, Player player, BlockPos at) {
         giver = player;
         givenOutcome = null;
@@ -459,12 +464,13 @@ public final class Boss implements Leaving {
     }
 
     /**
-     * A death is settled at the death, once, at the top of the combat path before {@code markDefeated}
-     * (boss.md § Player credit and non-player death). The kind judges it: a defeat marks the record defeated,
-     * schedules the flush and calls the kind's {@code onDefeat}, after which a transient boss drops its record; a
-     * death that is not a defeat is a loss. A second death event for one death is a no-op ({@code markDefeated}
-     * and {@code dematerialize} refuse it). A given defeat's death is not judged: the defeat is the kind's own.
+     * A death is settled at the death, once, at the top of the combat path before {@code markDefeated}. The kind
+     * judges it: a defeat marks the record defeated, schedules the flush and calls the kind's {@code onDefeat},
+     * after which a transient boss drops its record; a death that is not a defeat is a loss. A second death event
+     * for one death is a no-op ({@code markDefeated} and {@code dematerialize} refuse it). A given defeat's death
+     * is not judged: the defeat is the kind's own.
      */
+    // see wiki frontiermode/architecture/boss/lifecycle § Player credit and non-player death
     void onDeath(Mob dying) {
         Level level = dying.level();
         Optional<BossFixture> fixtureOpt = BossAPI.bosses(level);
@@ -518,12 +524,12 @@ public final class Boss implements Leaving {
 
     /**
      * After a defeat, forced or in combat: a transient boss (one with no {@code Persistent}) drops its record. The
-     * transient default (boss.md § How a boss ends): a boss no kind keeps has its record dropped when it is
-     * defeated or lost. It is marked retiring first, as {@code removeBoss} does, so a later leave for the same
-     * body is not a second loss. No body is discarded: it is already gone or leaving, and a changed-level copy
-     * is dismissed by the leave handling before this runs. The kind's {@code onRemoved} runs through the fixture,
-     * and the roster drops this {@code Boss} on its next reconcile.
+     * {@code Boss} is marked retiring first, as {@code removeBoss} does, so a later leave for the same body is not
+     * a second loss. No body is discarded: it is already gone or leaving, and a changed-level copy is dismissed by
+     * the leave handling before this runs. The kind's {@code onRemoved} runs through the fixture, and the roster
+     * drops this {@code Boss} on its next reconcile.
      */
+    // see wiki frontiermode/architecture/boss/lifecycle § How a boss ends
     void dropIfTransient(BossFixture fixture, String why) {
         if (persistent == null) {
             dropRecord(fixture, why);
@@ -569,11 +575,12 @@ public final class Boss implements Leaving {
     }
 
     /**
-     * The endings that are not deaths (boss.md § How a boss ends). {@code KILLED}: nothing if the death was
-     * handled, otherwise a loss. {@code DISCARDED}: nothing if the boss is retiring or its record is gone or
-     * defeated, otherwise a loss. {@code CHANGED_LEVEL}: a loss, and the copy in the destination level is
-     * discarded. {@code UNLOADED} and {@code UNKNOWN}: nothing. A terminal reason ends the roster's interest.
+     * The endings that are not deaths. {@code KILLED}: nothing if the death was handled, otherwise a loss.
+     * {@code DISCARDED}: nothing if the boss is retiring or its record is gone or defeated, otherwise a loss.
+     * {@code CHANGED_LEVEL}: a loss, and the copy in the destination level is discarded. {@code UNLOADED} and
+     * {@code UNKNOWN}: nothing. A terminal reason ends the roster's interest.
      */
+    // see wiki frontiermode/architecture/boss/lifecycle § How a boss ends
     @Override
     public void onLeave(ScopeInfo info, LeaveReason reason) {
         if (reason == null) {

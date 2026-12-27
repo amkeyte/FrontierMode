@@ -7,9 +7,10 @@ import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * The registry of {@link BossKind}s, keyed by {@link BossKind#key()} (boss.md § BossKind). Each kind's module
- * registers its kind from its {@code init()}; the base looks one up by the key a record names.
+ * The registry of {@link BossKind}s, keyed by {@link BossKind#key()}. Each kind's module registers its kind
+ * from its {@code init()}; the base looks one up by the key a record names.
  */
+// see wiki frontiermode/architecture/boss/model § BossKind
 public final class BossKinds {
 
     private static final Map<String, BossKind> KINDS = new ConcurrentHashMap<>();

@@ -1,9 +1,10 @@
 package com.arryn.frontiermode.difficulty.common;
 
 /**
- * The stat ladder's arithmetic (difficulty.md § The stat ladder), free of Minecraft types so plain
- * JUnit can test it. Every rung is {@code 1 + growth x (n - 1)}, so {@code n = 1} is exactly vanilla.
+ * The stat ladder's arithmetic, free of Minecraft types so that a test needs no game. Every rung is
+ * {@code 1 + growth x (n - 1)}, so {@code n = 1} is exactly vanilla.
  */
+// see wiki frontiermode/architecture/difficulty § The stat ladder
 public final class LadderMath {
 
     private LadderMath() {

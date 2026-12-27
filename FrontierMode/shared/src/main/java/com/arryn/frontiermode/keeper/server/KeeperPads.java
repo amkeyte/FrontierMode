@@ -23,9 +23,10 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Reads the pad file and the kit files (keeper/pad.md § The pad file), and picks from them for a Keeper: its tier, its
- * core and one of the tier's banks. Nothing is cached, so the next Keeper has what a {@code /reload} brought.
+ * Reads the pad file and the kit files, and picks from them for a Keeper: its tier, its core and one of the tier's
+ * banks. Nothing is cached, so the next Keeper has what a {@code /reload} brought.
  */
+// see wiki frontiermode/architecture/keeper/pad § The pad file
 @PlatformBound(reason = "structure templates")
 public final class KeeperPads {
 

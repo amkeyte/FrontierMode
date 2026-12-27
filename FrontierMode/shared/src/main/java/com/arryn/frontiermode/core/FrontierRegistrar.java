@@ -13,16 +13,15 @@ import java.util.Objects;
 import java.util.function.Supplier;
 
 /**
- * The one seam for registering things (Two Lines § Registration). Shared code registers an item, a block, an entity
- * type, a sound, a particle or a command argument type here and holds the {@link Supplier} it gets back; it never names a
- * loader's register or the holder type that register returns. Each line implements {@link Source} with its own
- * {@code DeferredRegister}s, and the line's mod entry installs it before any registers class loads and puts its
- * registers on the mod bus.
+ * The one seam for registering things. Shared code registers an item, a block, an entity type, a sound, a particle or a
+ * command argument type here and holds the {@link Supplier} it gets back; it never names a loader's register or the
+ * holder type that register returns. Each line implements {@link Source} with its own {@code DeferredRegister}s, and
+ * the line's mod entry installs it before any registers class loads and puts its registers on the mod bus.
  *
- * <p>
- * Registering before a source is installed throws. That is a programming error, and it crashes in every build.
- * An enchantment is not registered here (Two Lines § Enchantments).
+ * <p> Registering before a source is installed throws. That is a programming error, and it crashes in every build. An
+ * enchantment is not registered here.
  */
+// see wiki frontiermode/architecture/two-lines § Registration, § Enchantments
 @PlatformBound(reason = "registration")
 public final class FrontierRegistrar {
 

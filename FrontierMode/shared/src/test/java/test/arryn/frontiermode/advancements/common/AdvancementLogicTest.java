@@ -10,7 +10,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** What a counted defeat grants and when a hit can earn I Will Survive! (advancements.md § The set). */
+/** What a counted defeat grants and when a hit can earn I Will Survive!. */
+// see wiki frontiermode/architecture/advancements § The set
 class AdvancementLogicTest {
 
     private static final List<String> ALWAYS = List.of("finders_keepers", "level_up");

@@ -22,15 +22,15 @@ import net.minecraft.world.level.block.state.BlockState;
 
 
 /**
- * The Diorite Striker (diorite-tools.md § The Diorite Striker): shaped like flint and steel, it lights
- * nothing. Struck against natural stone, bedrock or a pad's Galena it reads the ground and shows the result to
- * everyone nearby as sparks. The color is what the Relevant Border's layer expects of armor, set against the
- * striking player's own; the sparks carry no reading. In the Wilds a grey sputter; off the Overworld, a small
- * explosion.
+ * The Diorite Striker: used like flint and steel, but it lights nothing. Struck against natural stone, bedrock
+ * or a pad's Galena it reads the ground and shows the result to everyone nearby as sparks. The color is what the
+ * Relevant Border's layer expects of armor, set against the striking player's own; the sparks carry no reading.
+ * In the Wilds a grey sputter; off the Overworld, a small explosion.
  *
  * <p>Used on anything else it does nothing and costs nothing. The reading is the server's: {@code useOn} returns
  * success on both sides so the player's arm swings.
  */
+// see wiki frontiermode/architecture/diorite-tools § The Diorite Striker
 public final class DioriteStrikerItem extends Item {
 
     public DioriteStrikerItem(Properties properties) {

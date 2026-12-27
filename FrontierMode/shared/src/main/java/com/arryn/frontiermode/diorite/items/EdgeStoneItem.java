@@ -12,9 +12,10 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
 /**
- * The Edge Stone (diorite-tools.md § The Edge Stone): the vanilla snowball's shape -- {@code use}
- * throws an {@link EdgeStone}, spent unless the player is in creative. No cooldown.
+ * The Edge Stone. {@code use} throws an {@link EdgeStone} as vanilla throws a snowball, and spends one unless the
+ * player is in creative. It has no cooldown.
  */
+// see wiki frontiermode/architecture/diorite-tools § The Edge Stone
 public final class EdgeStoneItem extends Item {
 
     // Vanilla's snowball throw: velocity and inaccuracy.

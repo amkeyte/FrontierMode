@@ -16,10 +16,10 @@ import net.minecraft.world.level.block.Blocks;
 import java.util.function.Supplier;
 
 /**
- * What the diorite module registers: its items (diorite-tools.md § Module shape), the thrown Edge Stone's entity
- * type (§ The Edge Stone) and the Frontier lantern's block (§ The Frontier lantern), each through
- * {@link FrontierRegistrar}.
+ * What the diorite module registers: its items, the thrown Edge Stone's entity type and the Frontier lantern's
+ * block, each through {@link FrontierRegistrar}.
  */
+// see wiki frontiermode/architecture/diorite-tools § Module shape
 @PlatformBound(reason = "registration")
 public final class DioriteRegisters {
 

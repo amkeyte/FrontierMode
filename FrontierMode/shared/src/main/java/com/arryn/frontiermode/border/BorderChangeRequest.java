@@ -7,18 +7,17 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
- * A request to remove an existing Border, put to every module on Satchel's bus before the removal happens
- * (wiki/frontiermode/architecture/border.md § Change requests). Posted by {@code BorderAPI.removeBorder} and by
- * nothing else, so every caller is held and not only the command. A module that
+ * A request to remove an existing Border, put to every module on Satchel's bus before the removal happens. Posted by
+ * {@code BorderAPI.removeBorder} and by nothing else, so every caller is held and not only the command. A module that
  * must hold a Border still registers its own consumer on its own ingress and calls {@link #refuse}; Border knows none
  * and imports neither Boss nor Keeper. The poster reads {@link #refusal} when {@code post} returns: a reason means the
  * operation changes nothing and answers {@code Result.validationRejected(reason)}.
  *
- * <p>Not a module event: it has no native Forge event, so it does not extend {@code ModuleSignal}. A request event of
- * the same family as {@link com.arryn.frontiermode.core.InfoRequest}: synchronous, server thread only. A consumer can
- * only refuse; nothing alters the request. {@code addBorder} and {@code grow} post none, since they touch no existing
- * Border.
+ * <p>Not a module event: no loader event is behind it. A request event of the same family as
+ * {@link com.arryn.frontiermode.core.InfoRequest}: synchronous, server thread only. A consumer can only refuse;
+ * nothing alters the request. {@code addBorder} and {@code grow} post none, since they touch no existing Border.
  */
+// see wiki frontiermode/architecture/border/changes § Change requests
 public final class BorderChangeRequest {
 
     private final Level level;

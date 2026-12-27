@@ -20,13 +20,13 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * {@code forge-1.20.1}'s ingress for the Sentinel module (wiki/frontiermode/architecture/sentinels.md § Class map):
- * Forge's join, damage, placement-check, position-check and pre-conversion events translated to
- * {@link SentinelJoining}, {@link SentinelTakingDamage}, {@link SentinelPlacementCheck}, {@link SentinelPositionCheck}
- * and {@link SentinelConverting}, with {@link SentinelConsumers} installed. Each resolver is the cheap filter and calls
- * the test its interface holds. The mod entry registers {@link #build()} through a lambda, so this class loads when
- * the server side boots.
+ * {@code forge-1.20.1}'s ingress for the Sentinel module: Forge's join, damage, placement-check, position-check and
+ * pre-conversion events translated to {@link SentinelJoining}, {@link SentinelTakingDamage},
+ * {@link SentinelPlacementCheck}, {@link SentinelPositionCheck} and {@link SentinelConverting}, with
+ * {@link SentinelConsumers} installed. Each resolver is the cheap filter and calls the test its interface holds. The
+ * mod entry registers {@link #build()} through a lambda, so this class loads when the server side boots.
  */
+// see wiki frontiermode/architecture/sentinels/code-map § Class map
 public final class SentinelIngress {
 
     private SentinelIngress() {

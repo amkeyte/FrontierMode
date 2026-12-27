@@ -2,15 +2,14 @@ package com.arryn.frontiermode.feral;
 
 
 /**
- * Feral's no-free-loot rule (feral.md § No free loot): a Feral mob drops nothing, however it dies. Both
- * drop paths are closed: the re-entry kill is the obvious exploit ("lure it across the border, let the
- * sweep kill it, no risk taken"), and a combat kill drops through the same vanilla death path, so gating
- * on cause of death would need extra state to tell them apart. XP counts as free loot too.
+ * Feral's no-free-loot rule: a Feral mob drops nothing, however it dies. The re-entry kill would be the way to cheat
+ * (lure it across the border and let the sweep kill it, with no risk taken), and a kill in combat drops through the
+ * same vanilla death path, so both are closed and nothing has to tell them apart. Experience counts as loot too.
  *
- * <p>The consumers of {@link FeralDrops} and {@link FeralExperience}. The ingress's resolvers are the
- * Feral record test, so ordinary hostiles, Boss and Sentinels never reach here, and a consumer only
- * vetoes.
+ * <p>The consumers of {@link FeralDrops} and {@link FeralExperience}. The ingress's resolvers ask for the Feral record,
+ * so no other mob reaches here, and a consumer only vetoes.
  */
+// see wiki frontiermode/architecture/feral/spawning § No free loot
 final class FeralLootHandlers {
 
     private FeralLootHandlers() {

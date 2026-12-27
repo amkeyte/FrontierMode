@@ -21,11 +21,11 @@ import java.util.WeakHashMap;
 /**
  * {@code neoforge-1.21.1}'s ingress for the boss module: NeoForge's mount, damage, death and join events translated to
  * {@link BossMount}, {@link BossTakingDamage}, {@link BossDamaged}, {@link BossDied} and {@link BossBodyJoining}, with
- * {@link BossConsumers} installed. NeoForge has a damage event for each stage: {@code Pre}, where the amount can still change (before
- * absorption, which a boss does not carry), and {@code Post}, after the health changed (Two Lines § Damage stages on
- * each line). The mod entry registers {@link #build()} through a lambda, so this class loads when the server side
- * boots.
+ * {@link BossConsumers} installed. NeoForge has a damage event for each stage: {@code Pre}, where the amount can still
+ * change (before absorption, which a boss does not carry), and {@code Post}, after the health changed. The mod entry
+ * registers {@link #build()} through a lambda, so this class loads when the server side boots.
  */
+// see wiki frontiermode/architecture/two-lines § Damage stages on each line
 public final class BossIngress {
 
     /**

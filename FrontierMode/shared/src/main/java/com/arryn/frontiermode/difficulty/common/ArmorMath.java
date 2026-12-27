@@ -1,13 +1,14 @@
 package com.arryn.frontiermode.difficulty.common;
 
 /**
- * The armor read's arithmetic (difficulty.md § Armor answers back), free of Minecraft types so plain JUnit can test it.
- * Vanilla's two reductions are written out here once and not taken from {@code CombatRules}, so a port that changes
- * vanilla's call touches the class that reads the player and nothing in this arithmetic.
+ * The armor read's arithmetic, free of Minecraft types so that a test needs no game. Vanilla's two reductions are
+ * written out here once and not taken from {@code CombatRules}, so a port that changes vanilla's call touches the class
+ * that reads the player and nothing in this arithmetic.
  *
  * <p>A kit's <em>cut</em> is the share of one reference hit the armor and the Protection enchantment remove between
  * them; its <em>capability</em> is that cut as a share of the best vanilla kit's, clamped to 0 (bare skin) to 1.
  */
+// see wiki frontiermode/architecture/difficulty § Armor answers back
 public final class ArmorMath {
 
     /** Armor points of the best vanilla kit: a full set of Netherite. */

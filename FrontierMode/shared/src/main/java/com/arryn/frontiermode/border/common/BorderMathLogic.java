@@ -4,14 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Pure, Minecraft-type-free XZ geometry backing {@link BorderMath#distanceTo(net.minecraft.core.BlockPos, net.minecraft.core.BlockPos)}
- * and {@link BorderMath#direction(net.minecraft.core.BlockPos, net.minecraft.core.BlockPos)} --
- * split out purely so it can be unit-tested directly: this project's test sourceSet has no
- * Minecraft userdev classes on its classpath (see Satchel's {@code TickDelayTest} and
- * {@code TickThrottlerTest} for the "plain-JUnit, no mocking" precedent), so the
- * correctness-sensitive math has to live somewhere that doesn't import {@code BlockPos} at all.
- * {@link BorderMath}'s own public methods are thin {@code BlockPos}-unwrapping wrappers over this
- * class -- this class is never meant to be called directly outside {@link BorderMath}.
+ * The X/Z geometry behind {@link BorderMath} and the growth-wave numbers behind {@link BorderRules}, on plain doubles
+ * and free of Minecraft types. Border's own code calls it; other modules go through {@code BorderAPI}.
  */
 public final class BorderMathLogic {
 
@@ -43,15 +37,9 @@ public final class BorderMathLogic {
         return new double[] {dx / len, dz / len};
     }
 
-    // ------------------------------------------------------------------
-    // distance-to-edge, the shared core
-    // behind both BorderMath.distanceToSurface() (signed -- negative means inside) and
-    // BorderMath.distanceOutside() (clamped to 0 at/inside the edge). Split out here for the same
-    // unit-testability reason distanceTo()/direction() already are: a plain double formula, no
-    // BlockPos/Border on this project's test classpath.
-    // Works from a real (non-squared) center distance, since the radius it is compared against
-    // is linear.
-    // ------------------------------------------------------------------
+    // Distance to the edge, the core of BorderMath.distanceToSurface() (signed, negative inside) and
+    // BorderMath.distanceOutside() (0 inside). Works from a real center distance and not a squared one, since the
+    // radius it is compared with is linear.
 
     /**
      * Signed distance from a point already {@code distanceToCenter} blocks from a circle's
@@ -63,12 +51,13 @@ public final class BorderMathLogic {
     }
 
     /**
-     * Border radius at 1-based path position {@code pathPosition}, growing in waves (border.md §
-     * Radius: growth in waves): {@code round(base x f(0) x ... x f(p-1))}, where each wave is a
-     * half-cosine sweep of {@code waveLength} steps from {@code 1 + amplitude} down to exactly 1.0.
-     * Computed from the base every time, so rounding never accumulates. A position below 1 is
-     * treated as 1. {@code waveLength} must be at least 2.
+     * Border radius at 1-based path position {@code pathPosition}, growing in waves:
+     * {@code round(base x f(0) x ... x f(p-1))}, where each wave is a half-cosine sweep of
+     * {@code waveLength} steps from {@code 1 + amplitude} down to exactly 1.0. Computed from the
+     * base every time, so rounding never accumulates. A position below 1 is treated as 1.
+     * {@code waveLength} must be at least 2.
      */
+    // see wiki frontiermode/architecture/border/changes § Radius: growth in waves
     public static long waveRadius(int base, double amplitude, int waveLength, int pathPosition) {
         double radius = base;
         for (int step = 0; step < Math.max(pathPosition, 1); step++) {

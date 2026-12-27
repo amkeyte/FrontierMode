@@ -5,9 +5,10 @@ import com.arryn.satchel.common.ingress.GlobalConsumers;
 
 /**
  * The spawn coordination module's global consumers, written once for both lines: the one consumer of
- * {@link MobSpawnFinalizing}, which fans a spawn out to Boss, Border and Feral in a fixed order. Each line's
- * {@code SpawnIngress} installs these.
+ * {@link MobSpawnFinalizing}, which fans a spawn out to Feral, the Sentinel module and Border in a fixed
+ * order. Each line's {@code SpawnIngress} installs these.
  */
+// see wiki frontiermode/architecture/coordination § The fan-out
 public final class SpawnConsumers {
 
     private SpawnConsumers() {

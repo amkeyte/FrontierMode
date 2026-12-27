@@ -11,38 +11,28 @@ import net.minecraft.sounds.SoundSource;
 import java.util.UUID;
 
 /**
- * Client-derived (parity) counterpart to {@code EffectsAPI}'s server-broadcast methods -- every
- * client that calls these computes the same fire/no-fire answer independently, off state it
- * already has synced (a stable id and the world's own {@code GameTime}), with no packet involved.
- * Valid only when an effect's occurrence can be expressed as a pure function of already-synced
- * inputs -- see wiki/frontiermode/architecture/effects.md#two-dispatch-paths-chosen-per-effect
- * Built on {@link SimParity}: {@link SimParity#isCheckpoint} gates which
- * ticks are even eligible, {@link SimParity#parityRoll} decides fire/no-fire on those ticks --
- * both sides reading the same shared {@code GameTime} counter is what makes two independent
- * clients (or a client and the server, if the server ever wants to run the identical check for
- * its own reasons) agree by construction rather than by broadcast.
+ * Effects that every client works out for itself, with no packet: each one computes the same yes or no from what it
+ * already has synced, a stable id and the world's game time. {@link SimParity#isCheckpoint} says which ticks are
+ * eligible, and {@link SimParity#parityRoll} decides on those ticks, so two clients agree because they read the same
+ * clock.
  *
- * <p>Built for real rather than left as a stub, so the shape doesn't need to be re-derived later.
- *
- * <p>A sound or particle gated on server-only state (attunement, team membership, anything a
- * client isn't told) can't be derived client-side at all -- that case always belongs on
- * {@code EffectsAPI}'s server-broadcast methods instead, never here.
+ * <p>It works only for an effect whose occurrence is a function of synced inputs. One that depends on something a
+ * client isn't told (attunement, team membership) is sent by the server, through {@code EffectsAPI}.
  */
+// see wiki frontiermode/architecture/effects § Two dispatch paths, chosen per effect
 public final class ClientEffectsAPI {
 
     private ClientEffectsAPI() {
     }
 
     /**
-     * Fires a single client-local particle if, and only if, {@code level.getGameTime()} is a
-     * parity checkpoint on {@code checkpointInterval} and this client's own parity roll for
-     * {@code sourceId}/{@code salt} clears {@code probability}. {@code sourceId} must be a stable
-     * id already synced to every client watching it (a border id, a boss id, ...) -- every
-     * client resolves the identical roll on the identical tick from that id alone, so nothing
-     * needs to be sent over the network to keep them in agreement.
+     * Spawns one client-local particle if the level's game time is a checkpoint of
+     * {@code checkpointInterval} and the roll for {@code sourceId} and {@code salt} comes under
+     * {@code probability}. {@code sourceId} must be a stable id already synced to every client
+     * watching (a border's, a boss's), since the roll comes from it.
      *
-     * @param salt per-call-site discriminator (see {@link SimParity#parityValue}) so two
-     *             unrelated effects sharing an id/tick don't accidentally correlate
+     * @param salt a number of the caller's own (see {@link SimParity#parityValue}), so that two
+     *             effects with the same id do not fire together
      */
     public static void spawnParticleOnParity(
             ClientLevel level,
@@ -64,11 +54,7 @@ public final class ClientEffectsAPI {
         level.addParticle(particle, x, y, z, xSpeed, ySpeed, zSpeed);
     }
 
-    /**
-     * Client-local sound, same parity-gate shape as {@link #spawnParticleOnParity} -- no
-     * broadcast packet, every client decides independently via {@code Level.playLocalSound},
-     * which only actually plays anything on a real client {@link ClientLevel}.
-     */
+    /** Plays one client-local sound, by the same test as {@link #spawnParticleOnParity}. */
     public static void playSoundOnParity(
             ClientLevel level,
             UUID sourceId,
@@ -91,11 +77,10 @@ public final class ClientEffectsAPI {
     }
 
     /**
-     * Spawns one client-local particle that lives {@code lifetimeTicks} ticks, not the particle's
-     * own default, and stays exactly where it's dropped: its speed is zeroed, removing the small
-     * random drift every particle starts with. (A particle with gravity still moves -- pass one
-     * without, such as the shared amethyst particle.) Not the parity-roll method: nothing here needs two
-     * clients to agree tick for tick. A no-op if the particle engine declines to create it.
+     * Spawns one client-local particle that lives {@code lifetimeTicks} ticks, not the particle's own default, and
+     * stays exactly where it is put: its speed is zeroed, which removes the small random drift every particle starts
+     * with. A particle with gravity still falls, so pass one without, such as the shared amethyst particle. There is no
+     * roll here: the caller decides. Nothing happens if the particle engine declines to create it.
      */
     public static void spawnParticleWithLifetime(
             ClientLevel level,

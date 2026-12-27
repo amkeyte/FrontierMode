@@ -14,14 +14,12 @@ import net.minecraft.world.level.Level;
 import java.util.Optional;
 
 /**
- * side-agnostic "is this entity a boss, and how big" lookup over the {@link BossRoster} -- the one place
- * the eye render layer, the hitbox {@code Size} handler, and the render-scale handler all ask. A live boss is an entity
- * the roster holds whose record is alive; its size is the record's {@code scale}. No client classes here, so it loads on
- * a dedicated server.
+ * Whether an entity is a boss, of which kind and how big, on either side: the {@link BossRoster}'s answer, for the eye
+ * render layer, the hitbox's size handler and the render scale. A live boss is an entity the roster holds whose record
+ * is alive; its size is the record's {@code scale}. No client classes here, so it loads on a dedicated server.
  *
  * <p>Bosses are only ever a type some kind can have a body of ({@link BossKinds#anyBody}), so anything else is
- * rejected before any roster lookup -- these are called from hot paths (every entity's dimension refresh, every
- * rendered frame).
+ * rejected before any roster lookup: these run for every entity's dimension refresh and every drawn entity.
  */
 public final class BossMarkers {
 
@@ -71,9 +69,9 @@ public final class BossMarkers {
     }
 
     /**
-     * Subscribed to {@code ScopeEvent.Unloaded} in {@code BossJigConfig} (new-module-checklist.md item 9): the client
-     * cache holds the last level and its roster, so that level's unload drops it. The per-side bus fires this for every
-     * scope on the side; the cache's own level check makes every scope but the cached client level a no-op.
+     * Subscribed to {@code ScopeEvent.Unloaded} in {@code BossJigConfig}: the client cache holds the last level and its
+     * roster, so that level's unload drops it. The per-side bus fires this for every scope on the side; the cache's own
+     * level check makes every scope but the cached client level a no-op.
      */
     static void onScopeUnloaded(ScopeEvent.Unloaded event) {
         if (event.info().scope() instanceof LevelScope scope) {

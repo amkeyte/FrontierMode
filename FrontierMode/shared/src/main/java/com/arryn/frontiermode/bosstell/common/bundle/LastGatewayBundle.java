@@ -10,10 +10,10 @@ import com.arryn.satchel.common.jig.level.LevelScope;
 import java.util.Optional;
 
 /**
- * The Tell module's saved bundle on {@code TELL_JIG}, hosting {@link LastGatewayFixture} (special-compass.md § Enchanted in
- * the End). It exists in the End alone. On a level and not on a player, because Satchel saves one record per bundle, which
- * every player would share.
+ * The Tell module's saved bundle on {@code TELL_JIG}, hosting {@link LastGatewayFixture}. It exists in the End alone.
+ * On a level and not on a player, because Satchel saves one record per bundle, which every player would share.
  */
+// see wiki frontiermode/architecture/special-compass § Enchanted in the End
 public final class LastGatewayBundle extends SatchelBundle {
 
     public LastGatewayBundle(LevelScope scope, BundleKey<LastGatewayBundle> key) {

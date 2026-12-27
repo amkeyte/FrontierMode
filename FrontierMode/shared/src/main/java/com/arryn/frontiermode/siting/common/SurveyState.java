@@ -1,6 +1,7 @@
 package com.arryn.frontiermode.siting.common;
 
-/** How far a {@link GroundSurvey} is (siting.md § Ground surveys). */
+/** How far a {@link GroundSurvey} is. */
+// see wiki frontiermode/architecture/siting § Ground surveys
 public enum SurveyState {
 
     /** Satchel has not finished building the land. Nothing is held yet. */

@@ -10,8 +10,9 @@ import net.minecraft.world.phys.shapes.EntityCollisionContext;
 
 /**
  * Whether a collision question comes from a Keeper's body, which a Galena block and the Cairn's cap answer with an
- * empty shape (keeper/pad.md § Passing through). Both sides answer the same.
+ * empty shape. Both sides answer the same.
  */
+// see wiki frontiermode/architecture/keeper/pad § Passing through
 @PlatformBound(reason = "entity")
 public final class KeeperPassage {
 

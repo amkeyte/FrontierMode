@@ -39,9 +39,9 @@ public final class FrontierSickness {
 
     /**
      * Entry Cue (an edge-triggered bass-drop tone, sent to {@code player} only) and the climbing debuff (tiered
-     * vanilla {@link MobEffectInstance}s, refreshed on a short cadence and otherwise left to run out once no
-     * longer refreshed; see {@link BorderConstants} for why that satisfies "each active effect runs down and clears
-     * independently" without any decay timer here). The top tier also hurts the player at each refresh.
+     * vanilla {@link MobEffectInstance}s, refreshed on a short cadence and otherwise left to run out once no longer
+     * refreshed, so each clears on its own; see {@link BorderConstants}). The top tier also hurts the player at
+     * each refresh.
      */
     public static void onTick(ServerPlayer player, BorderPlayerStatus previous, BorderPlayerStatus next) {
         boolean crossed = crossedOut(previous, next);
@@ -61,10 +61,10 @@ public final class FrontierSickness {
     }
 
     // One roll every interval for a player past the Frontier; the clip comes from a little way off, at the player's
-    // height, and only they hear it (wilds.md § Ambient unease). No roll for a dead player, whose tickCount stops until
-    // the respawn, so the interval could pass on every tick. No roll with the head under water or while flying,
-    // gliding or in creative flight: footsteps and creatures in the air do not fit. A jump or a fall is not flying, so
-    // the ground is not asked. A clip already playing runs to its end.
+    // height, and only they hear it (architecture/wilds.md § Ambient unease). No roll for a dead player, whose
+    // tickCount stops until the respawn, so the interval could pass on every tick. No roll with the head under water or
+    // while flying, gliding or in creative flight: footsteps and creatures in the air do not fit. A jump or a fall is
+    // not flying, so the ground is not asked. A clip already playing runs to its end.
     private static void playUnease(ServerPlayer player, BorderPlayerStatus status) {
         if (status.frontierDistance() <= 0 || player.tickCount % BorderConstants.WILDS_UNEASE_INTERVAL_TICKS != 0) {
             return;
@@ -143,10 +143,10 @@ public final class FrontierSickness {
     }
 
     /**
-     * Clears the five lingering effects on respawn. Vanilla's death-respawn already drops active effects, so
-     * this is an explicit guarantee rather than a reliance on that, and it matters for a player whose respawn
-     * point is still in the Wilds, who would otherwise have the effects re-granted within one refresh interval.
-     * The severity reset ({@code BorderAPI.resetSicknessSeverity}) is the other half: it restarts the climb that
+     * Clears the six lingering effects on respawn. Vanilla's death-respawn already drops active effects, so this
+     * is an explicit guarantee rather than a reliance on that, and it matters for a player whose respawn point
+     * is still in the Wilds, who would otherwise have the effects re-granted within one refresh interval. The
+     * severity reset ({@code BorderAPI.resetSicknessSeverity}) is the other half: it restarts the climb that
      * drives the re-application. The top tier's hit is not an effect, so there is nothing of it to remove.
      * Removes unconditionally, whether or not sickness is enabled and whatever severity the new status computes.
      */

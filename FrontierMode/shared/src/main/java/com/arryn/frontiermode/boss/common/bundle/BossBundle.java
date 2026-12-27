@@ -11,12 +11,7 @@ import net.minecraft.world.level.Level;
 import java.util.Optional;
 
 
-/**
- * World-scoped bundle hosting {@link BossFixture}.
- * <p>
- * This bundle is intentionally boring: no logic, no state beyond fixtures -- same shape as
- * {@code BordersBundle}.
- */
+/** The level-scoped bundle of {@link BossFixture}. {@code BossJigConfig} declares it. */
 public final class BossBundle extends SatchelBundle {
 
     public BossBundle(
@@ -27,12 +22,9 @@ public final class BossBundle extends SatchelBundle {
     }
 
     /**
-     * BossFixture is the sole durable record of boss identity and must survive a
-     * restart (see BossModule.registerBossJig's capabilities/persistence policy). This bundle
-     * declares the matching requirement itself; the engine gates promotion on this, not on
-     * the jig-level policy alone. It is networked too: {@link BossFixture} pushes its changes with {@code forceSync()},
-     * which the engine refuses on a bundle that does not declare NETWORKING, and a client bundle that does not declare
-     * it never receives a parcel, as with {@code BordersBundle}.
+     * Persistence and networking, declared here as well as in {@code BossJigConfig}'s capabilities, because the engine
+     * reads the requirement from the bundle. {@link BossFixture} pushes its changes with {@code forceSync()}, which the
+     * engine refuses on a bundle without the networking bit, and a client's bundle without it never receives a parcel.
      */
     @Override
     public int required() {

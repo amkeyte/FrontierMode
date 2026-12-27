@@ -13,16 +13,17 @@ import net.minecraft.world.item.ItemStack;
 import java.util.function.Consumer;
 
 /**
- * Looks after every compass a player currently holds, on that player's own tick. Every tick it counts their enchants, and
- * once a second it refreshes them, after {@link EndGateways} has remembered the gateway near a player in the End. A Trinket
- * contributed to the player host: the Trinket itself is neither saved nor synced, so it needs no bundle and no jig (wiki
- * special-compass.md, "Live refresh and the pickup block").
+ * Looks after every compass a player currently holds, on that player's own tick. Every tick it counts their enchants,
+ * and once a second it refreshes them, after {@link EndGateways} has remembered the gateway near a player in the End. A
+ * Trinket contributed to the player host: the Trinket itself is neither saved nor synced, so it needs no bundle and no
+ * jig.
  *
  * <p>Only refreshes what is actively held: a dropped or chested compass is not watched by anyone until
  * it is picked back up. It does not ask whose compass it is, so one is right the moment its owner has it back.
  * The player's scope outlives death, respawn and a dimension change and looks its player up fresh on
  * every call, so one instance serves a player for the whole login.
  */
+// see wiki frontiermode/architecture/special-compass § Live refresh and the pickup block
 public final class CompassRefresh implements Ticking {
 
     private static final int REFRESH_INTERVAL_TICKS = 20;

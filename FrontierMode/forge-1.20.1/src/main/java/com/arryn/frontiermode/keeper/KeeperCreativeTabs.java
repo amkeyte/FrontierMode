@@ -7,7 +7,8 @@ import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-/** The pad's Galena blocks go under Building Blocks (keeper/pad.md § Kits, banks and tiers). */
+/** The pad's Galena blocks go under Building Blocks. */
+// see wiki frontiermode/architecture/keeper/pad § Kits, banks and tiers
 @PlatformBound(reason = "registration")
 @Mod.EventBusSubscriber(modid = FrontierIds.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD)
 public final class KeeperCreativeTabs {

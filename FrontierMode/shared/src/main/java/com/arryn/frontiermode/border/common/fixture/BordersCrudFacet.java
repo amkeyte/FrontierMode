@@ -18,8 +18,10 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
-///
-/// provides the direct interface to interact with proposals.
+/**
+ * The level's list of Borders: proposing, applying, looking up and removing. Reached through
+ * {@code BorderAPI.CRUD(Level)}.
+ */
 public class BordersCrudFacet {
     private final BordersFixture fixture;
 
@@ -27,17 +29,16 @@ public class BordersCrudFacet {
         this.fixture = fixture;
     }
 
-    //return a new proposal
+    /** A fresh proposal, holding a first Border's defaults. */
     public BorderProposal getProposal() {
         return new BorderProposal(fixture);
     }
 
     /**
-     * returns {@link Result} instead of throwing on rejection -- the real reason
-     * ({@link #failureReason}) is carried through in the {@code Result}'s message rather than
-     * only reaching {@code OUT.warn()}, so the player-facing message says why. See the Border wiki
-     * page's "Mutation surface" section for the full contract this follows.
+     * Validates {@code proposal} and adds its Border, or replaces the one with the same id. A rejected proposal changes
+     * nothing, and the {@link Result}'s message says why, for the player to read.
      */
+    // see wiki frontiermode/architecture/border/changes § Mutation surface
     public Result applyProposal(BorderProposal proposal) {
         Satchel.requireServer();
         proposal.requireNotConsumed();
@@ -52,18 +53,14 @@ public class BordersCrudFacet {
     }
 
     /**
-     * Real validation logic. Layer collisions are not rejected: Layer and Path are
-     * definitionally unrelated (see Border Vocabulary's own "Layer" section, "only
-     * coincidentally tied to Path"), and {@code BorderRules.getRelevant()} already fully
-     * resolves a same-layer overlap by nearest center (see that method, and Border
-     * Vocabulary's Relevance section: "lowest Layer wins, tie-broken by nearest center"). Two
-     * borders sharing a layer, even two that geometrically overlap, resolve deterministically
-     * without a uniqueness guard, and global layer uniqueness would be harmful: organic growth's
-     * hardcoded {@code layer = 1} / {@code previous.layer() + 1} (inlined in
-     * {@link BordersPathFacet#grow()}) would collide with any unrelated off-path border already
-     * holding that value, blocking ordinary path growth for a reason that is not a real
-     * correctness requirement.
+     * Why {@code proposal} is not acceptable, or empty when it is.
+     *
+     * <p>Two Borders on one layer are fine. A layer is not a path position, and {@code BorderRules.getRelevant()}
+     * settles an overlap on one layer by the nearest center. Unique layers would do harm:
+     * {@link BordersPathFacet#grow()} gives the next Border the tip's layer plus one, which any Border off the path may
+     * already hold.
      */
+    // see wiki frontiermode/architecture/border-vocabulary § Layer
     private Optional<String> failureReason(BorderProposal proposal) {
         Satchel.requireServer();
 
@@ -83,9 +80,8 @@ public class BordersCrudFacet {
             return Optional.of(reason);
         }
 
-        // displayName gets a real bound -- no sanctioned pattern needs an unbounded one,
-        // every named operation already sources it from either the curated default pool or
-        // insert()'s carry-forward. See border.md's "Proposal identity and validation" section.
+        // Every operation takes the name from the default pool or from insert(), so this bound catches a bad caller
+        // (border/changes.md § Proposal identity and validation).
         String displayName = proposal.displayName();
         if (displayName == null || displayName.isBlank()) {
             String reason = "displayName is blank.";
@@ -99,9 +95,7 @@ public class BordersCrudFacet {
             return Optional.of(reason);
         }
 
-        // center gets a real bounds check mirrored off vanilla's own world limits, not a
-        // bespoke gameplay number -- a corrupt-input guard, not a gameplay-balance constraint the
-        // way radius/layerIndex are. Same "Proposal identity and validation" ruling.
+        // Vanilla's own world limits: a guard against corrupt input, not a gameplay number.
         BlockPos center = proposal.center();
         double horizontalLimit = WorldBorder.MAX_SIZE / 2.0;
         if (Math.abs(center.getX()) > horizontalLimit || Math.abs(center.getZ()) > horizontalLimit) {
@@ -141,24 +135,17 @@ public class BordersCrudFacet {
     }
 
     /**
-     * {@code fixture.all()} is a package-private live view over the fixture's mutable backing
-     * list (cheap, correct for the internal same-call-frame reads {@code getDefaultDisplayName()}
-     * below and {@code BordersPathFacet} already make), but this is the public boundary the data
-     * crosses out through -- so it is copied here, the same place {@link BordersPathFacet#all()}
-     * copies {@code fixture.borderPath} for the identical reason. This closes the
-     * {@code ConcurrentModificationException} shape {@code BossFixture.all()} also guards
-     * against: no current Border operation reachable through a selector adds a new border as a
-     * side effect mid-loop, so nothing exercises it today, but the hazard is structurally
-     * identical.
+     * Every Border of the level, as a copy. {@code fixture.all()} is a live view of the list, fine for a read inside
+     * this package, but a caller that loops over it while an operation adds or removes a Border would hit a
+     * {@code ConcurrentModificationException}.
      */
     public List<Border> all() {
         return List.copyOf(fixture.all());
     }
 
     /**
-     * moved here from the deleted {@code BorderLogic.getDefaultDisplayName()} -- needs
-     * {@link #all()} for name dedup, which {@code BorderRules} never touches (rules are stateless,
-     * fixture-blind by design -- see {@code BorderRules}'s own interface doc).
+     * A random name from {@code BorderRules}' pool that no Border of this level has, or {@code "unknown"} once all are
+     * taken.
      */
     public String getDefaultDisplayName() {
         List<String> names = new ArrayList<>(BorderRules.borderNames());

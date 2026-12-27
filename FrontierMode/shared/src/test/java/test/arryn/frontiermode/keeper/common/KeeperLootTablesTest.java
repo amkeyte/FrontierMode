@@ -11,7 +11,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** keeper.md § Defeat loot: which tables a Keeper rolls, at the default wave length of 5. */
+/** Which tables a Keeper rolls, at the default wave length of 5, and how the reward grows past level 20. */
+// see wiki frontiermode/architecture/keeper/defeat § Defeat loot
 class KeeperLootTablesTest {
 
     private static List<String> at(int p, String body) {

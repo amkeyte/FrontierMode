@@ -22,19 +22,15 @@ import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Cairn's own cap block -- the top of the 3-block pillar, and the only block in a Cairn that
- * reacts to anything (the two Mossy Cobblestone base blocks and the 3x3 pad are freely minable,
- * no consequence). Right-click and redstone both trigger the identical pulse handler, per
- * wiki/frontiermode/architecture/cairn.md#the-pulse -- both hooks come free on a custom
- * {@code Block} subclass, no Forge event or Satchel signal needed (see cairn.md#redstone).
+ * The Cairn's cap: the top of the 3-block pillar, and the only block of a Cairn that reacts to anything. The two Mossy
+ * Cobblestone blocks under it and the 3x3 pad can be mined freely. A right-click and redstone both set off the same
+ * pulse, {@link CairnPulse#triggerPulse}.
  *
- * <p>Redstone input shape (plain power, not comparator-style) and the exact powered-state
- * bookkeeping are this class's own build decision -- cairn.md's own "Redstone" section leaves
- * the exact input shape open ("Lead Dev's to confirm"). {@link #POWERED} exists purely to
- * edge-detect "just became powered" inside {@link #neighborChanged} -- redstone dust holding a
- * charge fires {@code neighborChanged} repeatedly while nothing about the actual signal changes,
- * and re-triggering the pulse on every one of those would read as spam, not a single event.
+ * <p>Redstone is plain power, on or off. {@link #POWERED} is there to catch the moment power arrives: dust that holds a
+ * charge calls {@link #neighborChanged} again and again while the signal stays the same, and a pulse for every one of
+ * those would be spam.
  */
+// see wiki frontiermode/architecture/cairn § Redstone, § The pulse
 @SuppressWarnings("deprecation")
 public class CairnCapBlock extends Block {
 
@@ -45,7 +41,8 @@ public class CairnCapBlock extends Block {
         registerDefaultState(defaultBlockState().setValue(POWERED, Boolean.FALSE));
     }
 
-    /** A Keeper passes through the cap as it does a pad's Galena (keeper/pad.md § Passing through). */
+    /** A Keeper passes through the cap as it does a pad's Galena. */
+    // see wiki frontiermode/architecture/keeper/pad § Passing through
     @Override
     public @NotNull VoxelShape getCollisionShape(@NotNull BlockState state, @NotNull BlockGetter level,
                                                  @NotNull BlockPos pos, @NotNull CollisionContext context) {
@@ -124,7 +121,7 @@ public class CairnCapBlock extends Block {
         }
     }
 
-    /** Reads neighbor signal only -- never emits one of its own. */
+    /** It reads its neighbors' signal and never gives one. */
     @Override
     public boolean isSignalSource(@NotNull BlockState state) {
         return false;

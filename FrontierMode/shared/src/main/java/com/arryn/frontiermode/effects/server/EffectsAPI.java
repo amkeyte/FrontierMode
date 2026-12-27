@@ -21,39 +21,27 @@ import net.minecraft.world.phys.Vec3;
 import java.util.Objects;
 
 /**
- * Side-agnostic ingress facade for cross-cutting effect dispatch (particles, sounds) -- mirrors
- * {@code BorderAPI}/{@code BossAPI}'s shape. See wiki/frontiermode/architecture/effects.md.
+ * Effects the server decides on and sends to players: particles, sounds, lightning for show and boss bars. It is the
+ * path for anything random, or that depends on what a client isn't told. An effect every client can work out from
+ * synced state is played by {@link com.arryn.frontiermode.effects.client.ClientEffectsAPI}, with no packet.
  *
- * <p><b>One code set on both sides.</b> Each method takes the common type ({@code Level}, {@code Player}) and
- * does its server work only when it is handed the server's: given a client's level or player it does nothing,
- * because the server sends the effect. The side difference lives in this facade, which is the I/O, so a caller
- * carries no {@code ServerLevel} or {@code ServerPlayer}.
+ * <p><b>One code set on both sides.</b> Each method takes the common type ({@code Level}, {@code Player}) and does its
+ * server work only when it is handed the server's: given a client's level or player it does nothing, because the server
+ * sends the effect. So a caller carries no {@code ServerLevel} or {@code ServerPlayer}.
  *
- * <p><b>Server-broadcast path:</b> the methods on this class. The server makes a real decision
- * (a probability roll, anything depending on server-only state) once and pushes the result to
- * players -- required whenever the occurrence itself is non-deterministic or depends on
- * something not synced to every client. See
- * {@link com.arryn.frontiermode.effects.client.ClientEffectsAPI} in {@code effects.client} for
- * the other dispatch path (client-derived/parity): every client independently computes the same
- * fire/no-fire answer off already-synced state, with no packet involved.
- *
- * <p>{@code EffectsMod} never reaches back into a calling module's own data model to decide what
- * to draw or play -- callers pass plain parameters (a position, a particle type, a sound event);
- * this class dispatches, it doesn't own anyone's domain data.
+ * <p>Callers pass plain parameters (a position, a particle type, a sound event). Nothing here knows what the effect is
+ * for.
  */
+// see wiki frontiermode/architecture/effects § Two dispatch paths, chosen per effect
 public final class EffectsAPI {
 
     private EffectsAPI() {
     }
 
     /**
-     * Targeted particle send, visible only to {@code player} -- the shape
-     * {@code BossTellFixture}'s own tell particle already used before this module existed
-     *. The targeted-send overload only exists on {@code ServerLevel} and takes a
-     * {@code ServerPlayer}, so this sends only when {@code player} is one, resolving the level through
-     * {@link ServerPlayer#serverLevel()}; for any other {@code Player} it does nothing.
-     * {@code forceVisible=false} lets vanilla's own render-distance rules decide whether the client
-     * actually shows it.
+     * Sends a particle that only {@code player} sees. For a {@code Player} that is not the server's it does nothing.
+     * The send is not forced ({@code false} for vanilla's "force" flag), so vanilla's own render distance decides
+     * whether the client shows it.
      */
     @SuppressWarnings("resource")
     public static void sendParticleToPlayer(
@@ -71,14 +59,7 @@ public final class EffectsAPI {
         }
     }
 
-    /**
-     * area particle broadcast, the particle-side counterpart to
-     * {@link #broadcastSound} below -- every nearby tracking player gets it, per
-     * {@code ServerLevel.sendParticles}'s own no-target overload, rather than
-     * {@link #sendParticleToPlayer}'s single-viewer shape. First real consumer: Cairn's own pulse
-     * bee-line, which several players standing near the same Cairn should all see at once. Sends only when
-     * {@code level} is the server's; for a client's level it does nothing.
-     */
+    /** Sends a particle to every player near enough to track it. For a client's level it does nothing. */
     public static void broadcastParticle(
             Level level,
             ParticleOptions particle,
@@ -92,12 +73,7 @@ public final class EffectsAPI {
         }
     }
 
-    /**
-     * Area sound broadcast -- every player within vanilla's own hearing range gets it, per
-     * {@code Level.playSound(null, ...)}'s own broadcast semantics. {@code level} may be either
-     * side's {@link Level} in principle, but every real caller today holds a {@code ServerLevel}
-     * already (this is the server-broadcast path) -- pass that directly, no cast needed.
-     */
+    /** Plays a sound to every player within vanilla's hearing range of it. For a client's level nobody hears it. */
     public static void broadcastSound(
             Level level,
             double x, double y, double z,
@@ -110,15 +86,9 @@ public final class EffectsAPI {
     }
 
     /**
-     * targeted sound send, visible only to
-     * {@code player} -- the sound-side counterpart to {@link #sendParticleToPlayer} above, added
-     * for Entry Cue (a per-player-only tell, not an area broadcast). {@code Level.playSound}'s
-     * {@code Player} parameter is deliberately not a target -- it's the player to *exclude* from
-     * an otherwise-broadcast sound (vanilla's own "don't double-play this player's own sound
-     * effect back at them" case) -- so it can't do this. Sending a {@link ClientboundSoundPacket}
-     * straight to {@code player}'s own connection is the standard vanilla mechanism for a sound
-     * only one specific player hears. The connection is a {@code ServerPlayer}'s, so this sends only when
-     * {@code player} is one; for any other {@code Player} it does nothing.
+     * Plays a sound that only {@code player} hears, by sending the packet straight to their connection.
+     * {@code Level.playSound}'s {@code Player} parameter cannot do this: it names the one player to leave out. For a
+     * {@code Player} that is not the server's it does nothing.
      */
     public static void sendSoundToPlayer(
             Player player,
@@ -136,10 +106,10 @@ public final class EffectsAPI {
 
     /**
      * Strikes vanilla's lightning at the bottom center of {@code pos}, for show: flash and thunder, no fire, no damage
-     * and no mob changed (effects.md § Harmless lightning). It does nothing where entities do not tick: a bolt ends
-     * itself on its own tick, so there it would stay, and strike again for each player who came into view of it. For a
-     * client's level it does nothing.
+     * and no mob changed. It does nothing where entities do not tick: a bolt ends itself on its own tick, so there it
+     * would stay, and strike again for each player who came into view of it. For a client's level it does nothing.
      */
+    // see wiki frontiermode/architecture/effects § Harmless lightning
     public static void showLightning(Level level, BlockPos pos) {
         if (level instanceof ServerLevel serverLevel && serverLevel.isPositionEntityTicking(pos)) {
             LightningBolt bolt = EntityType.LIGHTNING_BOLT.create(serverLevel);
@@ -152,11 +122,12 @@ public final class EffectsAPI {
     }
 
     /**
-     * A new boss bar with no viewers -- persistent visual state, like a team, so server-authoritative
-     * and with no client-derived counterpart. Callers add and remove players and set progress on the
-     * returned handle, and must {@link BossBarHandle#removeAll()} when they're done with it: a bar
-     * nobody removes stays on its viewers' screens. See effects.md § Boss bars.
+     * A new boss bar with no viewers. It is state the server holds, so no client can work it out for
+     * itself. Callers add and remove players and set progress on the returned handle, and must
+     * {@link BossBarHandle#removeAll()} when they're done with it: a bar nobody removes stays on its
+     * viewers' screens.
      */
+    // see wiki frontiermode/architecture/effects § Boss bars (persistent visual state)
     public static BossBarHandle createBossBar(
             Component title, BossEvent.BossBarColor color, BossEvent.BossBarOverlay overlay) {
         return new BossBarHandle(new ServerBossEvent(title, color, overlay));

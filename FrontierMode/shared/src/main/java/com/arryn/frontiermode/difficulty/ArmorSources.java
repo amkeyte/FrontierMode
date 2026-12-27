@@ -11,10 +11,11 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * The one class that reads a player's armor (difficulty.md § Armor answers back): the armor and toughness attributes,
- * and the Protection level of each armor stack through {@link StackData}. Only Protection counts, not Blast, Fire or
- * Projectile Protection and not Feather Falling. The arithmetic is {@link ArmorMath}'s.
+ * The one class that reads a player's armor: the armor and toughness attributes, and the Protection level of each
+ * armor stack through {@link StackData}. Only Protection counts, not Blast, Fire or Projectile Protection and not
+ * Feather Falling. The arithmetic is {@link ArmorMath}'s.
  */
+// see wiki frontiermode/architecture/difficulty § Armor answers back
 @PlatformBound(reason = "enchantment")
 public final class ArmorSources {
 

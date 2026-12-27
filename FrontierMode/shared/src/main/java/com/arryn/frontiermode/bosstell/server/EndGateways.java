@@ -19,10 +19,11 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
- * The gateways that lead from the End's outer islands back to its main one (special-compass.md § Enchanted in the End). A
- * trip out always ends beside one, so the last one each player was near is remembered, and none is searched for or worked
- * out from the world seed. Any gateway out there counts, whether the End generated it or a trip made it.
+ * The gateways that lead from the End's outer islands back to its main one. A trip out always ends beside one, so the
+ * last one each player was near is remembered, and none is searched for or worked out from the world seed. Any gateway
+ * out there counts, whether the End generated it or a trip made it.
  */
+// see wiki frontiermode/architecture/special-compass § Enchanted in the End
 public final class EndGateways {
 
     // In chunks around the player's own: at least 32 blocks on every side, about what an elytra with rockets covers in the

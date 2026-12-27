@@ -12,15 +12,16 @@ import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.Level;
 
 /**
- * The density companion (feral.md § The spawn decision): an extra hostile of the same type riding a real
- * {@code FinalizeSpawn}, its count scaled by frontier distance. Built and switched off, in favor of the
- * pack ({@link FeralPackSpawner}). A helper keeps no field; it takes the mob and the level as arguments.
+ * The density companion: an extra hostile of the same type beside one that has just spawned, more of them the farther
+ * out. Built and switched off, in favor of the pack ({@link FeralPackSpawner}). A helper keeps no field; it takes the
+ * mob and the level as arguments.
  */
+// see wiki frontiermode/architecture/feral/spawning § The spawn decision
 final class FeralDensity {
 
-    // Switched off in favor of the pack's direct force-spawn near the player (FeralPackSpawner): the
-    // density companion can only ride a spawn attempt vanilla chooses to make, which is too sparse to
-    // guarantee an encounter. A plain flag and not a deletion, so it can be flipped back to compare.
+    // Switched off in favor of the pack, which is spawned directly near the player (FeralPackSpawner): a companion can
+    // only come with a spawn that vanilla makes, and those are too few to be sure of an encounter. Kept behind a flag
+    // so that the two can be compared.
     private static final boolean ENABLED = false;
 
     // Candidate spots MobSpawns.scatter tries for one density companion.
@@ -30,10 +31,9 @@ final class FeralDensity {
     }
 
     /**
-     * Density boost only -- {@link FeralTagging#onHostileJoining} is the actual tagging authority.
-     * "Standby, don't crash": the spawning mob isn't a {@code MobCategory.MONSTER} hostile, or
-     * {@code frontierDistance <= 0} (not in the Wilds), is a silent no-op. Never cancels the
-     * spawn either way. Currently a no-op regardless, per {@link #ENABLED}.
+     * Rolls for companions beside {@code mob}, which is about to spawn. Nothing happens for a mob that is not a
+     * {@code MobCategory.MONSTER}, for one inside the Frontier, or while the mechanic is off ({@link #ENABLED}). It
+     * never cancels the spawn, and it tags nothing: {@link FeralTagging#onHostileJoining} does.
      */
     static void rollOnSpawn(Mob mob, ServerLevel level) {
         if (!ENABLED) {
@@ -53,18 +53,12 @@ final class FeralDensity {
     }
 
     /**
-     * Density scales with raw distance and is uncapped: steadily more, not a flat multiplier that
-     * flattens out. {@code MobSpawnEvent.FinalizeSpawn} fires per already-decided spawn attempt rather
-     * than controlling how many attempts vanilla makes, so this is an approximation of a true
-     * spawn-rate multiplier, the same limitation as Sick Wildlife's own density boost.
+     * How many companions, and spawns them. {@link FeralLogic#expectedDensityCount} gives an expectation: the whole
+     * part spawns, and the fraction is one more roll. 2.7 is always 2 and a 3rd 70% of the time. The count is held to
+     * {@link FeralRules#densityMaxPerEvent()} and to the room under {@link FeralRules#maxAliveFeral()}.
      *
-     * <p>{@link FeralLogic#expectedDensityCount} returns a real-valued expectation, not a count --
-     * turned into an actual integer the standard unbiased way: the whole part spawns
-     * unconditionally, the fractional remainder is one more independent roll. E.g. an expectation
-     * of 2.7 always spawns 2 companions and has a 70% chance of a 3rd, averaging 2.7 over many
-     * events. Clamped to {@link FeralRules#densityMaxPerEvent()} -- a safety valve against an
-     * extreme distance turning one spawn into a lag spike, not a design cap (see that method's
-     * own doc).
+     * <p>The loader's finalize-spawn event comes once for each spawn that vanilla has decided on and has no say in how
+     * many it tries, so this only approximates a higher spawn rate, as Sick Wildlife's does.
      */
     private static void rollDensityCompanion(Mob mob, ServerLevel level, BlockPos spawnPos, int frontierDistance) {
         double expected = FeralLogic.expectedDensityCount(frontierDistance, FeralRules.densityCountScale());
@@ -74,9 +68,8 @@ final class FeralDensity {
 
         int count = MobSpawns.rollCount(expected, FeralRules.densityMaxPerEvent(), level.getRandom());
 
-        // Clamp to the room left under FeralRules.maxAliveFeral(): the density mechanic, not natural
-        // spawns or tagging, is what can build a wall of mobs that eats the mob cap, so this is the one
-        // place the cap is enforced. countAliveFeral() reads presence.
+        // The one place that FeralRules.maxAliveFeral() is held: it is this mechanic, and not natural spawns or
+        // tagging, that could build a wall of mobs and use up the mob cap.
         int room = FeralRules.maxAliveFeral() - countAliveFeral(level);
         if (room <= 0) {
             return;
@@ -94,21 +87,18 @@ final class FeralDensity {
     }
 
     /**
-     * Spawns one extra copy of {@code mob}'s own type near {@code nearPos}, with {@code VANILLA}
-     * setup: vanilla's {@code Mob#finalizeSpawn} runs but the Forge event doesn't, so this never
-     * re-enters {@link #rollOnSpawn} for the companion it creates.
-     * {@link FeralTagging#onHostileJoining} still catches it on join and tags it, so no explicit tag call
-     * is needed here.
+     * Spawns one more mob of {@code mob}'s type near {@code nearPos}, with {@code VANILLA} setup: vanilla's
+     * {@code Mob#finalizeSpawn} runs and the loader's event does not, so a companion never brings companions of its
+     * own. {@link FeralTagging#onHostileJoining} tags it as it joins.
      */
     private static void spawnDensityCompanion(Mob mob, ServerLevel level, BlockPos nearPos) {
-        // Spread across ground the player has to maneuver through, not one dodge-able clump on the
-        // original spawn -- see FeralRules.DENSITY_COMPANION_SPREAD_RADIUS.
+        // Spread over ground that the player has to move through, and not in one clump to step around, see
+        // FeralRules.DENSITY_COMPANION_SPREAD_RADIUS.
         BlockPos spot = MobSpawns.scatter(
                 level, mob, nearPos, FeralRules.DENSITY_COMPANION_SPREAD_RADIUS, 1.0F, SCATTER_TRIES);
 
-        // The spread can cross back over a border edge, especially against a border that hasn't grown
-        // large yet. Skip rather than place an extra, permanently-untagged hostile inside the
-        // player's own safe zone (see the re-entry kill, FeralCleanup).
+        // The spread can land inside a small Border. Skipped, since an extra hostile there would not be Feral and
+        // nothing would ever clear it.
         if (BorderAPI.frontierDistanceAt(level, spot) <= 0) {
             return;
         }

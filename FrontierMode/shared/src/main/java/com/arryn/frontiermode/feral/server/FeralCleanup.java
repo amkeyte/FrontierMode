@@ -22,11 +22,11 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * What {@link FeralPresence} does to the Feral mobs it holds each sweep (feral.md § Re-entry kill, § The
- * pack): the re-entry kill, the despawn rules, the linger rule that is built and switched off, the
- * split-child cleanup, and the pack diagnostic log. A helper keeps no field; it takes the level and
- * presence as arguments.
+ * What {@link FeralPresence} does to the Feral mobs it holds each sweep: the re-entry kill, the despawn
+ * rules, the linger rule that is built and switched off, the split-child cleanup, and the pack
+ * diagnostic log. A helper keeps no field; it takes the level and presence as arguments.
  */
+// see wiki frontiermode/architecture/feral/spawning § Re-entry kill, § The pack
 final class FeralCleanup {
 
     // Built and switched off: the lingering despawn timer, kept to flip back on and compare.
@@ -42,10 +42,9 @@ final class FeralCleanup {
      * One pass over presence, two independent cleanup checks per mob:
      *
      * <ol>
-     *   <li><b>Re-entered the Frontier:</b> it is killed, not silently discarded -- a real death, so it
-     *       reads as "the Frontier killed it". The death drops nothing: a Feral mob never does
-     *       (the drops and XP handlers cancel them). The sweep itself may then leave one tree sap. A Slime's split
-     *       children are discarded.
+     *   <li><b>Re-entered the Frontier:</b> it is killed and not just discarded, so the player sees it die. The
+     *       death drops nothing, as no Feral death does ({@code FeralLootHandlers}). The sweep itself may
+     *       then leave one tree sap. A Slime's split children are discarded.
      *   <li><b>Still in the Wilds, but too far from every player:</b> a pack member goes by
      *       {@link #despawnIfBeyondPackRadius}, an ambient mob by {@link #despawnIfBeyondAmbientRadius}.
      * </ol>
@@ -81,10 +80,9 @@ final class FeralCleanup {
     }
 
     /**
-     * A lingering {@link TickDelay} per mob, tolerating a brief crossing of
-     * {@link FeralRules#despawnRadius()} without flickering. Switched off
-     * ({@link #LEGACY_DISTANCE_DESPAWN_ENABLED}); kept so it is a one-flag flip to compare against
-     * {@link #despawnIfBeyondPackRadius}.
+     * The lingering rule: a mob goes once it has been farther than {@link FeralRules#despawnRadius()} from every player
+     * for a while, a {@link TickDelay} each, so that one crossing back and forth doesn't flicker. Switched off
+     * ({@link #LEGACY_DISTANCE_DESPAWN_ENABLED}), and kept to compare with {@link #despawnIfBeyondPackRadius}.
      */
     private static void despawnWithLegacyLinger(Level level, Mob monster, Map<UUID, TickDelay> timers) {
         Player nearest = level.getNearestPlayer(monster, -1.0);
@@ -144,8 +142,7 @@ final class FeralCleanup {
      * Kills a Feral mob that re-entered the Frontier. A Slime or MagmaCube (a {@code Slime}) splits into
      * 2-4 smaller children of the same type inside {@code remove()} whenever it is dead and larger than
      * the smallest size, independent of the loot cancellation, so the children already exist when
-     * {@code kill()} returns and are discarded here in the same tick -- an artifact of the parent's own
-     * death, not a second encounter.
+     * {@code kill()} returns and are discarded here in the same tick.
      */
     private static void killAndCleanupSplit(Level level, Mob monster) {
         BlockPos pos = monster.blockPosition();
@@ -169,9 +166,9 @@ final class FeralCleanup {
         }
     }
 
-    // The sweep's own drop, not loot (feral.md § Re-entry kill): after its kill, and only its kill, a dead Feral may
-    // leave one tree sap. /kill deals the same damage, so the roll is here and not in the drop handler. Another mod
-    // may have cancelled the death. The loader's drop capture has closed by now, so the sap lands directly.
+    // The sweep's own drop, not loot: after its kill, and only its kill, a dead Feral may leave one tree sap. /kill
+    // deals the same damage, so the roll is here and not in the drop handler. Another mod may have cancelled the
+    // death. The loader's drop capture has closed by now, so the sap lands directly.
     private static void maybeLeaveSap(Level level, Mob monster) {
         if (!monster.isDeadOrDying() || !level.getGameRules().getBoolean(GameRules.RULE_DOMOBLOOT)) {
             return;

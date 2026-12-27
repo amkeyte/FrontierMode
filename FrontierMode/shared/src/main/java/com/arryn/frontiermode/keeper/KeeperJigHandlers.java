@@ -21,11 +21,11 @@ final class KeeperJigHandlers {
     }
 
     /**
-     * Handles {@code BORDERS_JIG}'s own {@code ScopeEvent.Loaded} (wiki/frontiermode/architecture/keeper.md § Creation).
-     * Orchestrates the level's initial Border+Keeper bootstrap if it isn't seeded yet: the Keeper depends on Border,
-     * never the reverse. Server and overworld only: {@code BORDERS_JIG} is {@code BOTH}, so the event fires on a
-     * client's own {@code LevelJig} too.
+     * On {@code BORDERS_JIG}'s own {@code ScopeEvent.Loaded}, grows the level's first Border and creates its
+     * Keeper, unless the level has them already. It is done here because the Keeper depends on Border and never the
+     * reverse. Server and overworld only: {@code BORDERS_JIG} is {@code BOTH}, so the event fires on a client too.
      */
+    // see wiki frontiermode/architecture/keeper/creation § Creation
     static void onBordersScopeLoaded(ScopeEvent.Loaded event) {
         ScopeInfo info = event.info();
         Objects.requireNonNull(info, "info");
@@ -55,8 +55,8 @@ final class KeeperJigHandlers {
             return;
         }
 
-        // The level's very first border has no natural center -- the one legitimate caller
-        // of the deprecated no-center overload.
+        // A level's first Border grows from no Keeper, so it has no center to give: the one caller the deprecated
+        // overload is for.
         @SuppressWarnings("deprecation")
         Result result = BorderAPI.grow(level);
         if (!result.isSuccess()) {

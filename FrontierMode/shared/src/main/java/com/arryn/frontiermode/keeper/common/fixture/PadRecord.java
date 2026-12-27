@@ -4,7 +4,7 @@ import com.arryn.satchel.common.platform.PlatformBound;
 import net.minecraft.core.BlockPos;
 
 /**
- * One pad that was built (keeper/pad.md § The pad record). It outlives its Keeper, and a later one may take it over.
+ * One pad that was built. It outlives its Keeper, and a later one may take it over.
  *
  * @param center the floor block under the Keeper's standing position
  * @param min    the low corner of the box the pad's blocks are in
@@ -13,6 +13,7 @@ import net.minecraft.core.BlockPos;
  * @param width  the core plus twice the largest push rolled
  * @param lit    whether the veins are lit
  */
+// see wiki frontiermode/architecture/keeper/pad § The pad record
 @PlatformBound(reason = "block position")
 public record PadRecord(BlockPos center, BlockPos min, BlockPos max, int core, int width, boolean lit) {
 

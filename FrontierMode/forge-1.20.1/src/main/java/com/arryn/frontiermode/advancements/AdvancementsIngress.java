@@ -11,11 +11,11 @@ import net.minecraftforge.eventbus.api.EventPriority;
 import java.util.Optional;
 
 /**
- * {@code forge-1.20.1}'s ingress for the advancements module (advancements.md § Registration): it installs
- * {@link AdvancementsConsumers} and translates Forge's damage event, at the lowest priority, into
- * {@link PlayerHurtByMob}. The mod entry registers {@link #build()} through a lambda, server side, so this class loads
- * when the server side boots.
+ * {@code forge-1.20.1}'s ingress for the advancements module: it installs {@link AdvancementsConsumers} and translates
+ * Forge's damage event, at the lowest priority, into {@link PlayerHurtByMob}. The mod entry registers {@link #build()}
+ * through a lambda, server side, so this class loads when the server side boots.
  */
+// see wiki frontiermode/architecture/advancements § Registration
 public final class AdvancementsIngress {
 
     private AdvancementsIngress() {

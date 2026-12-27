@@ -18,15 +18,15 @@ import java.util.Optional;
 import java.util.function.Consumer;
 
 /**
- * The one place mobs are made to appear: every module's "create a mob, place it, set it up, add it
- * to the level" code calls this, so the vanilla and Forge calls involved live here instead of a copy
- * per caller. Stateless and free of domain knowledge -- callers decide what, where, and how many;
- * this only does it. See sentinels.md's "MobSpawns".
+ * The one place mobs are made to appear: every module's "create a mob, place it, set it up, add it to the level" code
+ * calls this, so the vanilla and loader calls involved are written once. It holds no state and knows nothing of what
+ * the mobs are for: callers decide what, where and how many.
  *
  * <p>It is also the one place the Peaceful rule is written: {@link #refuses} says no hostile is forced into a Peaceful
  * world, {@link #spawn} keeps it for every setup but {@link Setup#BOSS}, and every module that would force one in some
  * other way asks it first.
  */
+// see wiki frontiermode/architecture/sentinels/conversion § MobSpawns: the one place mobs are made to appear
 public final class MobSpawns {
 
     /** Which spawn setup {@link #spawn} runs on the new mob. */
@@ -60,11 +60,11 @@ public final class MobSpawns {
     }
 
     /**
-     * Creates a {@code type} mob at {@code pos}, runs {@code preSetup} (a caller staging state before
-     * anything else sees the mob), runs {@code setup}, runs {@code postSetup} (a caller adjusting what
-     * setup produced -- setup can change max health, so scaling belongs here), and adds it to the
-     * level. Empty if {@link #refuses} says no (a hostile on Peaceful, checked before anything is created, with no
-     * log; never for {@link Setup#BOSS}), the type isn't a {@link Mob}, it can't be created, or the level refuses it.
+     * Creates a {@code type} mob at {@code pos}, runs {@code preSetup} (a caller staging state before anything else
+     * sees the mob), runs {@code setup}, runs {@code postSetup} (a caller adjusting what setup produced: setup can
+     * change max health, so scaling belongs here), and adds it to the level. Empty if {@link #refuses} says no (a
+     * hostile on Peaceful, checked before anything is created, with no log; never for {@link Setup#BOSS}), the type
+     * isn't a {@link Mob}, it can't be created, or the level refuses it.
      */
     public static Optional<Mob> spawn(ServerLevel level, EntityType<?> type, BlockPos pos, Setup setup,
                                       Consumer<Mob> preSetup, Consumer<Mob> postSetup) {
@@ -122,7 +122,7 @@ public final class MobSpawns {
     /**
      * A spot within {@code radius} of {@code center} where {@code mob} fits at {@code scale}, from up
      * to {@code tries} random candidates; {@code center} itself if none fits. Each candidate's floor
-     * is found near {@code center}'s own height -- never the surface heightmap, which would put a
+     * is found near {@code center}'s own height, never from the surface heightmap, which would put a
      * cave spawn's companion on the surface above it.
      */
     public static BlockPos scatter(Level level, Mob mob, BlockPos center, int radius, float scale, int tries) {
@@ -141,8 +141,8 @@ public final class MobSpawns {
     /**
      * The nearest standable spot in the column {@code (x, z)} to {@code centerY}, looking outward from
      * it (0, +1, -1, +2, -2, ...): a spot that stands on a solid face, isn't in a fluid, and where
-     * {@code mob} fits at {@code scale}. Empty if the column has none within reach -- a column that is
-     * solid rock at that height, say. Never the surface heightmap.
+     * {@code mob} fits at {@code scale}. Empty if the column has none within reach, as one that is
+     * solid rock at that height has not.
      */
     public static Optional<BlockPos> standingSpot(Level level, Mob mob, float scale, int x, int centerY, int z) {
         for (int step = 0; step <= FLOOR_SEARCH_RANGE * 2; step++) {

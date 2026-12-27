@@ -14,15 +14,19 @@ import net.minecraft.world.entity.Mob;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
- * {@code core}'s global consumers, written once for both lines (wiki/frontiermode/architecture/core.md § Registration):
- * the hitbox-scale consumer, which scales the new size of an entity a {@link ScaleSource} claims, and the death-line
- * consumer, which lends a mob a module added its name while the death line of a player, or of a player's pet, is built
- * (§ Death lines), and the arrow consumer, which refreshes a scaled arrow's size once it is in the level (§ Arrow
- * scale). Each line's {@code CoreIngress} translates the loader's events to {@link HitboxResize}, {@link PlayerDying},
- * {@link PetDying} and {@link ProjectileJoining} and installs these.
- * The render scale is not here: it is a {@code PoseStack} scale around the vanilla render, a direct touch on the render
- * events.
+ * {@code core}'s global consumers, written once for both lines:
+ * <ul>
+ * <li>the hitbox scale, which scales the new size of an entity a {@link ScaleSource} claims;</li>
+ * <li>the death line, which lends a mob a module added its name while the death line of a player, or of a player's pet,
+ * is built;</li>
+ * <li>the arrow, which refreshes a scaled arrow's size once it is in the level.</li>
+ * </ul>
+ *
+ * <p>Each line's {@code CoreIngress} translates the loader's events to {@link HitboxResize}, {@link PlayerDying},
+ * {@link PetDying} and {@link ProjectileJoining} and installs these. The render scale is not here: it is a
+ * {@code PoseStack} scale around the vanilla render, on each line's render events.
  */
+// see wiki frontiermode/architecture/core § Registration, § Death lines, § Arrow scale
 public final class CoreConsumers {
 
     // Vanilla's mob step height, in blocks.

@@ -8,11 +8,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * RM_FRO_027 ("Janet")'s own done-bar line: at least one curve evaluates correctly end-to-end
- * against {@code BorderMath} for a real distance value. Mirrors {@code BorderMathLogicTest}'s
- * plain-JUnit style -- targets {@link BorderCurveMath} directly since {@code BorderMath} itself
- * isn't on this project's test classpath (see {@code BorderMathLogic}'s own doc for why).
+ * The three curve shapes: each is at its most at the Border's center and nothing at the edge, and bends its own way in
+ * between.
  */
+// see wiki frontiermode/architecture/border-curve § Evaluation: BorderMath, not a service class
 class BorderCurveMathTest {
 
     private static final double DELTA = 1e-9;
@@ -28,9 +27,7 @@ class BorderCurveMathTest {
     void square_is_max_at_center_and_zero_at_the_edge() {
         assertEquals(1.0, BorderCurveMath.intensityAt(Shape.SQUARE, 1.0, 0.0), DELTA);
         assertEquals(0.0, BorderCurveMath.intensityAt(Shape.SQUARE, 1.0, 1.0), DELTA);
-        // Worked Sentinels example's "difficulty" curve is LOG, but SQUARE's own convex
-        // falloff (stays high longer, then drops late) should still sit above the LINEAR
-        // baseline at the same halfway distance.
+        // SQUARE stays high longer and drops late, so it is above LINEAR at the same halfway distance.
         assertTrue(BorderCurveMath.intensityAt(Shape.SQUARE, 1.0, 0.5)
                 > BorderCurveMath.intensityAt(Shape.LINEAR, 1.0, 0.5));
     }
@@ -43,10 +40,7 @@ class BorderCurveMathTest {
 
     @Test
     void log_spikes_close_to_center_then_flattens_toward_the_edge() {
-        // Border Curve's own worked example: LOG "climbs logarithmically (a sharper spike close
-        // to the boss, flattening further out)" -- i.e. the drop from d=0 to d=0.1 (near center)
-        // should be larger than the drop from d=0.9 to d=1.0 (near the edge), the concave shape
-        // BorderCurveMath's own doc describes.
+        // LOG is steep near the center and flattens toward the edge: from 0 to 0.1 it drops more than from 0.9 to 1.0.
         double steepness = 5.0;
         double dropNearCenter = BorderCurveMath.intensityAt(Shape.LOG, steepness, 0.0)
                 - BorderCurveMath.intensityAt(Shape.LOG, steepness, 0.1);

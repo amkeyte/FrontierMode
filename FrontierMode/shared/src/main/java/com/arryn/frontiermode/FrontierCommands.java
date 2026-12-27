@@ -11,9 +11,10 @@ import com.mojang.brigadier.CommandDispatcher;
 import net.minecraft.commands.CommandSourceStack;
 
 /**
- * Registers each module's commands on the dispatcher, in a fixed order (Two Lines § The mod entry). Each line's
- * {@code FrontierMode} calls {@link #register} from its command-registration listener.
+ * Registers each module's commands on the dispatcher, in a fixed order. Each line's {@code FrontierMode} calls
+ * {@link #register} from its command-registration listener.
  */
+// see wiki frontiermode/architecture/two-lines § The mod entry, start-up and commands
 @PlatformBound(reason = "commands")
 public final class FrontierCommands {
 
@@ -22,16 +23,14 @@ public final class FrontierCommands {
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         BorderModule.registerCommands(dispatcher);
-        // registers /boss alongside /border.
         BossModule.registerCommands(dispatcher);
-        // merges /boss debug compass into the /boss -> debug node BossModule just registered above. Order matters
-        // for readability only, not correctness (Brigadier's own addChild merge doesn't care which runs first).
+        // Adds /boss debug compass to the /boss debug that BossModule registered. The order is for the reader alone:
+        // Brigadier merges the two whichever comes first.
         BossTellModule.registerCommands(dispatcher);
-        // merges /boss structure debug goto into the same /boss root, same Brigadier merge behavior.
+        // Adds /boss structure debug goto to /boss in the same way.
         StructureModule.registerCommands(dispatcher);
-        // registers /feral alongside /border and /boss.
         FeralModule.registerCommands(dispatcher);
-        // Admin tools: registers /admin as its own, separate root, not merged into /boss.
+        // /admin, a root of its own.
         AdminToolsModule.registerCommands(dispatcher);
     }
 }

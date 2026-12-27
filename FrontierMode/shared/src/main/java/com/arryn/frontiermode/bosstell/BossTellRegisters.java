@@ -14,10 +14,10 @@ import net.minecraft.world.item.Item;
 import java.util.function.Supplier;
 
 /**
- * What the Amethyst compass module registers: the compass, the Amethyst Eye and its thrown entity, each through
- * {@link FrontierRegistrar}, and the ids of its two enchantments, which each line registers in its own form
- * (special-compass.md, Registration).
+ * What the Tell module registers: the compass, the Amethyst Eye and its thrown entity, each through
+ * {@link FrontierRegistrar}, and the ids of the compass's two enchantments, which each line registers in its own form.
  */
+// see wiki frontiermode/architecture/special-compass § Registration: item, enchantments, and the crafting recipe
 @PlatformBound(reason = "registration")
 public final class BossTellRegisters {
 
@@ -34,10 +34,12 @@ public final class BossTellRegisters {
     /** Resonance, a flat single level. */
     public static final ResourceLocation RESONANCE = FrontierIds.of("resonance");
 
+    /** The compass: one item for the Amethyst Compass and the Admin Compass, told apart by what the stack holds. */
     public static final Supplier<Item> AMETHYST_COMPASS =
             FrontierRegistrar.item("amethyst_compass", () -> new AmethystCompassItem(new Item.Properties()));
 
-    /** The Amethyst Eye (amethyst-eye.md): a thrown, used-up Keeper finder, a stack of 64. */
+    /** The Amethyst Eye: a thrown, used-up Keeper finder, a stack of 64. */
+    // see wiki frontiermode/architecture/amethyst-eye
     public static final Supplier<Item> AMETHYST_EYE =
             FrontierRegistrar.item("amethyst_eye", () -> new AmethystEyeItem(new Item.Properties()));
 

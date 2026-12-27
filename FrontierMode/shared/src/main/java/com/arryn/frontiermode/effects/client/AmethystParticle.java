@@ -10,10 +10,10 @@ import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.util.Mth;
 
 /**
- * {@code frontiermode:amethyst}, the one particle for everything purple that means a Keeper
- * (wiki/frontiermode/architecture/effects.md § A shared amethyst particle). It moves as vanilla's dust does at scale 1,
- * which its consumers are tuned to: no gravity, so with no speed it stays where it was put.
+ * {@code frontiermode:amethyst}, the one particle for everything purple that means a Keeper. It moves as vanilla's dust
+ * does at scale 1, which its consumers are tuned to: no gravity, so with no speed it stays where it was put.
  */
+// see wiki frontiermode/architecture/effects § A shared amethyst particle
 public final class AmethystParticle extends TextureSheetParticle {
 
     // For tuning by eye. The quad, as a share of a particle's default.
@@ -22,7 +22,7 @@ public final class AmethystParticle extends TextureSheetParticle {
     private static final double BASE_LIFE_TICKS = 8.0D;
     // How fast it grows in: 32 means over the first thirty-second of its life.
     private static final float GROW_IN = 32.0F;
-    // The frames are in their own colour, so the tint is white and every particle shows them as drawn.
+    // The frames are in their own color, so the tint is white and every particle shows them as drawn.
     private static final float TINT = 1.0F;
 
     private static final float FRICTION = 0.96F;

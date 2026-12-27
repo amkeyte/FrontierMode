@@ -1,8 +1,7 @@
 package com.arryn.frontiermode.core;
 
-/**
- * What adding to or removing from a set did (wiki/frontiermode/architecture/module-graph.md § Operation outcomes): whether the set changed.
- */
+/** What adding to or removing from a set did: whether the set changed. */
+// see wiki frontiermode/architecture/module-graph § Operation outcomes
 public enum SetChange {
     /** The entry was added, or removed. */
     CHANGED,

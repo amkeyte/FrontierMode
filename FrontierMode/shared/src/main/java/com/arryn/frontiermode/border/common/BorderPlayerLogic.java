@@ -11,24 +11,15 @@ import java.util.List;
 import java.util.OptionalInt;
 
 /**
- * Stateless evaluator producing derived player-border information.
- * <p>
- * This class:
- * - performs no mutation
- * - enforces no authority
- * - produces no authoritative objects
- * - returns pure evaluation results only
+ * Works out a {@link BorderPlayerEval} from the level's Borders and a player's position. It holds no state, changes
+ * nothing and builds no authoritative object.
  */
 public final class BorderPlayerLogic {
 
     /**
-     * {@code previous} is this player's last
-     * accepted {@link BorderPlayerStatus} (or {@code null} on the very first evaluation, e.g.
-     * just after login) -- needed only for {@code sicknessSeverity}'s target-and-catch-up climb,
-     * which is stateful across ticks unlike every other field this method derives. This keeps
-     * the method itself a pure function of its inputs (no hidden fields on this class), with
-     * {@link BorderPlayerStatusFixture} remaining the one place that actually holds continuity
-     * between ticks, per that fixture's own "not persisted, live-recomputed" contract.
+     * {@code previous} is the player's last {@link BorderPlayerStatus}, or {@code null} on a first evaluation or after
+     * a respawn. Only {@code sicknessSeverity} reads it, since its climb carries from tick to tick;
+     * {@link BorderPlayerStatusFixture} is what holds it between ticks.
      */
     public BorderPlayerEval evaluate(
             List<Border> borders,
@@ -38,12 +29,8 @@ public final class BorderPlayerLogic {
         double previousSeverity = previous != null ? previous.sicknessSeverity() : 0.0;
 
         if (pos == null || borders == null || borders.isEmpty()) {
-            // No border data to reduce over -- Frontier-distance defensively reads as "not in the
-            // Wilds" rather than undefined, same "standby, don't crash" discipline as every
-            // other early-return branch in this class. Severity still decays toward 0 from
-            // whatever it previously was, exactly as it would if frontierDistance had genuinely
-            // dropped to 0 -- this isn't a special case for severity, just this branch also being
-            // a (degenerate) frontierDistance=0 tick.
+            // No Borders to measure against: the player counts as not in the Wilds, and the severity decays toward 0
+            // as it does on any tick with a distance of 0.
             double decayed = FrontierSicknessLogic.climbSeverity(previousSeverity, 0.0, BorderConstants.SICKNESS_CLIMB_RATE);
             return new BorderPlayerEval(
                     null,
@@ -56,13 +43,9 @@ public final class BorderPlayerLogic {
             );
         }
 
-        // Frontier-distance -- a second reduction over this same `borders` list,
-        // independent of the containing/relevant resolution below. Every established Border
-        // counts here, not just ones the point is inside or on-path -- see
-        // wiki/frontiermode/architecture/wilds.md#frontier-is-a-computed-aggregate-not-stored-state.
-        // A point inside (or on) at least one Border always reduces to 0 here, since
-        // BorderAPI.MATH.distanceOutside floors at 0 for that Border -- no separate inside-check
-        // needed before running this.
+        // The distance past the Frontier (wilds.md § Frontier is a computed aggregate, not stored state). Every
+        // Border counts, not only those the player is inside. distanceOutside is 0 for a Border that holds the point,
+        // so a player inside any Border reads 0.
         int frontierDistance = borders.stream()
                 .mapToInt(b -> BorderAPI.MATH.distanceOutside(pos, b.center(), b.radius()))
                 .min()
@@ -71,19 +54,9 @@ public final class BorderPlayerLogic {
         double target = FrontierSicknessLogic.severityTarget(frontierDistance, BorderConstants.SICKNESS_TARGET_SCALE);
         double sicknessSeverity = FrontierSicknessLogic.climbSeverity(previousSeverity, target, BorderConstants.SICKNESS_CLIMB_RATE);
 
-        // Borders are concentric per layer (BorderRules' own class doc), so a player deep
-        // inside a fully-grown border stack is inside every layer at once. Picking whichever
-        // border's raw distanceToSurface is smallest (most negative) would be wrong: a bigger
-        // radius makes that number MORE negative, so it would always pick the OUTERMOST containing
-        // border, backwards from what "relevant" means here.
-        //
-        // BorderRules.getRelevant(containing, pos) already defines the correct, established
-        // semantics for this exact question -- lowest layer wins among borders the position
-        // is actually inside, ties broken by nearest center (see BorderRules.getRelevant,
-        // already the single source of truth other facets reference for this ranking, e.g.
-        // BordersCrudFacet/BordersPathFacet's own comments). Delegating to it here instead of
-        // duplicating the ranking keeps this in sync with that one authoritative implementation
-        // rather than drifting from it.
+        // A player deep in a grown path can be inside several Borders at once. The one with the smallest
+        // distanceToSurface is the wrong pick: a bigger radius makes that number more negative, so it would be the
+        // outermost. BorderRules.getRelevant is the one place Relevance is decided: lowest layer, then nearest center.
         List<Border> containing = borders.stream()
                 .filter(b -> BorderAPI.MATH.isInside(b, pos))
                 .toList();
@@ -91,9 +64,7 @@ public final class BorderPlayerLogic {
         Border relevant = BorderRules.getRelevant(containing, pos);
 
         if (relevant != null) {
-            // The Relevant border is also the nearest border in this branch (it's a member of
-            // `containing`, and Relevance is resolved from the same set `nearest` would search),
-            // so nearestLayer can just mirror relevantLayer here rather than re-deriving it.
+            // Inside a Border, the Relevant one is also reported as the nearest.
             return new BorderPlayerEval(
                     relevant.id(),
                     BorderAPI.MATH.distanceToSurface(relevant, pos),
@@ -105,19 +76,14 @@ public final class BorderPlayerLogic {
             );
         }
 
-        // Not inside anything -- fall back to whichever border's surface is physically closest.
-        // BorderRules.getRelevant only ranks borders already known to contain the position, so it
-        // has nothing to say about this case; "closest surface" is the sensible fallback for a
-        // player outside every border (e.g. for a compass/UI hint pointing them toward one).
+        // Outside every Border there is no Relevant one, so the nearest is the one whose edge is closest.
         Border nearest = borders.stream()
                 .min(Comparator.comparingInt(
                         b -> BorderAPI.MATH.distanceToSurface(b, pos)
                 ))
                 .orElseThrow();
 
-        // Outside every border -- Border Vocabulary doesn't define Relevance for this case at
-        // all, so relevantLayer stays empty; nearestLayer is the fallback's layer, explicitly not
-        // a Relevance result.
+        // relevantLayer stays empty; nearestLayer is the fallback's layer and not a Relevance result.
         return new BorderPlayerEval(
                 nearest.id(),
                 BorderAPI.MATH.distanceToSurface(nearest, pos),

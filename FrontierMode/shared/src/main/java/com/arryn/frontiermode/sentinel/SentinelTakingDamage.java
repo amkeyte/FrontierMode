@@ -11,14 +11,15 @@ import java.util.UUID;
 
 /**
  * A Sentinel is about to take damage, and the amount can still be changed: the Sentinel module's event for the loader's
- * damage event at the stage after armor and magic reduction (Two Lines § Damage stages on each line), server only
- * (sentinels.md § Sentinels answer armor too). Its context is the boss id of the Sentinel's Keeper. The loader's event
- * fires for every entity that takes damage, so each line's resolver asks {@link #bossIdOf}, which answers only for a mob
- * that carries the Sentinel record. The one consumer reads the Sentinel's armor at each hit and divides the amount by
- * the multiplier.
+ * damage event at the stage after armor and magic reduction, server only. Its context is the boss id of the Sentinel's
+ * Keeper. The loader's event fires for every entity that takes damage, so each line's resolver asks {@link #bossIdOf},
+ * which answers only for a mob that carries the Sentinel record. The one consumer reads the Sentinel's armor at each
+ * hit and divides the amount by the multiplier.
  *
  * <p>{@link #amount()} reads the live event. Valid only during dispatch.
  */
+// see wiki frontiermode/architecture/two-lines § Damage stages on each line,
+//     wiki frontiermode/architecture/sentinels/conversion § Sentinels answer armor too
 public interface SentinelTakingDamage extends ModuleEvent<UUID> {
 
     /** The resolver's test: the Keeper's boss id for a mob that carries the Sentinel record, empty for anything else. */

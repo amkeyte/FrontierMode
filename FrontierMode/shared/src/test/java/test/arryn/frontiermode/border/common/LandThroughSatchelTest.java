@@ -19,12 +19,13 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * siting.md § Land is generated through Satchel: a source-text guard on {@code .getChunk(} and {@code .getChunkAt(} in
- * FrontierMode's shared code (the second is the first at a block position). A call that generates holds the server thread
- * until the chunk exists, so code that may reach a chunk nobody has built opens a ground survey first. Every such call is
- * on the authorized list below or fails here. The guard cannot see an implicit load (a block read at a position nobody
- * loaded), so it narrows the rule and does not prove it.
+ * A source-text guard on {@code .getChunk(} and {@code .getChunkAt(} in FrontierMode's shared code (the second is the
+ * first at a block position). A call that generates holds the server thread until the chunk exists, so code that may
+ * reach a chunk nobody has built opens a ground survey first. Every such call is on the authorized list below or fails
+ * here. The guard cannot see an implicit load (a block read at a position nobody loaded), so it narrows the rule and
+ * does not prove it.
  */
+// see wiki frontiermode/architecture/siting § Land is generated through Satchel
 class LandThroughSatchelTest {
 
     /**

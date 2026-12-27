@@ -16,14 +16,13 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * The mobs of one kind that are in a level now: the shared presence helper two or more modules use
- * (core.md § Residents). It holds mobs and knows nothing of what they are; what adoption and removal
- * mean is the caller's, through {@link Hooks}.
+ * The mobs of one kind that are in a level now. It holds mobs and knows nothing of what they are; what
+ * adoption and removal mean is the caller's, through {@link Hooks}.
  *
  * <ul>
- *   <li>{@link #join} queues a mob that has joined the level. Forge posts the join before the entity is
- *   in the level lookup and rejects a duplicate UUID after it, so a join is only a claim that the mob is
- *   about to be in the level.</li>
+ *   <li>{@link #join} queues a mob that has joined the level. The loader posts the join before the entity
+ *   is in the level lookup and rejects a duplicate UUID after it, so a join is only a claim that the mob
+ *   is about to be in the level.</li>
  *   <li>{@link #tick} drains the queue. For each queued mob it asks Satchel's egress for the entity by
  *   UUID and requires <em>the same object</em>: a cancelled or rejected join fails that and is dropped.
  *   It then asks {@link Hooks#adopt}, and a refusal leaves the mob out. It also drops every present mob
@@ -34,6 +33,7 @@ import java.util.UUID;
  * <p>An instance is a field of its caller's per-level holder and ends with it; nothing here is static.
  * Server thread only.
  */
+// see wiki frontiermode/architecture/core § Residents
 public final class Presence {
 
     /** What a caller does when a mob enters presence and when it leaves. */

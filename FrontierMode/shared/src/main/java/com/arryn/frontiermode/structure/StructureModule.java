@@ -9,19 +9,21 @@ import com.mojang.brigadier.CommandDispatcher;
 import net.minecraft.commands.CommandSourceStack;
 
 /**
- * Entry point for {@code StructureModule} -- Cairn's own third
- * home, not {@code BossBundle} and not {@code BossTellModule}, per
- * wiki/frontiermode/architecture/cairn.md#module-structuremodule-not-bossbundle-or-bosstellmodule.
- * Reaches {@code BossAPI}/{@code BorderAPI} from outside, the same one-directional relationship
- * Feral/BossTellModule already have with both -- Boss/Border never import this module. See
- * {@link com.arryn.frontiermode.boss.BossPositionListeners} for how record creation still reacts
- * to a boss's position finalizing without Boss importing this module directly.
+ * The structure module: things that stand in the world and keep a record of their own, which today is the Cairn. It
+ * uses Boss, Keeper and Border from outside, and none of them imports it: a boss's position reaches it through
+ * {@link com.arryn.frontiermode.boss.BossPositionListeners}.
  *
- * <p>The module is a root: the jig and ingress registrations, and command
- * registration. The Cairn cap is registered in {@link StructureRegisters}. Placement is {@link CairnPlacementTick} and {@link CairnPlacer}, the pulse is
- * {@link CairnPulse}, the unprompted ping {@link CairnChime}, the cap-break reaction is {@link CairnHandlers}, the boss-positioned reaction is
- * {@link StructureBossHandlers}, and the Cairn records are read through {@link StructureAPI}.
+ * <p>This class registers the jig and the commands and nothing more. Where the rest is:
+ * <ul>
+ * <li>the cap block: {@link StructureRegisters};</li>
+ * <li>placement: {@link CairnPlacementTick} and {@link CairnPlacer};</li>
+ * <li>the pulse, and the ping a Cairn makes by itself: {@link CairnPulse} and {@link CairnChime};</li>
+ * <li>what a broken cap does: {@link CairnHandlers};</li>
+ * <li>what a settled boss position does: {@link StructureBossHandlers};</li>
+ * <li>the Cairn records, for other packages: {@link StructureAPI}.</li>
+ * </ul>
  */
+// see wiki frontiermode/architecture/cairn § Module: StructureModule, not BossBundle or BossTellModule
 public final class StructureModule {
 
     private StructureModule() {

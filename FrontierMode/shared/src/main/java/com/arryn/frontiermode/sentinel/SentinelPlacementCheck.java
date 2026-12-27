@@ -10,13 +10,14 @@ import net.minecraft.world.level.Level;
 
 /**
  * The placement gate of a natural spawn, before any mob exists: the Sentinel module's event for the loader's
- * placement-check event, on both lines (sentinels.md § The daylight rule). Its context is the level. Each line's
- * resolver passes only a firing {@link #passes}, so every other firing is dropped before an event is built and
- * vanilla's answer stands. {@link SentinelJigHandlers#onSpawnPlacementCheck} is its one consumer.
+ * placement-check event, on both lines. Its context is the level. Each line's resolver passes only a firing
+ * {@link #passes}, so every other firing is dropped before an event is built and vanilla's answer stands.
+ * {@link SentinelJigHandlers#onSpawnPlacementCheck} is its one consumer.
  *
  * <p>The event carries a result: {@link #allow()} forces the spawn through vanilla's whole monster predicate,
  * {@link #deny()} stops it, and neither leaves vanilla's answer. A deny is sticky. Valid only during dispatch.
  */
+// see wiki frontiermode/architecture/sentinels/behavior § Sentinels in daylight
 public interface SentinelPlacementCheck extends ModuleEvent<Level> {
 
     /**

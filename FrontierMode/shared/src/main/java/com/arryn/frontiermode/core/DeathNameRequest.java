@@ -6,12 +6,12 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
- * A question put to every module on the bus: "what is this mob called in a death line?"
- * (wiki/frontiermode/architecture/core.md § Death lines). A module that added the mob answers with a translation key
- * whose one argument is the mob's type name; no answer leaves vanilla's line.
+ * A question put to every module on the bus: "what is this mob called in a death line?". A module that added the mob
+ * answers with a translation key whose one argument is the mob's type name; no answer leaves vanilla's line.
  *
- * <p>Not a module event: it has no native Forge event, so it does not extend {@code ModuleSignal}. Server thread only.
+ * <p>Not a module event: no loader event is behind it. Server thread only.
  */
+// see wiki frontiermode/architecture/core § Death lines
 public final class DeathNameRequest {
 
     private final Mob mob;

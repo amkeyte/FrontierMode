@@ -8,7 +8,8 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** feral/spawning.md § Who gets a pack: the area a player's pack is counted in and spawned in, and how far up or down. */
+/** The area a player's pack is counted in and spawned in, and how far up or down. */
+// see wiki frontiermode/architecture/feral/spawning § Who gets a pack
 class FeralLogicTest {
 
     private static final int RADIUS = 64;

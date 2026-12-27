@@ -17,12 +17,13 @@ import java.util.OptionalInt;
 import java.util.function.Function;
 
 /**
- * The pad file, read and checked (keeper/pad.md § The pad file): every tier, its banks, and each kit with its push. The
- * whole file is checked whichever Keeper it is read for, so a mistake at level 20 shows with the first Keeper of a new
- * world. One is a programming error and throws, naming the tier, the bank and the kit.
+ * The pad file, read and checked: every tier, its banks, and each kit with its push. The whole file is checked
+ * whichever Keeper it is read for, so a mistake at level 20 shows with the first Keeper of a new world. One is a
+ * programming error and throws, naming the tier, the bank and the kit.
  *
  * <p>Plain logic that is handed each kit's size, so tests read a file with no game.
  */
+// see wiki frontiermode/architecture/keeper/pad § The pad file
 public record PadKits(List<Tier> tiers) {
 
     /** The tier of path position 20. */

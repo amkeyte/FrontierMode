@@ -26,8 +26,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Registers {@code /boss debug compass <selector>} -- merged into {@code BossCommands}'
- * existing {@code boss} -> {@code debug} node rather than a new root.
+ * Registers {@code /boss debug compass <selector>}, under the {@code /boss debug} that {@code BossCommands} registers.
  */
 public final class BossTellCommands {
 
@@ -35,16 +34,9 @@ public final class BossTellCommands {
     }
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
-        // Verified against the real Brigadier 1.1.8 bytecode (CommandNode.addChild), not
-        // assumed: dispatcher.register() calls root.addChild(node), which looks up an existing
-        // same-named child at every level of the tree and, if found, recursively merges the new
-        // subtree's children into it rather than creating a duplicate/conflicting node. So
-        // registering "boss" a second time here merges "compass" into BossCommands' existing
-        // "boss" -> "debug" node. One real consequence of that merge worth knowing: addChild
-        // only ever carries over a node's own command + children, never its requirement --
-        // the .requires() below is therefore discarded, and BossCommands' original
-        // requires(hasPermission(2)) on the shared "boss" node is what actually governs. Kept
-        // here anyway for local readability, not because it does anything at runtime.
+        // Brigadier merges this "boss" root into the one that BossCommands registered before it, node by node, so
+        // "compass" joins the "debug" that is there. The merge carries over a node's command and children and never its
+        // requirement, so the requires() here does nothing: BossCommands' own governs, and it asks for the same level.
         dispatcher.register(
                 Commands.literal("boss")
                         .requires(src -> src.hasPermission(2))
@@ -66,13 +58,11 @@ public final class BossTellCommands {
     }
 
     /**
-     * Constructs an Admin Compass directly ({@code new ItemStack(...)} plus the lock that marks it
-     * as the admin variant) and hands it to the caller -- never through the recipe book or
-     * crafting grid, per special-compass.md's "The recipe produces only the Tier 0... Admin
-     * Compass is never craftable" ruling. Requires the selector to resolve to exactly one boss --
-     * a compass locks onto one target, so {@code @all} (or any selector matching more than one
-     * record) is rejected rather than silently picking one.
+     * Makes an Admin Compass locked on the selected boss and hands it to the caller. This is the only way to get one:
+     * the crafting recipe makes a blank Amethyst Compass. The selector has to come down to exactly one boss, since a
+     * compass locks onto one target, so a selector that matches more, {@code @all} included, is refused.
      */
+    // see wiki frontiermode/architecture/special-compass § Registration: item, enchantments, and the crafting recipe
     private static int compass(CommandContext<CommandSourceStack> ctx, BossSelectorResult selector)
             throws CommandSyntaxException {
 

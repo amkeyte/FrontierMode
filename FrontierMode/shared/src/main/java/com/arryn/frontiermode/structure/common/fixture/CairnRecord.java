@@ -6,18 +6,15 @@ import java.util.Objects;
 import java.util.UUID;
 
 /**
- * Immutable per-Cairn record -- {@code CairnFixture} holds a flat collection of these, one per
- * Cairn, the same "one fixture, many logical sub-entities" shape {@code BossFixture} already uses
- * for bosses. See wiki/frontiermode/architecture/cairn.md#data-model.
+ * One Cairn, immutable. {@link CairnFixture} holds a flat list of these.
  *
- * <p>A boss can have several Cairns, so a record is identified by its own {@code cairnId};
- * {@code bossId} says which boss it points at.
+ * <p>A boss can have several Cairns, so a record is identified by its own {@code cairnId}; {@code bossId} says which
+ * boss it points at.
  *
- * <p>{@code anchorPos} starts {@code null} -- the record exists (a boss with a Cairn coming) before
- * Cairn has found and validated its own spot. {@code lastKnownBossPos} is seeded from the boss's own
- * {@code position()} at record-creation time and is never null -- creation itself only ever happens
- * once that position has already finalized (see {@code BossPositionListeners}).
+ * <p>{@code anchorPos} is null until the Cairn has found and built on its own spot. {@code lastKnownBossPos} starts as
+ * the boss's own position and is never null, because a record is created only once that position is settled.
  */
+// see wiki frontiermode/architecture/cairn § Data model
 public final class CairnRecord {
 
     private final UUID cairnId;
@@ -28,7 +25,7 @@ public final class CairnRecord {
     public CairnRecord(UUID cairnId, UUID bossId, BlockPos anchorPos, BlockPos lastKnownBossPos) {
         this.cairnId = Objects.requireNonNull(cairnId, "cairnId");
         this.bossId = Objects.requireNonNull(bossId, "bossId");
-        this.anchorPos = anchorPos; // nullable -- see class doc
+        this.anchorPos = anchorPos;
         this.lastKnownBossPos = Objects.requireNonNull(lastKnownBossPos, "lastKnownBossPos");
     }
 
@@ -40,7 +37,7 @@ public final class CairnRecord {
         return bossId;
     }
 
-    /** Nullable -- see class doc. Check {@link #placed()} first. */
+    /** The center of the Cairn's pad, or null while it has none. Check {@link #placed()} first. */
     public BlockPos anchorPos() {
         return anchorPos;
     }

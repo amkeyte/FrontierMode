@@ -10,21 +10,16 @@ import com.mojang.brigadier.CommandDispatcher;
 import net.minecraft.commands.CommandSourceStack;
 
 /**
- * Entry point for {@code BossTellModule} -- the Admin Compass and
- * the shared core underneath it, per
- * wiki/frontiermode/architecture/special-compass.md#lives-in-bosstellmodule-not-bossbundle-and-not-a-bordermodule-file.
- * Its own top-level module, sibling to {@code BorderModule}/{@code BossModule}/{@code FeralModule}
- * -- not folded into either, since the compass has no {@code BossBundle}-hosted fixture to reach
- * and isn't a Border-core concept (see that page's own reasoning).
+ * Entry point of the Tell module: the signals that lead a player to a Keeper. It holds the Amethyst Compass and the
+ * Admin Compass, which are one item, the Amethyst Eye, and the environmental tells, the sounds and particles near a
+ * living Keeper.
  *
- * <p>Item and entity-type registration lives in {@link BossTellRegisters}, not on the mod's own
- * {@code FrontierRegisters} (special-compass.md, "Registration"): this item
- * belongs to the module, not the mod's general cross-cutting infrastructure. The enchantment ids are there too, and
- * each line registers the enchantments in its own form.
- *
- * <p>The module is a root: its jig ({@code TellJigConfig}), its Trinket ({@code CompassRefresh}) and command
- * registration. Each line's mod entry registers its ingress ({@code BossTellIngress}).
+ * <p>The module is a root: its jig ({@link TellJigConfig}), its Trinket ({@link CompassRefresh}) and its commands. Its
+ * items, its entity type and the ids of its enchantments are in {@link BossTellRegisters}, and each line's mod entry
+ * registers its ingress ({@code BossTellIngress}).
  */
+// see wiki frontiermode/architecture/special-compass § Lives in BossTellModule, not BossBundle and not a BorderModule file,
+//     wiki frontiermode/architecture/discovery-systems § Environmental Tells
 public final class BossTellModule {
 
     private BossTellModule() {

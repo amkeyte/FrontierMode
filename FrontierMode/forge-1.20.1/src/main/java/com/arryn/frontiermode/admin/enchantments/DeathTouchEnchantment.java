@@ -8,19 +8,15 @@ import net.minecraft.world.item.enchantment.EnchantmentCategory;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Admin/debug enchant -- any hit landed with a weapon carrying it kills the target outright
- * (see {@code AdminToolHandlers#onLivingHurt}, the actual mechanism; enchant classes get no
- * generic combat hook from Forge, same reasoning as {@code IntuitionEnchantment}'s own doc).
- * {@code EnchantmentCategory.WEAPON} (vanilla's own category) rather than a new one restricted
- * to a single item -- unlike the Amethyst Compass's enchants, this is meant to work on whatever
- * weapon carries it, because the point is to kill anything with it, not just with one admin
- * item.
+ * Admin enchantment: any hit landed with a weapon carrying it kills the target outright. The kill is
+ * {@code AdminToolHandlers#onDeathTouchHit}'s, which raises the damage of the hit. It may go on any weapon
+ * ({@code EnchantmentCategory.WEAPON}), since the point is to kill anything with whatever is in hand.
  *
- * <p>Treasure-only, not discoverable, not tradeable and {@code VERY_RARE} -- never offered at an
- * enchant table, found as loot or sold by a villager (vanilla's librarian offers every enchantment whose
- * {@code isTradeable()} is true, treasure-only ones included); the only sanctioned path onto a stack is
- * {@code /admin deathstick}'s direct construction.
+ * <p>Treasure-only, not discoverable, not tradeable and {@code VERY_RARE}: never offered at the table, found as loot or
+ * sold by a villager. (Vanilla's librarian offers every enchantment whose {@code isTradeable()} is true, treasure-only
+ * ones included.) The one way onto a stack is {@code /admin deathstick}.
  */
+// see wiki frontiermode/architecture/admin-tools § The hit events
 @PlatformBound(reason = "enchantment")
 public class DeathTouchEnchantment extends Enchantment {
 
@@ -45,16 +41,10 @@ public class DeathTouchEnchantment extends Enchantment {
     }
 
     /**
-     * without this override, {@code Enchantment}'s base implementation returns 0, and
-     * Death Touch supplies no bonus toward {@code Player#attack()}'s own pre-{@code hurt()} check
-     * (raw {@code Attributes.ATTACK_DAMAGE} contribution {@code > 0} OR enchant bonus {@code > 0}).
-     * Deep enough into the Wilds, Frontier Sickness's Weakness effect floors the attribute
-     * contribution to 0 -- with no enchant bonus either, vanilla's check fails and
-     * {@code target.hurt()} (and so {@code LivingHurtEvent}, the actual kill mechanism in
-     * {@code AdminToolHandlers#onLivingHurt}) never fires at all, silently no-op'ing the
-     * whole enchant. A flat, level/mob-type-independent bonus just needs to clear that gate --
-     * the real kill still happens entirely through {@code onLivingHurt}'s
-     * {@code Float.MAX_VALUE} override, never through this bonus actually landing as damage.
+     * A bonus of 1 at any level and against any target, so that the hit always happens. Vanilla's {@code Player#attack}
+     * hurts the target only when the attack damage or the enchantment bonus is above 0, and deep in the Wilds the
+     * Weakness of Frontier Sickness takes the attack damage to 0. With no bonus the target would not be hurt,
+     * {@code LivingHurtEvent} would not fire, and the kill would never run.
      */
     @SuppressWarnings("deprecation")
     @Override

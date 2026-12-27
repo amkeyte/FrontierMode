@@ -30,14 +30,15 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * The low loop (wiki wilds.md § The low loop): the looping sound under the Wilds, a Trinket on the client player host
- * that acts for the local player alone. The client holds its level's Borders, so it reads the distance past the
- * Frontier itself; nothing is sent and the server has no part. Each tick it moves the swell every loop is scaled by
- * toward the distance, picks the loop that fits the land, and fades the playing loops to match.
+ * The low loop: the looping sound under the Wilds, a Trinket on the client player host that acts for the local player
+ * alone. The client holds its level's Borders, so it reads the distance past the Frontier itself; nothing is sent and
+ * the server has no part. Each tick it moves the swell every loop is scaled by toward the distance, picks the loop
+ * that fits the land, and fades the playing loops to match.
  *
  * <p>A contribution names its class at mod init on every side, so it is contributed with a lambda: a dedicated server
  * never constructs one, and never loads the client types its body names.
  */
+// see wiki frontiermode/architecture/wilds § The low loop
 public final class WildsLoopTick implements Ticking {
 
     // One playing loop and its own fade, 0 to 1.

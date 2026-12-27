@@ -14,22 +14,20 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Adds a listing that is always Resonance to the Librarian's level 3 trades (special-compass.md § Forge touch points).
- * Vanilla's own enchanted book listings can offer Resonance too, at random among all the enchantments that may be traded.
+ * Adds a listing that is always Resonance to the Librarian's level 3 trades. Vanilla's own enchanted book listings can
+ * offer Resonance too, at random among all the enchantments that may be traded.
  *
- * <p>{@code VillagerTradesEvent} fires once per registered profession, on the Forge (not mod)
- * event bus, common-side (not client-only) -- trades are server-authoritative state. This class
- * names no Forge type: {@link PreLevelListeners} hears the event and hands over its two parts.
+ * <p>The loader's {@code VillagerTradesEvent} fires once for each profession. This class names no loader type: each
+ * line's {@code PreLevelListeners} hears the event and hands over its two parts.
  */
+// see wiki frontiermode/architecture/special-compass § Forge touch points
 public final class ResonanceTrade {
 
     private ResonanceTrade() {
     }
 
-    // Fixed price, not vanilla's own randomized enchant-book formula (this trade always offers
-    // exactly Resonance, never a random pick) -- not tuned against play, like every other
-    // tunable in this cluster. The cost is the most that one slot holds, so demand can't raise it.
-    // Offered at Librarian level 3, roughly matching where other treasure-tier trades sit.
+    // A fixed price, since the trade is always the same book, and not vanilla's random one for an enchanted book. The
+    // cost is the most that one slot holds, so demand can't raise it.
     private static final int LIBRARIAN_LEVEL = 3;
     private static final int EMERALD_COST = 64;
     private static final int MAX_USES = 4;

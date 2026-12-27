@@ -4,11 +4,10 @@ import java.util.Objects;
 
 /**
  * Outcome of a Border mutation. {@link BordersCrudFacet#applyProposal(BorderProposal)} and every
- * {@code BorderAPI} operation built on it return this instead of throwing or returning
- * {@code Optional.empty()} -- see the Border wiki page's "Mutation surface" section. Modeled
- * on {@code BorderSelectorResult}'s established shape in this
- * codebase: static factories, final fields, tagged by an enum.
+ * {@code BorderAPI} operation that can fail return one: the {@link Border} on success, or why it
+ * failed and a message for the player.
  */
+// see wiki frontiermode/architecture/border/changes § Mutation surface
 public final class Result {
 
     public enum Outcome {
@@ -17,9 +16,9 @@ public final class Result {
     }
 
     /**
-     * Populated only on failure -- distinguishes a transient not-ready state (the level's Border
-     * facet isn't resolvable yet) from a permanent validation rejection (bad radius, negative
-     * layer) from a not-found lookup (no border with the given id).
+     * Why an operation failed; null on success. {@code NOT_READY} may pass (the level's Border facet cannot be resolved
+     * yet), {@code VALIDATION_REJECTED} will not (a bad radius, a negative layer, a refused removal), and
+     * {@code NOT_FOUND} means no Border has the id.
      */
     public enum FailureKind {
         NOT_READY,

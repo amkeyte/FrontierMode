@@ -12,9 +12,10 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * The vine of a milestone Keeper's amethyst growth (keeper/growth.md § A vine's part): one block of a strand down a trunk,
- * or a patch on its own. It has a part besides what every piece has, which says how it is drawn.
+ * The vine of a milestone Keeper's amethyst growth: one block of a strand down a trunk, or a patch on its own. It has a
+ * part besides what every piece has, which says how it is drawn.
  */
+// see wiki frontiermode/architecture/keeper/growth § A vine's part
 @PlatformBound(reason = "registration")
 @SuppressWarnings("deprecation")
 public class GrowthVineBlock extends GrowthBlock {

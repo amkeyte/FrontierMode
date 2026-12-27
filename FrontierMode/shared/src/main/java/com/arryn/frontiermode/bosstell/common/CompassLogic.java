@@ -10,13 +10,14 @@ import java.util.OptionalInt;
 import java.util.UUID;
 
 /**
- * What an Amethyst Compass does with its lock, as plain rules over a few facts with no stack and no level
- * (special-compass.md): what a refresh does about the enchant it finds, how many enchants a compass has had, what a tap on a
- * pad does, who is shown the lock, where Intuition points, and how long a way out of the End holds.
+ * What an Amethyst Compass does with its lock, as plain rules over a few facts with no stack and no level: what a
+ * refresh does about the enchant it finds, how many enchants a compass has had, what a tap on a pad does, who is shown
+ * the lock, where Intuition points, and how long a way out of the End holds.
  *
  * <p>An enchant is one number here and on the stack: {@link #NO_ENCHANT}, Intuition's level from 1 to
  * {@link #MAX_INTUITION}, or {@link #RESONANCE}, which is no level of anything.
  */
+// see wiki frontiermode/architecture/special-compass
 public final class CompassLogic {
 
     public static final int NO_ENCHANT = 0;
@@ -223,14 +224,15 @@ public final class CompassLogic {
     }
 
     /**
-     * Whether a way out of the End that a lock points at is used up (special-compass.md § Enchanted in the End): its holder
-     * has left the End, or is no longer on the same side of the main island's edge as the way out. A gateway always crosses
-     * that line, and a death or the exit portal always leaves the End.
+     * Whether a way out of the End that a lock points at is used up: its holder has left the End, or is no longer on
+     * the same side of the main island's edge as the way out. A gateway always crosses that line, and a death or the
+     * exit portal always leaves the End.
      *
      * @param holderInEnd whether the holder is in the End
      * @param holder      where the holder is
      * @param wayOut      the target, which is in the End
      */
+    // see wiki frontiermode/architecture/special-compass § Enchanted in the End
     public static boolean isWayOutUsedUp(boolean holderInEnd, BlockPos holder, BlockPos wayOut) {
         return !holderInEnd || isOnMainIsland(holder) != isOnMainIsland(wayOut);
     }

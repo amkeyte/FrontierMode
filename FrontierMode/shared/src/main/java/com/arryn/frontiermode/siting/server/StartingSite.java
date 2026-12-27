@@ -22,11 +22,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The new-world starting-site search (siting.md § The starting site): where the world's spawn, and so
- * its first Border, goes. Candidates are vanilla's own spawn first, then rings outward from it; the
- * first that passes the full check wins, and a search that finds none takes the best one it checked.
- * Runs once, at world creation, so it generates terrain synchronously and touches no scope or fixture.
+ * The search for a new world's starting site: where its spawn, and so its first Border, goes. The candidates are
+ * vanilla's own spawn and then rings outward from it. The first that passes the full check wins, and a search that
+ * finds none takes the best one it checked. It runs once, as the world is created, so it generates terrain
+ * synchronously and touches no scope or fixture.
  */
+// see wiki frontiermode/architecture/siting § The starting site
 final class StartingSite {
 
     private static final int KEEPER_SAMPLES = 20;
@@ -177,8 +178,8 @@ final class StartingSite {
 
     /**
      * Biomes read from the biome source at the center and eight rim points, which needs no chunk
-     * generation. More than half of the nine in ocean, river or beach and the candidate is skipped; this
-     * is what keeps a water-heavy seed affordable.
+     * generation. With more than half of the nine in ocean, river or beach, the candidate is skipped.
+     * This is what keeps a water-heavy seed affordable.
      */
     private static boolean mostlyWater(Level level, BlockPos center, int radius) {
         int wet = 0;

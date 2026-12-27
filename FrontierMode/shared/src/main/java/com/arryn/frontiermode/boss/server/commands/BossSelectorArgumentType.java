@@ -14,8 +14,8 @@ import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 /**
- * Brigadier {@link ArgumentType} for {@code /boss}'s selector chain -- mirrors
- * {@code BorderSelectorArgumentType} exactly.
+ * The Brigadier argument type of a boss selector. {@link BossSelector#parse} does the parsing; this adds the
+ * tab-completions. {@code FrontierRegisters.BOSS_SELECTOR} registers it, so a client can read the command tree.
  */
 public final class BossSelectorArgumentType implements ArgumentType<BossSelectorResult> {
 

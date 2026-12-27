@@ -10,21 +10,13 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * Pure geometry helpers for border containment and distance.
- * <p>
- * All calculations are performed in X/Z space only.
- * Y is intentionally ignored so that math matches rendered borders.
- * <p>
- * This class favors clarity and correctness over micro-optimizations.
+ * Border's geometry: containment, distance, random points and the evaluation of a {@link BorderCurve}.
  *
- * <p><b>Public for structural reasons only, same as {@code BordersFixture}
- * (see that class's own "External Access Is Not Compiler-Enforced" doc) -- {@link
- * com.arryn.frontiermode.border.BorderAPI}, the sanctioned facade for everything outside
- * {@code border.common}, lives in a different package ({@code com.arryn.frontiermode.border})
- * and cannot reach a package-private member here, so literal package-privacy was never available.
- * {@code BorderAPI.MATH} is the sanctioned path for anything outside this package --
- * enforced by doc-comment discipline, not the compiler, same mitigation {@code BordersFixture}
- * already accepts for the identical structural reason.</b>
+ * <p>All of it works in X/Z only. Y is ignored on purpose, so that the math matches the Borders as rendered: a Border
+ * is a full-height cylinder.
+ *
+ * <p>Public because Border's own sub-packages use it, not for other modules: those call {@code BorderAPI.MATH}. The
+ * compiler cannot hold that, since {@link com.arryn.frontiermode.border.BorderAPI} is in another package.
  */
 public final class BorderMath {
 
@@ -84,18 +76,12 @@ public final class BorderMath {
     }
 
     /**
-     * disc-edge distance -- {@code 0} when
-     * {@code p} is inside or on the disc described by {@code center}/{@code radius}, the XZ gap
-     * otherwise, rounded up to a whole block so a point outside the disc never reads 0. Unlike {@link #distanceToSurface}, this is never negative -- it answers "how far
-     * *outside* this one border," not "how far from its edge in either direction," which is
-     * exactly what a Frontier-distance reduction (a min over every established Border, per
-     * wiki/frontiermode/architecture/wilds.md#the-distance-to-frontier-query) needs: a point
-     * inside any single Border contributes 0 to that min, not a large negative number that would
-     * wrongly win it.
-     *
-     * <p>Y is intentionally ignored, matching every other Border geometry query -- a Border is a
-     * full-height cylinder.
+     * How far {@code p} is outside the disc of {@code center} and {@code radius}: 0 inside or on it, the X/Z gap
+     * otherwise, rounded up to a whole block so a point outside never reads 0. Unlike {@link #distanceToSurface} it is
+     * never negative, which is what the distance to the Frontier needs: that is a minimum over every Border, and a
+     * point inside one must count as 0 there and not as a large negative number.
      */
+    // see wiki frontiermode/architecture/wilds § The distance-to-Frontier query
     public static int distanceOutside(BlockPos p, BlockPos center, int radius) {
         if (p == null || center == null) {
             return 0;
@@ -130,23 +116,11 @@ public final class BorderMath {
     }
 
     /**
-     * Uniform-in-disk XZ sample, centered on {@code center}, radius {@code radius} -- the same
-     * angle/distance shape {@code BorderRules.chooseNextCenter()} uses for its own
-     * (much smaller, fixed-30-block) offset, generalized to an arbitrary radius and a real
-     * uniform-area distribution rather than a fixed-length hop.
+     * A random point within {@code radius} of {@code center} in X/Z, uniform over the disk's area: the square root in
+     * the radial draw keeps the points from crowding the center.
      *
-     * <p>Y is intentionally left as {@code center}'s own Y (it carries no meaning -- see {@link Border}'s
-     * XZ-only geometry contract). Callers needing a real ground position (the Boss
-     * materialization step) resolve Y separately, only once the target chunk is confirmed loaded
-     * -- picking a position and resolving its ground height are two different steps for exactly
-     * the reason documented on {@code boss.md}'s "Spawn algorithm" section: chunk-loaded state has
-     * nothing to do with *where* the column is, only with *when* a block-data-dependent Y can be
-     * read.
-     *
-     * <p>Uses {@code sqrt(rng.nextDouble())} for the radial component so points are uniform across
-     * the disk's *area*, not uniform in radius (which would bias samples toward the center) --
-     * the standard uniform-disk-sampling shape, since {@code chooseNextCenter()}'s own offset is a
-     * fixed length, not an area sample.
+     * <p>The result's Y is {@code center}'s and means nothing. A caller that needs the ground finds it once the
+     * column's chunk is loaded.
      */
     public static BlockPos randomPointInDisk(RandomSource rng, BlockPos center, int radius) {
         if (center == null) {
@@ -170,21 +144,9 @@ public final class BorderMath {
     }
 
     /**
-     * Like {@link #randomPointInDisk}, but excludes everything inside {@code innerRadius} --
-     * area-uniform across the annulus {@code [innerRadius, outerRadius]} rather than the whole
-     * disk. {@code innerRadius == 0} draws by {@link #randomPointInDisk}'s own formula. X and Z are
-     * cut toward the center, not rounded, so no point is farther from {@code center} than
-     * {@code outerRadius}; one near the inner edge may land just inside it.
-     *
-     * <p>Added for Boss placement: {@code center}/{@code outerRadius} here are meant
-     * to be one and the same border's own center and a share of its radius -- both bounds share one circle, so
-     * (unlike trying to exclude a *different*, differently-centered border's disk) this is a
-     * real, exact closed-form region. {@code KeeperPlacement} draws from such a ring
-     * because each new border centers on the anchor of the boss before it, which
-     * is drawn here, so an anchor near its own border's center barely moves the next border's center
-     * either -- biasing placement toward this same border's outer edge is what makes the whole
-     * chain of borders actually walk outward (the "crawl" this project's border-path design
-     * intends) instead of nesting almost concentrically on top of each other.
+     * Like {@link #randomPointInDisk}, but leaves out everything inside {@code innerRadius}: uniform by area across the
+     * ring from {@code innerRadius} to {@code outerRadius}. X and Z are cut toward the center, not rounded, so no point
+     * is farther from {@code center} than {@code outerRadius}; one near the inner edge may land just inside it.
      */
     public static BlockPos randomPointInAnnulus(RandomSource rng, BlockPos center, int innerRadius, int outerRadius) {
         if (center == null) {
@@ -214,18 +176,9 @@ public final class BorderMath {
         );
     }
 
-    // ------------------------------------------------------------------
-    // Navigator's two point-to-point primitives -- see
-    // wiki/frontiermode/architecture/discovery-systems.md#navigation-lives-in-border. Deliberately
-    // no player, target-type, or attunement awareness, and deliberately no nearest() companion:
-    // "nearest of N candidates" is a one-line min() over a caller-specific pre-filtered candidate
-    // list, per that page's own reasoning -- folding it in here would only paper over call sites
-    // that still need their own "what's relevant" logic regardless.
-    //
-    // Both methods are thin BlockPos-unwrapping wrappers over BorderMathLogic -- the actual math
-    // lives there so it can be unit-tested without a Minecraft userdev classpath (see that
-    // class's own doc).
-    // ------------------------------------------------------------------
+    // Navigator's two point-to-point primitives (discovery-systems.md § Navigation lives in Border). They know
+    // nothing of players or target types. "Nearest of several candidates" is a min() at the caller, which knows which
+    // candidates count.
 
     /**
      * Straight-line XZ distance between {@code a} and {@code b}. Y is ignored, per this class's
@@ -251,13 +204,8 @@ public final class BorderMath {
         return new Vec3(d[0], 0.0, d[1]);
     }
 
-    // ------------------------------------------------------------------
-    // BorderCurve evaluation -- see
-    // wiki/frontiermode/architecture/border-curve.md#evaluation-bordermath-not-a-service-class.
-    // BorderCurve is data; the evaluation is pure math living here, same as isInside/
-    // randomPointInDisk above. Zero domain knowledge either way -- this doesn't know what a
-    // "tier" or "sentinel" is, only how to turn a shape and a distance into a number.
-    // ------------------------------------------------------------------
+    // BorderCurve evaluation (border-curve.md § Evaluation). The curve is data and this is pure math: it knows
+    // nothing of what a curve is for, only how a shape and a distance make a number.
 
     /**
      * The shape function core: {@code normalizedDistance} (0 at the border's center, 1 at its
@@ -270,9 +218,8 @@ public final class BorderMath {
     }
 
     /**
-     * Convenience wrapper doing the resolve-distance-then-normalize-then-evaluate steps in one
-     * call, per that page's own "Evaluation" section -- {@code normalizedDistance =
-     * distanceTo(center, point) / radius}.
+     * The intensity of {@code descriptor} at {@code point}, where {@code normalizedDistance} is the
+     * distance from {@code border}'s center over its radius.
      */
     public static double intensityAt(Border border, BorderCurve descriptor, BlockPos point) {
         Objects.requireNonNull(border, "border");

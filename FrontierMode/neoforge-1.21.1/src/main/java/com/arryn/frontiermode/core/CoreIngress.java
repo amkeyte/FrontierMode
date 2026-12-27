@@ -21,10 +21,10 @@ import java.util.Optional;
 /**
  * {@code neoforge-1.21.1}'s ingress for {@code core}: NeoForge's {@link EntityEvent.Size} translated to
  * {@link HitboxResize}, its {@link EntityJoinLevelEvent} to {@link ProjectileJoining}, its {@link LivingDeathEvent} to
- * {@link PlayerDying} and its {@link LivingDamageEvent.Pre} to {@link PetDying}, with {@link CoreConsumers}
- * installed.
- * The mod entry registers {@link #build()} through a lambda, once for each side (Two Lines § Module events).
+ * {@link PlayerDying} and its {@link LivingDamageEvent.Pre} to {@link PetDying}, with {@link CoreConsumers} installed.
+ * The mod entry registers {@link #build()} through a lambda, once for each side.
  */
+// see wiki frontiermode/architecture/two-lines § Module events
 public final class CoreIngress {
 
     private CoreIngress() {

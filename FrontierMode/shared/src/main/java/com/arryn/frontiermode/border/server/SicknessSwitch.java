@@ -12,15 +12,16 @@ import net.minecraft.server.MinecraftServer;
 import java.util.Optional;
 
 /**
- * The {@code /border debug sickness} switch (wiki/frontiermode/architecture/border.md § Trinket ticks): a field,
- * default on, of a Trinket on {@code BORDERS_JIG}, so it ends with its scope and the next world starts with
- * sickness on. It is looked up through the Overworld's scope, which holds the only path and so is the world's,
- * as for {@code BorderAPI.PATH}. Border owns it and does not depend on Admin. Turning it off stops future
- * refreshes of the sickness effects; whatever is already granted runs down on its own duration.
+ * The {@code /border debug sickness} switch: a field, default on, of a Trinket on {@code BORDERS_JIG}, so it
+ * ends with its scope and the next world starts with sickness on. It is looked up through the Overworld's scope,
+ * which holds the only path and so is the world's, as for {@code BorderAPI.PATH}. Border owns it and does not
+ * depend on Admin. Turning it off stops future refreshes of the sickness effects; whatever is already granted
+ * runs down on its own duration.
  *
  * <p>{@code BORDERS_JIG} is {@code BOTH}, so a client creates one too. It acts on the server only and names no
  * type that exists on one side only.
  */
+// see wiki frontiermode/architecture/border/runtime § Trinket ticks
 public final class SicknessSwitch implements Trinket {
 
     private boolean on = true;

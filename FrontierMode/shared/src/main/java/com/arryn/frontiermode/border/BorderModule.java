@@ -10,10 +10,10 @@ import com.mojang.brigadier.CommandDispatcher;
 import net.minecraft.commands.CommandSourceStack;
 
 /**
- * Entry point for the Border module (wiki/frontiermode/architecture/border.md): the foundation every other
- * module builds on, so it initializes first. The module is a root: registration lines and command registration
- * only.
+ * Entry point for the Border module: the foundation every other module builds on, so it initializes first. The
+ * module is a root: registration lines and command registration only.
  */
+// see wiki frontiermode/architecture/border
 public final class BorderModule {
     private BorderModule() {
     }

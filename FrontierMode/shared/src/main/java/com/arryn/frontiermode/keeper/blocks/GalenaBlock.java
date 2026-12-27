@@ -14,8 +14,9 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * A full Galena block with veins: the pad's floor, which holds everything up, and {@code galena} itself, which a
- * Keeper passes through (keeper/pad.md § The pad's blocks).
+ * Keeper passes through.
  */
+// see wiki frontiermode/architecture/keeper/pad § The pad's blocks
 @PlatformBound(reason = "registration")
 @SuppressWarnings("deprecation")
 public class GalenaBlock extends Block {

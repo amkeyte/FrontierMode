@@ -15,9 +15,10 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 
 /**
- * The Frontier lantern (diorite-tools.md § The Frontier lantern): vanilla's lantern with {@link #LIT}, lit while the
- * Frontier line is within reach on either side. It asks on a scheduled block tick once a second, with no block entity.
+ * The Frontier lantern: vanilla's lantern with {@link #LIT}, lit while the Frontier line is within reach on either
+ * side. It asks on a scheduled block tick once a second, with no block entity.
  */
+// see wiki frontiermode/architecture/diorite-tools § The Frontier lantern
 @SuppressWarnings("deprecation")
 public class FrontierLanternBlock extends LanternBlock {
 

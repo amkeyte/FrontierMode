@@ -13,6 +13,10 @@ import java.util.Collection;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
+/**
+ * The Brigadier argument type of a Border selector. {@link BorderSelector#parse} does the parsing; this adds the
+ * tab-completions. {@code FrontierRegisters.BORDER_SELECTOR} registers it, so a client can read the command tree.
+ */
 public final class BorderSelectorArgumentType
         implements ArgumentType<BorderSelectorResult> {
 
@@ -35,12 +39,7 @@ public final class BorderSelectorArgumentType
         builder.suggest("@coord");
         builder.suggest("@all");
         builder.suggest("@relevant");
-        // @nearest was reported broken, but never existed in BorderSelector.parse() at
-        // all (confirmed against source) -- built fresh here, not a regression fix.
         builder.suggest("@nearest");
-        // @none is a real mode BorderSelector.parse() accepts (resolves to an empty
-        // list unconditionally) but never showed up in tab-complete -- the one selector mode
-        // that never appeared here.
         builder.suggest("@none");
 
         return builder.buildFuture();

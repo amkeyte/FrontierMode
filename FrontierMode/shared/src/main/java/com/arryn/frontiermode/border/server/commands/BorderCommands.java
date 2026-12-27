@@ -17,6 +17,12 @@ import net.minecraft.world.entity.player.Player;
 import java.util.List;
 import java.util.UUID;
 
+/**
+ * The {@code /border} command tree, for operators (permission level 2): {@code add}, {@code delete}, {@code info} and
+ * {@code debug}. {@link BorderCommandHandler} does the work, and {@link BorderSelector} finds the Borders a selector
+ * means.
+ */
+// see wiki frontiermode/architecture/border/code-map § Commands and client surface
 public final class BorderCommands {
 
     private BorderCommands() {}
@@ -32,8 +38,7 @@ public final class BorderCommands {
         );
     }
 
-    // ------------------------------------------------------------
-    // ADD (unchanged – no selector involved)
+    // ------------------------------------------------------------ ADD
     // ------------------------------------------------------------
 
     private static ArgumentBuilder<CommandSourceStack, ?> add() {
@@ -63,8 +68,8 @@ public final class BorderCommands {
                 );
     }
 
-    // ------------------------------------------------------------
-    // Shared selector application (unchanged)
+    // ------------------------------------------------------------ Runs one operation on every
+    // Border a selector matches
     // ------------------------------------------------------------
 
     private static int applySelector(
@@ -78,10 +83,6 @@ public final class BorderCommands {
         List<Border> borders = BorderSelector.resolve(selector, sp);
 
         if (borders.isEmpty()) {
-            // @relevant resolves against a real per-player BorderPlayerStatusFixture snapshot (see
-            // BorderAPI.getRelevant/BorderSelector.resolveRelevant), so an empty result here is a real,
-            // honest "no relevant border" outcome (e.g. an empty dimension), same as every other
-            // selector mode.
             ctx.getSource().sendFailure(
                     Component.literal("[Border] No borders matched selector.")
             );
@@ -107,14 +108,6 @@ public final class BorderCommands {
 
     private static ArgumentBuilder<CommandSourceStack, ?> delete() {
         return Commands.literal("delete")
-//                // /border delete
-//                .executes(ctx ->
-//                        applySelector(
-//                                ctx,
-//                                BorderSelectorResult.all(),
-//                                BorderCommandHandler::delete
-//                        )
-//                )
                 // /border delete <selector>
                 .then(Commands.argument("selector", BorderSelectorArgumentType.selector())
                         .executes(ctx ->
@@ -156,10 +149,7 @@ public final class BorderCommands {
     private static ArgumentBuilder<CommandSourceStack, ?> debug() {
         return Commands.literal("debug")
                 .executes(BorderCommandHandler::debug)
-                // Test aid: /border debug spawn-animal [count] -- see
-                // BorderCommandHandler.spawnTestAnimals's own doc for why this exists alongside
-                // the datapack function's /summon-based approach (this one actually fires
-                // MobSpawnEvent.FinalizeSpawn; /summon never does).
+                // Test aid: /border debug spawn-animal [count]. See BorderCommandHandler.spawnTestAnimals.
                 .then(Commands.literal("spawn-animal")
                         .executes(ctx -> BorderCommandHandler.spawnTestAnimals(ctx, 10))
                         .then(Commands.argument("count", IntegerArgumentType.integer(1, 200))
@@ -167,9 +157,8 @@ public final class BorderCommands {
                                         ctx, IntegerArgumentType.getInteger(ctx, "count")))
                         )
                 )
-                // "/border debug sickness <true|false>"
-                // toggles whether Frontier Sickness's own debuff (FrontierSickness.onTick)
-                // applies at all. Same simple global-flag shape as Boss's own "/boss debug glow".
+                // /border debug sickness <true|false>: whether Frontier Sickness applies its effects. See
+                // SicknessSwitch.
                 .then(Commands.literal("sickness")
                         .then(Commands.argument("value", BoolArgumentType.bool())
                                 .executes(ctx -> BorderCommandHandler.setSicknessEnabled(

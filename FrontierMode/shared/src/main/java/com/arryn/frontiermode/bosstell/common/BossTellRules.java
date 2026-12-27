@@ -6,9 +6,10 @@ import com.arryn.satchel.common.tunable.Tunable;
 import java.util.List;
 
 /**
- * The numbers Intuition's ring goes by (special-compass.md § Intuition's ring). Accessor methods, not fields: a
- * {@link Tunable} is constructed fresh at point of use, so a changed number is read at the next search or level-up.
+ * The numbers Intuition's ring goes by. Accessor methods, not fields: a {@link Tunable} is constructed fresh at
+ * point of use, so a changed number is read at the next search or level-up.
  */
+// see wiki frontiermode/architecture/special-compass § Intuition's ring
 public final class BossTellRules {
 
     private BossTellRules() {

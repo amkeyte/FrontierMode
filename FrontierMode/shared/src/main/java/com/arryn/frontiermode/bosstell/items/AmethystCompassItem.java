@@ -37,9 +37,9 @@ import java.util.OptionalInt;
 import java.util.UUID;
 
 /**
- * The compass {@code Item} class, shared by the Admin Compass and the Amethyst Compass (special-compass.md § One shared
- * core): one item, and one lock on the stack, {@link CompassAttunement}, that a command, a tap on a Keeper's pad,
- * Intuition or Resonance sets. What each does with a lock is {@link CompassLogic}'s to say.
+ * The compass {@code Item} class, shared by the Admin Compass and the Amethyst Compass: one item, and one lock on the
+ * stack, {@link CompassAttunement}, that a command, a tap on a Keeper's pad, Intuition or Resonance sets. What each
+ * does with a lock is {@link CompassLogic}'s to say.
  *
  * <p>It extends vanilla's plain {@code Item}. Vanilla's needle asks only for a target, which is part of the lock, so the
  * stack carries nothing of vanilla's own compass; each line's {@code AmethystCompassClient} hands the needle
@@ -49,6 +49,7 @@ import java.util.UUID;
  * refresh writes the target of a followed lock again, and it is what notices an enchant that has come or gone, since the game
  * says nothing of either.
  */
+// see wiki frontiermode/architecture/special-compass § One shared core
 public class AmethystCompassItem extends Item {
 
     // Draws Intuition's point, at a search and at a level-up and on the server only. The point is stored on the stack.
@@ -62,14 +63,10 @@ public class AmethystCompassItem extends Item {
     }
 
     /**
-     * The enchanting table gates the whole item slot on {@code ItemStack.isEnchantable()} (via
-     * {@code EnchantmentMenu.slotsChanged}), which calls {@code Item.isEnchantable(ItemStack)};
-     * the default there is {@code getMaxStackSize()==1 && isDamageable()}, and this item is neither
-     * (no durability ever set), so the table would reject it before reaching
-     * the line's own check of what the enchantments may go on. This overrides it the same way vanilla's own
-     * {@code BookItem} does (also not damageable): the damageable requirement is dropped
-     * entirely. The anvil's own book-combine path is unaffected -- it checks {@code
-     * EnchantmentCategory.canEnchant} directly, independent of {@code isEnchantable()}.
+     * A single compass can be enchanted at a table. Vanilla's default is an item that stacks to 1 and has durability,
+     * which a compass is not, and the table asks this before it asks what the enchantments may go on. {@code BookItem}
+     * drops the durability test the same way. The anvil doesn't ask this: it puts a book's enchantment on whatever that
+     * may go on.
      */
     @Override
     public boolean isEnchantable(ItemStack stack) {
@@ -77,12 +74,10 @@ public class AmethystCompassItem extends Item {
     }
 
     /**
-     * The roll's bonus term in `EnchantmentHelper.selectEnchantment` is
-     * {@code 1 + rng.nextInt(getEnchantmentValue()/4 + 1) * 2}, so a value of 1 (as {@code BookItem}'s
-     * default) makes {@code nextInt(1)} always return 0 -- a flat, RNG-proof {@code +1} bonus, never
-     * more. 10 (a diamond-tool-tier value) gives a real, variable bonus of +1 to +5
-     * instead of being functionally inert. With it the most a table reaches for a compass is 40, from
-     * a base of 30 at 15 bookshelves, and Intuition V's cost starts at 41: the table stops at IV.
+     * How well the table's roll does. {@code EnchantmentHelper.selectEnchantment} adds 1 and two draws of
+     * {@code nextInt(value / 4 + 1)} to the cost, so a value of 1, as {@code BookItem}'s, always adds 1. 10, about a
+     * diamond tool's, adds 1 to 5. With it the most that a table reaches for a compass is 40, from a base of 30 at 15
+     * bookshelves, and Intuition V's cost starts at 41: the table stops at IV.
      */
     @Override
     public int getEnchantmentValue() {
@@ -108,9 +103,10 @@ public class AmethystCompassItem extends Item {
     // ── the refresh ──────────────────────────────────────────────────────────
 
     /**
-     * Counts an enchant of Intuition that the compass has had since it was last looked at, every tick (special-compass.md §
-     * The enchants a compass has had). An Admin Compass has no count.
+     * Counts an enchant of Intuition that the compass has had since it was last looked at, every tick. An Admin Compass
+     * has no count.
      */
+    // see wiki frontiermode/architecture/special-compass § The enchants a compass has had
     public static void countEnchants(ItemStack stack) {
         if (!CompassAttunement.isAdmin(stack)) {
             CompassEnchants.count(stack, enchantOf(stack));
@@ -118,13 +114,14 @@ public class AmethystCompassItem extends Item {
     }
 
     /**
-     * One refresh of a compass {@code holder} has, once a second (special-compass.md § The refresh notices an enchant). An
-     * enchant that its lock was not made under sets a new lock on the living Keeper at the path tip, or keeps the lock and
-     * brings its point closer when it is a level-up. An enchant that is gone takes the lock with it, and a followed lock
-     * points again at where its Keeper is. An Admin Compass only has its target refreshed.
+     * One refresh of a compass {@code holder} has, once a second. An enchant that its lock was not made under sets a
+     * new lock on the living Keeper at the path tip, or keeps the lock and brings its point closer when it is a
+     * level-up. An enchant that is gone takes the lock with it, and a followed lock points again at where its Keeper
+     * is. An Admin Compass only has its target refreshed.
      *
      * <p>Keepers stand in the Overworld alone, so everything about one is asked of that level, wherever the holder is.
      */
+    // see wiki frontiermode/architecture/special-compass § The refresh notices an enchant
     public static void refreshOrRelock(ItemStack stack, Level level, Player holder) {
         // Called from a Trinket of the server's, so there is a server to ask.
         Level overworld = level.getServer().overworld();
@@ -257,13 +254,13 @@ public class AmethystCompassItem extends Item {
     }
 
     /**
-     * The compass carries at most one enchantment, however it got more (creative-mode editing and
-     * hand-authored {@code /give} data skip the enchantments' own compatibility check): keeps exactly
-     * one -- Resonance over Intuition, matching {@link #enchantOf}'s own precedence, or the highest level if
-     * somehow more than one of the same kind is present -- and rewrites the whole enchantment list
-     * through {@link StackData#setEnchantmentsById}. That rewrite runs whenever anything is present, not
-     * only when the map looks wrong: the map collapses two raw entries for the same enchantment into
-     * one key, so its size can't reveal a same-enchantment duplicate, but rebuilding the list clears it.
+     * Leaves the compass at most one enchantment, however it got more: creative-mode editing and hand-written
+     * {@code /give} data skip the enchantments' own compatibility check. Resonance stays over Intuition, as in
+     * {@link #enchantOf}, or else the highest level.
+     *
+     * <p>The list is written again whenever there is anything on it, and not only when the map looks wrong: the map
+     * folds two entries of the same enchantment into one key, so its size can't show such a double, and writing the
+     * list again clears it.
      */
     private static void enforceSingleEnchant(ItemStack stack, Level level) {
         Map<ResourceLocation, Integer> current = StackData.enchantmentsById(stack);
@@ -295,10 +292,11 @@ public class AmethystCompassItem extends Item {
     // ── the tap ──────────────────────────────────────────────────────────────
 
     /**
-     * A click on a pad's Galena (special-compass.md § Moving a lock): it locks the compass to the Keeper whose pad that is
-     * and takes any enchant off, unless {@link CompassLogic#tap} leaves the compass alone. An Admin Compass takes no tap,
-     * and a pad with no Keeper's record gives none.
+     * A click on a pad's Galena: it locks the compass to the Keeper whose pad that is and takes any enchant off, unless
+     * {@link CompassLogic#tap} leaves the compass alone. An Admin Compass takes no tap, and a pad with no Keeper's
+     * record gives none.
      */
+    // see wiki frontiermode/architecture/special-compass § Moving a lock
     @Override
     public @NotNull InteractionResult useOn(UseOnContext context) {
         Level level = context.getLevel();
@@ -362,10 +360,11 @@ public class AmethystCompassItem extends Item {
     }
 
     /**
-     * The line for {@code viewer}, the client's own player (special-compass.md § Tooltip): the Keeper and its level for the
-     * lock's owner, that it is someone else's for anyone else, and none for a compass with no lock. It reads only what the
-     * lock holds. Each line's tooltip listener adds it: the item overrides no tooltip method, whose form differs by line.
+     * The line for {@code viewer}, the client's own player: the Keeper and its level for the lock's owner, that it is
+     * someone else's for anyone else, and none for a compass with no lock. It reads only what the lock holds. Each
+     * line's tooltip listener adds it: the item overrides no tooltip method, whose form differs by line.
      */
+    // see wiki frontiermode/architecture/special-compass § Tooltip: written at attunement, read only from the stack
     public static Optional<Component> tooltipLine(ItemStack stack, UUID viewer) {
         Optional<Lock> lock = CompassAttunement.lockOf(stack);
         return switch (CompassLogic.sight(lock.map(Lock::ownerId), viewer)) {

@@ -11,20 +11,13 @@ import java.util.List;
 import java.util.OptionalInt;
 
 /**
- * How frontier borders are created and how subsequent borders in the "path" are chosen, and Border's balance
- * numbers. Rules propose values only:
- * - they do NOT create or mutate borders
- * - they do NOT access fixtures or bundles
- * - they do NOT enforce authority
- * <p>
- * Returned values are treated as proposals and may be rejected or modified by the authoritative facet.
- * <p>
- * The numbers are intentionally simple:
- * - The initial border is centered at the level spawn position.
- * - Radius is a function of path position alone, growing in waves -- see
- * {@link BorderRules#radiusForPathPosition}.
- * <p>
- * Tunable-backed numbers are constructed fresh at each read.
+ * Border's balance numbers, and how the next Border on the path is chosen. It proposes values only: it creates and
+ * changes no Border and touches no fixture, and {@code BordersCrudFacet} may still reject what it proposes.
+ *
+ * <p>The first Border is centered on the level's spawn position, and a radius is a function of path position alone,
+ * growing in waves: see {@link BorderRules#radiusForPathPosition}.
+ *
+ * <p>A Tunable is constructed at each read.
  */
 public final class BorderRules {
 
@@ -65,11 +58,11 @@ public final class BorderRules {
     }
 
     /**
-     * Choose the center position for the next border in the path, based
-     * on the previously active border.
+     * The center of the next Border on the path when the caller has none to give: 30 blocks from
+     * {@code previous}'s, in a random direction.
      */
     public static BlockPos chooseNextCenter(Level level, Border previous) {
-        // Move 30 blocks in a random horizontal direction (XZ only)
+        // A random horizontal direction.
         double angle = RNG.nextDouble() * Math.PI * 2.0;
 
         int dx = (int) Math.round(Math.cos(angle) * 30);
@@ -84,21 +77,20 @@ public final class BorderRules {
     }
 
     /**
-     * The radius of the Border at 1-based position {@code pathPosition} on the path (the first
-     * Border is 1). A function of path position alone, never of layer or of a previous Border's
-     * radius -- see border.md § Radius: growth in waves.
+     * The radius of the Border at 1-based position {@code pathPosition} on the path (the first Border
+     * is 1). A function of path position alone, never of layer or of a previous Border's radius.
      *
-     * <p>Growth in waves (border.md § Radius: growth in waves). {@code radius(p) = round(base x
-     * factor(0) x ... x factor(p-1))}, computed from the base every time so rounding never
-     * accumulates and an edit to one Border's radius never shifts the ones after it.
+     * <p>Growth in waves. {@code radius(p) = round(base x factor(0) x ... x factor(p-1))}, computed
+     * from the base every time so rounding never accumulates and an edit to one Border's radius never
+     * shifts the ones after it.
      *
      * <p>Each wave is a half-cosine sweep of {@code borderWaveLength} steps, from
      * {@code 1 + borderWaveAmplitude} down to exactly 1.0 (a flat step, which still recenters), then
      * the next wave opens wide again. Defaults (5, 0.5, 5) give factors 1.5, 1.43, 1.25, 1.07, 1.0 and
-     * radii 8, 11, 13, 14, 14, 22, 31, 38, 41, 41, 62 for positions 1-11. The base is the Tunable
-     * {@code borderBaseRadius}: a
-     * row already in a config CSV wins over this default.
+     * radii 8, 11, 13, 14, 14, 22, 31, 38, 41, 41, 62 for positions 1-11. A row already in a config
+     * CSV wins over a Tunable's default.
      */
+    // see wiki frontiermode/architecture/border/changes § Radius: growth in waves
     public static int radiusForPathPosition(Level level, int pathPosition) {
         int base = new Tunable("borderBaseRadius", 1, 1000, 5).intValue();
         float amplitude = new Tunable("borderWaveAmplitude", 0f, 2f, 0.5f).floatValue();
@@ -137,20 +129,26 @@ public final class BorderRules {
         };
     }
 
-    /** Border's growth-wave length (border.md § Radius: growth in waves). */
+    /** Border's growth-wave length. */
+    // see wiki frontiermode/architecture/border/changes § Radius: growth in waves
     public static int borderWaveLength() {
         return new Tunable("borderWaveLength", 2, 20, 5).intValue();
     }
 
     /**
      * A path position's step within its growth wave, 1 to {@link BorderRules#borderWaveLength()}; the last step
-     * is the wave's flat Border. The one place "where in the wave" is computed -- Boss's milestone
-     * test and the Diorite Striker read it (border.md § Radius: growth in waves).
+     * is the wave's flat Border. The Keeper's milestone test reads it through {@code BorderAPI.waveStep}.
      */
+    // see wiki frontiermode/architecture/border/changes § Radius: growth in waves
     public static int waveStep(int pathPosition) {
         return BorderMathLogic.waveStep(pathPosition, borderWaveLength());
     }
 
+    /**
+     * The Relevant Border among {@code containing}, the Borders that hold {@code pos}: the lowest layer wins, and the
+     * nearest center breaks a tie. Null when {@code containing} is empty.
+     */
+    // see wiki frontiermode/architecture/border-vocabulary § Relevance
     public static Border getRelevant(List<Border> containing, BlockPos pos) {
 
         if (containing.isEmpty()) {
@@ -184,28 +182,22 @@ public final class BorderRules {
     }
 
 
-    // ------------------------------------------------------------------
-    // Difficulty (Border Vocabulary: Layer is one input to Difficulty, not
-    // the definition of it -- see wiki frontiermode/architecture/difficulty.md).
+    // ------------------------------------------------------------------ Difficulty: a layer is one
+    // input to it and not its definition (border-vocabulary.md § Difficulty).
     // ------------------------------------------------------------------
 
     /**
-     * Converts a Border's Layer into a difficulty rating. The one shared formula both
-     * ambient (via {@link BorderRules#ambientDifficultyAt}) and boss difficulty are meant to go through.
-     * Identity: a rating equals the layer, and the two words stay distinct.
+     * A Border's layer as a difficulty rating: the one formula, for ambient and boss difficulty both. The rating equals
+     * the layer today, and the two words stay distinct.
      */
     public static int layerToDifficulty(int layer) {
-        // Layer and Difficulty are vocabulary-distinct even though the rating equals the layer.
         return layer;
     }
 
     /**
-     * Ambient difficulty at a point: resolves Relevance via {@link BorderRules#getRelevant} and, if a
-     * Relevant border exists, feeds its layer through {@link BorderRules#layerToDifficulty}. Empty when
-     * nothing is Relevant at this point -- mirrors {@link BorderRules#getRelevant}'s own null-for-nothing-
-     * contains-this-point contract. Deliberately does not accept a raw layer: composing
-     * getRelevant()+layerToDifficulty() is the whole point of this method existing, so callers
-     * don't reimplement or skip the Relevance step themselves.
+     * The ambient difficulty at a point: the Relevant Border's layer ({@link BorderRules#getRelevant}) through
+     * {@link BorderRules#layerToDifficulty}. Empty when no Border holds the point. It takes the Borders and not a
+     * layer, so that no caller skips the Relevance step.
      */
     public static OptionalInt ambientDifficultyAt(List<Border> containing, BlockPos pos) {
         Border relevant = getRelevant(containing, pos);

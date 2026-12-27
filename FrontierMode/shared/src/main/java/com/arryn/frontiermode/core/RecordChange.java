@@ -1,9 +1,10 @@
 package com.arryn.frontiermode.core;
 
 /**
- * What a change to one record did: the boss and Keeper records' changes and the Border removals answer with it
- * (wiki/frontiermode/architecture/module-graph.md § Operation outcomes). Nothing changed unless it is {@link #DONE}.
+ * What a change to one record did: the boss and Keeper records' changes and the Border removals answer with it.
+ * Nothing changed unless it is {@link #DONE}.
  */
+// see wiki frontiermode/architecture/module-graph § Operation outcomes
 public enum RecordChange {
     /** The record existed and was changed, or removed. */
     DONE,

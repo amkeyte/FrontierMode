@@ -17,13 +17,14 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * The lock on a compass's item stack (special-compass.md § The item-NBT attunement wrapper): one entry in the compass's
- * own namespace, read and written only through Satchel's {@link StackData}, so nothing outside this class sees a key or a
- * tag. The needle and the tooltip are drawn from it, and it reaches the client with the stack.
+ * The lock on a compass's item stack: one entry in the compass's own namespace, read and written only through Satchel's
+ * {@link StackData}, so nothing outside this class sees a key or a tag. The needle and the tooltip are drawn from it,
+ * and it reaches the client with the stack.
  *
  * <p>Three writes and no others, each of the whole entry: {@link #lock}, {@link #moveTarget} and {@link #clear}. An entry
  * that is absent, or that cannot be read, is no lock.
  */
+// see wiki frontiermode/architecture/special-compass § The item-NBT attunement wrapper
 @PlatformBound(reason = "stack data namespace")
 public final class CompassAttunement {
 

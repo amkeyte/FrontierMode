@@ -14,8 +14,9 @@ import java.util.Optional;
  * A player is using a bed in the Wilds: the border module's event for the loader's right-click-block event, on both
  * lines, on the server ingress. Its context is the position of the bed's head, whichever half was clicked. Each line's
  * resolver is {@link #headOfUsedWildsBed}, so every other right-click is dropped before an event is built.
- * {@code WildsBeds} is its one consumer. See wiki/frontiermode/architecture/wilds.md#beds.
+ * {@code WildsBeds} is its one consumer.
  */
+// see wiki frontiermode/architecture/wilds § Beds
 public interface WildsBedUse extends ModuleEvent<BlockPos> {
 
     /**

@@ -10,9 +10,8 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * The pads already built, as one new Keeper's search sees them: which one it takes over (keeper/creation.md § An old pad
- * in reach), and which spots are too near one to build beside (§ Placement, a crowded spot). It reads the pad records and
- * no ground, so tests ask it with no level.
+ * The pads already built, as one new Keeper's search sees them: which one it takes over, and which spots are too near
+ * one to build beside. It reads the pad records and no ground, so tests ask it with no level.
  *
  * @param pads         every pad built
  * @param living       the positions of the living Keepers
@@ -24,6 +23,7 @@ import java.util.Set;
  * @param core         the side of the core its own pad would have
  * @param widest       the side of the widest pad it could roll
  */
+// see wiki frontiermode/architecture/keeper/creation § An old pad in reach, § Placement
 public record OldPads(List<PadRecord> pads, Collection<BlockPos> living, Set<BlockPos> ruledOut, BlockPos borderCenter,
                       int farEdge, int range, boolean milestone, int core, int widest) {
 

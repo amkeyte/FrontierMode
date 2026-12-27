@@ -10,15 +10,16 @@ import java.util.function.Consumer;
 /**
  * Posts an {@link InfoRequest} on Satchel's bus, then prints what the modules added: the strings grouped
  * under their subject in the poster's order, each in the order it arrived, each as given. The sink is
- * where the finished strings go (the holder's chat for the Inspect Stick); the whole report also goes to
- * the server log on one line, with newlines turned into separators.
+ * where the finished strings go (the holder's chat for the Inspect Stick, the command's own output for
+ * {@code /boss info}); the whole report also goes to the server log on one line, with newlines turned
+ * into separators.
  *
- * <p><b>The Info report never crashes the server.</b> This is a named exception to the deferred rescue
- * policy, for this one report: a debug report is not worth a crashed world. Each string is evaluated in
- * its own try/catch, so one that throws is logged at error, echoed to the sink as an error line naming
- * its source, and skipped. A consumer that throws while adding ends the post; what was added still
- * prints, followed by an error line.
+ * <p><b>The Info report never crashes the server.</b> Elsewhere a programming error crashes, but a debug
+ * report is not worth a crashed world. Each string is evaluated in its own try/catch, so one that throws
+ * is logged at error, echoed to the sink as an error line naming its source, and skipped. A consumer
+ * that throws while adding ends the post; what was added still prints, followed by an error line.
  */
+// see wiki frontiermode/architecture/admin-tools § The Info report
 public final class InfoPrinter {
 
     private InfoPrinter() {

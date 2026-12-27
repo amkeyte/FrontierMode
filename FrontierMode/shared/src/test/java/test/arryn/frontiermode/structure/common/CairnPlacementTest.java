@@ -9,7 +9,8 @@ import java.util.OptionalInt;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** cairn.md § Data model and § Placement: how many Cairns a boss gets, and where they may go. */
+/** How many Cairns a boss gets, and where they may go. */
+// see wiki frontiermode/architecture/cairn § Data model, § Placement
 class CairnPlacementTest {
 
     private static int countAt(int pathPosition) {

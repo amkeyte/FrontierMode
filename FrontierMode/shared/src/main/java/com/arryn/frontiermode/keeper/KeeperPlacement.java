@@ -35,12 +35,12 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * Where a Keeper goes (wiki/frontiermode/architecture/keeper/creation.md § Placement): its anchor, which the path grows
- * from, and its position, on an old pad near the anchor or at the anchor itself. This is the ring its spots are drawn in
- * (the two edges are Siting's, {@link SitingAPI#keeperInnerRadius} and {@link SitingAPI#keeperOuterRadius}), the snap to
- * a chunk's center, how many spots are read, the old pads, and the fixed-height fallback. Siting gets each spot's land
- * and scores it.
+ * Where a Keeper goes: its anchor, which the path grows from, and its position, on an old pad near the anchor or at the
+ * anchor itself. This is the ring its spots are drawn in (the two edges are Siting's,
+ * {@link SitingAPI#keeperInnerRadius} and {@link SitingAPI#keeperOuterRadius}), the snap to a chunk's center, how many
+ * spots are read, the old pads, and the fixed-height fallback. Siting gets each spot's land and scores it.
  */
+// see wiki frontiermode/architecture/keeper/creation § Placement
 public final class KeeperPlacement {
 
     // How many spots a round of the search reads. A Border in rough country can have most of its spots disqualified, so
@@ -52,7 +52,7 @@ public final class KeeperPlacement {
     private static final int MAX_ROUNDS = 5;
     private static final int ROUNDS_FROM = 15;
 
-    // Y used when every spot scores hazardous -- see anchor().
+    // Y used when every spot scores hazardous. See anchor().
     private static final int FALLBACK_Y = 64;
 
     // What a crowded spot scores lower: more than any two scores differ, so it loses to every safe spot that is clear.
@@ -221,9 +221,9 @@ public final class KeeperPlacement {
         double hazard = SitingAPI.hazardScore(level, ground);
         double score = SitingAPI.flatnessScore(level, ground) - hazard - (pads.crowded(spot) ? CROWDED_PENALTY : 0.0);
 
-        // A disqualifying hazard (fluid, world-floor void, or no solid footing -- see SitingAPI.hazardScore's own doc) never
-        // wins a real place, however it scores: an empty column reads as flat, since every sample lands on the same
-        // "nothing found" height, and would otherwise put a Keeper in open space at the world's floor.
+        // A disqualifying hazard (fluid, the void at the world's floor, or no solid footing: see SitingAPI.hazardScore)
+        // never wins a real place, however it scores: an empty column reads as flat, since every sample lands on the
+        // same "nothing found" height, and would otherwise put a Keeper in open space at the world's floor.
         search.offer(chunkOf(spot), ground, score, hazard < 1.0);
     }
 

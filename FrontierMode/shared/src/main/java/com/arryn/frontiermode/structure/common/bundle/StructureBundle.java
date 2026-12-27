@@ -10,11 +10,10 @@ import com.arryn.satchel.common.jig.guts.SatchelScope;
 import java.util.Optional;
 
 /**
- * Level-scoped bundle hosting {@link CairnFixture} -- named for the concern ("structures"), not
- * the fixture, per cairn.md's "Module" section: the same way {@code BossBundle} started with one
- * fixture and picked up two more without a rename, so a future second structure fixture doesn't
- * force a rename here either.
+ * The level's bundle for {@link CairnFixture}. It is named for the concern and not the fixture, so a second structure's
+ * fixture can join it.
  */
+// see wiki frontiermode/architecture/cairn § Module: StructureModule, not BossBundle or BossTellModule
 public final class StructureBundle extends SatchelBundle {
 
     public StructureBundle(
@@ -25,12 +24,9 @@ public final class StructureBundle extends SatchelBundle {
     }
 
     /**
-     * {@code CairnFixture} is real, persisted, world-anchored state (StructureModule's jig
-     * allows persistence), so this bundle must declare the matching requirement itself. The engine
-     * gates BOTH hydration and flush on the bundle's own {@code required()} -- a bundle
-     * that leaves it at the default {@code Capability.NONE} is never loaded from or written to
-     * disk, no matter what its jig's policy says. Missing this meant every Cairn record was lost on
-     * restart, leaving a placed Cairn orphaned in the world with nothing behind its cap block.
+     * Persistence. The engine loads and saves a bundle only when the bundle itself asks for it here, whatever its jig's
+     * policy says. Without this, every Cairn record would be lost on a restart, leaving the blocks standing with
+     * nothing behind the cap.
      */
     @Override
     public int required() {

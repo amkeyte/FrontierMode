@@ -6,14 +6,13 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Intuition I to V, per
- * wiki/frontiermode/architecture/special-compass.md#intuition-and-resonance-what-the-enchant-classes-need-to-do-and-dont.
- * Numbers and nothing else: what the compass does with the enchantment is {@code AmethystCompassItem}'s own refresh, which
- * reads the level off the stack.
+ * Intuition I to V. Numbers and nothing else: what the compass does with the enchantment is
+ * {@code AmethystCompassItem}'s own refresh, which reads the level off the stack.
  *
- * <p>The cost starts low, so I is in reach of a table with no bookshelves. The most a table reaches for a compass is 40,
- * and V starts at 41, so the table gives up to IV.
+ * <p>The cost starts low, so I is in reach of a table with no bookshelves. The most a table reaches for a compass is
+ * 40, and V starts at 41, so the table gives up to IV.
  */
+// see wiki frontiermode/architecture/special-compass § Intuition and Resonance
 @PlatformBound(reason = "enchantment")
 public class IntuitionEnchantment extends Enchantment {
 
@@ -37,9 +36,7 @@ public class IntuitionEnchantment extends Enchantment {
         return getMinCost(level) + 50;
     }
 
-    /** Ordinary enchant-table/anvil availability -- not treasure-only (base default already
-     * returns {@code false}; stated explicitly since Resonance, its counterpart, is the
-     * opposite). */
+    /** Offered at the table, unlike {@link ResonanceEnchantment}. False is the base class's answer too. */
     @Override
     public boolean isTreasureOnly() {
         return false;

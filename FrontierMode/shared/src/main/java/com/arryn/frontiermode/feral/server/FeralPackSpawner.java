@@ -27,15 +27,16 @@ import java.util.Collection;
 import java.util.Optional;
 
 /**
- * The pack (feral.md § The pack): counting the Feral mobs ahead of a player, choosing a spot in the cone
- * pack members spawn in, sampling a column, spawning a member, and the speed and follow-range boosts that
- * let it catch a sprinter. A helper keeps no field; it takes the level, the player, presence and a random
- * source as arguments. {@link FeralPlayerTick} decides when.
+ * The pack: counting the Feral mobs ahead of a player, choosing a spot in the cone pack members spawn in,
+ * sampling a column, spawning a member, and the speed and follow-range boosts that let it catch a
+ * sprinter. A helper keeps no field; it takes the level, the player, presence and a random source as
+ * arguments. {@link FeralPlayerTick} decides when.
  */
+// see wiki frontiermode/architecture/feral/spawning § The pack
 final class FeralPackSpawner {
 
-    // A player this many blocks below the surface heightmap counts as underground for the pack, and
-    // how many cone columns are sampled for an open floor there before giving up for this pass.
+    // A player more than this many blocks below the surface heightmap is underground as far as the pack is concerned.
+    // How many columns of the cone are then sampled for an open floor before this pass gives up.
     private static final int UNDERGROUND_DEPTH = 3;
     private static final int PACK_UNDERGROUND_TRIES = 24;
 
@@ -63,8 +64,8 @@ final class FeralPackSpawner {
 
     /**
      * Whether {@code mob} is inside the cone {@link FeralRules#packSpawnConeHalfAngleDegrees()} either
-     * side of the player's own yaw -- the same cone pack members spawn in, so a mob has to be in roughly
-     * the direction a pack would be placed to count as part of it, not just technically in front.
+     * side of the player's own yaw. It is the cone that pack members spawn in, so a mob counts only if it
+     * is about where a pack would be placed, and not for being anywhere in front.
      *
      * <p>Yaw, not {@code getLookAngle()}: a pure horizontal heading, immune to the pitch-driven shrinking
      * a 3D look vector's {@code x}/{@code z} components would have when the player looks down.
@@ -94,14 +95,12 @@ final class FeralPackSpawner {
     }
 
     /**
-     * Force-spawns one hostile ahead of {@code player} with {@code DISPATCHED} setup, the same real
-     * finalize-spawn dispatch {@code FeralCommandHandler.spawnTestHostiles} uses (unlike {@code /summon}), so
-     * every other module's turn on a spawn still applies, and {@link FeralTagging#onHostileJoining} still
-     * queues it in presence. Always a Zombie, to keep it simple. Its position is a column in the
-     * cone ahead of the player ({@link #choosePackSpot}), skipped if it is outside {@code packArea}, the box
-     * the caller counts members in, or more than {@link FeralRules#packSpawnMaxHeight()} blocks above or below the
-     * player, or resolves inside a border;
-     * {@link #applyPackSpeedBoost} gives it the speed to keep pace with a sprinting player.
+     * Spawns one pack member, always a Zombie, at a column in the cone ahead of the player ({@link #choosePackSpot}). A
+     * spot is skipped if it is outside {@code packArea}, the box that the caller counts members in, if it is more than
+     * {@link FeralRules#packSpawnMaxHeight()} blocks above or below the player, or if it is inside a border.
+     *
+     * <p>The setup is {@code DISPATCHED}: the loader's real finalize-spawn event goes out, so every other module still
+     * gets its turn at the spawn, and {@link FeralTagging#onHostileJoining} queues the mob in presence as it joins.
      */
     static void spawnMember(Player player, ServerLevel level, AABB packArea, RandomSource random) {
         BlockPos ground = choosePackSpot(player, level, random);
@@ -130,13 +129,12 @@ final class FeralPackSpawner {
     }
 
     /**
-     * Where the next pack member goes: a spot in the cone ahead of the player. On the surface that is
-     * the surface heightmap of a random column in the cone. Underground (the player is more than
-     * {@value #UNDERGROUND_DEPTH} blocks below the surface) the heightmap would put the pack on the
-     * ground above them, out of reach, so the spot is a standable floor near the player's own height
-     * instead, found by sampling up to {@value #PACK_UNDERGROUND_TRIES} columns in the cone; {@code null}
-     * if none is open -- nothing spawns in rock, and the next maintenance pass tries again. In a tight
-     * tunnel expect fewer members than in an open cave.
+     * Where the next pack member goes: a spot in the cone ahead of the player. On the surface that is the surface
+     * heightmap of a random column in the cone. Underground (the player is more than {@value #UNDERGROUND_DEPTH}
+     * blocks below the surface) the heightmap would put the pack on the ground above them, out of reach, so the
+     * spot is a standable floor near the player's own height instead, found by sampling up to
+     * {@value #PACK_UNDERGROUND_TRIES} columns in the cone, and {@code null} if none is open: nothing spawns in
+     * rock, and the next pass tries again. A tight tunnel gets fewer members than an open cave.
      *
      * <p>The surface can be far below a player on a cliff or a tower. {@link #spawnMember} skips a spot more than
      * {@link FeralRules#packSpawnMaxHeight()} blocks down, so a player that high has no pack.
@@ -175,13 +173,10 @@ final class FeralPackSpawner {
     }
 
     /**
-     * See {@link #spawnMember}'s own doc for why this exists -- a plain zombie can't sustain
-     * a chase against a sprinting player. {@code ambient=false, visible=true}: the vanilla
-     * swirling particles are a deliberate tell that this specific mob is unnaturally fast, not
-     * hidden polish. Duration is generous ({@link FeralRules#packSpeedDurationTicks()}) rather
-     * than tied to actual engagement time, since there's no cheap signal for "has this mob
-     * stopped being relevant yet" -- the pack despawn rule ({@code FeralCleanup}) is what actually ends a
-     * mob's relevance, not this effect running out first.
+     * Gives a pack member the speed to keep up with a sprinting player, which a plain zombie cannot. The effect's
+     * swirling particles are left visible on purpose: they show that this mob is unnaturally fast. It lasts
+     * {@link FeralRules#packSpeedDurationTicks()}, and it is the pack's despawn rule ({@code FeralCleanup}) that ends a
+     * chase, not the effect running out.
      */
     private static void applyPackSpeedBoost(Mob mob) {
         mob.addEffect(new MobEffectInstance(
@@ -190,11 +185,9 @@ final class FeralPackSpawner {
     }
 
     /**
-     * Widens a pack member's aggro range. Vanilla's {@code Attributes.FOLLOW_RANGE} default is
-     * shorter than {@link FeralRules#packSpawnMaxDistance()}, so a member spawned at the far edge of
-     * the cone could land outside its own target-acquisition range and sit there until the player
-     * closed most of the gap. Raised to {@link FeralRules#packFollowRange()} so a member notices and
-     * pursues the player the moment it spawns, anywhere in the cone.
+     * Raises how far a pack member notices a player from to {@link FeralRules#packFollowRange()}. Vanilla's
+     * {@code Attributes.FOLLOW_RANGE} for a zombie is shorter than {@link FeralRules#packSpawnMaxDistance()}, so a
+     * member made at the far end of the cone would stand there until the player came closer.
      */
     private static void applyPackFollowRange(Mob mob) {
         // A modifier owned by this key, set to a target reach: MobData keeps it across a conversion and

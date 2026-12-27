@@ -4,11 +4,11 @@ import com.arryn.frontiermode.core.ScaleSource;
 import net.minecraft.world.entity.Entity;
 
 /**
- * The Sentinel module's {@link ScaleSource} for {@code core} (wiki/frontiermode/architecture/core.md § Scale sources):
- * a Sentinel's size comes from the Sentinel lookup, {@link SentinelMarkers}, which reads the record on the mob on the
- * server and the synced fixture on the client. Stateless and side-agnostic; registered from
- * {@code SentinelModule.init()}.
+ * The Sentinel module's {@link ScaleSource} for {@code core}: a Sentinel's size comes from the Sentinel lookup,
+ * {@link SentinelMarkers}, which reads the record on the mob on the server and the synced fixture on the client.
+ * Stateless and side-agnostic; registered from {@code SentinelModule.init()}.
  */
+// see wiki frontiermode/architecture/core § Scale sources
 final class SentinelScaleSource implements ScaleSource {
 
     /** The cheap gate: a Sentinel candidate. */

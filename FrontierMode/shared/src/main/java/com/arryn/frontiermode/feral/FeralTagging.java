@@ -23,8 +23,7 @@ public final class FeralTagging {
     }
 
     /**
-     * The consumer of {@link HostileJoining}: the actual tagging authority, and the presence queue
-     * (feral.md § The spawn decision).
+     * The consumer of {@link HostileJoining}: the actual tagging authority, and the presence queue.
      *
      * <ul>
      *   <li><b>A mob loaded from disk</b> is never tagged again; if it carries the record it only
@@ -41,6 +40,7 @@ public final class FeralTagging {
      * ({@code Level#addFreshEntity}): natural spawns, slime split children, density companions and pack
      * members, with one rule.
      */
+    // see wiki frontiermode/architecture/feral/spawning § The spawn decision
     static void onHostileJoining(HostileJoining event) {
         Mob mob = event.mob();
         Level level = event.level();
@@ -63,10 +63,10 @@ public final class FeralTagging {
 
     /**
      * Tags a mob that has just joined {@code level}. A mob with no record gets one if it stands past the
-     * Frontier ({@code distance} is that frontier distance, always positive). A mob that already carries
-     * the record -- a pack member, whose record is written before it joins -- keeps it. Either way the
-     * {@code feral} rung is applied: the first rung to reach a mob wins, so the call is idempotent, and a
-     * pack member would otherwise never get one.
+     * Frontier ({@code distance} is that frontier distance, always positive). A mob that already carries the
+     * record (a pack member, whose record is written before it joins) keeps it. Either way the {@code feral}
+     * rung is applied: the first rung to reach a mob wins, so the call is idempotent, and a pack member would
+     * otherwise never get one.
      *
      * <p>The rung's health and damage come from the path tip's position, not the distance
      * ({@link DifficultyAPI#applyFeralRung}).

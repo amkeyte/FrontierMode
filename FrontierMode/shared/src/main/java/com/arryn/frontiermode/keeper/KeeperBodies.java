@@ -16,11 +16,11 @@ import net.minecraft.world.entity.ai.attributes.DefaultAttributes;
 import java.util.List;
 
 /**
- * What a Keeper is made of (wiki/frontiermode/architecture/keeper.md § Keeper stats): the six tuning tables, the
- * authored bodies and their ladder, the pool and egg roll past path position 20, the size, and the seeds that fill
- * the tables. The tables are declared when this class loads, so they appear on the first use of a Keeper's stats
- * ({@code /satchel tables list}), not at level boot.
+ * What a Keeper is made of: the six tuning tables, the authored bodies and their ladder, the pool and egg roll
+ * past path position 20, the size, and the seeds that fill the tables. The tables are declared when this class
+ * loads, so they appear on the first use of a Keeper's stats ({@code /satchel tables list}), not at level boot.
  */
+// see wiki frontiermode/architecture/keeper/stats § Keeper stats: authored through 20, formula past it
 public final class KeeperBodies {
 
     // Path positions 1-20 are hand-authored per stat; past 20 the body is rolled and the stats follow
@@ -32,10 +32,9 @@ public final class KeeperBodies {
                                String sizeGrowth, String poolWeight, String eggChance) {
     }
 
-    // referenceHit: one ordinary hit on Normal (0: an ordinary Rabbit deals none). The Killer Bunny is a
-    // Rabbit variant, hence a body named apart from its entity type. The pool past 20 is a placeholder:
-    // the authored bodies at equal weight (the Game Designer's to design). The Killer Bunny is an easter
-    // egg: no pool weight, an eggChance of its own.
+    // referenceHit: one ordinary hit on Normal (0: an ordinary Rabbit deals none). The Killer Bunny is a Rabbit
+    // variant, hence a body named apart from its entity type. The pool past 20 is the authored bodies at equal weight.
+    // The Killer Bunny is an easter egg: no pool weight, and an eggChance of its own.
     private static final List<BodyDefault> BODY_DEFAULTS = List.of(
             new BodyDefault("rabbit", EntityType.RABBIT, 0f, 1f, "", "1.0", ""),
             new BodyDefault("killer_bunny", EntityType.RABBIT, 8f, 1f, "", "", "0.05"),
@@ -60,8 +59,8 @@ public final class KeeperBodies {
             "vindicator", "vindicator", "vindicator",
             "evoker");
 
-    // The owner's authored sizes. Rabbit (1) and Evoker (20) are the named
-    // exceptions to "always larger than its kind". The seed only: the value column is for tuning.
+    // The authored sizes. Rabbit (1) and Evoker (20) are the exceptions to "always larger than its kind". The seed
+    // only: the value column is for tuning.
     private static final float[] AUTHORED_SIZE = {
             1f, 1.2f, 1.3f, 1.5f, 2f, 1.5f, 2f, 1.2f, 1.5f, 2.3f,
             1.2f, 1.5f, 2f, 1.5f, 2f, 2f, 1.5f, 1.6f, 1.7f, 1f};
@@ -130,7 +129,7 @@ public final class KeeperBodies {
                 .getBaseValue(Attributes.MAX_HEALTH);
     }
 
-    // The seeds are the formula (boss.md § Keeper stats): the body's vanilla value x (1 + growth x (p - 1)).
+    // The seeds are the formula: the body's vanilla value x (1 + growth x (p - 1)). See keeper/stats § Keeper stats.
     private static double authoredHealthSeed(int pathPosition) {
         return vanillaMaxHealth(authoredBody(pathPosition).type())
                 * DifficultyAPI.keeperHealthMultiplier(pathPosition);
@@ -141,8 +140,8 @@ public final class KeeperBodies {
                 * DifficultyAPI.keeperDamageMultiplier(pathPosition);
     }
 
-    // The expected capability's seed (keeper.md § Armor answers back): a straight line from 0 at path position 1
-    // to keeperCapabilityAtTwenty at path position 20, on Difficulty's armor scale.
+    // The expected capability's seed: a straight line from 0 at path position 1 to keeperCapabilityAtTwenty at path
+    // position 20, on Difficulty's armor scale. See keeper/stats § Armor answers back.
     private static double capabilitySeed(int pathPosition) {
         double atTwenty = new Tunable("keeperCapabilityAtTwenty", 0f, 1f, 0.8f).floatValue();
         return atTwenty * (pathPosition - 1) / (AUTHORED_THROUGH - 1);
@@ -166,9 +165,10 @@ public final class KeeperBodies {
     }
 
     /**
-     * How many blocks of pad {@code keeper}'s body counts for (keeper/pad.md § Shape): its hitbox width, times its size,
-     * times its body's {@code padScale}.
+     * How many blocks of pad {@code keeper}'s body counts for: its hitbox width, times its size, times its body's
+     * {@code padScale}.
      */
+    // see wiki frontiermode/architecture/keeper/pad § Shape: plan, then build
     public static float footprint(KeeperRecord keeper) {
         TuningTable.Row body = KEEPER_BODIES.row(keeper.body());
         float padScale = body.has("padScale") ? body.getFloat("padScale") : 1.0F;
@@ -193,11 +193,12 @@ public final class KeeperBodies {
     /**
      * The name of the body a boss gets at path position {@code pathPosition}, from the {@code keeper-bodies} table:
      * the authored body through path position 20, a body rolled by pool weight past it. Called once, at record
-     * creation. Past 20, in two steps (boss.md § Keeper bodies): each body with an {@code eggChance} gets one roll,
-     * in table order, and the first success is the body (the Killer Bunny, 5%); otherwise a body is picked by
-     * {@code poolWeight} among the rows with no {@code eggChance}. A row with an {@code eggChance} is never in the
-     * weighted pool, so a leftover pool weight in a live config can't give it a second chance.
+     * creation. Past 20, in two steps: each body with an {@code eggChance} gets one roll, in table order, and the
+     * first success is the body (the Killer Bunny, 5%); otherwise a body is picked by {@code poolWeight} among the
+     * rows with no {@code eggChance}. A row with an {@code eggChance} is never in the weighted pool, so a leftover
+     * pool weight in a live config can't give it a second chance.
      */
+    // see wiki frontiermode/architecture/keeper/stats § Keeper stats: authored through 20, formula past it
     public static String chooseBody(int pathPosition) {
         int p = Math.max(pathPosition, 1);
         if (p <= AUTHORED_THROUGH) {
@@ -234,12 +235,12 @@ public final class KeeperBodies {
     }
 
     /**
-     * The Keeper's size multiplier -- the {@code keeper-size} table through path position 20, its body's size past it
-     * (boss.md § Keeper stats). One number driving both the entity's own hitbox/render scale and the spawn
-     * platform's footprint and clearance. Computed from the record's own path position and body, never from a live
-     * Border. Past 20 it is the body's size, growing by its optional {@code sizeGrowth} per path position past 20
-     * (the Zombie's, uncapped).
+     * The Keeper's size multiplier: the {@code keeper-size} table through path position 20, its body's size past
+     * it. One number sets the hitbox, how big the body is drawn, the pad's core and the air cleared above it. It is
+     * worked out from the record's own path position and body, never from a live Border. Past 20 it is the body's
+     * size, growing by its optional {@code sizeGrowth} per path position past 20 (the Zombie's, uncapped).
      */
+    // see wiki frontiermode/architecture/keeper/stats § Keeper stats: authored through 20, formula past it
     public static float keeperScale(KeeperRecord keeper) {
         int p = Math.max(KeeperAPI.pathPositionOf(keeper), 1);
         if (p <= AUTHORED_THROUGH) {

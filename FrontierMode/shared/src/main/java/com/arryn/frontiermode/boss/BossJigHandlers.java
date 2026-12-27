@@ -8,7 +8,8 @@ import net.minecraft.world.level.Level;
 import java.util.Optional;
 
 /**
- * The consumers of the boss module's {@link BossDied}, defeat detection, and {@link BossBodyJoining}.
+ * The consumers of the boss module's {@link BossDied}, which is how a defeat is noticed, and
+ * {@link BossBodyJoining}.
  */
 final class BossJigHandlers {
 
@@ -18,12 +19,12 @@ final class BossJigHandlers {
     /**
      * Hands a tracked boss's death to its {@link Boss}. The death event stays the entry because credit needs
      * its damage source; the {@code Boss} settles the death once, asks its kind whether it is a defeat, and
-     * runs the defeat or the loss (boss.md § What counts as a defeat).
+     * runs the defeat or the loss.
      *
-     * <p>A single physical death can fire more than one {@code LivingDeathEvent} (a Forge/vanilla
-     * quirk -- multiple queued damage instances in the same tick). {@code markDefeated()} and
-     * {@code dematerialize()} refuse the second; a duplicate death event is a clean no-op.
+     * <p>One death can fire the loader's death event more than once, when several hits land in one tick.
+     * {@code markDefeated()} and {@code dematerialize()} refuse the second, so it does nothing.
      */
+    // see wiki frontiermode/architecture/boss/lifecycle § What counts as a defeat
     static void onBossDied(BossDied event) {
         Mob mob = event.mob();
         Level level = event.level();

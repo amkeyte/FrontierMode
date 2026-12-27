@@ -13,10 +13,9 @@ import java.util.Optional;
 import java.util.OptionalInt;
 
 /**
- * A Feral mob's record on the mob: the {@code frontiermode:feral} MobData namespace (feral.md § The
- * Feral record on the mob). "Is this Feral" is "does the mob carry the namespace". The record is the
- * identity, not the stat rung: Feral's multipliers sit in the {@code frontiermode:ladder} namespace
- * under the {@code feral} rung.
+ * A Feral mob's record on the mob: the {@code frontiermode:feral} MobData namespace. "Is this Feral" is "does
+ * the mob carry the namespace". The record is the identity, not the stat rung: Feral's multipliers sit in the
+ * {@code frontiermode:ladder} namespace under the {@code feral} rung.
  *
  * <ul>
  *   <li>{@code distance}: the frontier distance, in blocks past the Frontier, at which the mob was
@@ -30,6 +29,7 @@ import java.util.OptionalInt;
  * <p>Server-only: MobData is not synced. The record dies with the mob, so no record outside it can go
  * stale. Module code touches the mob's data only through {@link MobData}.
  */
+// see wiki frontiermode/architecture/feral/records § The Feral record on the mob
 @PlatformBound(reason = "mob data namespace")
 public final class FeralData {
 

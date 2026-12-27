@@ -60,11 +60,12 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * The Keeper's {@link BossKind} (wiki/frontiermode/architecture/keeper.md): key {@value #KEY}. It writes and
- * drops the Keeper's own {@link KeeperRecord}, answers whether an entry is whole, and supplies the base
- * lifecycle's hooks: where the Keeper goes, how its site is prepared, what it spawns, whether a death is a
- * defeat, and what a defeat does.
+ * The Keeper's {@link BossKind}: key {@value #KEY}. It writes and drops the Keeper's own
+ * {@link KeeperRecord}, answers whether an entry is whole, and supplies the base lifecycle's hooks: where
+ * the Keeper goes, how its site is prepared, what it spawns, whether a death is a defeat, and what a defeat
+ * does.
  */
+// see wiki frontiermode/architecture/keeper
 public final class KeeperKind implements BossKind {
 
     /** The kind key a Keeper's base record names. */
@@ -116,9 +117,9 @@ public final class KeeperKind implements BossKind {
 
     /**
      * Drops the {@link KeeperRecord} and, when the removed Keeper's Border is still on the path, marks it
-     * pending attach, the sanctioned wait-state {@code /boss attach} clears. A hand-placed
-     * off-path Keeper (no {@code borderId}) skips that step, and so does a Border removed from the path some
-     * other way, which shouldn't be queued for an attach that no longer makes sense.
+     * pending attach, which {@code /boss attach} clears. A hand-placed off-path Keeper (no {@code borderId})
+     * skips that step, and so does a Border that is no longer on the path, since there is nothing left to
+     * attach to.
      */
     @Override
     public void onRemoved(Level level, UUID bossId) {
@@ -137,7 +138,8 @@ public final class KeeperKind implements BossKind {
         });
     }
 
-    /** A Keeper stays in the world on Peaceful, in its own body (keeper.md § Peaceful: harmless, finished at its pad). */
+    /** A Keeper stays in the world on Peaceful, in its own body. */
+    // see wiki frontiermode/architecture/keeper/pad § Peaceful: harmless, finished at its pad
     @Override
     public boolean staysOnPeaceful() {
         return true;
@@ -145,10 +147,10 @@ public final class KeeperKind implements BossKind {
 
     /**
      * The Keeper's place in its home Border, which is found by {@code layer}: the anchor that scores best there, or an
-     * old pad near it (keeper/creation.md § Placement). Empty until that Border exists, and while the search is under
-     * way: a call is one step of it. When it ends the anchor is on the record, and its bookkeeping on the fixture is
-     * dropped.
+     * old pad near it. Empty until that Border exists, and while the search is under way: a call is one step of it.
+     * When it ends the anchor is on the record, and its bookkeeping on the fixture is dropped.
      */
+    // see wiki frontiermode/architecture/keeper/creation § Placement
     @Override
     public Optional<BlockPos> positionReady(Level level, UUID bossId) {
         Optional<KeeperFixture> keepersOpt = KeeperAPI.keepers(level);
@@ -173,15 +175,15 @@ public final class KeeperKind implements BossKind {
     }
 
     /**
-     * Builds the Keeper's pad of Galena, or takes over the old one its position is on (keeper/pad.md), so the entity
-     * never materializes over nothing. Taking one over lights its veins and changes nothing else. Once
-     * per record: a respawned Keeper returns onto the pad already there rather than building it again, which would
-     * delete anything a player built around the spot. It waits while a survey gets the pad's land, which may never have
-     * been built and may have nobody near it, and is ready in the same call where all of it is loaded. The survey is open
-     * until {@link #spawn}, and is the same whether or not the pad stands. A milestone Keeper's reaches farther, for the
-     * amethyst growth that comes with its pad (keeper/growth.md). On Peaceful too the Keeper is spawned, since it stays
-     * there.
+     * Builds the Keeper's pad of Galena, or takes over the old one its position is on, so the entity never materializes
+     * over nothing. Taking one over lights its veins and changes nothing else. Once per record: a respawned Keeper
+     * returns onto the pad already there rather than building it again, which would delete anything a player built
+     * around the spot. It waits while a survey gets the pad's land, which may never have been built and may have nobody
+     * near it, and is ready in the same call where all of it is loaded. The survey is open until {@link #spawn}, and is
+     * the same whether or not the pad stands. A milestone Keeper's reaches farther, for the amethyst growth that comes
+     * with its pad. On Peaceful too the Keeper is spawned, since it stays there.
      */
+    // see wiki frontiermode/architecture/keeper/pad, wiki frontiermode/architecture/keeper/growth
     @Override
     public SiteOutcome prepareSite(Level level, UUID bossId, BlockPos position) {
         Optional<KeeperFixture> keepersOpt = KeeperAPI.keepers(level);
@@ -268,21 +270,21 @@ public final class KeeperKind implements BossKind {
     }
 
     /**
-     * The Keeper's defeat cascade (keeper.md § Defeat), for every defeat path: a death in combat (where it fell, its
-     * body, the credited player), a pad finish (a given defeat, on its pad, with the clicker as the credited player) and
-     * a forced one, {@code /boss defeat} (the record's own position, no body, no player). It posts
-     * {@link KeeperDefeated} first, for the Sentinel module to queue its Sentinels' kill and the Advancements module to
-     * grant its earners; a defeat with a credited player plays {@link DefeatMoment}'s burst, queues its chime and shatters
-     * a milestone Keeper's amethyst growth in between; the pad's heart, if there is one, poofs back to pad floor whatever
-     * follows; the defeat loot is paid at the last-standing point, to a credited player only; and an on-path Keeper that
-     * is the last standing on its Border grows the Frontier from its anchor (not from its pad, which may be an old one near
-     * by, and not from {@code where}: an anchor is inside its own Border and the next radius is never smaller, so the new
-     * Border always overlaps the last) and creates the next Keeper (whose {@link KeeperCreated} the Tell and Sentinel
-     * modules answer with their curves). A hand-placed off-path Keeper (no
-     * {@code borderId}) grows nothing. A Keeper defeated before it had a body may still have its pad's land on the way,
-     * which is let go. The outcome says what happened, in the Keeper's words and with its level, for whoever asked for
-     * the defeat; the combat path ignores it.
+     * The Keeper's defeat cascade, for every defeat path: a death in combat (where it fell, its body, the credited
+     * player), a pad finish (a given defeat, on its pad, with the clicker as the credited player) and a forced one,
+     * {@code /boss defeat} (the record's own position, no body, no player). It posts {@link KeeperDefeated} first, for
+     * the Sentinel module to queue its Sentinels' kill and the Advancements module to grant its earners; a defeat with
+     * a credited player plays {@link DefeatMoment}'s burst, queues its chime and shatters a milestone Keeper's amethyst
+     * growth in between; the pad's heart, if there is one, poofs back to pad floor whatever follows; the defeat loot is
+     * paid at the last-standing point, to a credited player only; and an on-path Keeper that is the last standing on
+     * its Border grows the Frontier from its anchor (not from its pad, which may be an old one near by, and not from
+     * {@code where}: an anchor is inside its own Border and the next radius is never smaller, so the new Border always
+     * overlaps the last) and creates the next Keeper (whose {@link KeeperCreated} the Tell and Sentinel modules answer
+     * with their curves). A hand-placed off-path Keeper (no {@code borderId}) grows nothing. A Keeper defeated before
+     * it had a body may still have its pad's land on the way, which is let go. The outcome says what happened, in the
+     * Keeper's words and with its level, for whoever asked for the defeat; the combat path ignores it.
      */
+    // see wiki frontiermode/architecture/keeper/defeat § Defeat
     @Override
     public DefeatOutcome onDefeat(Level level, UUID bossId, BlockPos where, Optional<Mob> body,
                                   Optional<Player> credited, DefeatCause cause) {
@@ -293,7 +295,7 @@ public final class KeeperKind implements BossKind {
         Optional<BlockPos> heart = onPad.map(KeeperRecord::platformPos);
         Satchel.require().eventBus().post(new KeeperDefeated(level, bossId, credited, body,
                 earners(level, heart, credited, cause)));
-        // The fall's burst and chime (keeper.md § The fall) play when a player is credited, whether or not growth waits.
+        // The fall's burst and chime play when a player is credited, whether or not the path grows.
         if (credited.isPresent()) {
             DefeatMoment.play(level, where, body);
             onPad.filter(KeeperAPI::isMilestone)
@@ -314,14 +316,13 @@ public final class KeeperKind implements BossKind {
         KeeperRecord keeper = keeperOpt.get();
         String fallen = "level " + KeeperAPI.pathPositionOf(keeper);
 
-        // On-path gate: a hand-placed off-path boss never triggers growth. An on-path boss only
-        // triggers growth once it's the last living sibling on that border.
+        // A hand-placed off-path Keeper never grows the path. An on-path one does once no other Keeper on its Border
+        // lives.
         Optional<UUID> borderId = keeper.borderId();
         boolean lastStanding = borderId.isEmpty() || !keepers.anyAliveWithBorderId(bosses, borderId.get());
 
-        // The defeat reward (KeeperLoot, keeper.md § Defeat loot) pays out at the same last-standing point growth
-        // itself gates on (trivially true for an off-path record), independent of whether growth
-        // actually fires afterward. A forced defeat has no credited player and no body, so it pays nothing.
+        // The reward is paid at the same last-standing point (always so for an off-path Keeper), whether or not the
+        // path then grows. A forced defeat has no credited player and no body, so it pays nothing.
         if (lastStanding && credited.isPresent() && body.isPresent()) {
             grantDefeatLoot(keeper, credited.get(), body.get(), level);
         }
@@ -350,17 +351,15 @@ public final class KeeperKind implements BossKind {
             return new DefeatOutcome(false, fallen + ", defeated -- but border growth failed: " + result.message());
         }
 
-        // tells a new player what just happened -- the Keeper fell and the frontier grew.
-        // Server-wide, and only once the Border has actually grown. Names the Keeper's level, its path
-        // position.
+        // Tells everybody what just happened: the Keeper fell and the Frontier grew. Only once the Border has grown. It
+        // names the Keeper's level, its path position.
         credited.ifPresent(player -> player.getServer().getPlayerList().broadcastSystemMessage(
                 Component.translatable("message.frontiermode.keeper_defeated", player.getDisplayName(),
                         KeeperAPI.pathPositionOf(keeper)), false));
 
         Optional<BossRecord> nextBoss = KeeperAPI.createBoss(level, result.border());
 
-        // outcome.nextBoss() carries the real boss record (a border id and a boss id are different UUIDs), or is
-        // honestly empty if createBoss itself couldn't resolve a fixture for it -- see its own warn log.
+        // The next Keeper, by its boss id. createBoss has logged why if there is none.
         String nextText = nextBoss
                 .map(next -> Ids.shortId(next.bossId()) + keeper(level, next.bossId())
                         .map(nextKeeper -> " (level " + KeeperAPI.pathPositionOf(nextKeeper) + ")").orElse(""))
@@ -386,13 +385,14 @@ public final class KeeperKind implements BossKind {
     }
 
     /**
-     * The Keeper's mob-side abilities (keeper.md § Abilities). The hitbox follows the record's scale on both sides; the
-     * rest are the server's: the damage tally, the leash (the first Keeper has its own, shorter radius), recovery (a
-     * hurt Keeper heals like the Wither), the armor answer (a hit lands at 1/m when the players' armor beats what the
-     * Keeper's row expects), the health bar for a milestone Keeper, the Sentinels' defense, the three rules that
-     * keep a live Keeper what it is (it never converts, takes no fire damage, and is left alone by allies), and the
-     * two Peaceful ones (it takes no target, and its pad's center is the heart).
+     * The Keeper's mob-side abilities. The hitbox follows the record's scale on both sides; the rest are the server's:
+     * the damage tally, the leash (the first Keeper has its own, shorter radius), recovery (a hurt Keeper heals like
+     * the Wither), the armor answer (a hit lands at 1/m when the players' armor beats what the Keeper's row expects),
+     * the health bar for a milestone Keeper, the Sentinels' defense, the three rules that keep a live Keeper what it is
+     * (it never converts, takes no fire damage, and is left alone by allies), the two Peaceful ones (it takes no
+     * target, and its pad's center is the heart), and the one that lets it plan a path through its pad's Galena.
      */
+    // see wiki frontiermode/architecture/keeper/code-map § Abilities
     @Override
     public void subscribeAbilities(Level level, Boss boss, DynamicTrinket host) {
         host.subscribe(new BodyScale());
@@ -422,14 +422,14 @@ public final class KeeperKind implements BossKind {
     }
 
     // Seconds a Keeper takes to recover from empty to full health: the Wither's own ratio, which heals 1 health a
-    // second on a maximum of 300 (boss.md § The Recovery ability).
+    // second on a maximum of 300. See boss/abilities § The Recovery ability.
     private static int recoverySeconds() {
         return new Tunable("keeperRecoverySeconds", 30, 3600, 300).intValue();
     }
 
-    // The Keeper's rule for ArmorAnswer (keeper.md § Armor answers back): the hitting player's armor capability
-    // against the capability the Keeper's row expects. The record is read when the rule runs, not held from the
-    // subscribe.
+    // The Keeper's rule for ArmorAnswer: the hitting player's armor capability against the capability the Keeper's row
+    // expects. The record is read when the rule runs, not held from the subscribe. See keeper/stats § Armor answers
+    // back.
     private static ArmorReading armorReading(Level level, UUID bossId, Player player) {
         double capability = DifficultyAPI.armorCapability(player);
         // A living Keeper body always has its record (the whole-entry rule), so a missing one is a programming error.
@@ -458,9 +458,10 @@ public final class KeeperKind implements BossKind {
     }
 
     /**
-     * The Keeper's record-side abilities (keeper.md § Abilities): {@code Persistent} only, on the server. A
-     * non-player death, a discard and a change of level return the Keeper to its home.
+     * The Keeper's record-side abilities: {@code Persistent} only, on the server. A non-player death, a
+     * discard and a change of level return the Keeper to its home.
      */
+    // see wiki frontiermode/architecture/keeper/code-map § Abilities
     @Override
     public void subscribeRecordAbilities(Level level, Boss boss, DynamicTrinket host) {
         if (Satchel.isServer()) {
@@ -480,11 +481,11 @@ public final class KeeperKind implements BossKind {
     }
 
     /**
-     * {@code /boss attach}: pairs a Keeper onto an existing boss-less path Border (keeper.md § Boss-less path layers
-     * and attach). Creates it the normal way, which sets its {@code borderId}, then clears the Border from
-     * {@code pendingAttach}. That clear is a no-op, not an error, if the Border wasn't actually pending: attach does
-     * not require it to be. Empty if the layer is rejected (a Keeper needs layer 1 or more).
+     * {@code /boss attach}: pairs a Keeper onto an existing boss-less path Border. Creates it as any Keeper is
+     * created, which sets its {@code borderId}, then clears the Border from {@code pendingAttach}. The Border does
+     * not have to be pending. Empty if the layer is rejected (a Keeper needs layer 1 or more).
      */
+    // see wiki frontiermode/architecture/keeper/creation § Boss-less path layers and attach
     @Override
     public Optional<BossRecord> attachToBorder(Level level, Border border) {
         Optional<BossRecord> recordOpt = KeeperAPI.createBoss(level, border);
@@ -494,11 +495,11 @@ public final class KeeperKind implements BossKind {
     }
 
     /**
-     * The Keeper's defeat reward: vanilla-format loot tables rolled and dropped by {@link KeeperLoot}
-     * (keeper.md § Defeat loot). Only reached for a player-credited defeat. A real item drop
-     * at the death position, never a direct inventory insert, so it reads as a reward the player walks over
-     * and picks up.
+     * The Keeper's defeat reward: vanilla-format loot tables rolled and dropped by {@link KeeperLoot}. Only
+     * reached for a player-credited defeat. The items drop where the Keeper died, for the player to walk
+     * over and pick up.
      */
+    // see wiki frontiermode/architecture/keeper/defeat § Defeat loot
     private static void grantDefeatLoot(KeeperRecord keeper, Player credited, Mob mob, Level level) {
         OUT.debug("[Keeper] grantDefeatLoot(): paying " + credited.getGameProfile().getName()
                 + " for bossId=" + Ids.shortId(keeper.bossId()));

@@ -5,11 +5,14 @@ import com.arryn.satchel.common.jig.config.JigPolicies;
 import com.arryn.satchel.common.util.out.OUT;
 
 /**
- * Finding a spot that's good for a thing (siting.md): the shared terrain-suitability check, the
- * candidate generators, and the new-world starting-site search. Depends on Border; Boss, structure and
- * nothing else depend on it. The module keeps no jig: the one game event it hears, the new world's spawn
- * choice, reaches it through {@link SitingIngress}.
+ * The siting module: finding a spot that is good for a thing. It holds the shared check of the ground, the candidate
+ * generators, and the search for a new world's starting site. It depends on Border, and Keeper and structure depend on
+ * it.
+ *
+ * <p>It keeps no jig: the one game event it hears, a new world's spawn choice, reaches it through the module's ingress
+ * and {@link SitingConsumers}.
  */
+// see wiki frontiermode/architecture/siting
 public final class SitingModule {
 
     private SitingModule() {

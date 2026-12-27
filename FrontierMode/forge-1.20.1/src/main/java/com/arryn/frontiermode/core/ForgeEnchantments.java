@@ -14,9 +14,9 @@ import net.minecraftforge.registries.ForgeRegistries;
 
 /**
  * {@code forge-1.20.1}'s enchantments: the four classes, registered under the ids the modules' registers classes
- * hold. Shared code names each by id and never by object (Two Lines, Enchantments). {@code FrontierMode} puts the
- * register on the mod bus.
+ * hold. Shared code names each by id and never by object. {@code FrontierMode} puts the register on the mod bus.
  */
+// see wiki frontiermode/architecture/two-lines § Enchantments
 @PlatformBound(reason = "enchantment")
 public final class ForgeEnchantments {
 

@@ -22,11 +22,9 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Registers {@code /boss structure debug goto <selector> [<cairn>]} -- teleports to a Cairn tracking a
- * selected boss (the first, or the 1-based {@code <cairn>}th: a boss can have several), mirroring
- * {@code BossCommandHandler.debugGoto}'s own shape. Merged into
- * {@code BossCommands}' existing {@code boss} root, same verified Brigadier merge behavior
- * {@code BossTellCommands} already relies on for {@code /boss debug compass}.
+ * Registers {@code /boss structure debug goto <selector> [<cairn>]}, which teleports to a Cairn that tracks the
+ * selected boss: the first, or the {@code <cairn>}th, counted from 1. Brigadier merges it into the {@code boss} root
+ * that {@code BossCommands} registers.
  */
 public final class StructureCommands {
 
@@ -108,12 +106,9 @@ public final class StructureCommands {
             return 0;
         }
 
-        // anchorPos is the pad's own center, at ground level -- teleporting
-        // there would drop the player inside the solid pad block (suffocation). The pillar
-        // (Mossy Cobblestone x2 + cap) sits directly above that same center column, so standing
-        // on an *edge* cell of the 3x3 pad instead (offset by 1 in X, one block above the pad's
-        // own surface) is guaranteed solid ground -- part of the pad StructureModule already
-        // built -- while staying clear of the pillar's column entirely.
+        // The anchor is a solid block of the pad, with the pillar above it. An edge cell of the pad, one block up, is
+        // solid
+        // ground clear of the pillar.
         BlockPos anchor = record.anchorPos();
         BlockPos standingSpot = anchor.offset(1, 1, 0);
         sp.teleportTo(standingSpot.getX() + 0.5, standingSpot.getY(), standingSpot.getZ() + 0.5);

@@ -14,11 +14,12 @@ import java.util.List;
 
 /**
  * Builds {@code BORDER_PLAYER_JIG}: a {@code PlayerJigConfig} holding {@link BorderPlayerBundle}, the per-player
- * border status and Wilds tell (border.md § Runtime wiring), and declaring {@link BorderPlayerTick}. Registered as a
- * {@code SERVER} factory from {@code BorderModule.init()}. Per-player state is identity-tied, so it is a real
- * {@code PlayerScope} and follows the player across dimensions. Neither persisted nor networked: the status is
- * recomputed every tick, so there is no capability or persistence override.
+ * border status and Wilds tell, and declaring {@link BorderPlayerTick}. Registered as a {@code SERVER} factory from
+ * {@code BorderModule.init()}. Per-player state is identity-tied, so it is a real {@code PlayerScope} and follows
+ * the player across dimensions. Neither persisted nor networked: the status is recomputed every tick, so there is no
+ * capability or persistence override.
  */
+// see wiki frontiermode/architecture/border/runtime § Runtime wiring
 final class BorderPlayerJig {
 
     private BorderPlayerJig() {

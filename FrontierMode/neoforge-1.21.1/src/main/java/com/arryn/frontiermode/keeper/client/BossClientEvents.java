@@ -17,13 +17,11 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 
 /**
- * client-side wiring for the boss eye layer -- adds a {@link BossEyesLayer} to each of the
- * boss-eligible mob renderer ({@link BossMobTypes#ELIGIBLE}, Rabbit through Evoker). The set is
- * bounded, not open-ended: each model's UV layout needs its own texture, so adding a mob type to
- * the list means adding a texture named for its registry path.
+ * Client wiring for the boss eyes: adds a {@link BossEyesLayer} to the renderer of each mob type a Keeper can have as
+ * its body ({@link BossMobTypes#ELIGIBLE}). The list is a fixed one because each model's UV layout needs a texture of
+ * its own: a new type on it needs a texture named for its registry path.
  *
- * <p>MOD-bus, {@code Dist.CLIENT}-only (same registration shape as {@code AmethystCompassClient}),
- * so none of these client classes are ever loaded on a dedicated server.
+ * <p>MOD-bus, {@code Dist.CLIENT}-only, so no client class loads on a dedicated server.
  */
 @PlatformBound(reason = "render")
 @EventBusSubscriber(modid = FrontierIds.MOD_ID, value = Dist.CLIENT)

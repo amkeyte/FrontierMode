@@ -7,7 +7,8 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** The low loop's volume math (wiki wilds.md § The low loop). */
+/** The low loop's volume math. */
+// see wiki frontiermode/architecture/wilds § The low loop
 class WildsLoopLogicTest {
 
     private static final double DELTA = 1e-9;

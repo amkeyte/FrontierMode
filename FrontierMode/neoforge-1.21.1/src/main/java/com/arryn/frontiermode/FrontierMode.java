@@ -32,9 +32,10 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
 /**
- * The class NeoForge constructs for the mod on {@code neoforge-1.21.1} (Two Lines § The mod entry). It hooks the two
- * listeners and hands the rest to {@link FrontierBoot} and {@link FrontierCommands}, which both lines share.
+ * The class NeoForge constructs for the mod on {@code neoforge-1.21.1}. It hooks the two listeners and hands the
+ * rest to {@link FrontierBoot} and {@link FrontierCommands}, which both lines share.
  */
+// see wiki frontiermode/architecture/two-lines § The mod entry, start-up and commands
 @PlatformBound(reason = "registration")
 @Mod(FrontierIds.MOD_ID)
 public final class FrontierMode {
@@ -63,9 +64,10 @@ public final class FrontierMode {
     }
 
     /**
-     * Registers each module's ingress at the side the module's page gives, in the order of the module inits
-     * (Module Graph). An ingress is the line's own: it translates the loader's events to the module events.
+     * Registers each module's ingress, in the order of the module inits: Core's on both sides, the rest on the server.
+     * An ingress is the line's own: it translates the loader's events to the module events.
      */
+    // see wiki frontiermode/architecture/module-graph
     private static void registerIngresses() {
         Satchel.registerIngress(JigPolicies.SideApplicability.BOTH, () -> CoreIngress.build());
         Satchel.registerIngress(JigPolicies.SideApplicability.SERVER, () -> BorderIngress.build());

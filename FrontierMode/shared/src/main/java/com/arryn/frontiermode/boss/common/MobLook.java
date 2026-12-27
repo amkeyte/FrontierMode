@@ -1,6 +1,7 @@
 package com.arryn.frontiermode.boss.common;
 
-/** What {@link HeldMob#look} found of a mob that is not in the level (boss/held-bodies.md § {@code HeldMob}). */
+/** What {@link HeldMob#look} found of a mob that is not in the level. */
+// see wiki frontiermode/architecture/boss/held-bodies § HeldMob
 public enum MobLook {
 
     /** The chunk it was last in, or the mobs saved with that chunk, are still loading. */

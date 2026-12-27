@@ -25,26 +25,28 @@ import java.util.Set;
 import java.util.WeakHashMap;
 
 /**
- * The debug view's tick and all of its state, on the client player host. The state is the on/off flag, the set of
- * mobs it has shown a name tag on, and this tick's marked mobs with a role each, so it ends with the client's player
+ * The debug view's tick and all of its state, on the client player host, so the state ends with the client's player
  * scope: a quit, a new world and a join to a server each start with the view off, and a change of dimension or a
- * respawn keeps it. Each client tick, while the view is on, it rebuilds the map of marked mobs; turning the view off
- * is noticed on the next tick, which puts back the name tags it touched and clears the map, the health readings and the
- * hit numbers. A player who no longer has permission level 2 has it turned off the same way.
+ * respawn keeps it. The draw classes in each line folder read what it holds through {@link AdminView}:
+ * <ul>
+ * <li>the on/off flag, and the mobs it has shown a name tag on;</li>
+ * <li>this tick's marked mobs with a role each ({@code AdminViewMarkers});</li>
+ * <li>each living entity's last health reading, and the damage of the local player's own hits on show, each with the
+ * ticks it has left ({@code AdminViewHits});</li>
+ * <li>the Borders of the player's current level ({@code AdminViewRings}), read from Border's published facets once they
+ * are ready, and again when the player's level changes, when the facet's revision changes, or while there are
+ * none.</li>
+ * </ul>
  *
- * <p>It also holds the hit numbers (admin-tools.md § Debug view): each living entity's last health reading, and the
- * damage of the local player's own hits on show, each with the ticks it has left, which the draw class in each line
- * folder ({@code AdminViewHits}) reads through {@link AdminView}.
+ * <p>Each client tick, while the view is on, all of it is brought up to date. Turning the view off is noticed on the
+ * next tick, which puts back the name tags it touched and clears the rest. A player who no longer has permission level
+ * 2 has it turned off the same way.
  *
- * <p>It also holds the border rings' cache, the Borders of the player's current level, which the ring draw class in
- * each line folder ({@code AdminViewRings}) reads through {@link AdminView}. While the view is on it is read from
- * Border's published facets once they are ready, and again when the player's level changes, when the facet's
- * revision changes, or while it is empty. Turning the view off clears it.
- *
- * <p>Its own class names only common types, and calls {@link AdminViewClient}'s static methods from its
- * method bodies: a contribution names its class at mod init on every side, and a dedicated server must never
- * load a client-only type through it. See wiki admin-tools.md, "Debug view".
+ * <p>This class names only common types, and calls {@link AdminView}'s static methods from its method bodies: a
+ * contribution names its class at mod init on every side, and a dedicated server must never load a client-only type
+ * through it.
  */
+// see wiki frontiermode/architecture/admin-tools § Debug view
 public final class DebugViewTick implements Ticking {
 
     // Whether the view is on. Default off, and a field of this Trinket, so it is not persisted and ends with the scope.
@@ -96,8 +98,8 @@ public final class DebugViewTick implements Ticking {
     private List<Border> rings = List.of();
 
     /**
-     * The debug view of {@code player}'s scope; empty while Satchel or the player's scope isn't ready ("standby,
-     * don't crash"). Render or client tick thread.
+     * The debug view of {@code player}'s scope; empty while Satchel or the player's scope isn't ready. Render or
+     * client tick thread.
      */
     public static Optional<DebugViewTick> of(Player player) {
         if (!Satchel.isReady()) {
