@@ -1,4 +1,4 @@
-package com.arryn.frontiermode.core;
+package com.arryn.frontiermode;
 
 import com.arryn.frontiermode.admin.AdminToolsRegisters;
 import com.arryn.frontiermode.admin.enchantments.DeathTouchEnchantment;
@@ -6,6 +6,7 @@ import com.arryn.frontiermode.admin.enchantments.InspectEnchantment;
 import com.arryn.frontiermode.bosstell.BossTellRegisters;
 import com.arryn.frontiermode.bosstell.enchantments.IntuitionEnchantment;
 import com.arryn.frontiermode.bosstell.enchantments.ResonanceEnchantment;
+import com.arryn.frontiermode.core.FrontierIds;
 import com.arryn.satchel.common.platform.PlatformBound;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraftforge.eventbus.api.IEventBus;

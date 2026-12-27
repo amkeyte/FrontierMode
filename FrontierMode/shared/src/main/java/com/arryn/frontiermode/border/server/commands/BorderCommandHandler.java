@@ -172,13 +172,13 @@ public final class BorderCommandHandler {
     // needs no pass over players already affected.
     public static int setSicknessEnabled(CommandContext<CommandSourceStack> ctx, boolean value) {
         if (SicknessSwitch.set(ctx.getSource().getServer(), value) == SwitchSet.NOT_AVAILABLE) {
-            ctx.getSource().sendFailure(msg("[Border][Debug] The sickness switch is not available yet: the"
+            ctx.getSource().sendFailure(Component.literal("[Border][Debug] The sickness switch is not available yet: the"
                     + " Overworld's Border scope is not ready. Try again in a moment."));
             return 0;
         }
 
         ctx.getSource().sendSuccess(
-                () -> msg("[Border][Debug] Frontier Sickness " + (value ? "enabled" : "disabled")
+                () -> Component.literal("[Border][Debug] Frontier Sickness " + (value ? "enabled" : "disabled")
                         + ". Already-granted effects on players still outside will keep running "
                         + "down on their own vanilla duration rather than being cleared instantly."),
                 false

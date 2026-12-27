@@ -9,7 +9,6 @@ import com.arryn.frontiermode.boss.BossIngress;
 import com.arryn.frontiermode.bosstell.BossTellIngress;
 import com.arryn.frontiermode.coordination.SpawnIngress;
 import com.arryn.frontiermode.core.CoreIngress;
-import com.arryn.frontiermode.core.ForgeEnchantments;
 import com.arryn.frontiermode.core.ForgeLineSource;
 import com.arryn.frontiermode.core.ForgeRegistrarSource;
 import com.arryn.frontiermode.core.FrontierIds;

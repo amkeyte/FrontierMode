@@ -160,7 +160,8 @@ public final class AdminView {
         if (!(player.level() instanceof ClientLevel clientLevel)) {
             return;
         }
-        hits.entrySet().removeIf(entry -> entry.getKey().isRemoved() || !entry.getValue().tick());
+        hits.values().forEach(DebugViewTick.Hit::tick);
+        hits.entrySet().removeIf(entry -> entry.getKey().isRemoved() || !entry.getValue().onShow());
         for (Entity entity : clientLevel.entitiesForRendering()) {
             if (!(entity instanceof LivingEntity living)) {
                 continue;

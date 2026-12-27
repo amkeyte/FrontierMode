@@ -138,7 +138,7 @@ public final class KeeperLoot {
         ResourceLocation id = FrontierIds.of("keeper/" + name);
         Optional<LootTable> table = FrontierServerLine.lootTable(level, id);
         if (table.isEmpty()) {
-            OUT.warn("[Boss] KeeperLoot.pay(): no loot table " + id + " -- nothing dropped for it.");
+            OUT.warn("[Keeper] tableFor(): no loot table " + id + " -- nothing dropped for it.");
         }
         return table.orElse(LootTable.EMPTY);
     }

@@ -66,7 +66,7 @@ public final class KeeperConsumers {
         }
         use.cancel();
         DefeatOutcome outcome = BossAPI.giveDefeat(level, living.get(), use.player(), heart.above());
-        OUT.info("[Keeper] pad finish at " + heart + " by " + use.player().getScoreboardName() + ": "
+        OUT.info("[Keeper] onPadHeartUse(): pad finish at " + heart + " by " + use.player().getScoreboardName() + ": "
                 + outcome.message());
     }
 

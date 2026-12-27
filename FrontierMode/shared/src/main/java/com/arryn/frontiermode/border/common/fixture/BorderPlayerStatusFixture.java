@@ -24,8 +24,8 @@ public final class BorderPlayerStatusFixture extends SatchelFixture {
     // ---------------------------------------------------------------------
 
     /**
-     * Recomputes the player's status and keeps it if it has changed. The proposal carries identity only; every derived
-     * value is worked out here.
+     * Recomputes the player's status and keeps it. The proposal carries identity only; every derived value is worked
+     * out here.
      */
     public BorderPlayerStatus accept(
             BorderPlayerStatusProposal proposal,
@@ -34,13 +34,8 @@ public final class BorderPlayerStatusFixture extends SatchelFixture {
     ) {
         Objects.requireNonNull(proposal, "proposal");
 
-        BorderPlayerStatus next =
-                compute(proposal.playerId(), borders, pos);
-
-        if (!Objects.equals(current, next)) {
-            current = next;
-            markDirty();
-        }
+        current = compute(proposal.playerId(), borders, pos);
+        markDirty();
 
         return current;
     }

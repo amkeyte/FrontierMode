@@ -86,9 +86,14 @@ public final class DebugViewTick implements Ticking {
             return ticksLeft;
         }
 
-        /** Counts one tick off; true while it has ticks left. */
-        public boolean tick() {
-            return --ticksLeft > 0;
+        /** Counts one tick off. */
+        public void tick() {
+            ticksLeft--;
+        }
+
+        /** Whether it still has ticks left on show. */
+        public boolean onShow() {
+            return ticksLeft > 0;
         }
     }
 
