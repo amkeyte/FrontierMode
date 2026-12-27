@@ -19,17 +19,17 @@ import java.util.Optional;
  * not per scope instance.
  *
  * <p>
- * This is the "Coupler" touch point named in SAT_053's ownership split: it owns
- * scope-readiness, a different axis on a different clock than a bundle's own lifecycle
- * state machine -- a scope can be gate-able independently of whether any one of its
- * bundles has loaded (a future BlockJig's chunk actually loaded vs. ticket-requested; a
- * future {@code BossMobScopeCoupler} answering "is this mob actually materialized," not
- * just "does the entity resolve"). {@link AScopeCoupler} supplies no hook: a coupler
- * implements every hook below, and {@link #markReady}, so what it gates is stated and
- * never inherited. A module supplies its own through {@code JigBindingConfig#couplerType}.
- * The three couplers Satchel supplies implement each hook as a pass-through and are the
- * worked example; none of them gates anything yet.
+ * The coupler owns scope-readiness, a different axis on a different clock than a bundle's own
+ * lifecycle state machine -- a scope can be gate-able independently of whether any one of its
+ * bundles has loaded (a future BlockJig's chunk actually loaded vs. ticket-requested; a future
+ * {@code BossMobScopeCoupler} answering "is this mob actually materialized," not just "does
+ * the entity resolve"). {@link AScopeCoupler} supplies no hook: a coupler implements every
+ * hook below, and {@link #markReady}, so what it gates is stated and never inherited. A module
+ * supplies its own through {@code JigBindingConfig#couplerType}. The three couplers Satchel
+ * supplies implement each hook as a pass-through and are the worked example; none of them
+ * gates anything yet.
  */
+// see SAT_053
 public interface ScopeCoupler extends IJigConfigurable {
 
     /**
@@ -66,10 +66,11 @@ public interface ScopeCoupler extends IJigConfigurable {
 
     /**
      * Creates the bundle if the create hooks allow it, and answers empty, throwing nothing, if they do not. The client
-     * engine calls it for a bundle it does not hold whose parcel has arrived (SAT_200), so a gate can hold the bundle
+     * engine calls it for a bundle it does not hold whose parcel has arrived, so a gate can hold the bundle
      * back and the engine asks again on a later pulse. The access hooks do not run, since nothing is handed to a
      * reader.
      */
+    // see SAT_200
     <B extends SatchelBundle> Optional<B> createIfAllowed(
             ScopeInfoImpl info,
             BundleKey<B> key
@@ -77,15 +78,15 @@ public interface ScopeCoupler extends IJigConfigurable {
 
 
     /**
-     * Coupler-level readiness check/latch -- meant to inspect external state (a player's
-     * network sync state, a chunk's load state, a boss mob's materialization) and flip
-     * this scope ready if that state now allows it. Distinct from {@link
-     * JigPolicies.Readiness#mode()}, which only selects IMMEDIATE vs. DEFERRED; this is
-     * the hook a DEFERRED coupler would actually implement. {@link AScopeCoupler} has no
-     * default body for this one (every concrete coupler must supply it), but as of
-     * SAT_053's audit (2026-09-10) every real coupler runs IMMEDIATE mode, so none of them
-     * currently give it real logic.
+     * Coupler-level readiness check/latch -- meant to inspect external state (a player's network
+     * sync state, a chunk's load state, a boss mob's materialization) and flip this scope ready if
+     * that state now allows it. Distinct from {@link JigPolicies.Readiness#mode()}, which only
+     * selects IMMEDIATE vs. DEFERRED; this is the hook a DEFERRED coupler would actually
+     * implement. {@link AScopeCoupler} has no default body for this one (every concrete coupler
+     * must supply it), but every coupler Satchel supplies runs IMMEDIATE mode, so none of them
+     * gives it real logic.
      */
+    // see SAT_053
     boolean markReady(ScopeInfo info);
 
     /**
@@ -102,6 +103,12 @@ public interface ScopeCoupler extends IJigConfigurable {
     boolean isReady(ScopeInfo info);
 
 
+    /**
+     * Checks that a scope may be used now.
+     *
+     * @param key the bundle being asked for, for the message
+     * @throws SatchelException.AccessFailed if the scope is not ready
+     */
     void requireReady(ScopeInfo info, BundleKey<?> key);
 
 
@@ -111,21 +118,29 @@ public interface ScopeCoupler extends IJigConfigurable {
      * .AccessDenied} (or, for {@link #ask}, an empty {@code Optional}).
      */
     enum AccessDecision {
+        /** Let it go ahead. */
         ALLOW,
+        /** Refuse it. */
         DENY
     }
+
+    /** The scope is loading: creates and attaches its Trinkets. */
     void onScopeLoad(ScopeInfoImpl info);
 
+    /** Saves and syncs the scope's bundles, if the jig takes part in the execution pulse. */
     void onExecutionPulse(ScopeInfoImpl info);
 
+    /** Ticks the scope's bundles, if the jig takes part in the tick. */
     void onJigTick(ScopeInfoImpl info);
 
+    /** The scope is unloading: detaches its Trinkets and unloads its bundles. */
     void onScopeUnload(ScopeInfoImpl info);
 
     /**
-     * Sends this scope's networked bundles to one player, who has just joined its audience (SAT_144).
+     * Sends this scope's networked bundles to one player, who has just joined its audience.
      * Forwarded to the engine; a client's does nothing.
      */
+    // see SAT_144
     default void pushTo(ScopeInfoImpl info, Player player) {
     }
 
@@ -178,6 +193,7 @@ public interface ScopeCoupler extends IJigConfigurable {
      */
     ScopeCoupler.AccessDecision  afterCreate(ScopeInfo info, BundleKey<?> key, SatchelBundle bundle);
 
+    /** Gives the coupler its engine. Satchel calls this once, when it creates the coupler. */
     void installEngine(ScopeEngine engine);
 
     /**

@@ -44,7 +44,7 @@ loadScripts(document, 'script');</script>
 <div>
 <ul class="sub-nav-list">
 <li>Package:&nbsp;</li>
-<li>Description&nbsp;|&nbsp;</li>
+<li><a href="#package-description">Description</a>&nbsp;|&nbsp;</li>
 <li>Related Packages&nbsp;|&nbsp;</li>
 <li><a href="#class-summary">Classes and Interfaces</a></li>
 </ul>
@@ -64,6 +64,12 @@ loadScripts(document, 'script');</script>
 </div>
 <hr>
 <div class="package-signature">package <span class="element-name">com.arryn.satchel.common.land</span></div>
+<section class="package-description" id="package-description">
+<div class="block">Building land ahead of players without making the server wait. A module asks with <code>
+ Satchel.requestLand</code>, holds the <a href="LandRequest.html" title="interface in com.arryn.satchel.common.land"><code>LandRequest</code></a> it gets back, and hears
+ <a href="LandProgress.html" title="class in com.arryn.satchel.common.land"><code>LandProgress</code></a> as the work moves on. The rest decides how fast to go.
+ It names no server class, so tests can run it.</div>
+</section>
 <section class="summary">
 <ul class="summary-list">
 <li>
@@ -104,7 +110,9 @@ loadScripts(document, 'script');</script>
 <div class="block">A module's handle on the land it asked for with <code>Satchel.requestLand</code>.</div>
 </div>
 <div class="col-first odd-row-color class-summary class-summary-tab3"><a href="LandRequest.State.html" title="enum class in com.arryn.satchel.common.land">LandRequest.State</a></div>
-<div class="col-last odd-row-color class-summary class-summary-tab3">&nbsp;</div>
+<div class="col-last odd-row-color class-summary class-summary-tab3">
+<div class="block">Where a request is.</div>
+</div>
 <div class="col-first even-row-color class-summary class-summary-tab2"><a href="LandRules.html" title="class in com.arryn.satchel.common.land">LandRules</a></div>
 <div class="col-last even-row-color class-summary class-summary-tab2">
 <div class="block">The land builder's numbers.</div>

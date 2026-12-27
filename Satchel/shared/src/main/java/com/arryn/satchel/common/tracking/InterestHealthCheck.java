@@ -23,7 +23,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * The interest API's slice of SatchelHealth (SAT_124) -- see {@link SatchelHealth}. A mob jig of its
+ * The interest API's slice of SatchelHealth -- see {@link SatchelHealth}. A mob jig of its
  * own (server only, cap 3, one {@link ProbeTrinket}) and a scripted run against one synthetic mob,
  * driven from the Overworld's level scope on the server. The run confirms, loudly (a failed check
  * is logged as a violation and the run goes on, unless it cannot):
@@ -44,6 +44,7 @@ import java.util.UUID;
  *   <li><b>the cap.</b> A fourth entry throws.</li>
  * </ol>
  */
+// see SAT_124
 final class InterestHealthCheck {
 
     private InterestHealthCheck() {}

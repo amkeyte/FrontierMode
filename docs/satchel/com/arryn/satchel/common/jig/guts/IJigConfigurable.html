@@ -97,7 +97,7 @@ loadScripts(document, 'script');</script>
  ScopeEngine_Client</code> are the sharp exception: one shared per-side engine singleton has
  <code>installJigConfig</code> called once per compiled jig config on that side, each call
  overwriting the engine's own fields rather than accumulating -- so those fields on the
- engine itself only ever reflect whichever jig installed last (see SAT_023). A caller
+ engine itself only ever reflect whichever jig installed last. A caller
  reading a specific jig's config off a shared implementer like the engine must read it
  from the <a href="ScopeInfoImpl.html" title="class in com.arryn.satchel.common.jig.guts"><code>ScopeInfoImpl</code></a>/<a href="JigInfo.html" title="class in com.arryn.satchel.common.jig.guts"><code>JigInfo</code></a> passed in, never off <code>this</code>.</div>
 </section>

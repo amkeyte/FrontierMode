@@ -48,6 +48,11 @@ public abstract class AScopeCoupler implements ScopeCoupler {
         OUT.debug("Engine installed for " + debugName());
     }
 
+    /**
+     * The engine that does this coupler's bundle work.
+     *
+     * @throws IllegalStateException if it is not installed yet
+     */
     protected final ScopeEngine engine() {
         if (engine == null) {
             throw new IllegalStateException("Engine not installed: " + debugName());
@@ -376,6 +381,11 @@ public abstract class AScopeCoupler implements ScopeCoupler {
         return markReady(info);
     }
 
+    /**
+     * Checks that a scope may be used now.
+     *
+     * @throws SatchelException.ScopeNotReady if it may not
+     */
     public final void requireReady(ScopeInfo info) {
         if (!isReady(info)) {
             throw new SatchelException.ScopeNotReady(
@@ -400,6 +410,7 @@ public abstract class AScopeCoupler implements ScopeCoupler {
     // Policy helpers (live config reads)
     // ---------------------------------------------------------------------
 
+    /** The coupler's class and which instance it is, for logs. */
     public String debugName() {
         return getClass().getSimpleName()
                 + "@" + System.identityHashCode(this);
@@ -424,6 +435,11 @@ public abstract class AScopeCoupler implements ScopeCoupler {
         trinketsConfig = config.trinkets();
     }
 
+    /**
+     * Checks that this coupler's config is installed.
+     *
+     * @throws IllegalStateException if it is not
+     */
     protected final void requireConfig() {
         if (binding == null) {
             throw new IllegalStateException("JigConfig not installed: " + debugName());

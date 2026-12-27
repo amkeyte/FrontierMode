@@ -44,7 +44,7 @@ loadScripts(document, 'script');</script>
 <div>
 <ul class="sub-nav-list">
 <li>Package:&nbsp;</li>
-<li>Description&nbsp;|&nbsp;</li>
+<li><a href="#package-description">Description</a>&nbsp;|&nbsp;</li>
 <li><a href="#related-package-summary">Related Packages</a>&nbsp;|&nbsp;</li>
 <li><a href="#class-summary">Classes and Interfaces</a></li>
 </ul>
@@ -64,6 +64,10 @@ loadScripts(document, 'script');</script>
 </div>
 <hr>
 <div class="package-signature">package <span class="element-name">com.arryn.satchel.common.util.schedule</span></div>
+<section class="package-description" id="package-description">
+<div class="block">Counting ticks: a gate that lets something through at most every so many ticks, a delay that lets it
+ through once after so many, and the clocks they count on.</div>
+</section>
 <section class="summary">
 <ul class="summary-list">
 <li>
@@ -73,9 +77,14 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-first">Package</div>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color"><a href="../package-summary.html">com.arryn.satchel.common.util</a></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Helpers for module code: ids, data kept on a mob or on an item stack, and random rolls that come out the
+ same on both sides.</div>
+</div>
 <div class="col-first odd-row-color"><a href="../out/package-summary.html">com.arryn.satchel.common.util.out</a></div>
-<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-last odd-row-color">
+<div class="block">Logging, with a tracer that limits how often each source gets through.</div>
+</div>
 </div>
 </div>
 </li>
@@ -106,8 +115,8 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first even-row-color class-summary class-summary-tab2"><a href="TickDelay.html" title="class in com.arryn.satchel.common.util.schedule">TickDelay</a></div>
 <div class="col-last even-row-color class-summary class-summary-tab2">
-<div class="block">SAT_070: <a href="TickThrottler.html" title="class in com.arryn.satchel.common.util.schedule"><code>TickThrottler</code></a>'s one-shot sibling -- same construction and polling shape
- (inject a clock, poll a boolean each tick), except <a href="TickDelay.html#allow()"><code>TickDelay.allow()</code></a> fires at most once.</div>
+<div class="block"><a href="TickThrottler.html" title="class in com.arryn.satchel.common.util.schedule"><code>TickThrottler</code></a>'s one-shot sibling -- same construction and polling shape (inject a clock,
+ poll a boolean each tick), except <a href="TickDelay.html#allow()"><code>TickDelay.allow()</code></a> fires at most once.</div>
 </div>
 <div class="col-first odd-row-color class-summary class-summary-tab2"><a href="TickThrottler.html" title="class in com.arryn.satchel.common.util.schedule">TickThrottler</a></div>
 <div class="col-last odd-row-color class-summary class-summary-tab2">

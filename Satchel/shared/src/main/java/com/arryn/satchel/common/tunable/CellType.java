@@ -13,8 +13,11 @@ import java.math.RoundingMode;
  * a comma.
  */
 public enum CellType {
+    /** A whole number. */
     INT,
+    /** A decimal number. */
     FLOAT,
+    /** Text. */
     STRING,
     /** An entity type id ({@code minecraft:zombie}), checked against the entity registry. */
     ENTITY_TYPE;

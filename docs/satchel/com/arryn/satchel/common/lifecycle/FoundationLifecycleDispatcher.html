@@ -106,7 +106,9 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-first">Constructor</div>
 <div class="table-header col-last">Description</div>
 <div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(com.arryn.satchel.common.jig.guts.LogicalFoundation)" class="member-name-link">FoundationLifecycleDispatcher</a><wbr>(<a href="../jig/guts/LogicalFoundation.html" title="class in com.arryn.satchel.common.jig.guts">LogicalFoundation</a>&nbsp;foundation)</code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Drives <code>foundation</code>, which starts out new.</div>
+</div>
 </div>
 </section>
 </li>
@@ -123,13 +125,19 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isNew()" class="member-name-link">isNew</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Whether the foundation has yet to start.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isStarted()" class="member-name-link">isStarted</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Whether the foundation has started and not stopped.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isStopped()" class="member-name-link">isStopped</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Whether the foundation has stopped.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#pulse()" class="member-name-link">pulse</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
@@ -159,6 +167,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="&lt;init&gt;(com.arryn.satchel.common.jig.guts.LogicalFoundation)">
 <h3>FoundationLifecycleDispatcher</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">FoundationLifecycleDispatcher</span><wbr><span class="parameters">(<a href="../jig/guts/LogicalFoundation.html" title="class in com.arryn.satchel.common.jig.guts">LogicalFoundation</a>&nbsp;foundation)</span></div>
+<div class="block">Drives <code>foundation</code>, which starts out new.</div>
 </section>
 </li>
 </ul>
@@ -183,18 +192,21 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="isStarted()">
 <h3>isStarted</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isStarted</span>()</div>
+<div class="block">Whether the foundation has started and not stopped.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="isStopped()">
 <h3>isStopped</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isStopped</span>()</div>
+<div class="block">Whether the foundation has stopped. Nothing stops one, so this is always false.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="isNew()">
 <h3>isNew</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isNew</span>()</div>
+<div class="block">Whether the foundation has yet to start.</div>
 </section>
 </li>
 <li>

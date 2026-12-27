@@ -22,14 +22,14 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * The canary's pair of module events, end to end (SAT_113) -- see {@link SatchelHealth} and the health-canary
- * example. Both are server only, on real loader events:
+ * The canary's pair of module events, end to end -- see {@link SatchelHealth}. Both are server only, on real loader
+ * events:
  * <ul>
  *   <li><b>A scoped event, {@link CanaryHurt}</b> on the hurt event, resolved with {@code Scopes.of} on the health mob
  *   jig, which admits only the canary. The canary's mob-scope Trinket hears it with {@code info.listenFor}. The probe
  *   hurts the canary once for no damage, after the other probes have finished with it, and expects exactly one built
  *   and one delivered to the canary's own scope. One built for any other scope, in any hurt, is a violation. Its
- *   amount is read live (SAT_189): a consumer ahead of the canary's changes it, the canary's consumer reads the change,
+ *   amount is read live: a consumer ahead of the canary's changes it, the canary's consumer reads the change,
  *   a consumer after both puts it back, and a read after dispatch throws;</li>
  *   <li><b>An unscoped event, {@link CanaryNamespaceDied}</b> on the death event, which tests whether the mob carries
  *   the canary's {@code MobData} namespace ({@link CanaryData}). The probe adds two throwaway bats, one marked and one
@@ -44,6 +44,7 @@ import java.util.UUID;
  * {@link CanaryEventHealthCheck#onHurtBuilt(ScopeInfo)} from its hurt event's constructor, and installs
  * {@link CanaryEventHealthCheck#consumers()}.
  */
+// see SAT_113, SAT_189, wiki satchel/examples/health-canary
 final class CanaryEventHealthCheck {
 
     private CanaryEventHealthCheck() {}

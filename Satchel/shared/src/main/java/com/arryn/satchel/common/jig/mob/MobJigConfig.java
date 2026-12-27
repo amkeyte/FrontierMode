@@ -11,17 +11,18 @@ import com.arryn.satchel.common.jig.player.PlayerJigConfig;
 import net.minecraft.world.entity.Mob;
 
 /**
- * The config-side half of the {@code MobJig} build (RM_SAT_021, "Frank"), mirroring
- * {@link PlayerJigConfig}'s four-category-lens shape structurally, with one deliberate
- * departure: this class ships <b>no default {@code sideApplicability}</b>. Unlike
- * {@link LevelJigConfig}'s {@code SERVER} default (which Border overrides to {@code BOTH} for
- * its own client-rendering needs) or {@link PlayerJigConfig}'s own {@code SERVER} default,
- * Satchel itself shouldn't assume mob-scoped state is forever server-only just because the first
- * named consumer (Boss, defeat-detection) happens to be. Each consumer's own {@code MobJigConfig}
- * instance must call {@code .binding().sideApplicability(...)} explicitly before registering --
+ * The config-side half of {@code MobJig}, mirroring {@link PlayerJigConfig}'s four-category-lens
+ * shape structurally, with one deliberate departure: this class ships <b>no default
+ * {@code sideApplicability}</b>. Unlike {@link LevelJigConfig}'s {@code SERVER} default (which
+ * Border overrides to {@code BOTH} for its own client-rendering needs) or
+ * {@link PlayerJigConfig}'s own {@code SERVER} default, Satchel itself shouldn't assume
+ * mob-scoped state is forever server-only just because the first named consumer (Boss,
+ * defeat-detection) happens to be. Each consumer's own {@code MobJigConfig} instance must call
+ * {@code .binding().sideApplicability(...)} explicitly before registering --
  * {@link JigConfigValidator} throws loudly at compile time if it's left unset, by design, not as
  * a bug to route around.
  */
+// see RM_SAT_021
 public class MobJigConfig extends JigConfig<MobScope, Mob> {
 
     private final Binding binding = new Binding();
@@ -30,6 +31,7 @@ public class MobJigConfig extends JigConfig<MobScope, Mob> {
     private final Execution execution = new Execution();
     private final Trinkets trinkets = new Trinkets();
 
+    /** A config for the jig {@code key} names. */
     public MobJigConfig(JigKey<? extends SatchelJig<MobScope>> key) {
         super(key);
     }
@@ -153,8 +155,10 @@ public class MobJigConfig extends JigConfig<MobScope, Mob> {
         }
     }
 
+    /** The lifecycle a mob jig has unless its module sets another. */
     public static final class MobJigLifecycle {
 
+        /** Ticks on, execution pulse off. A jig that saves or syncs turns the pulse on. */
         public static final JigPolicies.Lifecycle VALUE =
                 JigPolicies.Lifecycle.defaults()
                         .withTick(true)

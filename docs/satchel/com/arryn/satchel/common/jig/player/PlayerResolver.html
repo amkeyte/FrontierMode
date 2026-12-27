@@ -78,11 +78,9 @@ loadScripts(document, 'script');</script>
 <hr>
 <div class="type-signature"><span class="modifiers">public final class </span><span class="element-name type-name-label">PlayerResolver</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
-<div class="block">RM_SAT_020 rebuild. Not a resurrection of the old <code>PlayerResolver</code> sketch -- that
- version predates the current <code>SatchelScope</code>/<code>ScopeCoupler</code> shape and is kept
- only as a sketch of intent (see that node's log), not a real prior implementation this one
- continues. Mirrors <a href="../level/LevelResolver.html" title="class in com.arryn.satchel.common.jig.level"><code>LevelResolver</code></a>'s shape. Widened
- from <code>ServerPlayer</code> to the abstract <code>Player</code> by SAT_063 -- see <a href="PlayerScope.html" title="class in com.arryn.satchel.common.jig.player"><code>PlayerScope</code></a>'s own class doc for why.</div>
+<div class="block">Turns a player into its <a href="PlayerScope.html" title="class in com.arryn.satchel.common.jig.player"><code>PlayerScope</code></a> and that scope's UUID. Mirrors
+ <a href="../level/LevelResolver.html" title="class in com.arryn.satchel.common.jig.level"><code>LevelResolver</code></a>'s shape. Typed on the abstract
+ <code>Player</code>, not <code>ServerPlayer</code> -- see <a href="PlayerScope.html" title="class in com.arryn.satchel.common.jig.player"><code>PlayerScope</code></a>'s own class doc for why.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -114,7 +112,9 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Class.html" title="class or interface in java.lang" class="external-link">Class</a>&lt;net.minecraft.world.entity.player.Player&gt;</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#sourceType()" class="member-name-link">sourceType</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">The kind of source this resolver takes: <code>Player</code>.</div>
+</div>
 </div>
 </div>
 </div>
@@ -148,6 +148,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="sourceType()">
 <h3>sourceType</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Class.html" title="class or interface in java.lang" class="external-link">Class</a>&lt;net.minecraft.world.entity.player.Player&gt;</span>&nbsp;<span class="element-name">sourceType</span>()</div>
+<div class="block">The kind of source this resolver takes: <code>Player</code>.</div>
 </section>
 </li>
 <li>

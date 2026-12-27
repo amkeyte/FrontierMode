@@ -34,6 +34,8 @@ public final class Measure {
     }
 
     /**
+     * A {@code Measure} whose time is reported under {@code name}.
+     *
      * @param name starts with the module's id and a colon, as in {@code example:site search}, so that two modules
      *             cannot pick the same name. Kept as a constant.
      * @throws IllegalArgumentException if there is no module id before a colon

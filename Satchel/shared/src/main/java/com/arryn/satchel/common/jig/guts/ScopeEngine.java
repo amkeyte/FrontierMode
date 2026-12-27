@@ -17,15 +17,27 @@ import java.util.Optional;
  */
 public interface ScopeEngine extends IJigConfigurable {
 
+    /**
+     * Adds the bundles a jig declares.
+     *
+     * @throws IllegalStateException if the schema is frozen, or a bundle's key is already declared
+     */
     void registerBundleSchema(JigBundles.Schema<?> schema);
 
+    /** Refuses any further declarations. */
     void freezeBundleSchema();
 
+    /** The scope's bundle for {@code key}, or empty if it has none. */
     <B extends SatchelBundle> Optional<B> ask(
             ScopeInfoImpl info,
             BundleKey<B> key
     );
 
+    /**
+     * The scope's bundle for {@code key}.
+     *
+     * @throws SatchelException.BundleNotFound if it has none
+     */
     <T extends SatchelBundle> T get(
             ScopeInfoImpl info,
             BundleKey<T> key
@@ -54,6 +66,7 @@ public interface ScopeEngine extends IJigConfigurable {
      */
     void onExecutionPulse(ScopeInfoImpl info);
 
+    /** Ticks each of the scope's bundles that is active. */
     void onJigTick(ScopeInfoImpl info);
 
     /**
@@ -65,10 +78,11 @@ public interface ScopeEngine extends IJigConfigurable {
     void unload(ScopeInfoImpl info);
 
     /**
-     * Sends this scope's networked bundles to one player, who has just joined its audience (SAT_144).
+     * Sends this scope's networked bundles to one player, who has just joined its audience.
      *
      * Server implementations send. Client implementations do nothing.
      */
+    // see SAT_144
     default void pushTo(ScopeInfoImpl info, Player player) {
     }
 }

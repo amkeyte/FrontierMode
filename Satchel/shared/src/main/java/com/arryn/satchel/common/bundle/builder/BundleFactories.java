@@ -24,6 +24,12 @@ public final class BundleFactories {
     // Registration (fluent)
     // ---------------------------------------------------------------------
 
+    /**
+     * Registers how to make the bundle {@code key} names, and returns a builder for its fixtures. Nothing in
+     * Satchel reads these registrations: a jig's bundles come from its config.
+     *
+     * @throws IllegalStateException if the key is registered already
+     */
     public static <T extends SatchelBundle> BundleFactoryBuilder<T> registerFactory(BundleKey<T> key, Function<SatchelScope, T> factory) {
         Objects.requireNonNull(key, "bundle key");
         Objects.requireNonNull(factory, "bundle factory");
@@ -38,6 +44,7 @@ public final class BundleFactories {
     // Internal access (used by BundlesAPI)
     // ---------------------------------------------------------------------
 
+    /** What is registered for {@code key}, or null if nothing is. */
     public static <T extends SatchelBundle> BundleFactoryEntry<T> entryFor(BundleKey<T> key) {
         return BundleFactoryEntries.get(key);
     }

@@ -18,15 +18,17 @@ import java.util.List;
 
 /**
  * {@code /satchel trinkets} -- lists, per jig and scope, every {@link Trinket} the scope's coupler
- * holds, its abilities, and its {@link Trinket#describe()} line (SAT_097). Read-only. Shows the
+ * holds, its abilities, and its {@link Trinket#describe()} line. Read-only. Shows the
  * server side's jigs.
  */
+// see SAT_097
 @PlatformBound(reason = "commands")
 public final class TrinketCommands {
 
     private TrinketCommands() {
     }
 
+    /** Adds {@code /satchel trinkets}, for permission level 2. */
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
                 Commands.literal("satchel")
@@ -36,6 +38,7 @@ public final class TrinketCommands {
         );
     }
 
+    /** The loader's event for adding commands. */
     public static void onRegisterCommands(RegisterCommandsEvent event) {
         register(event.getDispatcher());
     }

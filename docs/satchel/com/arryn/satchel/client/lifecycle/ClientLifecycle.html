@@ -79,12 +79,12 @@ loadScripts(document, 'script');</script>
 <div class="type-signature"><span class="annotations"><a href="../../common/monitor/MonitorHook.html" title="annotation interface in com.arryn.satchel.common.monitor">@MonitorHook</a>(<a href="../../common/monitor/MonitorHook.html#why()">why</a>="opens an item around each of Satchel\'s own game events, and starts the client\'s tick")
 </span><span class="modifiers">public final class </span><span class="element-name type-name-label">ClientLifecycle</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
-<div class="block">What the client's lifecycle does, and in what order, once the loader has said something happened
- (SAT_180) -- <code>Level</code> sources (every jig kind whose config opts into <code>BOTH</code>) and, since
- SAT_063, <code>Player</code> sources for <code>PlayerJig</code> consumers that do the same.
- <code>ClientForgeIngress</code> listens for the loader's events; it reads the values out of each, applies
- the event's own guard (<code>instanceof</code>, the tick phase) and calls one method here with plain
- values. The ordering therefore lives in one place that every line compiles.
+<div class="block">What the client's lifecycle does, and in what order, once the loader has said something happened --
+ <code>Level</code> sources (every jig kind whose config opts into <code>BOTH</code>) and <code>Player</code>
+ sources for <code>PlayerJig</code> consumers that do the same. <code>ClientForgeIngress</code> listens for the
+ loader's events; it reads the values out of each, applies the event's own guard (<code>instanceof</code>,
+ the tick phase) and calls one method here with plain values. The ordering therefore lives in one
+ place that every line compiles.
  <p>
  Mirrors the server's <code>ServerLifecycle</code> but:
  - tolerant of "no jigs installed / no jigs recognize this source"
@@ -110,13 +110,19 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#introducePlayer(net.minecraft.client.player.LocalPlayer)" class="member-name-link">introducePlayer</a><wbr>(net.minecraft.client.player.LocalPlayer&nbsp;player)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Introduces <code>player</code> to every jig that takes players on the client.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#levelLoaded(net.minecraft.client.multiplayer.ClientLevel)" class="member-name-link">levelLoaded</a><wbr>(net.minecraft.client.multiplayer.ClientLevel&nbsp;level)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Introduces <code>level</code> to every jig that takes levels on the client.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#levelUnloaded(net.minecraft.client.multiplayer.ClientLevel)" class="member-name-link">levelUnloaded</a><wbr>(net.minecraft.client.multiplayer.ClientLevel&nbsp;level)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Unloads each jig's scope for <code>level</code>.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#loggingOut()" class="member-name-link">loggingOut</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
@@ -131,7 +137,9 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#removePlayer(net.minecraft.client.player.LocalPlayer)" class="member-name-link">removePlayer</a><wbr>(net.minecraft.client.player.LocalPlayer&nbsp;player)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Unloads each jig's scope for <code>player</code>.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#tick()" class="member-name-link">tick</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
@@ -165,12 +173,14 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="levelLoaded(net.minecraft.client.multiplayer.ClientLevel)">
 <h3>levelLoaded</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">levelLoaded</span><wbr><span class="parameters">(net.minecraft.client.multiplayer.ClientLevel&nbsp;level)</span></div>
+<div class="block">Introduces <code>level</code> to every jig that takes levels on the client.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="levelUnloaded(net.minecraft.client.multiplayer.ClientLevel)">
 <h3>levelUnloaded</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">levelUnloaded</span><wbr><span class="parameters">(net.minecraft.client.multiplayer.ClientLevel&nbsp;level)</span></div>
+<div class="block">Unloads each jig's scope for <code>level</code>.</div>
 </section>
 </li>
 <li>
@@ -184,12 +194,14 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="introducePlayer(net.minecraft.client.player.LocalPlayer)">
 <h3>introducePlayer</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">introducePlayer</span><wbr><span class="parameters">(net.minecraft.client.player.LocalPlayer&nbsp;player)</span></div>
+<div class="block">Introduces <code>player</code> to every jig that takes players on the client.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="removePlayer(net.minecraft.client.player.LocalPlayer)">
 <h3>removePlayer</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">removePlayer</span><wbr><span class="parameters">(net.minecraft.client.player.LocalPlayer&nbsp;player)</span></div>
+<div class="block">Unloads each jig's scope for <code>player</code>.</div>
 </section>
 </li>
 <li>

@@ -22,6 +22,7 @@ public final class MobJoinIngress {
 
     private static final IngressKey INGRESS = new IngressKey("satchelhealth:mob_join");
 
+    /** Registers this ingress, for the server, and the raw listener that refuses the probe's join. */
     public static void register() {
         Satchel.registerIngress(JigPolicies.SideApplicability.SERVER, () -> build());
 

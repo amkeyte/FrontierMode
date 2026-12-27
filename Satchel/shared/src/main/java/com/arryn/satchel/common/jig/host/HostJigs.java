@@ -42,9 +42,11 @@ public final class HostJigs {
     private HostJigs() {
     }
 
+    /** The level host's key. */
     public static final JigKey<LevelJig> LEVEL_HOST =
             new JigKey<>("satchel:level_host", LevelJig.class);
 
+    /** The player host's key. */
     public static final JigKey<PlayerJig> PLAYER_HOST =
             new JigKey<>("satchel:player_host", PlayerJig.class);
 
@@ -71,6 +73,17 @@ public final class HostJigs {
     // Contributions
     // =================================================================
 
+    /**
+     * Adds a module's Trinket to the level host. Module code calls {@code Satchel.contributeLevelTrinket},
+     * which comes here.
+     *
+     * @param moduleId the module that owns the Trinket
+     * @param side the side or sides whose scopes get it
+     * @param order its place in the tick order, lowest first
+     * @param type its class, which is also how it is looked up
+     * @param factory makes one for each scope
+     * @throws IllegalStateException once the configs have been compiled
+     */
     public static synchronized <T extends Trinket> void contributeToLevels(
             String moduleId,
             JigPolicies.SideApplicability side,
@@ -82,6 +95,10 @@ public final class HostJigs {
         level().trinkets().contribute(moduleId, side, order, type, factory);
     }
 
+    /**
+     * As {@link HostJigs#contributeToLevels}, for the player host. Module code calls {@code
+     * Satchel.contributePlayerTrinket}.
+     */
     public static synchronized <T extends Trinket> void contributeToPlayers(
             String moduleId,
             JigPolicies.SideApplicability side,

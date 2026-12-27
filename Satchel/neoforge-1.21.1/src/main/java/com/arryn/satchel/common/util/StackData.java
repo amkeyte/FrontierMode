@@ -24,7 +24,7 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
- * The only place mod code reads or writes data on an {@link ItemStack} (SAT_088). On 1.21 a stack
+ * The only place mod code reads or writes data on an {@link ItemStack}. On 1.21 a stack
  * carries typed data components in place of a tag, and this class is where that difference lives.
  *
  * <p>
@@ -59,6 +59,7 @@ import java.util.Optional;
  * Side-agnostic: client code reads stacks too. Pure static utility -- no fixture, no bundle, no
  * {@code JigConfig}.
  */
+// see SAT_088
 @PlatformBound(reason = "stack data namespace")
 public final class StackData {
 

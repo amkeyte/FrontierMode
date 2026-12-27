@@ -31,26 +31,28 @@ import java.util.Objects;
 
 /**
  * MobJig's slice of SatchelHealth -- see {@link SatchelHealth} for the shared
- * init/watch/pending-check machinery this registers into. Relocated from the single
- * SatchelHealth.java (SAT_060) once that file grew too large to keep editing as one piece --
- * same IDs, same behavior as before the split, not a rewrite.
+ * init/watch/pending-check machinery this registers into.
  */
+// see SAT_060
 public final class MobHealthCheck {
 
     private MobHealthCheck() {}
 
+    /** The health mob jig's bundle. */
     public static final BundleKey<MobTrackerBundle> MOB_BUNDLE =
             new BundleKey<>(
                     "satchelmobtracker:mob_tracker_bundle",
                     MobTrackerBundle.class
             );
 
+    /** The fixture that bundle counts in. */
     public static final FixtureKey<TrackerFixture> MOB_TRACKER =
             new FixtureKey<>(
                     "satchelmobtracker:mob_tracker_fixture",
                     TrackerFixture.class
             );
 
+    /** The health mob jig, on both sides. */
     public static final JigKey<MobJig> MOB_JIG =
             new JigKey<>(
                     "satchelmobtracker:mob_tracker_jig",
@@ -313,13 +315,13 @@ public final class MobHealthCheck {
     }
 
     /**
-     * Deliberately a method, not a {@code static final} field -- this is the actual fix for
-     * SAT_050's {@code NoSuchFieldError: BAT} crash. A method body isn't evaluated until called;
+     * Deliberately a method, not a {@code static final} field, which would be evaluated the moment any
+     * static member of this class is touched. A method body isn't evaluated until called;
      * {@link EntityType#BAT} is only ever touched from inside {@link #spawnSyntheticMob}'s own call to
-     * this method, itself only reached once the canary's Trinket has already decided a
-     * canary needs spawning -- never at class-load time, regardless of whether any static
-     * member of this class has been touched.
+     * this method, itself only reached once the canary's Trinket has already decided a canary needs
+     * spawning -- never at class-load time.
      */
+    // see SAT_050
     private static EntityType<Bat> canaryEntityType() {
         return EntityType.BAT;
     }

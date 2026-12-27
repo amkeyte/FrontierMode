@@ -21,7 +21,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * {@code MobData.has} (SAT_130) -- see {@link SatchelHealth}. It must answer exactly {@code
+ * {@code MobData.has} -- see {@link SatchelHealth}. It must answer exactly {@code
  * !MobData.read(...).isEmpty()} without the copy, so the server probe runs the same questions through
  * both on a synthetic mob that never joins the level (its data container is attached as it is
  * constructed) and checks they agree:
@@ -37,6 +37,7 @@ import java.util.UUID;
  * A client mob has no container, so the client probe asks the canary's mob on that side and expects
  * false. One line per side.
  */
+// see SAT_130
 final class MobDataHealthCheck {
 
     private MobDataHealthCheck() {}

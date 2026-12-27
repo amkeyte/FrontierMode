@@ -168,7 +168,9 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#installFoundation(com.arryn.satchel.common.jig.guts.LogicalFoundation)" class="member-name-link">installFoundation</a><wbr>(<a href="common/jig/guts/LogicalFoundation.html" title="class in com.arryn.satchel.common.jig.guts">LogicalFoundation</a>&nbsp;foundation)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Installs the runtime for one side.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#isClient()" class="member-name-link">isClient</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
@@ -265,10 +267,14 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#requireClient()" class="member-name-link">requireClient</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Fails unless the calling thread is the client's.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#requireServer()" class="member-name-link">requireServer</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Fails unless the calling thread is the server's.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static &lt;T extends <a href="common/trinket/Trinket.html" title="interface in com.arryn.satchel.common.trinket">Trinket</a>&gt;<br><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Optional.html" title="class or interface in java.util" class="external-link">Optional</a>&lt;T&gt;</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#trinket(com.arryn.satchel.common.identity.JigKey,com.arryn.satchel.common.jig.guts.SatchelScope,java.lang.Class)" class="member-name-link">trinket</a><wbr>(<a href="common/identity/JigKey.html" title="class in com.arryn.satchel.common.identity">JigKey</a>&lt;?&gt;&nbsp;jigKey,
  <a href="common/jig/guts/SatchelScope.html" title="interface in com.arryn.satchel.common.jig.guts">SatchelScope</a>&nbsp;scope,
@@ -282,7 +288,7 @@ loadScripts(document, 'script');</script>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Collapses the three-step "safe to touch yet" check a caller otherwise hand-writes before
  every scope-info read -- <a href="#isReady()"><code>isReady()</code></a>, then <a href="common/jig/guts/LogicalFoundation.html#tryScopeInfo(com.arryn.satchel.common.identity.JigKey,com.arryn.satchel.common.jig.guts.SatchelScope)"><code>LogicalFoundation.tryScopeInfo(com.arryn.satchel.common.identity.JigKey&lt;?&gt;, com.arryn.satchel.common.jig.guts.SatchelScope)</code></a>,
- then <a href="common/jig/guts/ScopeInfo.html#isReady()"><code>ScopeInfo.isReady()</code></a> -- into one call, one empty-vs-present result (SAT_077).</div>
+ then <a href="common/jig/guts/ScopeInfo.html#isReady()"><code>ScopeInfo.isReady()</code></a> -- into one call, one empty-vs-present result.</div>
 </div>
 </div>
 </div>
@@ -478,7 +484,7 @@ loadScripts(document, 'script');</script>
  <a href="common/jig/guts/SatchelScope.html" title="interface in com.arryn.satchel.common.jig.guts">SatchelScope</a>&nbsp;scope)</span></div>
 <div class="block">Collapses the three-step "safe to touch yet" check a caller otherwise hand-writes before
  every scope-info read -- <a href="#isReady()"><code>isReady()</code></a>, then <a href="common/jig/guts/LogicalFoundation.html#tryScopeInfo(com.arryn.satchel.common.identity.JigKey,com.arryn.satchel.common.jig.guts.SatchelScope)"><code>LogicalFoundation.tryScopeInfo(com.arryn.satchel.common.identity.JigKey&lt;?&gt;, com.arryn.satchel.common.jig.guts.SatchelScope)</code></a>,
- then <a href="common/jig/guts/ScopeInfo.html#isReady()"><code>ScopeInfo.isReady()</code></a> -- into one call, one empty-vs-present result (SAT_077).
+ then <a href="common/jig/guts/ScopeInfo.html#isReady()"><code>ScopeInfo.isReady()</code></a> -- into one call, one empty-vs-present result.
  Every check here degrades to an empty <code>Optional</code>, never a throw -- the same "standby,
  don't crash" contract each of the three steps already carries on its own.
 
@@ -502,6 +508,11 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="installFoundation(com.arryn.satchel.common.jig.guts.LogicalFoundation)">
 <h3>installFoundation</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">installFoundation</span><wbr><span class="parameters">(<a href="common/jig/guts/LogicalFoundation.html" title="class in com.arryn.satchel.common.jig.guts">LogicalFoundation</a>&nbsp;foundation)</span></div>
+<div class="block">Installs the runtime for one side. Called by that side's booter.</div>
+<dl class="notes">
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/IllegalStateException.html" title="class or interface in java.lang" class="external-link">IllegalStateException</a></code> - if the side has one already</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -643,12 +654,24 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="requireServer()">
 <h3>requireServer</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">requireServer</span>()</div>
+<div class="block">Fails unless the calling thread is the server's.</div>
+<dl class="notes">
+<dt>Throws:</dt>
+<dd><code><a href="common/jig/guts/SatchelException.BadLogicalSide.html" title="class in com.arryn.satchel.common.jig.guts">SatchelException.BadLogicalSide</a></code> - on the client's thread</dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/IllegalStateException.html" title="class or interface in java.lang" class="external-link">IllegalStateException</a></code> - on a thread bound to neither side</dd>
+</dl>
 </section>
 </li>
 <li>
 <section class="detail" id="requireClient()">
 <h3>requireClient</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">requireClient</span>()</div>
+<div class="block">Fails unless the calling thread is the client's.</div>
+<dl class="notes">
+<dt>Throws:</dt>
+<dd><code><a href="common/jig/guts/SatchelException.BadLogicalSide.html" title="class in com.arryn.satchel.common.jig.guts">SatchelException.BadLogicalSide</a></code> - on the server's thread</dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/IllegalStateException.html" title="class or interface in java.lang" class="external-link">IllegalStateException</a></code> - on a thread bound to neither side</dd>
+</dl>
 </section>
 </li>
 <li>

@@ -18,17 +18,18 @@ import net.minecraft.world.entity.Mob;
 import java.util.UUID;
 
 /**
- * What the client's lifecycle does, and in what order, once the loader has said something happened
- * (SAT_180) -- {@code Level} sources (every jig kind whose config opts into {@code BOTH}) and, since
- * SAT_063, {@code Player} sources for {@code PlayerJig} consumers that do the same.
- * {@code ClientForgeIngress} listens for the loader's events; it reads the values out of each, applies
- * the event's own guard ({@code instanceof}, the tick phase) and calls one method here with plain
- * values. The ordering therefore lives in one place that every line compiles.
+ * What the client's lifecycle does, and in what order, once the loader has said something happened --
+ * {@code Level} sources (every jig kind whose config opts into {@code BOTH}) and {@code Player}
+ * sources for {@code PlayerJig} consumers that do the same. {@code ClientForgeIngress} listens for the
+ * loader's events; it reads the values out of each, applies the event's own guard ({@code instanceof},
+ * the tick phase) and calls one method here with plain values. The ordering therefore lives in one
+ * place that every line compiles.
  * <p>
  * Mirrors the server's {@code ServerLifecycle} but:
  * - tolerant of "no jigs installed / no jigs recognize this source"
  * - drives client-side foundation lifecycle pulses
  */
+// see SAT_180, SAT_063
 @MonitorHook(why = "opens an item around each of Satchel's own game events, and starts the client's tick")
 public final class ClientLifecycle {
 
@@ -58,6 +59,7 @@ public final class ClientLifecycle {
      * Scope discovery — LEVEL (client)
      * ========================================================== */
 
+    /** Introduces {@code level} to every jig that takes levels on the client. */
     public static void levelLoaded(ClientLevel level) {
         BOOTER.bindFoundation();
         ensureInstalled();
@@ -72,6 +74,7 @@ public final class ClientLifecycle {
         foundation.monitor().close(item);
     }
 
+    /** Unloads each jig's scope for {@code level}. */
     public static void levelUnloaded(ClientLevel level) {
         BOOTER.bindFoundation();
 
@@ -128,6 +131,7 @@ public final class ClientLifecycle {
     // clearing) -- mirrors the server's own "one clearly-named place per concern" split between
     // introducePlayer and playerArrived.
 
+    /** Introduces {@code player} to every jig that takes players on the client. */
     public static void introducePlayer(LocalPlayer player) {
         BOOTER.bindFoundation();
         ensureInstalled();
@@ -143,6 +147,7 @@ public final class ClientLifecycle {
         foundation.monitor().close(item);
     }
 
+    /** Unloads each jig's scope for {@code player}. */
     public static void removePlayer(LocalPlayer player) {
         BOOTER.bindFoundation();
 
@@ -208,14 +213,14 @@ public final class ClientLifecycle {
     }
 
     /**
-     * RM_SAT_019: levelLoaded() may have run before the S2cWorldIdentityToken packet
-     * arrived, in which case LevelResolver.resolveScope() deferred (returned null) and no
-     * LevelJig ever recognized the source -- introduceSource() is only ever called from level
-     * load/unload events, so without this, that source would simply never be retried for the
-     * rest of the session. introduceSource() is a safe, idempotent re-announcement when nothing's
-     * actually changed (see RM_SAT_014's fix notes above), so re-calling it here once the token
-     * transitions from absent to present is cheap and correct.
+     * levelLoaded() may have run before the S2cWorldIdentityToken packet arrived, in which case
+     * LevelResolver.resolveScope() deferred (returned null) and no LevelJig ever recognized the
+     * source -- introduceSource() is only ever called from level load/unload events, so without
+     * this, that source would simply never be retried for the rest of the session.
+     * introduceSource() is a safe, idempotent re-announcement when nothing's actually changed, so
+     * re-calling it here once the token transitions from absent to present is cheap and correct.
      */
+    // see RM_SAT_019, RM_SAT_014
     private static void reannounceLevelIfTokenJustArrived() {
         WorldIdentityContext.current().ifPresent(token -> {
             if (token.equals(lastAnnouncedWorldToken)) return;

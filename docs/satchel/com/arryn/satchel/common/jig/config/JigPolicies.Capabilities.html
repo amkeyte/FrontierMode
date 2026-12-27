@@ -84,14 +84,14 @@ loadScripts(document, 'script');</script>
 <hr>
 <div class="type-signature"><span class="modifiers">public static record </span><span class="element-name type-name-label">JigPolicies.Capabilities</span>(boolean&nbsp;allowsPersistence, boolean&nbsp;allowsNetworking, boolean&nbsp;allowsClock)
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Record.html" title="class or interface in java.lang" class="external-link">Record</a></span></div>
-<div class="block">SAT_053 (revised 2026-09-10): what THIS JIG declares supported/allowed, not what any
- particular bundle needs -- that's <a href="../../bundle/SatchelBundle.html" title="class in com.arryn.satchel.common.bundle"><code>#required()</code></a>, a separate, bundle-author-owned declaration. A bundle whose <code>
- required()</code> claims a capability this jig doesn't allow here is a real wiring mistake
- between the bundle author and the jig author; the engine throws rather than silently
- skipping (see ScopeEngine_Server#resolveServerLevel). Field names deliberately read as
- "allows", not "requires" -- the old names described the wrong owner and were the root of
- the conflation SAT_053 exists to fix (a bundle needing neither capability used to depend
- on this exact record being true before it could ever leave CREATED).</div>
+<div class="block">What THIS JIG declares supported/allowed, not what any particular bundle needs -- that's
+ <a href="../../bundle/SatchelBundle.html#required()"><code>SatchelBundle.required()</code></a>, a separate,
+ bundle-author-owned declaration. A bundle whose <code>required()</code> claims a capability this
+ jig doesn't allow here is a real wiring mistake between the bundle author and the jig
+ author; the engine throws rather than silently skipping (see
+ ScopeEngine_Server#resolveServerLevel). Field names deliberately read as "allows", not
+ "requires": what a bundle requires is the bundle's to say, and one needing neither
+ capability leaves <code>CREATED</code> whatever this record holds.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -140,7 +140,9 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="JigPolicies.Capabilities.html" title="class in com.arryn.satchel.common.jig.config">JigPolicies.Capabilities</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#defaults()" class="member-name-link">defaults</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Allows nothing: a jig whose bundles are saved or synced has to say so.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final boolean</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#equals(java.lang.Object)" class="member-name-link">equals</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;o)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
@@ -200,6 +202,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="defaults()">
 <h3>defaults</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="JigPolicies.Capabilities.html" title="class in com.arryn.satchel.common.jig.config">JigPolicies.Capabilities</a></span>&nbsp;<span class="element-name">defaults</span>()</div>
+<div class="block">Allows nothing: a jig whose bundles are saved or synced has to say so.</div>
 </section>
 </li>
 <li>

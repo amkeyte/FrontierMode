@@ -83,6 +83,8 @@ loadScripts(document, 'script');</script>
 <div class="type-signature"><span class="modifiers">public abstract sealed class </span><span class="element-name type-name-label">BundleEvent</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span>
 <span class="permits">permits <a href="BundleEvent.Loaded.html" title="class in com.arryn.satchel.common.lifecycle">BundleEvent.Loaded</a>, <a href="BundleEvent.Tick.html" title="class in com.arryn.satchel.common.lifecycle">BundleEvent.Tick</a>, <a href="BundleEvent.Unloaded.html" title="class in com.arryn.satchel.common.lifecycle">BundleEvent.Unloaded</a></span></div>
+<div class="block">Something happened to a bundle: it loaded, ticked or is unloading. Posted on the bus of the side the bundle
+ is on, for every jig's bundles.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -97,13 +99,19 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color"><code>static final class&nbsp;</code></div>
 <div class="col-second even-row-color"><code><a href="BundleEvent.Loaded.html" class="type-name-link" title="class in com.arryn.satchel.common.lifecycle">BundleEvent.Loaded</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">The bundle is in use from now on.</div>
+</div>
 <div class="col-first odd-row-color"><code>static final class&nbsp;</code></div>
 <div class="col-second odd-row-color"><code><a href="BundleEvent.Tick.html" class="type-name-link" title="class in com.arryn.satchel.common.lifecycle">BundleEvent.Tick</a></code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-last odd-row-color">
+<div class="block">The bundle has just ticked.</div>
+</div>
 <div class="col-first even-row-color"><code>static final class&nbsp;</code></div>
 <div class="col-second even-row-color"><code><a href="BundleEvent.Unloaded.html" class="type-name-link" title="class in com.arryn.satchel.common.lifecycle">BundleEvent.Unloaded</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">The bundle is about to be torn down.</div>
+</div>
 </div>
 </section>
 </li>
@@ -119,7 +127,9 @@ loadScripts(document, 'script');</script>
 <div class="col-first even-row-color"><code>protected </code></div>
 <div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(com.arryn.satchel.common.jig.guts.ScopeInfo,com.arryn.satchel.common.bundle.SatchelBundle)" class="member-name-link">BundleEvent</a><wbr>(<a href="../jig/guts/ScopeInfo.html" title="interface in com.arryn.satchel.common.jig.guts">ScopeInfo</a>&nbsp;scopeInfo,
  <a href="../bundle/SatchelBundle.html" title="class in com.arryn.satchel.common.bundle">SatchelBundle</a>&nbsp;bundle)</code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">An event about <code>bundle</code>, in the scope <code>scopeInfo</code> describes.</div>
+</div>
 </div>
 </section>
 </li>
@@ -136,10 +146,14 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../bundle/SatchelBundle.html" title="class in com.arryn.satchel.common.bundle">SatchelBundle</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#bundle()" class="member-name-link">bundle</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">The bundle.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../jig/guts/ScopeInfo.html" title="interface in com.arryn.satchel.common.jig.guts">ScopeInfo</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#scopeInfo()" class="member-name-link">scopeInfo</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">The scope the bundle belongs to.</div>
+</div>
 </div>
 </div>
 </div>
@@ -162,6 +176,7 @@ loadScripts(document, 'script');</script>
 <h3>BundleEvent</h3>
 <div class="member-signature"><span class="modifiers">protected</span>&nbsp;<span class="element-name">BundleEvent</span><wbr><span class="parameters">(<a href="../jig/guts/ScopeInfo.html" title="interface in com.arryn.satchel.common.jig.guts">ScopeInfo</a>&nbsp;scopeInfo,
  <a href="../bundle/SatchelBundle.html" title="class in com.arryn.satchel.common.bundle">SatchelBundle</a>&nbsp;bundle)</span></div>
+<div class="block">An event about <code>bundle</code>, in the scope <code>scopeInfo</code> describes.</div>
 </section>
 </li>
 </ul>
@@ -176,12 +191,14 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="scopeInfo()">
 <h3>scopeInfo</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="../jig/guts/ScopeInfo.html" title="interface in com.arryn.satchel.common.jig.guts">ScopeInfo</a></span>&nbsp;<span class="element-name">scopeInfo</span>()</div>
+<div class="block">The scope the bundle belongs to.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="bundle()">
 <h3>bundle</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="../bundle/SatchelBundle.html" title="class in com.arryn.satchel.common.bundle">SatchelBundle</a></span>&nbsp;<span class="element-name">bundle</span>()</div>
+<div class="block">The bundle.</div>
 </section>
 </li>
 </ul>

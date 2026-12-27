@@ -19,7 +19,7 @@ import java.util.ArrayList;
 import java.util.Optional;
 
 /**
- * The module-event slice of SatchelHealth (SAT_113) -- see {@link SatchelHealth}. A module like any other: one ingress
+ * The module-event slice of SatchelHealth -- see {@link SatchelHealth}. A module like any other: one ingress
  * config registered for both sides, and a Trinket contributed to the level host. It confirms, loudly (a failure is
  * logged as a violation and the run goes on), on a real client and server:
  * <ul>
@@ -29,7 +29,7 @@ import java.util.Optional;
  *   <li><b>an entity with no scope is bounced before the event is built.</b> A registration whose resolver always
  *   answers empty must never construct its event;</li>
  *   <li><b>cheap rejection.</b> An unscoped event nobody subscribes to is never built when its registration names its
- *   interface, and is built at most once per side, to learn its class, when it does not (SAT_189);</li>
+ *   interface, and is built at most once per side, to learn its class, when it does not;</li>
  *   <li><b>priority order.</b> Three global consumers subscribed out of order run high, normal, low;</li>
  *   <li><b>a native-event read after dispatch throws</b>, for the previous firing's event;</li>
  *   <li><b>scoped delivery reaches only the right scope</b>, through scope-bound consumers on each level host scope,
@@ -39,7 +39,7 @@ import java.util.Optional;
  *   Satchel's bus, so its cancel state is a plain flag and no loader event is involved;</li>
  *   <li><b>the new-world spawn event reaches an unscoped global consumer.</b> Logged when a new world is
  *   created;</li>
- *   <li><b>a plain request event</b> (SAT_134 probe 5). An event of an unrelated class, not a module event, posted with
+ *   <li><b>a plain request event</b>. An event of an unrelated class, not a module event, posted with
  *   the bus from inside another consumer's dispatch, two deep, reaches the {@code listenForAll} consumers of that exact
  *   class, in priority order.</li>
  * </ul>
@@ -49,6 +49,7 @@ import java.util.Optional;
  * new-world spawn events, plus one unwatched event as a class of its own (the form with no interface), calls the
  * hooks below from its resolvers and constructors, and installs {@link ModuleEventHealthCheck#consumers()}.
  */
+// see SAT_113, SAT_189, SAT_134 probe 5
 final class ModuleEventHealthCheck {
 
     private ModuleEventHealthCheck() {}

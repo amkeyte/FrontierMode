@@ -19,6 +19,7 @@ import java.util.UUID;
  */
 public interface SatchelJig<S extends SatchelScope> extends IJigConfigurable {
     //possible make public if a need arises to get a key without a context instance.
+    /** The key this jig is installed under. */
     JigKey<?> jigKey();
 
     /**
@@ -61,13 +62,14 @@ public interface SatchelJig<S extends SatchelScope> extends IJigConfigurable {
      * Per-pulse scope reconciliation, called once per {@link JigInfo} every foundation pulse,
      * before the per-{@link ScopeInfoImpl} handleExecutionPulse/onTick walk (see
      * FoundationLifecycleDispatcher.pulse()). Default no-op -- only a jig kind whose sources
-     * aren't discovered via a Forge join/load event (i.e. MobJig, RM_SAT_021) overrides this;
-     * LevelJig and PlayerJig inherit the no-op unchanged.
+     * aren't discovered via a Forge join/load event (i.e. MobJig) overrides this; LevelJig and
+     * PlayerJig inherit the no-op unchanged.
      *
      * @param info the JigInfo this jig kind is compiled into for this side -- gives a
      *             reconciling jig its own registered scopes ({@code info.scopeInfos()}) and its
      *             own {@code JigKey} ({@code info.key}) without needing a separate parameter.
      */
+    // see RM_SAT_021
     default void reconcile(JigInfo info) {
         // no-op
     }
@@ -127,7 +129,10 @@ public interface SatchelJig<S extends SatchelScope> extends IJigConfigurable {
     @Deprecated
     Class<? extends ScopeCoupler> couplerClass();
 
+    /** Gives the jig its key. Satchel calls this once, when it creates the jig. */
     void installKey(JigKey<?> key);
+
+    /** The class of this jig's scopes. */
     Class<S> scopeType();
 
 }

@@ -297,7 +297,7 @@ tasks.register('buildSatchel', Exec) {
 
     def isWindows = System.getProperty('os.name').toLowerCase().contains('windows')
     commandLine isWindows
-            ? ['cmd', '/c', 'gradlew.bat', 'copyToFrontierMode']
+            ? ['cmd', '/c', '.\\gradlew.bat', 'copyToFrontierMode']
             : ['./gradlew', 'copyToFrontierMode']
 
     doFirst {

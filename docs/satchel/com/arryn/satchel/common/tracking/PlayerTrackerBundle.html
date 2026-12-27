@@ -80,6 +80,7 @@ loadScripts(document, 'script');</script>
 <hr>
 <div class="type-signature"><span class="modifiers">public final class </span><span class="element-name type-name-label">PlayerTrackerBundle</span>
 <span class="extends-implements">extends <a href="../bundle/SatchelBundle.html" title="class in com.arryn.satchel.common.bundle">SatchelBundle</a></span></div>
+<div class="block">SatchelHealth's bundle on a player scope. Saved, and sent to clients.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -102,7 +103,9 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(com.arryn.satchel.common.jig.guts.SatchelScope,com.arryn.satchel.common.identity.BundleKey)" class="member-name-link">PlayerTrackerBundle</a><wbr>(<a href="../jig/guts/SatchelScope.html" title="interface in com.arryn.satchel.common.jig.guts">SatchelScope</a>&nbsp;scope,
  <a href="../identity/BundleKey.html" title="class in com.arryn.satchel.common.identity">BundleKey</a>&lt;<a href="PlayerTrackerBundle.html" title="class in com.arryn.satchel.common.tracking">PlayerTrackerBundle</a>&gt;&nbsp;key)</code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Made by the jig's bundle declaration, once per scope.</div>
+</div>
 </div>
 </section>
 </li>
@@ -120,8 +123,8 @@ loadScripts(document, 'script');</script>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>int</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#required()" class="member-name-link">required</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Bitmask (see <a href="../bundle/Capability.html" title="enum class in com.arryn.satchel.common.bundle"><code>Capability</code></a>) of the capability axes this bundle actually needs
- satisfied before it can be promoted out of CREATED.</div>
+<div class="block">Bitmask (see <a href="../bundle/Capability.html" title="enum class in com.arryn.satchel.common.bundle"><code>Capability</code></a>) of the capability axes this bundle actually needs satisfied
+ before it can be promoted out of CREATED.</div>
 </div>
 </div>
 </div>
@@ -148,6 +151,7 @@ loadScripts(document, 'script');</script>
 <h3>PlayerTrackerBundle</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">PlayerTrackerBundle</span><wbr><span class="parameters">(<a href="../jig/guts/SatchelScope.html" title="interface in com.arryn.satchel.common.jig.guts">SatchelScope</a>&nbsp;scope,
  <a href="../identity/BundleKey.html" title="class in com.arryn.satchel.common.identity">BundleKey</a>&lt;<a href="PlayerTrackerBundle.html" title="class in com.arryn.satchel.common.tracking">PlayerTrackerBundle</a>&gt;&nbsp;key)</span></div>
+<div class="block">Made by the jig's bundle declaration, once per scope.</div>
 </section>
 </li>
 </ul>
@@ -163,11 +167,10 @@ loadScripts(document, 'script');</script>
 <h3>required</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">required</span>()</div>
 <div class="block"><span class="descfrm-type-label">Description copied from class:&nbsp;<code><a href="../bundle/SatchelBundle.html#required()">SatchelBundle</a></code></span></div>
-<div class="block">Bitmask (see <a href="../bundle/Capability.html" title="enum class in com.arryn.satchel.common.bundle"><code>Capability</code></a>) of the capability axes this bundle actually needs
- satisfied before it can be promoted out of CREATED. Declared by the bundle author --
- override per subclass. Defaults to <a href="../bundle/Capability.html#NONE"><code>Capability.NONE</code></a>: a bundle that declares no
- requirements is promoted the moment it's created, with no hydration/network wait at all.
- See SAT_053 / SAT_049.</div>
+<div class="block">Bitmask (see <a href="../bundle/Capability.html" title="enum class in com.arryn.satchel.common.bundle"><code>Capability</code></a>) of the capability axes this bundle actually needs satisfied
+ before it can be promoted out of CREATED. Declared by the bundle author -- override per
+ subclass. Defaults to <a href="../bundle/Capability.html#NONE"><code>Capability.NONE</code></a>: a bundle that declares no requirements is
+ promoted the moment it's created, with no hydration/network wait at all.</div>
 <dl class="notes">
 <dt>Overrides:</dt>
 <dd><code><a href="../bundle/SatchelBundle.html#required()">required</a></code>&nbsp;in class&nbsp;<code><a href="../bundle/SatchelBundle.html" title="class in com.arryn.satchel.common.bundle">SatchelBundle</a></code></dd>

@@ -14,7 +14,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 /**
- * Concern-grouped ingress for {@link MobData}'s own lifecycle (SAT_094): the three raw Forge events
+ * Concern-grouped ingress for {@link MobData}'s own lifecycle: the three raw Forge events
  * that keep a mob's data container attached, carried across a conversion, and copied onto the
  * damage carriers it spawns. Posts no signals -- this is Satchel maintaining its own storage, so
  * module code never sees these events.
@@ -23,6 +23,7 @@ import net.minecraftforge.fml.common.Mod;
  * Not gated on {@code Satchel.isReady()}: containers attach to entities created during world
  * creation, before any scope is ready, and none of this reads Satchel state.
  */
+// see SAT_094
 @Mod.EventBusSubscriber(
         modid = SatchelMod.MODID,
         bus = Mod.EventBusSubscriber.Bus.FORGE

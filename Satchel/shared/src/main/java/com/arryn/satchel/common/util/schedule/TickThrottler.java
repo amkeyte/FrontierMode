@@ -28,6 +28,8 @@ public final class TickThrottler {
     private long lastTick = Long.MIN_VALUE;
 
     /**
+     * A throttle counted on the time {@code timeSource} gives.
+     *
      * @param intervalTicks minimum ticks between allows
      * @param timeSource    supplier of current game time
      */
@@ -43,6 +45,8 @@ public final class TickThrottler {
     }
 
     /**
+     * A throttle counted on {@code clockSource}.
+     *
      * @param intervalTicks minimum ticks between allows
      */
     public TickThrottler(long intervalTicks, SchedulerClock clockSource) {
@@ -84,6 +88,7 @@ public final class TickThrottler {
         return true;
     }
 
+    /** The opposite of {@link #allow()}. It polls too, so call one or the other, not both. */
     public boolean disAllow() {
         return !allow();
     }
@@ -95,6 +100,7 @@ public final class TickThrottler {
         lastTick = Long.MIN_VALUE;
     }
 
+    /** The interval it was made with. */
     public long interval() {
         return interval;
     }

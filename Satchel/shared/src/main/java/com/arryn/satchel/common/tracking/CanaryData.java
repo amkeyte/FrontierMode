@@ -8,12 +8,13 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 
 /**
- * The mark SatchelHealth puts on its canary (SAT_113): one {@code MobData} namespace, saved with the
+ * The mark SatchelHealth puts on its canary: one {@code MobData} namespace, saved with the
  * mob. It survives a restart, which is what lets the next boot find and discard the previous run's
  * canary instead of leaving one more persistent bat at spawn, and it is what the unscoped canary
  * event tests ({@link CanaryEventHealthCheck}). Server only: a client mob has no container, so it is
  * never a canary here.
  */
+// see SAT_113
 public final class CanaryData {
 
     private CanaryData() {}

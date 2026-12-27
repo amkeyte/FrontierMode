@@ -89,13 +89,13 @@ loadScripts(document, 'script');</script>
  author via <a href="SatchelBundle.html#required()"><code>SatchelBundle.required()</code></a> -- deliberately NOT derived from jig-level
  <code>JigPolicies.Capabilities</code>. That record answers a different, structural question ("can
  this jig's engine wiring resolve a Level/network channel at all") from the one this enum
- answers ("does this particular bundle want persistence or networking"). Conflating the two was
- the root of SAT_049: a bundle that needed neither capability never left CREATED because
- promotion was gated on a jig-level flag it never claimed to care about.
+ answers ("does this particular bundle want persistence or networking"). The two stay separate
+ so that a bundle needing neither capability is never held in <code>CREATED</code> by a jig-level
+ flag it never claimed to care about.
 
- Comparison against <a href="SatchelBundle.html#required()"><code>SatchelBundle.required()</code></a> is strict/exact, not superset -- an
- engine accumulates the bits it can currently satisfy and only promotes when the accumulated
- mask equals the bundle's declared requirement exactly. See SAT_053.</div>
+ Comparison against <a href="SatchelBundle.html#required()"><code>SatchelBundle.required()</code></a> is strict/exact, not superset -- an engine
+ accumulates the bits it can currently satisfy and only promotes when the accumulated mask
+ equals the bundle's declared requirement exactly.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -117,9 +117,13 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-first">Enum Constant</div>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color"><code><a href="#NETWORKING" class="member-name-link">NETWORKING</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">The bundle is synced to clients.</div>
+</div>
 <div class="col-first odd-row-color"><code><a href="#PERSISTENCE" class="member-name-link">PERSISTENCE</a></code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-last odd-row-color">
+<div class="block">The bundle is saved to disk.</div>
+</div>
 </div>
 </section>
 </li>
@@ -153,7 +157,9 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>int</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#bit()" class="member-name-link">bit</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">This capability's bit, to combine with others in <a href="SatchelBundle.html#required()"><code>SatchelBundle.required()</code></a>.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="Capability.html" title="enum class in com.arryn.satchel.common.bundle">Capability</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#valueOf(java.lang.String)" class="member-name-link">valueOf</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;name)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
@@ -189,12 +195,14 @@ the order they are declared.</div>
 <section class="detail" id="PERSISTENCE">
 <h3>PERSISTENCE</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="Capability.html" title="enum class in com.arryn.satchel.common.bundle">Capability</a></span>&nbsp;<span class="element-name">PERSISTENCE</span></div>
+<div class="block">The bundle is saved to disk.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="NETWORKING">
 <h3>NETWORKING</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="Capability.html" title="enum class in com.arryn.satchel.common.bundle">Capability</a></span>&nbsp;<span class="element-name">NETWORKING</span></div>
+<div class="block">The bundle is synced to clients.</div>
 </section>
 </li>
 </ul>
@@ -263,6 +271,7 @@ not permitted.)</div>
 <section class="detail" id="bit()">
 <h3>bit</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">bit</span>()</div>
+<div class="block">This capability's bit, to combine with others in <a href="SatchelBundle.html#required()"><code>SatchelBundle.required()</code></a>.</div>
 </section>
 </li>
 </ul>

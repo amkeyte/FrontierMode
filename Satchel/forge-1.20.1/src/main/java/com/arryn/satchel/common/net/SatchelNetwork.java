@@ -23,6 +23,10 @@ public final class SatchelNetwork {
     // Bump when the wire format changes (e.g., S2cBundleParcel adoption)
     private static final String PROTOCOL = "2";
 
+    /**
+     * The channel every Satchel packet travels on, {@code satchel:network}. Both ends must have the same
+     * protocol version.
+     */
     public static final SimpleChannel CHANNEL =
             NetworkRegistry.ChannelBuilder
                     .named(Ids.id("satchel", "network"))

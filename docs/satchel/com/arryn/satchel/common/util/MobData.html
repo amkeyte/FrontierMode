@@ -79,9 +79,8 @@ loadScripts(document, 'script');</script>
 <div class="type-signature"><span class="annotations"><a href="../platform/PlatformBound.html" title="annotation interface in com.arryn.satchel.common.platform">@PlatformBound</a>(<a href="../platform/PlatformBound.html#reason()">reason</a>="mob data namespace")
 </span><span class="modifiers">public final class </span><span class="element-name type-name-label">MobData</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
-<div class="block">The only place module code reads or writes its own data on a mob, and the only place a mob's
- vanilla state is changed for a module (SAT_094) -- <a href="StackData.html" title="class in com.arryn.satchel.common.util"><code>StackData</code></a> for mobs. Spec: wiki
- <code>satchel/architecture/mob-data.md</code>.
+<div class="block">The only place module code reads or writes its own data on a mob, and the only place a mob's vanilla state is changed
+ for a module -- <a href="StackData.html" title="class in com.arryn.satchel.common.util"><code>StackData</code></a> for mobs.
 
  <p>
  <b>A module's own data</b> is one <code>CompoundTag</code> per <code>ResourceLocation</code> namespace
@@ -167,7 +166,7 @@ loadScripts(document, 'script');</script>
  double&nbsp;blocks)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Sets <code>mob</code>'s follow range -- how far it notices and pursues a target -- to <code>blocks</code>,
- as a vanilla attribute modifier owned by <code>key</code> (SAT_096).</div>
+ as a vanilla attribute modifier owned by <code>key</code>.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#stampCarrier(net.minecraft.world.entity.Entity)" class="member-name-link">stampCarrier</a><wbr>(net.minecraft.world.entity.Entity&nbsp;carrier)</code></div>
@@ -294,7 +293,7 @@ loadScripts(document, 'script');</script>
  net.minecraft.resources.ResourceLocation&nbsp;key,
  double&nbsp;blocks)</span></div>
 <div class="block">Sets <code>mob</code>'s follow range -- how far it notices and pursues a target -- to <code>blocks</code>,
- as a vanilla attribute modifier owned by <code>key</code> (SAT_096). The modifier adds
+ as a vanilla attribute modifier owned by <code>key</code>. The modifier adds
  <code>blocks</code> minus the mob's base follow range, so the result is <code>blocks</code> whatever the
  base is (and can be lower than the base). One modifier per key: setting it again replaces it,
  never stacks. Vanilla saves the modifier with the mob; a conversion re-applies the same target

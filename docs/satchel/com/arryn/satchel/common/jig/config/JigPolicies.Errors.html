@@ -84,10 +84,9 @@ loadScripts(document, 'script');</script>
 <hr>
 <div class="type-signature"><span class="modifiers">public static record </span><span class="element-name type-name-label">JigPolicies.Errors</span>(<a href="JigPolicies.ViolationPolicy.html" title="enum class in com.arryn.satchel.common.jig.config">JigPolicies.ViolationPolicy</a>&nbsp;onAccessViolation, <a href="JigPolicies.ViolationPolicy.html" title="enum class in com.arryn.satchel.common.jig.config">JigPolicies.ViolationPolicy</a>&nbsp;onMissingBundle, <a href="JigPolicies.ViolationPolicy.html" title="enum class in com.arryn.satchel.common.jig.config">JigPolicies.ViolationPolicy</a>&nbsp;onHydrationFailure, <a href="JigPolicies.ViolationPolicy.html" title="enum class in com.arryn.satchel.common.jig.config">JigPolicies.ViolationPolicy</a>&nbsp;onSyncFailure)
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Record.html" title="class or interface in java.lang" class="external-link">Record</a></span></div>
-<div class="block">Declares how each failure mode (access violation, missing bundle, hydration
- failure, sync failure) should be handled -- throw, warn, or ignore. Currently fully
- declarative: SAT_054's audit found zero reads of any of these four fields anywhere
- in either repo. Actual failure handling for each of these cases is hardcoded at its
+<div class="block">Declares how each failure mode (access violation, missing bundle, hydration failure, sync
+ failure) should be handled -- throw, warn, or ignore. Fully declarative: nothing reads any
+ of these four fields. Actual failure handling for each of these cases is hardcoded at its
  respective call site today, independent of whatever this record says.</div>
 </section>
 <section class="summary">
@@ -123,7 +122,9 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="JigPolicies.Errors.html" title="class in com.arryn.satchel.common.jig.config">JigPolicies.Errors</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#defaults()" class="member-name-link">defaults</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">An access violation throws, a missing bundle is ignored, and a failed hydration or sync warns.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final boolean</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#equals(java.lang.Object)" class="member-name-link">equals</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;o)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
@@ -205,6 +206,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="defaults()">
 <h3>defaults</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="JigPolicies.Errors.html" title="class in com.arryn.satchel.common.jig.config">JigPolicies.Errors</a></span>&nbsp;<span class="element-name">defaults</span>()</div>
+<div class="block">An access violation throws, a missing bundle is ignored, and a failed hydration or sync warns.</div>
 </section>
 </li>
 <li>

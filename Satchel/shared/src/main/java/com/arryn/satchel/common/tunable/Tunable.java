@@ -36,31 +36,68 @@ public final class Tunable {
     private final TunableType type;
     private final Object resolvedValue;
 
+    /**
+     * A decimal Tunable.
+     *
+     * @param name its name within the calling class
+     * @param min the lowest value allowed
+     * @param max the highest value allowed
+     * @param def the value when the file sets none
+     */
     public Tunable(String name, float min, float max, float def) {
         this.type = TunableType.FLOAT;
         this.resolvedValue = TunableManager.register(callerClass(name), name, type, min, max, def);
     }
 
+    /**
+     * A whole-number Tunable.
+     *
+     * @param name its name within the calling class
+     * @param min the lowest value allowed
+     * @param max the highest value allowed
+     * @param def the value when the file sets none
+     */
     public Tunable(String name, int min, int max, int def) {
         this.type = TunableType.INT;
         this.resolvedValue = TunableManager.register(callerClass(name), name, type, min, max, def);
     }
 
+    /**
+     * A text Tunable, which has no range.
+     *
+     * @param name its name within the calling class
+     * @param def the value when the file sets none
+     */
     public Tunable(String name, String def) {
         this.type = TunableType.STRING;
         this.resolvedValue = TunableManager.register(callerClass(name), name, type, null, null, def);
     }
 
+    /**
+     * The value, as of when this was constructed.
+     *
+     * @throws IllegalStateException if this is not a decimal Tunable
+     */
     public float floatValue() {
         requireType(TunableType.FLOAT);
         return (Float) resolvedValue;
     }
 
+    /**
+     * The value, as of when this was constructed.
+     *
+     * @throws IllegalStateException if this is not a whole-number Tunable
+     */
     public int intValue() {
         requireType(TunableType.INT);
         return (Integer) resolvedValue;
     }
 
+    /**
+     * The value, as of when this was constructed.
+     *
+     * @throws IllegalStateException if this is not a text Tunable
+     */
     public String stringValue() {
         requireType(TunableType.STRING);
         return (String) resolvedValue;

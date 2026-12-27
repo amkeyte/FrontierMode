@@ -21,12 +21,13 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Discards the canaries an earlier run left behind (SAT_113). A canary is persistent and the world keeps it,
- * so every earlier run's canary is still at spawn carrying the mark, and this run's UUID is not remembered
- * across a restart. Repeated on every pass, because a stray's chunk can finish loading a few ticks after the
- * first. Server only: it walks the loaded entities of a {@code ServerLevel}. The canary itself is kept alive by
- * {@code CanaryHealthCheck}, which is why this ran from there until it had to name the server's class.
+ * Discards the canaries an earlier run left behind. A canary is persistent and the world keeps it, so every
+ * earlier run's canary is still at spawn carrying the mark, and this run's UUID is not remembered across a
+ * restart. Repeated on every pass, because a stray's chunk can finish loading a few ticks after the first.
+ * Server only: it walks the loaded entities of a {@code ServerLevel}. The canary itself is kept alive by
+ * {@code CanaryHealthCheck}.
  */
+// see SAT_113
 @PlatformBound(reason = "health-probe")
 public final class CanaryCleanupHealthCheck {
 
@@ -37,6 +38,7 @@ public final class CanaryCleanupHealthCheck {
     /** Ticks between passes. */
     private static final int EVERY_TICKS = 200;
 
+    /** Contributes the check to the server's level host. */
     public static void register() {
         Satchel.contributeLevelTrinket(MODULE, JigPolicies.SideApplicability.SERVER, Order.LATE,
                 Cleanup.class, Cleanup::new);

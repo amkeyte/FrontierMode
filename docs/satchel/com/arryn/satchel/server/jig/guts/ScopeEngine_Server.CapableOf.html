@@ -88,6 +88,7 @@ loadScripts(document, 'script');</script>
 <hr>
 <div class="type-signature"><span class="modifiers">public static enum </span><span class="element-name type-name-label">ScopeEngine_Server.CapableOf</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Enum.html" title="class or interface in java.lang" class="external-link">Enum</a>&lt;<a href="ScopeEngine_Server.CapableOf.html" title="enum class in com.arryn.satchel.server.jig.guts">ScopeEngine_Server.CapableOf</a>&gt;</span></div>
+<div class="block">What a bundle wants its scope's level for. The engine first checks that the jig allows it.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -109,11 +110,17 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-first">Enum Constant</div>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color"><code><a href="#CLOCK" class="member-name-link">CLOCK</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Reading the level's time.</div>
+</div>
 <div class="col-first odd-row-color"><code><a href="#NETWORKING" class="member-name-link">NETWORKING</a></code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-last odd-row-color">
+<div class="block">Sending its bundles to clients.</div>
+</div>
 <div class="col-first even-row-color"><code><a href="#PERSISTENCE" class="member-name-link">PERSISTENCE</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Saving and loading its bundles.</div>
+</div>
 </div>
 </section>
 </li>
@@ -163,18 +170,21 @@ the order they are declared.</div>
 <section class="detail" id="PERSISTENCE">
 <h3>PERSISTENCE</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="ScopeEngine_Server.CapableOf.html" title="enum class in com.arryn.satchel.server.jig.guts">ScopeEngine_Server.CapableOf</a></span>&nbsp;<span class="element-name">PERSISTENCE</span></div>
+<div class="block">Saving and loading its bundles.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="NETWORKING">
 <h3>NETWORKING</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="ScopeEngine_Server.CapableOf.html" title="enum class in com.arryn.satchel.server.jig.guts">ScopeEngine_Server.CapableOf</a></span>&nbsp;<span class="element-name">NETWORKING</span></div>
+<div class="block">Sending its bundles to clients. Nothing asks for the level under this name.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="CLOCK">
 <h3>CLOCK</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="ScopeEngine_Server.CapableOf.html" title="enum class in com.arryn.satchel.server.jig.guts">ScopeEngine_Server.CapableOf</a></span>&nbsp;<span class="element-name">CLOCK</span></div>
+<div class="block">Reading the level's time. Nothing asks for the level under this name.</div>
 </section>
 </li>
 </ul>

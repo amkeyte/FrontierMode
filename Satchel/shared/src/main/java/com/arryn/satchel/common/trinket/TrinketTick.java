@@ -80,14 +80,17 @@ public final class TrinketTick {
                     info.jigInfo().key.name + " " + Monitor.nameOf(trinket.getClass()));
         }
 
+        /** The scope the Trinket runs for. */
         public ScopeInfo info() {
             return info;
         }
 
+        /** The Trinket. */
         public Ticking trinket() {
             return trinket;
         }
 
+        /** Its place in the order. */
         public Key key() {
             return key;
         }
@@ -130,6 +133,7 @@ public final class TrinketTick {
             return tickNumber;
         }
 
+        /** How many entries the tick began with. */
         public int size() {
             return entries.length;
         }
@@ -173,6 +177,7 @@ public final class TrinketTick {
 
     private final AtomicLong subscriptionSequence = new AtomicLong();
 
+    /** An empty list whose Trinkets are timed by {@code monitor}. */
     public TrinketTick(Monitor monitor) {
         this.monitor = Objects.requireNonNull(monitor, "monitor");
     }

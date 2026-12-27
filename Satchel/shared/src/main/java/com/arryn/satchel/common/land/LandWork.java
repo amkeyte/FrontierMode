@@ -47,12 +47,20 @@ public final class LandWork {
     private long lowestHeadroom;
     private long sinceNanos;
 
-    /** @param post hears every {@link LandProgress}, from inside {@link #tick} and nowhere else */
+    /**
+     * Work with no requests yet.
+     *
+     * @param post hears every {@link LandProgress}, from inside {@link #tick} and nowhere else
+     */
     public LandWork(Consumer<LandProgress> post) {
         this.post = post;
     }
 
-    /** @param checks whether to find out first which of the chunks are built already */
+    /**
+     * Takes on a request for {@code chunks} on {@code ground}. The work itself is done by {@link #tick}.
+     *
+     * @param checks whether to find out first which of the chunks are built already
+     */
     public LandRequest request(LandGround ground, List<ChunkPos> chunks, boolean checks) {
         LandJob job = new LandJob(this, dimensions.computeIfAbsent(ground, LandDimension::new), chunks, checks);
         jobs.add(job);

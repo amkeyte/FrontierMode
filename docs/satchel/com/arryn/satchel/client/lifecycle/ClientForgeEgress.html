@@ -88,15 +88,14 @@ implements <a href="../../common/jig/guts/ForgeEgress.html" title="interface in 
  <code>ServerLevel</code> does (it tracks entities by network ID for rendering), so this iterates the
  tracked-entity list (<code>ClientLevel#entitiesForRendering()</code>) for a UUID match instead --
  correct, not free, but the cost is now fully local to this one class, which nothing else ever
- sees or needs to know about. Paired with <a href="ClientForgeIngress.html" title="class in com.arryn.satchel.client.lifecycle"><code>ClientForgeIngress</code></a>, same package, same
- "one file touches client-engine state" convention this codebase already follows -- see
- RM_SAT_022 ("Roger").
+ sees or needs to know about. Paired with <a href="ClientForgeIngress.html" title="class in com.arryn.satchel.client.lifecycle"><code>ClientForgeIngress</code></a>, same package, same "one
+ file touches client-engine state" convention this codebase already follows.
 
  <p>
  If iteration cost ever actually shows up in profiling, a <code>MobJig</code>-maintained UUID index
  fed by entity add/remove events is a drop-in replacement for this class's internals alone --
- zero change to <a href="../../common/jig/guts/ForgeEgress.html" title="interface in com.arryn.satchel.common.jig.guts"><code>ForgeEgress</code></a> or its callers. Not built now against a cost nobody has
- measured (SAT_037's own reasoning, carried forward).
+ zero change to <a href="../../common/jig/guts/ForgeEgress.html" title="interface in com.arryn.satchel.common.jig.guts"><code>ForgeEgress</code></a> or its callers. Not built against a cost nobody has
+ measured.
 
  <p>
  Installed once per client foundation, from <code>ClientFoundationBooter#installFoundation()</code>.</div>
@@ -130,12 +129,14 @@ implements <a href="../../common/jig/guts/ForgeEgress.html" title="interface in 
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Optional.html" title="class or interface in java.util" class="external-link">Optional</a>&lt;net.minecraft.world.entity.Entity&gt;</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getEntity(net.minecraft.world.level.Level,java.util.UUID)" class="member-name-link">getEntity</a><wbr>(net.minecraft.world.level.Level&nbsp;level,
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a>&nbsp;uuid)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">The entity with this id in <code>level</code>, or empty if it is not there now.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Optional.html" title="class or interface in java.util" class="external-link">Optional</a>&lt;net.minecraft.world.entity.player.Player&gt;</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getPlayer(java.util.UUID)" class="member-name-link">getPlayer</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a>&nbsp;uuid)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">SAT_071: trivial client-side -- there is only ever one local player (SAT_063's own
- reasoning), so this is a UUID check against it rather than a search.</div>
+<div class="block">Trivial client-side -- there is only ever one local player, so this is a UUID check against
+ it rather than a search.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Iterable.html" title="class or interface in java.lang" class="external-link">Iterable</a>&lt;net.minecraft.world.level.Level&gt;</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#levels()" class="member-name-link">levels</a>()</code></div>
@@ -180,6 +181,8 @@ implements <a href="../../common/jig/guts/ForgeEgress.html" title="interface in 
 <h3>getEntity</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Optional.html" title="class or interface in java.util" class="external-link">Optional</a>&lt;net.minecraft.world.entity.Entity&gt;</span>&nbsp;<span class="element-name">getEntity</span><wbr><span class="parameters">(net.minecraft.world.level.Level&nbsp;level,
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a>&nbsp;uuid)</span></div>
+<div class="block"><span class="descfrm-type-label">Description copied from interface:&nbsp;<code><a href="../../common/jig/guts/ForgeEgress.html#getEntity(net.minecraft.world.level.Level,java.util.UUID)">ForgeEgress</a></code></span></div>
+<div class="block">The entity with this id in <code>level</code>, or empty if it is not there now.</div>
 <dl class="notes">
 <dt>Specified by:</dt>
 <dd><code><a href="../../common/jig/guts/ForgeEgress.html#getEntity(net.minecraft.world.level.Level,java.util.UUID)">getEntity</a></code>&nbsp;in interface&nbsp;<code><a href="../../common/jig/guts/ForgeEgress.html" title="interface in com.arryn.satchel.common.jig.guts">ForgeEgress</a></code></dd>
@@ -190,8 +193,8 @@ implements <a href="../../common/jig/guts/ForgeEgress.html" title="interface in 
 <section class="detail" id="getPlayer(java.util.UUID)">
 <h3>getPlayer</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Optional.html" title="class or interface in java.util" class="external-link">Optional</a>&lt;net.minecraft.world.entity.player.Player&gt;</span>&nbsp;<span class="element-name">getPlayer</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a>&nbsp;uuid)</span></div>
-<div class="block">SAT_071: trivial client-side -- there is only ever one local player (SAT_063's own
- reasoning), so this is a UUID check against it rather than a search.</div>
+<div class="block">Trivial client-side -- there is only ever one local player, so this is a UUID check against
+ it rather than a search.</div>
 <dl class="notes">
 <dt>Specified by:</dt>
 <dd><code><a href="../../common/jig/guts/ForgeEgress.html#getPlayer(java.util.UUID)">getPlayer</a></code>&nbsp;in interface&nbsp;<code><a href="../../common/jig/guts/ForgeEgress.html" title="interface in com.arryn.satchel.common.jig.guts">ForgeEgress</a></code></dd>

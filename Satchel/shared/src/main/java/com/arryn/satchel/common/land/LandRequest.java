@@ -11,6 +11,7 @@ import java.util.UUID;
  */
 public interface LandRequest {
 
+    /** Where a request is. */
     enum State {
         /** Finding out which of its chunks are built already. Nothing is ordered for it yet. */
         CHECKING,
@@ -29,8 +30,10 @@ public interface LandRequest {
         }
     }
 
+    /** Identifies this request. */
     UUID id();
 
+    /** Where it is now. */
     State state();
 
     /** The chunks in the list, one that appeared twice counted once. */

@@ -84,11 +84,11 @@ loadScripts(document, 'script');</script>
 <hr>
 <div class="type-signature"><span class="modifiers">public static record </span><span class="element-name type-name-label">JigPolicies.Persistence</span>(boolean&nbsp;persistent, <a href="JigPolicies.FlushPolicy.html" title="enum class in com.arryn.satchel.common.jig.config">JigPolicies.FlushPolicy</a>&nbsp;flushOn, <a href="JigPolicies.MissingDataPolicy.html" title="enum class in com.arryn.satchel.common.jig.config">JigPolicies.MissingDataPolicy</a>&nbsp;missingPolicy)
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Record.html" title="class or interface in java.lang" class="external-link">Record</a></span></div>
-<div class="block">Declares whether a bundle persists and how. All three fields are read: <a href="#persistent()"><code>persistent()</code></a>
- by <code>JigConfigValidator</code>'s cross-check against a bundle's <code>Capability.PERSISTENCE</code>
- (SAT_053), <a href="#flushOn()"><code>flushOn()</code></a> by <code>ScopeEngine_Server#flushIfDirty</code> (when a dirty bundle is
- written), and <a href="#missingPolicy()"><code>missingPolicy()</code></a> by <code>ScopeEngine_Server#hydrateBundle</code> (what to do when
- there is no saved data yet).</div>
+<div class="block">Declares whether a bundle persists and how. All three fields are read: <a href="#persistent()"><code>persistent()</code></a> by
+ <code>JigConfigValidator</code>'s cross-check against a bundle's <code>Capability.PERSISTENCE</code>,
+ <a href="#flushOn()"><code>flushOn()</code></a> by <code>ScopeEngine_Server#flushIfDirty</code> (when a dirty bundle is written), and
+ <a href="#missingPolicy()"><code>missingPolicy()</code></a> by <code>ScopeEngine_Server#hydrateBundle</code> (what to do when there is no
+ saved data yet).</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -122,7 +122,9 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="JigPolicies.Persistence.html" title="class in com.arryn.satchel.common.jig.config">JigPolicies.Persistence</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#defaults()" class="member-name-link">defaults</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Not saved, never flushed, and missing data ignored.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final boolean</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#equals(java.lang.Object)" class="member-name-link">equals</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;o)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
@@ -197,6 +199,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="defaults()">
 <h3>defaults</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="JigPolicies.Persistence.html" title="class in com.arryn.satchel.common.jig.config">JigPolicies.Persistence</a></span>&nbsp;<span class="element-name">defaults</span>()</div>
+<div class="block">Not saved, never flushed, and missing data ignored.</div>
 </section>
 </li>
 <li>

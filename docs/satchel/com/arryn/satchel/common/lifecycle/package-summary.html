@@ -44,7 +44,7 @@ loadScripts(document, 'script');</script>
 <div>
 <ul class="sub-nav-list">
 <li>Package:&nbsp;</li>
-<li>Description&nbsp;|&nbsp;</li>
+<li><a href="#package-description">Description</a>&nbsp;|&nbsp;</li>
 <li>Related Packages&nbsp;|&nbsp;</li>
 <li><a href="#class-summary">Classes and Interfaces</a></li>
 </ul>
@@ -64,6 +64,10 @@ loadScripts(document, 'script');</script>
 </div>
 <hr>
 <div class="package-signature">package <span class="element-name">com.arryn.satchel.common.lifecycle</span></div>
+<section class="package-description" id="package-description">
+<div class="block">Satchel's event bus, one per side, and the events Satchel posts on it as its runtime starts, as scopes load
+ and unload, and as bundles load, tick and unload.</div>
+</section>
 <section class="summary">
 <ul class="summary-list">
 <li>
@@ -74,13 +78,21 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-first">Class</div>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color class-summary class-summary-tab2"><a href="BundleEvent.html" title="class in com.arryn.satchel.common.lifecycle">BundleEvent</a></div>
-<div class="col-last even-row-color class-summary class-summary-tab2">&nbsp;</div>
+<div class="col-last even-row-color class-summary class-summary-tab2">
+<div class="block">Something happened to a bundle: it loaded, ticked or is unloading.</div>
+</div>
 <div class="col-first odd-row-color class-summary class-summary-tab2"><a href="BundleEvent.Loaded.html" title="class in com.arryn.satchel.common.lifecycle">BundleEvent.Loaded</a></div>
-<div class="col-last odd-row-color class-summary class-summary-tab2">&nbsp;</div>
+<div class="col-last odd-row-color class-summary class-summary-tab2">
+<div class="block">The bundle is in use from now on.</div>
+</div>
 <div class="col-first even-row-color class-summary class-summary-tab2"><a href="BundleEvent.Tick.html" title="class in com.arryn.satchel.common.lifecycle">BundleEvent.Tick</a></div>
-<div class="col-last even-row-color class-summary class-summary-tab2">&nbsp;</div>
+<div class="col-last even-row-color class-summary class-summary-tab2">
+<div class="block">The bundle has just ticked.</div>
+</div>
 <div class="col-first odd-row-color class-summary class-summary-tab2"><a href="BundleEvent.Unloaded.html" title="class in com.arryn.satchel.common.lifecycle">BundleEvent.Unloaded</a></div>
-<div class="col-last odd-row-color class-summary class-summary-tab2">&nbsp;</div>
+<div class="col-last odd-row-color class-summary class-summary-tab2">
+<div class="block">The bundle is about to be torn down.</div>
+</div>
 <div class="col-first even-row-color class-summary class-summary-tab2"><a href="BundleLifecycleDispatcher.html" title="class in com.arryn.satchel.common.lifecycle">BundleLifecycleDispatcher</a></div>
 <div class="col-last even-row-color class-summary class-summary-tab2">
 <div class="block">Emits Satchel bundle lifecycle events.</div>
@@ -94,7 +106,9 @@ loadScripts(document, 'script');</script>
 <div class="block">Declarative collection of event subscriptions.</div>
 </div>
 <div class="col-first odd-row-color class-summary class-summary-tab2"><a href="EventHandlers.Builder.html" title="class in com.arryn.satchel.common.lifecycle">EventHandlers.Builder</a></div>
-<div class="col-last odd-row-color class-summary class-summary-tab2">&nbsp;</div>
+<div class="col-last odd-row-color class-summary class-summary-tab2">
+<div class="block">Collects subscriptions for an <a href="EventHandlers.html" title="class in com.arryn.satchel.common.lifecycle"><code>EventHandlers</code></a>.</div>
+</div>
 <div class="col-first even-row-color class-summary class-summary-tab2"><a href="FoundationLifecycleDispatcher.html" title="class in com.arryn.satchel.common.lifecycle">FoundationLifecycleDispatcher</a></div>
 <div class="col-last even-row-color class-summary class-summary-tab2">
 <div class="block">Controls the lifecycle of a <a href="../jig/guts/LogicalFoundation.html" title="class in com.arryn.satchel.common.jig.guts"><code>LogicalFoundation</code></a>.</div>
@@ -110,8 +124,7 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first odd-row-color class-summary class-summary-tab2"><a href="SatchelEvent.Stopped.html" title="class in com.arryn.satchel.common.lifecycle">SatchelEvent.Stopped</a></div>
 <div class="col-last odd-row-color class-summary class-summary-tab2">
-<div class="block">Emitted exactly once when Satchel shuts down
- on this logical side.</div>
+<div class="block">Satchel shut down on this logical side.</div>
 </div>
 <div class="col-first even-row-color class-summary class-summary-tab2"><a href="SatchelEventBus.html" title="class in com.arryn.satchel.common.lifecycle">SatchelEventBus</a></div>
 <div class="col-last even-row-color class-summary class-summary-tab2">

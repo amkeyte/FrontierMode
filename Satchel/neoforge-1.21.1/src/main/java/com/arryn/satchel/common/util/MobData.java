@@ -18,9 +18,8 @@ import java.util.Optional;
 import java.util.OptionalDouble;
 
 /**
- * The only place module code reads or writes its own data on a mob, and the only place a mob's
- * vanilla state is changed for a module (SAT_094) -- {@link StackData} for mobs. Spec: wiki
- * {@code satchel/architecture/mob-data.md}.
+ * The only place module code reads or writes its own data on a mob, and the only place a mob's vanilla state is changed
+ * for a module -- {@link StackData} for mobs.
  *
  * <p>
  * <b>A module's own data</b> is one {@link CompoundTag} per {@link ResourceLocation} namespace
@@ -39,6 +38,7 @@ import java.util.OptionalDouble;
  * Server-side only. A client-side mob has no container: {@link #read} returns an empty compound,
  * {@link #has} is {@code false}, and a write throws. Not synced -- anything the client must see goes through a synced fixture.
  */
+// see SAT_094, wiki satchel/architecture/mob-data
 @PlatformBound(reason = "mob data namespace")
 public final class MobData {
 
@@ -172,7 +172,7 @@ public final class MobData {
 
     /**
      * Sets {@code mob}'s follow range -- how far it notices and pursues a target -- to {@code blocks},
-     * as a vanilla attribute modifier owned by {@code key} (SAT_096). The modifier adds
+     * as a vanilla attribute modifier owned by {@code key}. The modifier adds
      * {@code blocks} minus the mob's base follow range, so the result is {@code blocks} whatever the
      * base is (and can be lower than the base). One modifier per key: setting it again replaces it,
      * never stacks. Vanilla saves the modifier with the mob; a conversion re-applies the same target
@@ -180,6 +180,7 @@ public final class MobData {
      *
      * @throws IllegalArgumentException if {@code blocks} isn't a positive, finite number
      */
+    // see SAT_096
     public static void setFollowRange(Mob mob, ResourceLocation key, double blocks) {
         Objects.requireNonNull(mob, "mob");
         Objects.requireNonNull(key, "key");

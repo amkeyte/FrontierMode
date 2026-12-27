@@ -78,6 +78,7 @@ loadScripts(document, 'script');</script>
 </dl>
 <hr>
 <div class="type-signature"><span class="modifiers">public interface </span><span class="element-name type-name-label">FixtureHydrationSource</span></div>
+<div class="block">Somewhere a bundle's fixtures can get their data from: a save, or a message from the server.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -94,11 +95,15 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>boolean</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#hydrate(com.arryn.satchel.common.fixture.SatchelFixture)" class="member-name-link">hydrate</a><wbr>(<a href="../fixture/SatchelFixture.html" title="class in com.arryn.satchel.common.fixture">SatchelFixture</a>&nbsp;facet)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">Sets <code>facet</code>'s fields from the data held for it.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>&lt;T extends <a href="../fixture/SatchelFixture.html" title="class in com.arryn.satchel.common.fixture">SatchelFixture</a>&gt;<br>T</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#hydrate(com.arryn.satchel.common.identity.FixtureKey,java.util.function.Supplier)" class="member-name-link">hydrate</a><wbr>(<a href="../identity/FixtureKey.html" title="class in com.arryn.satchel.common.identity">FixtureKey</a>&lt;T&gt;&nbsp;key,
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/Supplier.html" title="class or interface in java.util.function" class="external-link">Supplier</a>&lt;? extends T&gt;&nbsp;factory)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">Makes the fixture <code>key</code> names with <code>factory</code>, and sets its fields if there is data for it.</div>
+</div>
 </div>
 </div>
 </div>
@@ -117,6 +122,11 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="hydrate(com.arryn.satchel.common.fixture.SatchelFixture)">
 <h3>hydrate</h3>
 <div class="member-signature"><span class="return-type">boolean</span>&nbsp;<span class="element-name">hydrate</span><wbr><span class="parameters">(<a href="../fixture/SatchelFixture.html" title="class in com.arryn.satchel.common.fixture">SatchelFixture</a>&nbsp;facet)</span></div>
+<div class="block">Sets <code>facet</code>'s fields from the data held for it.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>whether there was any</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -124,6 +134,11 @@ loadScripts(document, 'script');</script>
 <h3>hydrate</h3>
 <div class="member-signature"><span class="type-parameters">&lt;T extends <a href="../fixture/SatchelFixture.html" title="class in com.arryn.satchel.common.fixture">SatchelFixture</a>&gt;</span>&nbsp;<span class="return-type">T</span>&nbsp;<span class="element-name">hydrate</span><wbr><span class="parameters">(<a href="../identity/FixtureKey.html" title="class in com.arryn.satchel.common.identity">FixtureKey</a>&lt;T&gt;&nbsp;key,
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/Supplier.html" title="class or interface in java.util.function" class="external-link">Supplier</a>&lt;? extends T&gt;&nbsp;factory)</span></div>
+<div class="block">Makes the fixture <code>key</code> names with <code>factory</code>, and sets its fields if there is data for it.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the new fixture, whether or not there was data</dd>
+</dl>
 </section>
 </li>
 </ul>

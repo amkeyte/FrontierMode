@@ -20,6 +20,7 @@ public final class PlayerLifeIngress {
 
     private static final IngressKey INGRESS = new IngressKey("satchelhealth:player_life");
 
+    /** Registers this ingress, for the server. */
     public static void register() {
         Satchel.registerIngress(JigPolicies.SideApplicability.SERVER, () -> build());
     }

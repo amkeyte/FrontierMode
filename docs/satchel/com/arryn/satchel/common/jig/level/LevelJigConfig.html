@@ -80,6 +80,9 @@ loadScripts(document, 'script');</script>
 <hr>
 <div class="type-signature"><span class="modifiers">public class </span><span class="element-name type-name-label">LevelJigConfig</span>
 <span class="extends-implements">extends <a href="../config/JigConfig.html" title="class in com.arryn.satchel.common.jig.config">JigConfig</a>&lt;<a href="LevelScope.html" title="class in com.arryn.satchel.common.jig.level">LevelScope</a>,<wbr>net.minecraft.world.level.Level&gt;</span></div>
+<div class="block">The config for a <a href="LevelJig.html" title="class in com.arryn.satchel.common.jig.level"><code>LevelJig</code></a>. It comes with the level's own binding (jig, coupler, scope and
+ resolver), default policies, and ticks on, so a module sets only what it adds: its bundles, its Trinkets,
+ and any policy it needs.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -94,7 +97,9 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color"><code>static final class&nbsp;</code></div>
 <div class="col-second even-row-color"><code><a href="LevelJigConfig.LevelJigLifecycle.html" class="type-name-link" title="class in com.arryn.satchel.common.jig.level">LevelJigConfig.LevelJigLifecycle</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">The lifecycle a level jig has unless its module sets another.</div>
+</div>
 </div>
 <div class="inherited-list">
 <h2 id="nested-classes-inherited-from-class-com.arryn.satchel.common.jig.config.JigConfig">Nested classes/interfaces inherited from class&nbsp;com.arryn.satchel.common.jig.config.<a href="../config/JigConfig.html" title="class in com.arryn.satchel.common.jig.config">JigConfig</a></h2>
@@ -110,7 +115,9 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-first">Constructor</div>
 <div class="table-header col-last">Description</div>
 <div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(com.arryn.satchel.common.identity.JigKey)" class="member-name-link">LevelJigConfig</a><wbr>(<a href="../../identity/JigKey.html" title="class in com.arryn.satchel.common.identity">JigKey</a>&lt;? extends <a href="../guts/SatchelJig.html" title="interface in com.arryn.satchel.common.jig.guts">SatchelJig</a>&lt;<a href="LevelScope.html" title="class in com.arryn.satchel.common.jig.level">LevelScope</a>&gt;&gt;&nbsp;key)</code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">A config for the jig <code>key</code> names.</div>
+</div>
 </div>
 </section>
 </li>
@@ -127,10 +134,14 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../config/JigBindingConfig.html" title="class in com.arryn.satchel.common.jig.config">JigBindingConfig</a>&lt;<a href="LevelScope.html" title="class in com.arryn.satchel.common.jig.level">LevelScope</a>,<wbr>net.minecraft.world.level.Level&gt;</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#binding()" class="member-name-link">binding</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">What the jig tracks: its types, how a scope is found and how a scope's id is derived.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../config/JigBundlesConfig.html" title="class in com.arryn.satchel.common.jig.config">JigBundlesConfig</a>&lt;<a href="LevelScope.html" title="class in com.arryn.satchel.common.jig.level">LevelScope</a>&gt;</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#bundles()" class="member-name-link">bundles</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">The bundles and fixtures the jig holds.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected <a href="../config/JigConfig.Presets.html" title="class in com.arryn.satchel.common.jig.config">JigConfig.Presets</a>&lt;<a href="LevelScope.html" title="class in com.arryn.satchel.common.jig.level">LevelScope</a>,<wbr>net.minecraft.world.level.Level&gt;</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#createPresets()" class="member-name-link">createPresets</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
@@ -138,13 +149,19 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../config/JigExecutionConfig.html" title="class in com.arryn.satchel.common.jig.config">JigExecutionConfig</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#execution()" class="member-name-link">execution</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Which parts of the tick the jig takes part in, and its event handlers.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../config/JigPoliciesConfig.html" title="class in com.arryn.satchel.common.jig.config">JigPoliciesConfig</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#policies()" class="member-name-link">policies</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">What the jig may do and how it behaves.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../config/JigTrinketsConfig.html" title="class in com.arryn.satchel.common.jig.config">JigTrinketsConfig</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#trinkets()" class="member-name-link">trinkets</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">The Trinkets the jig's scopes hold.</div>
+</div>
 </div>
 </div>
 </div>
@@ -169,6 +186,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="&lt;init&gt;(com.arryn.satchel.common.identity.JigKey)">
 <h3>LevelJigConfig</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">LevelJigConfig</span><wbr><span class="parameters">(<a href="../../identity/JigKey.html" title="class in com.arryn.satchel.common.identity">JigKey</a>&lt;? extends <a href="../guts/SatchelJig.html" title="interface in com.arryn.satchel.common.jig.guts">SatchelJig</a>&lt;<a href="LevelScope.html" title="class in com.arryn.satchel.common.jig.level">LevelScope</a>&gt;&gt;&nbsp;key)</span></div>
+<div class="block">A config for the jig <code>key</code> names.</div>
 </section>
 </li>
 </ul>
@@ -196,6 +214,8 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="binding()">
 <h3>binding</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="../config/JigBindingConfig.html" title="class in com.arryn.satchel.common.jig.config">JigBindingConfig</a>&lt;<a href="LevelScope.html" title="class in com.arryn.satchel.common.jig.level">LevelScope</a>,<wbr>net.minecraft.world.level.Level&gt;</span>&nbsp;<span class="element-name">binding</span>()</div>
+<div class="block"><span class="descfrm-type-label">Description copied from class:&nbsp;<code><a href="../config/JigConfig.html#binding()">JigConfig</a></code></span></div>
+<div class="block">What the jig tracks: its types, how a scope is found and how a scope's id is derived.</div>
 <dl class="notes">
 <dt>Specified by:</dt>
 <dd><code><a href="../config/JigConfig.html#binding()">binding</a></code>&nbsp;in class&nbsp;<code><a href="../config/JigConfig.html" title="class in com.arryn.satchel.common.jig.config">JigConfig</a>&lt;<a href="LevelScope.html" title="class in com.arryn.satchel.common.jig.level">LevelScope</a>,<wbr>net.minecraft.world.level.Level&gt;</code></dd>
@@ -206,6 +226,8 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="bundles()">
 <h3>bundles</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="../config/JigBundlesConfig.html" title="class in com.arryn.satchel.common.jig.config">JigBundlesConfig</a>&lt;<a href="LevelScope.html" title="class in com.arryn.satchel.common.jig.level">LevelScope</a>&gt;</span>&nbsp;<span class="element-name">bundles</span>()</div>
+<div class="block"><span class="descfrm-type-label">Description copied from class:&nbsp;<code><a href="../config/JigConfig.html#bundles()">JigConfig</a></code></span></div>
+<div class="block">The bundles and fixtures the jig holds.</div>
 <dl class="notes">
 <dt>Specified by:</dt>
 <dd><code><a href="../config/JigConfig.html#bundles()">bundles</a></code>&nbsp;in class&nbsp;<code><a href="../config/JigConfig.html" title="class in com.arryn.satchel.common.jig.config">JigConfig</a>&lt;<a href="LevelScope.html" title="class in com.arryn.satchel.common.jig.level">LevelScope</a>,<wbr>net.minecraft.world.level.Level&gt;</code></dd>
@@ -216,6 +238,8 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="policies()">
 <h3>policies</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="../config/JigPoliciesConfig.html" title="class in com.arryn.satchel.common.jig.config">JigPoliciesConfig</a></span>&nbsp;<span class="element-name">policies</span>()</div>
+<div class="block"><span class="descfrm-type-label">Description copied from class:&nbsp;<code><a href="../config/JigConfig.html#policies()">JigConfig</a></code></span></div>
+<div class="block">What the jig may do and how it behaves.</div>
 <dl class="notes">
 <dt>Specified by:</dt>
 <dd><code><a href="../config/JigConfig.html#policies()">policies</a></code>&nbsp;in class&nbsp;<code><a href="../config/JigConfig.html" title="class in com.arryn.satchel.common.jig.config">JigConfig</a>&lt;<a href="LevelScope.html" title="class in com.arryn.satchel.common.jig.level">LevelScope</a>,<wbr>net.minecraft.world.level.Level&gt;</code></dd>
@@ -226,6 +250,8 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="execution()">
 <h3>execution</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="../config/JigExecutionConfig.html" title="class in com.arryn.satchel.common.jig.config">JigExecutionConfig</a></span>&nbsp;<span class="element-name">execution</span>()</div>
+<div class="block"><span class="descfrm-type-label">Description copied from class:&nbsp;<code><a href="../config/JigConfig.html#execution()">JigConfig</a></code></span></div>
+<div class="block">Which parts of the tick the jig takes part in, and its event handlers.</div>
 <dl class="notes">
 <dt>Specified by:</dt>
 <dd><code><a href="../config/JigConfig.html#execution()">execution</a></code>&nbsp;in class&nbsp;<code><a href="../config/JigConfig.html" title="class in com.arryn.satchel.common.jig.config">JigConfig</a>&lt;<a href="LevelScope.html" title="class in com.arryn.satchel.common.jig.level">LevelScope</a>,<wbr>net.minecraft.world.level.Level&gt;</code></dd>
@@ -236,6 +262,8 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="trinkets()">
 <h3>trinkets</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="../config/JigTrinketsConfig.html" title="class in com.arryn.satchel.common.jig.config">JigTrinketsConfig</a></span>&nbsp;<span class="element-name">trinkets</span>()</div>
+<div class="block"><span class="descfrm-type-label">Description copied from class:&nbsp;<code><a href="../config/JigConfig.html#trinkets()">JigConfig</a></code></span></div>
+<div class="block">The Trinkets the jig's scopes hold.</div>
 <dl class="notes">
 <dt>Specified by:</dt>
 <dd><code><a href="../config/JigConfig.html#trinkets()">trinkets</a></code>&nbsp;in class&nbsp;<code><a href="../config/JigConfig.html" title="class in com.arryn.satchel.common.jig.config">JigConfig</a>&lt;<a href="LevelScope.html" title="class in com.arryn.satchel.common.jig.level">LevelScope</a>,<wbr>net.minecraft.world.level.Level&gt;</code></dd>

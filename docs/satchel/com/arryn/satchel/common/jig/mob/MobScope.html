@@ -84,9 +84,9 @@ loadScripts(document, 'script');</script>
 <hr>
 <div class="type-signature"><span class="modifiers">public class </span><span class="element-name type-name-label">MobScope</span>
 <span class="extends-implements">extends <a href="../guts/ASatchelScope.html" title="class in com.arryn.satchel.common.jig.guts">ASatchelScope</a></span></div>
-<div class="block">SatchelScope representing a tagged <code>Mob</code> -- the fourth jig kind (RM_SAT_021, "Frank").
- Mirrors <a href="../player/PlayerScope.html" title="class in com.arryn.satchel.common.jig.player"><code>PlayerScope</code></a>'s shape for the scope/config
- plumbing, with two deliberate departures documented on Jig &amp; Scope Runtime's MobJig section:
+<div class="block">SatchelScope representing a tagged <code>Mob</code>. Mirrors
+ <a href="../player/PlayerScope.html" title="class in com.arryn.satchel.common.jig.player"><code>PlayerScope</code></a>'s shape for the scope/config plumbing,
+ with two deliberate departures:
  <ul>
    <li>Holds a <code>Mob</code> directly, not the broader <code>LivingEntity</code> -- <code>LivingEntity</code>
    includes <code>Player</code>/<code>ServerPlayer</code>, which <code>PlayerJig</code> already owns, and typing
@@ -116,7 +116,9 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-first">Constructor</div>
 <div class="table-header col-last">Description</div>
 <div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(net.minecraft.world.entity.Mob)" class="member-name-link">MobScope</a><wbr>(net.minecraft.world.entity.Mob&nbsp;mob)</code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">A scope for <code>mob</code>, with the UUID <a href="#resolveUUID(java.lang.Object)"><code>resolveUUID(java.lang.Object)</code></a> gives it.</div>
+</div>
 </div>
 </section>
 </li>
@@ -143,7 +145,9 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>net.minecraft.world.entity.Mob</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#mob()" class="member-name-link">mob</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">The mob.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="MobScope.html" title="class in com.arryn.satchel.common.jig.mob">MobScope</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#resolveScope(java.lang.Object)" class="member-name-link">resolveScope</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;source)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
@@ -181,6 +185,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="&lt;init&gt;(net.minecraft.world.entity.Mob)">
 <h3>MobScope</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">MobScope</span><wbr><span class="parameters">(net.minecraft.world.entity.Mob&nbsp;mob)</span></div>
+<div class="block">A scope for <code>mob</code>, with the UUID <a href="#resolveUUID(java.lang.Object)"><code>resolveUUID(java.lang.Object)</code></a> gives it.</div>
 </section>
 </li>
 </ul>
@@ -195,6 +200,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="mob()">
 <h3>mob</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">net.minecraft.world.entity.Mob</span>&nbsp;<span class="element-name">mob</span>()</div>
+<div class="block">The mob. It stays the same object for the life of the scope.</div>
 </section>
 </li>
 <li>

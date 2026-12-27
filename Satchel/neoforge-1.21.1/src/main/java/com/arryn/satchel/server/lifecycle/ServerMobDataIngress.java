@@ -11,7 +11,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 
 /**
- * Concern-grouped ingress for {@link MobData}'s own lifecycle (SAT_094): the two raw NeoForge events
+ * Concern-grouped ingress for {@link MobData}'s own lifecycle: the two raw NeoForge events
  * that carry a mob's data container across a conversion and copy it onto the damage carriers it
  * spawns. The container itself is a data attachment, which NeoForge attaches on first read, so no
  * event attaches it. Posts no signals -- this is Satchel maintaining its own storage, so module code
@@ -21,6 +21,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
  * Not gated on {@code Satchel.isReady()}: containers attach to entities created during world
  * creation, before any scope is ready, and none of this reads Satchel state.
  */
+// see SAT_094
 @EventBusSubscriber(
         modid = SatchelMod.MODID,
         bus = EventBusSubscriber.Bus.GAME

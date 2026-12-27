@@ -8,16 +8,16 @@ import java.util.Objects;
 import java.util.UUID;
 
 /**
- * RM_SAT_020 rebuild -- the third real jig kind, alongside {@code LevelJig} (the only other one
- * exercised by anything real; {@code ModelJig} was deleted, see the Jig & Scope Runtime wiki
- * page). Not a resurrection of the old, pre-rename {@code PlayerJig} -- see {@link PlayerResolver}
- * for why. Mirrors {@code LevelJig}'s shape exactly; see {@code PlayerJigConfig} for the
- * config-side defaults this jig is compiled against.
+ * The player jig kind: one scope per logged-in player, on either side. Mirrors {@code LevelJig}'s
+ * shape exactly; see {@code PlayerJigConfig} for the config-side defaults this jig is compiled
+ * against.
  */
+// see RM_SAT_020, wiki satchel/architecture/jig-kinds
 public class PlayerJig extends ASatchelJig<PlayerScope> {
 
     public Class<PlayerScope> scopeType() { return PlayerScope.class; }
 
+    /** Satchel makes the jig from its config. Module code gets one with {@code Satchel.playerJig}. */
     public PlayerJig() {
     }
 

@@ -20,7 +20,7 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
- * Registry, loading, and files for {@link TuningTable} (SAT_092).
+ * Registry, loading, and files for {@link TuningTable}.
  *
  * <p>
  * <b>Files.</b> Each table {@code ns:name} has two copies, at the same relative path:
@@ -51,6 +51,7 @@ import java.util.Optional;
  * <p>
  * Server thread only, like {@link TunableManager}: plain, unsynchronized maps.
  */
+// see SAT_092
 public final class TuningTables {
 
     static final String DIR = "satchel-tables";

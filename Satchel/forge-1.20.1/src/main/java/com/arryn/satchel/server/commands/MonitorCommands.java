@@ -26,6 +26,7 @@ public final class MonitorCommands {
     private MonitorCommands() {
     }
 
+    /** Adds {@code /satchel monitor}, for permission level 2. */
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
                 Commands.literal("satchel")
@@ -37,6 +38,7 @@ public final class MonitorCommands {
         );
     }
 
+    /** The loader's event for adding commands. */
     public static void onRegisterCommands(RegisterCommandsEvent event) {
         register(event.getDispatcher());
     }

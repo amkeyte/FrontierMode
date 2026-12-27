@@ -30,11 +30,8 @@ import java.util.concurrent.ConcurrentHashMap;
  *
  * <p>
  * The leave event and a per-tick {@code isRemoved()} check unload scopes.
- *
- * <p>
- * Design: Mob Interest in the Satchel wiki; the contract of {@link #scopeFor} is the Mob
- * {@code scopeFor()} Contract.
  */
+// see wiki satchel/architecture/mob-interest, wiki satchel/spec/mobscope-getfor
 public class MobJig extends ASatchelJig<MobScope> {
 
     private final InterestList<Level> interests = new InterestList<>();
@@ -50,6 +47,7 @@ public class MobJig extends ASatchelJig<MobScope> {
     /** True for the whole of {@link #reset}: no scope is built, for any UUID. */
     private volatile boolean resetting;
 
+    /** Satchel makes the jig from its config. Module code gets one with {@code Satchel.mobJig}. */
     public MobJig() {
     }
 

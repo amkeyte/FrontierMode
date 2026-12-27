@@ -55,6 +55,11 @@ public abstract class ASatchelJig<S extends SatchelScope>
         bundles = config.bundles();
     }
 
+    /**
+     * Checks that this jig's config is installed.
+     *
+     * @throws IllegalStateException if it is not
+     */
     protected final void requireConfig() {
         if (binding == null) {
             throw new IllegalStateException(
@@ -72,6 +77,7 @@ public abstract class ASatchelJig<S extends SatchelScope>
      * Context helpers
      * ------------------------------------------------------------------ */
 
+    /** Satchel constructs every jig itself, so a subclass needs a public constructor with no arguments. */
     public ASatchelJig() {
         OUT.TRACE().registerCaller(
                 this,
@@ -105,6 +111,7 @@ public abstract class ASatchelJig<S extends SatchelScope>
         return key;
     }
 
+    /** This jig's coupler, on the calling thread's side. */
     protected ScopeCoupler coupler() {
         return Satchel.require()
                 .requireJigInfo(jigKey())
@@ -271,6 +278,7 @@ public abstract class ASatchelJig<S extends SatchelScope>
      * Debug
      * ------------------------------------------------------------------ */
 
+    /** The jig's class and which instance it is, for logs. */
     public String debugName() {
         return getClass().getSimpleName()
                 + "@" + System.identityHashCode(this);

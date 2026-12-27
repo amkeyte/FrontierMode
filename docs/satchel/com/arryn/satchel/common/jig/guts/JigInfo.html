@@ -126,10 +126,14 @@ implements <a href="IJigConfigurable.html" title="interface in com.arryn.satchel
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color"><code>final <a href="SatchelJig.html" title="interface in com.arryn.satchel.common.jig.guts">SatchelJig</a>&lt;?&gt;</code></div>
 <div class="col-second even-row-color"><code><a href="#jig" class="member-name-link">jig</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">The jig itself.</div>
+</div>
 <div class="col-first odd-row-color"><code>final <a href="../../identity/JigKey.html" title="class in com.arryn.satchel.common.identity">JigKey</a>&lt;?&gt;</code></div>
 <div class="col-second odd-row-color"><code><a href="#key" class="member-name-link">key</a></code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-last odd-row-color">
+<div class="block">The key the jig is installed under.</div>
+</div>
 </div>
 </section>
 </li>
@@ -146,7 +150,9 @@ implements <a href="IJigConfigurable.html" title="interface in com.arryn.satchel
  <a href="ScopeCoupler.html" title="interface in com.arryn.satchel.common.jig.guts">ScopeCoupler</a>&nbsp;coupler,
  int&nbsp;registrationIndex,
  <a href="LogicalFoundation.html" title="class in com.arryn.satchel.common.jig.guts">LogicalFoundation</a>&nbsp;foundation)</code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">The record of a newly installed jig, with no scopes yet.</div>
+</div>
 </div>
 </section>
 </li>
@@ -181,7 +187,9 @@ implements <a href="IJigConfigurable.html" title="interface in com.arryn.satchel
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="ScopeCoupler.html" title="interface in com.arryn.satchel.common.jig.guts">ScopeCoupler</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#coupler()" class="member-name-link">coupler</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">This jig's coupler.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../config/JigExecutionConfig.html" title="class in com.arryn.satchel.common.jig.config">JigExecutionConfig</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#execution()" class="member-name-link">execution</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
@@ -194,10 +202,14 @@ implements <a href="IJigConfigurable.html" title="interface in com.arryn.satchel
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#hasScope(com.arryn.satchel.common.jig.guts.SatchelScope)" class="member-name-link">hasScope</a><wbr>(<a href="SatchelScope.html" title="interface in com.arryn.satchel.common.jig.guts">SatchelScope</a>&nbsp;scope)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Whether this jig has <code>scope</code>.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#hasScope(java.util.UUID)" class="member-name-link">hasScope</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a>&nbsp;scopeId)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Whether this jig has a scope with this id.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#installJigConfig(com.arryn.satchel.common.jig.config.CompiledJigConfig)" class="member-name-link">installJigConfig</a><wbr>(<a href="../config/CompiledJigConfig.html" title="class in com.arryn.satchel.common.jig.config">CompiledJigConfig</a>&nbsp;config)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
@@ -234,7 +246,9 @@ implements <a href="IJigConfigurable.html" title="interface in com.arryn.satchel
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Optional.html" title="class or interface in java.util" class="external-link">Optional</a>&lt;<a href="ScopeInfoImpl.html" title="class in com.arryn.satchel.common.jig.guts">ScopeInfoImpl</a>&gt;</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#scopeInfo(com.arryn.satchel.common.jig.guts.SatchelScope)" class="member-name-link">scopeInfo</a><wbr>(<a href="SatchelScope.html" title="interface in com.arryn.satchel.common.jig.guts">SatchelScope</a>&nbsp;scope)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">The record of <code>scope</code>, or empty if this jig does not have it.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Optional.html" title="class or interface in java.util" class="external-link">Optional</a>&lt;<a href="ScopeInfoImpl.html" title="class in com.arryn.satchel.common.jig.guts">ScopeInfoImpl</a>&gt;</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#scopeInfo(java.util.UUID)" class="member-name-link">scopeInfo</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a>&nbsp;scopeId)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
@@ -250,10 +264,14 @@ implements <a href="IJigConfigurable.html" title="interface in com.arryn.satchel
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Collection.html" title="class or interface in java.util" class="external-link">Collection</a>&lt;<a href="ScopeInfoImpl.html" title="class in com.arryn.satchel.common.jig.guts">ScopeInfoImpl</a>&gt;</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#scopeInfos()" class="member-name-link">scopeInfos</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">The records of every scope this jig has now.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Class.html" title="class or interface in java.lang" class="external-link">Class</a>&lt;?&gt;</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#scopeType()" class="member-name-link">scopeType</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">The class of this jig's scopes.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4 method-summary-table-tab6"><code><a href="LogicalSide.html" title="enum class in com.arryn.satchel.common.jig.guts">LogicalSide</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4 method-summary-table-tab6"><code><a href="#side()" class="member-name-link">side</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4 method-summary-table-tab6">
@@ -296,12 +314,14 @@ implements <a href="IJigConfigurable.html" title="interface in com.arryn.satchel
 <section class="detail" id="key">
 <h3>key</h3>
 <div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type"><a href="../../identity/JigKey.html" title="class in com.arryn.satchel.common.identity">JigKey</a>&lt;?&gt;</span>&nbsp;<span class="element-name">key</span></div>
+<div class="block">The key the jig is installed under.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="jig">
 <h3>jig</h3>
 <div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type"><a href="SatchelJig.html" title="interface in com.arryn.satchel.common.jig.guts">SatchelJig</a>&lt;?&gt;</span>&nbsp;<span class="element-name">jig</span></div>
+<div class="block">The jig itself.</div>
 </section>
 </li>
 </ul>
@@ -320,6 +340,7 @@ implements <a href="IJigConfigurable.html" title="interface in com.arryn.satchel
  <a href="ScopeCoupler.html" title="interface in com.arryn.satchel.common.jig.guts">ScopeCoupler</a>&nbsp;coupler,
  int&nbsp;registrationIndex,
  <a href="LogicalFoundation.html" title="class in com.arryn.satchel.common.jig.guts">LogicalFoundation</a>&nbsp;foundation)</span></div>
+<div class="block">The record of a newly installed jig, with no scopes yet.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>registrationIndex</code> - this jig's position in the order its config was registered, which is
@@ -392,18 +413,21 @@ implements <a href="IJigConfigurable.html" title="interface in com.arryn.satchel
 <section class="detail" id="scopeInfo(com.arryn.satchel.common.jig.guts.SatchelScope)">
 <h3>scopeInfo</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Optional.html" title="class or interface in java.util" class="external-link">Optional</a>&lt;<a href="ScopeInfoImpl.html" title="class in com.arryn.satchel.common.jig.guts">ScopeInfoImpl</a>&gt;</span>&nbsp;<span class="element-name">scopeInfo</span><wbr><span class="parameters">(<a href="SatchelScope.html" title="interface in com.arryn.satchel.common.jig.guts">SatchelScope</a>&nbsp;scope)</span></div>
+<div class="block">The record of <code>scope</code>, or empty if this jig does not have it.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="scopeInfos()">
 <h3>scopeInfos</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Collection.html" title="class or interface in java.util" class="external-link">Collection</a>&lt;<a href="ScopeInfoImpl.html" title="class in com.arryn.satchel.common.jig.guts">ScopeInfoImpl</a>&gt;</span>&nbsp;<span class="element-name">scopeInfos</span>()</div>
+<div class="block">The records of every scope this jig has now. It is a live view, in no particular order.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="hasScope(com.arryn.satchel.common.jig.guts.SatchelScope)">
 <h3>hasScope</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">hasScope</span><wbr><span class="parameters">(<a href="SatchelScope.html" title="interface in com.arryn.satchel.common.jig.guts">SatchelScope</a>&nbsp;scope)</span></div>
+<div class="block">Whether this jig has <code>scope</code>.</div>
 </section>
 </li>
 <li>
@@ -419,6 +443,7 @@ implements <a href="IJigConfigurable.html" title="interface in com.arryn.satchel
 <section class="detail" id="hasScope(java.util.UUID)">
 <h3>hasScope</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">hasScope</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a>&nbsp;scopeId)</span></div>
+<div class="block">Whether this jig has a scope with this id.</div>
 </section>
 </li>
 <li>
@@ -458,12 +483,14 @@ implements <a href="IJigConfigurable.html" title="interface in com.arryn.satchel
 <section class="detail" id="scopeType()">
 <h3>scopeType</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Class.html" title="class or interface in java.lang" class="external-link">Class</a>&lt;?&gt;</span>&nbsp;<span class="element-name">scopeType</span>()</div>
+<div class="block">The class of this jig's scopes.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="coupler()">
 <h3>coupler</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="ScopeCoupler.html" title="interface in com.arryn.satchel.common.jig.guts">ScopeCoupler</a></span>&nbsp;<span class="element-name">coupler</span>()</div>
+<div class="block">This jig's coupler.</div>
 </section>
 </li>
 <li>

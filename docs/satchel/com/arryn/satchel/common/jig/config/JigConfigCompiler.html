@@ -125,11 +125,15 @@ loadScripts(document, 'script');</script>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#instantiateCoupler(com.arryn.satchel.common.identity.JigKey,com.arryn.satchel.common.jig.config.CompiledJigConfig,com.arryn.satchel.common.jig.guts.ScopeEngine)" class="member-name-link">instantiateCoupler</a><wbr>(<a href="../../identity/JigKey.html" title="class in com.arryn.satchel.common.identity">JigKey</a>&lt;?&gt;&nbsp;jigKey,
  <a href="CompiledJigConfig.html" title="class in com.arryn.satchel.common.jig.config">CompiledJigConfig</a>&nbsp;config,
  <a href="../guts/ScopeEngine.html" title="interface in com.arryn.satchel.common.jig.guts">ScopeEngine</a>&nbsp;engine)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Creates a jig's coupler from its config, and gives <code>engine</code> the bundles the jig declares.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="../guts/SatchelJig.html" title="interface in com.arryn.satchel.common.jig.guts">SatchelJig</a>&lt;?&gt;</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#instantiateJig(com.arryn.satchel.common.identity.JigKey,com.arryn.satchel.common.jig.config.CompiledJigConfig)" class="member-name-link">instantiateJig</a><wbr>(<a href="../../identity/JigKey.html" title="class in com.arryn.satchel.common.identity">JigKey</a>&lt;?&gt;&nbsp;jigKey,
  <a href="CompiledJigConfig.html" title="class in com.arryn.satchel.common.jig.config">CompiledJigConfig</a>&nbsp;config)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Creates a jig from its config: constructs it, then installs the config and the key.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#isFrozen()" class="member-name-link">isFrozen</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
@@ -210,6 +214,12 @@ loadScripts(document, 'script');</script>
 <h3>instantiateJig</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="../guts/SatchelJig.html" title="interface in com.arryn.satchel.common.jig.guts">SatchelJig</a>&lt;?&gt;</span>&nbsp;<span class="element-name">instantiateJig</span><wbr><span class="parameters">(<a href="../../identity/JigKey.html" title="class in com.arryn.satchel.common.identity">JigKey</a>&lt;?&gt;&nbsp;jigKey,
  <a href="CompiledJigConfig.html" title="class in com.arryn.satchel.common.jig.config">CompiledJigConfig</a>&nbsp;config)</span></div>
+<div class="block">Creates a jig from its config: constructs it, then installs the config and the key.</div>
+<dl class="notes">
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/IllegalStateException.html" title="class or interface in java.lang" class="external-link">IllegalStateException</a></code> - if its class cannot be constructed, or is not the class <code>jigKey</code>
+        names</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -218,6 +228,11 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="../guts/ScopeCoupler.html" title="interface in com.arryn.satchel.common.jig.guts">ScopeCoupler</a></span>&nbsp;<span class="element-name">instantiateCoupler</span><wbr><span class="parameters">(<a href="../../identity/JigKey.html" title="class in com.arryn.satchel.common.identity">JigKey</a>&lt;?&gt;&nbsp;jigKey,
  <a href="CompiledJigConfig.html" title="class in com.arryn.satchel.common.jig.config">CompiledJigConfig</a>&nbsp;config,
  <a href="../guts/ScopeEngine.html" title="interface in com.arryn.satchel.common.jig.guts">ScopeEngine</a>&nbsp;engine)</span></div>
+<div class="block">Creates a jig's coupler from its config, and gives <code>engine</code> the bundles the jig declares.</div>
+<dl class="notes">
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/IllegalStateException.html" title="class or interface in java.lang" class="external-link">IllegalStateException</a></code> - if the coupler cannot be constructed or the engine refuses a bundle</dd>
+</dl>
 </section>
 </li>
 </ul>

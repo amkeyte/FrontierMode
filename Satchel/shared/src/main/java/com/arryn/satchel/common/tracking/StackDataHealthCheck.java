@@ -16,7 +16,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * {@code StackData}'s enchantment calls by id (SAT_199) -- see {@link SatchelHealth}. {@code StackData} is a line
+ * {@code StackData}'s enchantment calls by id -- see {@link SatchelHealth}. {@code StackData} is a line
  * class, and a unit test cannot boot the registries its lookup reads, so the probe runs the calls in a real game, on a
  * stack of its own, and checks what each leaves:
  * <ul>
@@ -36,6 +36,7 @@ import java.util.Map;
  * {@link #register(Stacks)}; the expectations are here, so the two lines are held to the same ones. A call that throws
  * what the check did not expect is a violation and ends the probe's run, and does not stop the game.
  */
+// see SAT_199
 final class StackDataHealthCheck {
 
     private StackDataHealthCheck() {}

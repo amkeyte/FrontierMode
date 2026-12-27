@@ -79,10 +79,10 @@ loadScripts(document, 'script');</script>
 <div class="type-signature"><span class="annotations"><a href="../../common/monitor/MonitorHook.html" title="annotation interface in com.arryn.satchel.common.monitor">@MonitorHook</a>(<a href="../../common/monitor/MonitorHook.html#why()">why</a>="opens an item around each of Satchel\'s own game events and around the land builder")
 </span><span class="modifiers">public final class </span><span class="element-name type-name-label">ServerLifecycle</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
-<div class="block">What the server's lifecycle does, and in what order, once the loader has said something happened
- (SAT_180). <code>ServerForgeIngress</code> listens for the loader's events; it reads the values out of
- each, applies the event's own guard (<code>instanceof</code>, the tick phase) and calls one method here
- with plain values. The ordering therefore lives in one place that every line compiles, and a second
+<div class="block">What the server's lifecycle does, and in what order, once the loader has said something happened.
+ <code>ServerForgeIngress</code> listens for the loader's events; it reads the values out of each,
+ applies the event's own guard (<code>instanceof</code>, the tick phase) and calls one method here with
+ plain values. The ordering therefore lives in one place that every line compiles, and a second
  line's listeners call it rather than copy it.
 
  <p>
@@ -93,7 +93,7 @@ loadScripts(document, 'script');</script>
    <li>Drive execution pulses, and the land builder after each</li>
    <li>Unload a mob's scope when the mob leaves its level</li>
    <li>Push a level's networked bundles to a player who arrives (login, dimension change, respawn)</li>
-   <li>Re-read Tunables before each server starts, and save them as it stops (SAT_093)</li>
+   <li>Re-read Tunables before each server starts, and save them as it stops</li>
  </ul>
 
  <p>
@@ -124,7 +124,9 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#introducePlayer(net.minecraft.server.level.ServerPlayer)" class="member-name-link">introducePlayer</a><wbr>(net.minecraft.server.level.ServerPlayer&nbsp;player)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Introduces <code>player</code> to every jig that takes players.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#levelLoaded(net.minecraft.server.level.ServerLevel,java.util.UUID)" class="member-name-link">levelLoaded</a><wbr>(net.minecraft.server.level.ServerLevel&nbsp;level,
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a>&nbsp;worldToken)</code></div>
@@ -133,11 +135,13 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#levelUnloaded(net.minecraft.server.level.ServerLevel)" class="member-name-link">levelUnloaded</a><wbr>(net.minecraft.server.level.ServerLevel&nbsp;level)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Unloads each jig's scope for <code>level</code>, and tells the land builder the level is gone.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#mobLeft(net.minecraft.world.entity.Mob)" class="member-name-link">mobLeft</a><wbr>(net.minecraft.world.entity.Mob&nbsp;mob)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Unloads a mob's scope the moment the mob leaves its level (SAT_123): whatever the reason, a
+<div class="block">Unloads a mob's scope the moment the mob leaves its level: whatever the reason, a
  kill, a chunk unload, a level change, and with the interest left as it is.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
@@ -153,7 +157,9 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#removePlayer(net.minecraft.server.level.ServerPlayer)" class="member-name-link">removePlayer</a><wbr>(net.minecraft.server.level.ServerPlayer&nbsp;player)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Unloads each jig's scope for <code>player</code>.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#serverAboutToStart()" class="member-name-link">serverAboutToStart</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
@@ -167,7 +173,10 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#serverStopping()" class="member-name-link">serverStopping</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">The server is stopping: saves the Tunables, resets the foundation and the land builder, and tells the
+ monitor its thread has stopped.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#tick()" class="member-name-link">tick</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
@@ -212,6 +221,8 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="serverStopping()">
 <h3>serverStopping</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">serverStopping</span>()</div>
+<div class="block">The server is stopping: saves the Tunables, resets the foundation and the land builder, and tells the
+ monitor its thread has stopped.</div>
 </section>
 </li>
 <li>
@@ -237,18 +248,22 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="levelUnloaded(net.minecraft.server.level.ServerLevel)">
 <h3>levelUnloaded</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">levelUnloaded</span><wbr><span class="parameters">(net.minecraft.server.level.ServerLevel&nbsp;level)</span></div>
+<div class="block">Unloads each jig's scope for <code>level</code>, and tells the land builder the level is gone.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="introducePlayer(net.minecraft.server.level.ServerPlayer)">
 <h3>introducePlayer</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">introducePlayer</span><wbr><span class="parameters">(net.minecraft.server.level.ServerPlayer&nbsp;player)</span></div>
+<div class="block">Introduces <code>player</code> to every jig that takes players. At login only: a dimension change keeps the
+ scope.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="removePlayer(net.minecraft.server.level.ServerPlayer)">
 <h3>removePlayer</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">removePlayer</span><wbr><span class="parameters">(net.minecraft.server.level.ServerPlayer&nbsp;player)</span></div>
+<div class="block">Unloads each jig's scope for <code>player</code>. At logout only.</div>
 </section>
 </li>
 <li>
@@ -272,7 +287,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="mobLeft(net.minecraft.world.entity.Mob)">
 <h3>mobLeft</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">mobLeft</span><wbr><span class="parameters">(net.minecraft.world.entity.Mob&nbsp;mob)</span></div>
-<div class="block">Unloads a mob's scope the moment the mob leaves its level (SAT_123): whatever the reason, a
+<div class="block">Unloads a mob's scope the moment the mob leaves its level: whatever the reason, a
  kill, a chunk unload, a level change, and with the interest left as it is. The listener runs at
  LOW priority, so another listener of the same event still finds the scope it was tracking.</div>
 </section>

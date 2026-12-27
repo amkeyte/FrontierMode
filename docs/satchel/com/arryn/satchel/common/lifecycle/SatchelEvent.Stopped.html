@@ -80,8 +80,8 @@ loadScripts(document, 'script');</script>
 <hr>
 <div class="type-signature"><span class="modifiers">public static final class </span><span class="element-name type-name-label">SatchelEvent.Stopped</span>
 <span class="extends-implements">extends <a href="SatchelEvent.html" title="class in com.arryn.satchel.common.lifecycle">SatchelEvent</a></span></div>
-<div class="block">Emitted exactly once when Satchel shuts down
- on this logical side.</div>
+<div class="block">Satchel shut down on this logical side. Nothing posts it: a foundation stays up from one world to the next
+ and is never stopped.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -103,7 +103,9 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-first">Constructor</div>
 <div class="table-header col-last">Description</div>
 <div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(com.arryn.satchel.common.jig.guts.LogicalSide)" class="member-name-link">Stopped</a><wbr>(<a href="../jig/guts/LogicalSide.html" title="enum class in com.arryn.satchel.common.jig.guts">LogicalSide</a>&nbsp;side)</code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Says <code>side</code> has stopped.</div>
+</div>
 </div>
 </section>
 </li>
@@ -132,6 +134,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="&lt;init&gt;(com.arryn.satchel.common.jig.guts.LogicalSide)">
 <h3>Stopped</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">Stopped</span><wbr><span class="parameters">(<a href="../jig/guts/LogicalSide.html" title="enum class in com.arryn.satchel.common.jig.guts">LogicalSide</a>&nbsp;side)</span></div>
+<div class="block">Says <code>side</code> has stopped.</div>
 </section>
 </li>
 </ul>

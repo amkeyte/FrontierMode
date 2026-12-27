@@ -22,6 +22,7 @@ public final class RealEventIngress {
 
     private static final IngressKey INGRESS = new IngressKey("satchelhealth:real_events");
 
+    /** Registers this ingress, for the server, and the two raw listeners it is compared with. */
     public static void register() {
         Satchel.registerIngress(JigPolicies.SideApplicability.SERVER, () -> build());
 

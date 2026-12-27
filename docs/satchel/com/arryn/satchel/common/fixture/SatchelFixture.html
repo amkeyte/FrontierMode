@@ -82,12 +82,11 @@ loadScripts(document, 'script');</script>
 <hr>
 <div class="type-signature"><span class="modifiers">public abstract class </span><span class="element-name type-name-label">SatchelFixture</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
-<div class="block">Base class for a per-instance, deterministic unit of a <a href="../bundle/SatchelBundle.html" title="class in com.arryn.satchel.common.bundle"><code>SatchelBundle</code></a>'s state --
- the "Fixture" touch point named in SAT_053's ownership split. Unlike the coupler, this
- is an established, actively-used pattern: <a href="#isReady()"><code>isReady()</code></a> is the live,
- consumer-facing "is this data trustworthy yet" signal, read directly by modules, and it
- is correct precisely because every real <a href="#onLoaded()"><code>onLoaded()</code></a> override in the tree calls
- <code>super.onLoaded()</code> first -- see that method's javadoc below for why that matters.
+<div class="block">Base class for a per-instance, deterministic unit of a <a href="../bundle/SatchelBundle.html" title="class in com.arryn.satchel.common.bundle"><code>SatchelBundle</code></a>'s state.
+ <a href="#isReady()"><code>isReady()</code></a> is the live, consumer-facing "is this data trustworthy yet" signal, read
+ directly by modules, and it is correct precisely because every real <a href="#onLoaded()"><code>onLoaded()</code></a>
+ override in the tree calls <code>super.onLoaded()</code> first -- see that method's javadoc below
+ for why that matters.
 
  <p>
  A fixture is deterministic and state-only: no engine coupling, no lifecycle-transition
@@ -110,7 +109,9 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color"><code>protected </code></div>
 <div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E()" class="member-name-link">SatchelFixture</a>()</code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Registers the revision as a saved field.</div>
+</div>
 </div>
 </section>
 </li>
@@ -132,10 +133,14 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#debugName()" class="member-name-link">debugName</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">The fixture's class, its bundle and its identity hash, for a log line.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final &lt;T extends <a href="../bundle/SatchelBundle.html" title="class in com.arryn.satchel.common.bundle">SatchelBundle</a>&gt;<br>T</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getBundle()" class="member-name-link">getBundle</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">The bundle this fixture belongs to.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#hydrate(net.minecraft.nbt.CompoundTag)" class="member-name-link">hydrate</a><wbr>(net.minecraft.nbt.CompoundTag&nbsp;tag)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
@@ -143,7 +148,9 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#hydrateFromNBT(net.minecraft.nbt.CompoundTag)" class="member-name-link">hydrateFromNBT</a><wbr>(net.minecraft.nbt.CompoundTag&nbsp;tag)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Sets this fixture's fields from a compound that <a href="#saveToNBT()"><code>saveToNBT()</code></a> made.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isReady()" class="member-name-link">isReady</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
@@ -151,7 +158,9 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final <a href="../identity/FixtureKey.html" title="class in com.arryn.satchel.common.identity">FixtureKey</a>&lt;?&gt;</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#key()" class="member-name-link">key</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">The key this fixture is held under in its bundle.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected final void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#markDirty()" class="member-name-link">markDirty</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
@@ -182,25 +191,36 @@ loadScripts(document, 'script');</script>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#registerCustom(java.lang.String,java.util.function.Consumer,java.util.function.Consumer)" class="member-name-link">registerCustom</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;name,
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/Consumer.html" title="class or interface in java.util.function" class="external-link">Consumer</a>&lt;net.minecraft.nbt.CompoundTag&gt;&nbsp;saver,
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/Consumer.html" title="class or interface in java.util.function" class="external-link">Consumer</a>&lt;net.minecraft.nbt.CompoundTag&gt;&nbsp;loader)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Makes something the other calls don't cover part of what this fixture saves and syncs, such as a list
+ of records.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected final void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#registerInt(java.lang.String,java.util.function.IntSupplier,java.util.function.IntConsumer)" class="member-name-link">registerInt</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;name,
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/IntSupplier.html" title="class or interface in java.util.function" class="external-link">IntSupplier</a>&nbsp;getter,
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/IntConsumer.html" title="class or interface in java.util.function" class="external-link">IntConsumer</a>&nbsp;setter)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Makes an <code>int</code> part of what this fixture saves and syncs.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected final void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#registerLong(java.lang.String,java.util.function.LongSupplier,java.util.function.LongConsumer)" class="member-name-link">registerLong</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;name,
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/LongSupplier.html" title="class or interface in java.util.function" class="external-link">LongSupplier</a>&nbsp;getter,
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/LongConsumer.html" title="class or interface in java.util.function" class="external-link">LongConsumer</a>&nbsp;setter)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">As <a href="#registerInt(java.lang.String,java.util.function.IntSupplier,java.util.function.IntConsumer)"><code>registerInt(java.lang.String, java.util.function.IntSupplier, java.util.function.IntConsumer)</code></a>, for a <code>long</code>.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected final void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#registerUUID(java.lang.String,java.util.function.Supplier,java.util.function.Consumer)" class="member-name-link">registerUUID</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;name,
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/Supplier.html" title="class or interface in java.util.function" class="external-link">Supplier</a>&lt;<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a>&gt;&nbsp;getter,
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/Consumer.html" title="class or interface in java.util.function" class="external-link">Consumer</a>&lt;<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a>&gt;&nbsp;setter)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">As <a href="#registerInt(java.lang.String,java.util.function.IntSupplier,java.util.function.IntConsumer)"><code>registerInt(java.lang.String, java.util.function.IntSupplier, java.util.function.IntConsumer)</code></a>, for a <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link"><code>UUID</code></a>.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final long</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#revision()" class="member-name-link">revision</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">How many times this fixture has been changed.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#save(net.minecraft.nbt.CompoundTag)" class="member-name-link">save</a><wbr>(net.minecraft.nbt.CompoundTag&nbsp;tag)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
@@ -208,10 +228,14 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final net.minecraft.nbt.CompoundTag</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#saveToNBT()" class="member-name-link">saveToNBT</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">This fixture's saved fields, in a new compound.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final <a href="../jig/guts/SatchelScope.html" title="interface in com.arryn.satchel.common.jig.guts">SatchelScope</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#scope()" class="member-name-link">scope</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">The scope this fixture's bundle belongs to.</div>
+</div>
 </div>
 </div>
 </div>
@@ -233,6 +257,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="&lt;init&gt;()">
 <h3>SatchelFixture</h3>
 <div class="member-signature"><span class="modifiers">protected</span>&nbsp;<span class="element-name">SatchelFixture</span>()</div>
+<div class="block">Registers the revision as a saved field. A subclass registers its own fields in its constructor.</div>
 </section>
 </li>
 </ul>
@@ -247,6 +272,8 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="revision()">
 <h3>revision</h3>
 <div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type">long</span>&nbsp;<span class="element-name">revision</span>()</div>
+<div class="block">How many times this fixture has been changed. <code>markDirty()</code> counts it up, and it is saved with
+ the fixture's fields.</div>
 </section>
 </li>
 <li>
@@ -260,18 +287,21 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="key()">
 <h3>key</h3>
 <div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type"><a href="../identity/FixtureKey.html" title="class in com.arryn.satchel.common.identity">FixtureKey</a>&lt;?&gt;</span>&nbsp;<span class="element-name">key</span>()</div>
+<div class="block">The key this fixture is held under in its bundle.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="getBundle()">
 <h3>getBundle</h3>
 <div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="type-parameters">&lt;T extends <a href="../bundle/SatchelBundle.html" title="class in com.arryn.satchel.common.bundle">SatchelBundle</a>&gt;</span>&nbsp;<span class="return-type">T</span>&nbsp;<span class="element-name">getBundle</span>()</div>
+<div class="block">The bundle this fixture belongs to. The caller names the bundle's type, and nothing checks it here.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="scope()">
 <h3>scope</h3>
 <div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type"><a href="../jig/guts/SatchelScope.html" title="interface in com.arryn.satchel.common.jig.guts">SatchelScope</a></span>&nbsp;<span class="element-name">scope</span>()</div>
+<div class="block">The scope this fixture's bundle belongs to.</div>
 </section>
 </li>
 <li>
@@ -352,12 +382,14 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="saveToNBT()">
 <h3>saveToNBT</h3>
 <div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type">net.minecraft.nbt.CompoundTag</span>&nbsp;<span class="element-name">saveToNBT</span>()</div>
+<div class="block">This fixture's saved fields, in a new compound.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="hydrateFromNBT(net.minecraft.nbt.CompoundTag)">
 <h3>hydrateFromNBT</h3>
 <div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">hydrateFromNBT</span><wbr><span class="parameters">(net.minecraft.nbt.CompoundTag&nbsp;tag)</span></div>
+<div class="block">Sets this fixture's fields from a compound that <a href="#saveToNBT()"><code>saveToNBT()</code></a> made. Does nothing for null.</div>
 </section>
 </li>
 <li>
@@ -366,6 +398,16 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">protected final</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">registerInt</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;name,
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/IntSupplier.html" title="class or interface in java.util.function" class="external-link">IntSupplier</a>&nbsp;getter,
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/IntConsumer.html" title="class or interface in java.util.function" class="external-link">IntConsumer</a>&nbsp;setter)</span></div>
+<div class="block">Makes an <code>int</code> part of what this fixture saves and syncs. A compound without the name leaves the
+ field as it is.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>name</code> - the name it is saved under, once per fixture</dd>
+<dd><code>getter</code> - reads the field when the fixture is saved</dd>
+<dd><code>setter</code> - sets the field when the fixture is loaded</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/IllegalStateException.html" title="class or interface in java.lang" class="external-link">IllegalStateException</a></code> - if the name is taken</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -374,6 +416,7 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">protected final</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">registerLong</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;name,
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/LongSupplier.html" title="class or interface in java.util.function" class="external-link">LongSupplier</a>&nbsp;getter,
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/LongConsumer.html" title="class or interface in java.util.function" class="external-link">LongConsumer</a>&nbsp;setter)</span></div>
+<div class="block">As <a href="#registerInt(java.lang.String,java.util.function.IntSupplier,java.util.function.IntConsumer)"><code>registerInt(java.lang.String, java.util.function.IntSupplier, java.util.function.IntConsumer)</code></a>, for a <code>long</code>.</div>
 </section>
 </li>
 <li>
@@ -382,6 +425,8 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">protected final</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">registerUUID</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;name,
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/Supplier.html" title="class or interface in java.util.function" class="external-link">Supplier</a>&lt;<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a>&gt;&nbsp;getter,
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/Consumer.html" title="class or interface in java.util.function" class="external-link">Consumer</a>&lt;<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a>&gt;&nbsp;setter)</span></div>
+<div class="block">As <a href="#registerInt(java.lang.String,java.util.function.IntSupplier,java.util.function.IntConsumer)"><code>registerInt(java.lang.String, java.util.function.IntSupplier, java.util.function.IntConsumer)</code></a>, for a <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link"><code>UUID</code></a>. A null value is not written, so a load does not clear the
+ field.</div>
 </section>
 </li>
 <li>
@@ -390,12 +435,24 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">protected final</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">registerCustom</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;name,
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/Consumer.html" title="class or interface in java.util.function" class="external-link">Consumer</a>&lt;net.minecraft.nbt.CompoundTag&gt;&nbsp;saver,
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/Consumer.html" title="class or interface in java.util.function" class="external-link">Consumer</a>&lt;net.minecraft.nbt.CompoundTag&gt;&nbsp;loader)</span></div>
+<div class="block">Makes something the other calls don't cover part of what this fixture saves and syncs, such as a list
+ of records. Both callbacks get the fixture's whole compound, not one of their own, so they pick their
+ keys with the other fields in mind.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>name</code> - identifies the registration, once per fixture; nothing is saved under it</dd>
+<dd><code>saver</code> - writes the value into the compound</dd>
+<dd><code>loader</code> - reads it back; it is called on every load, whether or not its keys are there</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/IllegalStateException.html" title="class or interface in java.lang" class="external-link">IllegalStateException</a></code> - if the name is taken</dd>
+</dl>
 </section>
 </li>
 <li>
 <section class="detail" id="debugName()">
 <h3>debugName</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">debugName</span>()</div>
+<div class="block">The fixture's class, its bundle and its identity hash, for a log line.</div>
 </section>
 </li>
 </ul>

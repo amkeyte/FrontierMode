@@ -88,6 +88,7 @@ loadScripts(document, 'script');</script>
 <hr>
 <div class="type-signature"><span class="modifiers">public static enum </span><span class="element-name type-name-label">JigPolicies.ViolationPolicy</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Enum.html" title="class or interface in java.lang" class="external-link">Enum</a>&lt;<a href="JigPolicies.ViolationPolicy.html" title="enum class in com.arryn.satchel.common.jig.config">JigPolicies.ViolationPolicy</a>&gt;</span></div>
+<div class="block">How a failure is answered, for <a href="JigPolicies.Errors.html" title="class in com.arryn.satchel.common.jig.config"><code>JigPolicies.Errors</code></a>. Nothing reads this.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -109,11 +110,17 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-first">Enum Constant</div>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color"><code><a href="#IGNORE" class="member-name-link">IGNORE</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Go on and say nothing.</div>
+</div>
 <div class="col-first odd-row-color"><code><a href="#THROW" class="member-name-link">THROW</a></code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-last odd-row-color">
+<div class="block">Throw an exception.</div>
+</div>
 <div class="col-first even-row-color"><code><a href="#WARN" class="member-name-link">WARN</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Log a warning and go on.</div>
+</div>
 </div>
 </section>
 </li>
@@ -163,18 +170,21 @@ the order they are declared.</div>
 <section class="detail" id="THROW">
 <h3>THROW</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="JigPolicies.ViolationPolicy.html" title="enum class in com.arryn.satchel.common.jig.config">JigPolicies.ViolationPolicy</a></span>&nbsp;<span class="element-name">THROW</span></div>
+<div class="block">Throw an exception.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="WARN">
 <h3>WARN</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="JigPolicies.ViolationPolicy.html" title="enum class in com.arryn.satchel.common.jig.config">JigPolicies.ViolationPolicy</a></span>&nbsp;<span class="element-name">WARN</span></div>
+<div class="block">Log a warning and go on.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="IGNORE">
 <h3>IGNORE</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="JigPolicies.ViolationPolicy.html" title="enum class in com.arryn.satchel.common.jig.config">JigPolicies.ViolationPolicy</a></span>&nbsp;<span class="element-name">IGNORE</span></div>
+<div class="block">Go on and say nothing.</div>
 </section>
 </li>
 </ul>

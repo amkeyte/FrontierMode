@@ -82,21 +82,20 @@ loadScripts(document, 'script');</script>
 <hr>
 <div class="type-signature"><span class="modifiers">public class </span><span class="element-name type-name-label">SatchelBundle</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
-<div class="block">Per-scope, per-key persisted state container -- the "Bundle" touch point named in
- SAT_053's ownership split. Owns its own <a href="LifecycleState.html" title="enum class in com.arryn.satchel.common.bundle"><code>LifecycleState</code></a> state machine and fans
- every lifecycle event out to its fixtures (<a href="#onCreated()"><code>onCreated()</code></a>/<a href="#onLoaded()"><code>onLoaded()</code></a>/
- <a href="#onJigTick()"><code>onJigTick()</code></a>/<a href="#onDestroyed()"><code>onDestroyed()</code></a> below); it does not know or care *why* it's
- being promoted through that state machine at any given moment -- that decision belongs
- entirely to the engine, driven by whatever this bundle declares via <a href="#required()"><code>required()</code></a>.
+<div class="block">Per-scope, per-key persisted state container. Owns its own <a href="LifecycleState.html" title="enum class in com.arryn.satchel.common.bundle"><code>LifecycleState</code></a> state
+ machine and fans every lifecycle event out to its fixtures
+ (<a href="#onCreated()"><code>onCreated()</code></a>/<a href="#onLoaded()"><code>onLoaded()</code></a>/<a href="#onJigTick()"><code>onJigTick()</code></a>/<a href="#onDestroyed()"><code>onDestroyed()</code></a> below); it
+ does not know or care *why* it's being promoted through that state machine at any given
+ moment -- that decision belongs entirely to the engine, driven by whatever this bundle
+ declares via <a href="#required()"><code>required()</code></a>.
 
  <p>
- Extend this directly to add bundle-specific fixtures and state; override the lifecycle
- hooks to run bundle-level setup/teardown once per phase -- each hook already fans the
- same event out to every attached <a href="../fixture/SatchelFixture.html" title="class in com.arryn.satchel.common.fixture"><code>SatchelFixture</code></a>, so call <code>super</code> first if
- you override one, the same way every existing override in the tree does. Declare
- <a href="#required()"><code>required()</code></a> if this bundle actually needs persistence and/or networking to be
- usable; the default (<a href="Capability.html#NONE"><code>Capability.NONE</code></a>) promotes straight to ACTIVE with no wait
- at all (see SAT_053/SAT_049).</div>
+ Extend this directly to add bundle-specific fixtures and state; override the lifecycle hooks
+ to run bundle-level setup/teardown once per phase -- each hook already fans the same event
+ out to every attached <a href="../fixture/SatchelFixture.html" title="class in com.arryn.satchel.common.fixture"><code>SatchelFixture</code></a>, so call <code>super</code> first if you override
+ one, the same way every existing override in the tree does. Declare <a href="#required()"><code>required()</code></a> if
+ this bundle actually needs persistence and/or networking to be usable; the default
+ (<a href="Capability.html#NONE"><code>Capability.NONE</code></a>) promotes straight to ACTIVE with no wait at all.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -111,13 +110,19 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color"><code>protected boolean</code></div>
 <div class="col-second even-row-color"><code><a href="#dirty" class="member-name-link">dirty</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Whether something changed since the bundle was last written.</div>
+</div>
 <div class="col-first odd-row-color"><code>protected final <a href="../identity/BundleKey.html" title="class in com.arryn.satchel.common.identity">BundleKey</a>&lt;?&gt;</code></div>
 <div class="col-second odd-row-color"><code><a href="#key" class="member-name-link">key</a></code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-last odd-row-color">
+<div class="block">The key this bundle is declared under.</div>
+</div>
 <div class="col-first even-row-color"><code>protected final <a href="../jig/guts/SatchelScope.html" title="interface in com.arryn.satchel.common.jig.guts">SatchelScope</a></code></div>
 <div class="col-second even-row-color"><code><a href="#scope" class="member-name-link">scope</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">The scope this bundle belongs to.</div>
+</div>
 </div>
 </section>
 </li>
@@ -131,7 +136,9 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(com.arryn.satchel.common.jig.guts.SatchelScope,com.arryn.satchel.common.identity.BundleKey)" class="member-name-link">SatchelBundle</a><wbr>(<a href="../jig/guts/SatchelScope.html" title="interface in com.arryn.satchel.common.jig.guts">SatchelScope</a>&nbsp;scope,
  <a href="../identity/BundleKey.html" title="class in com.arryn.satchel.common.identity">BundleKey</a>&lt;?&gt;&nbsp;key)</code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Makes an empty bundle for <code>scope</code>.</div>
+</div>
 </div>
 </section>
 </li>
@@ -148,83 +155,113 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Collection.html" title="class or interface in java.util" class="external-link">Collection</a>&lt;<a href="../fixture/SatchelFixture.html" title="class in com.arryn.satchel.common.fixture">SatchelFixture</a>&gt;</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#allFixtures()" class="member-name-link">allFixtures</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Every fixture in this bundle, in the order they were added.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#attachFlushDelegate(com.arryn.satchel.common.bundle.BundleFlushDelegate)" class="member-name-link">attachFlushDelegate</a><wbr>(<a href="BundleFlushDelegate.html" title="interface in com.arryn.satchel.common.bundle">BundleFlushDelegate</a>&nbsp;delegate)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Installs what <a href="#forceWriteToDisk()"><code>forceWriteToDisk()</code></a> calls.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#attachForceSyncDelegate(com.arryn.satchel.common.bundle.BundleForceSyncDelegate)" class="member-name-link">attachForceSyncDelegate</a><wbr>(<a href="BundleForceSyncDelegate.html" title="interface in com.arryn.satchel.common.bundle">BundleForceSyncDelegate</a>&nbsp;delegate)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Installs what <a href="#forceSync()"><code>forceSync()</code></a> calls.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#attachSyncDelegate(com.arryn.satchel.common.bundle.BundleSyncDelegate)" class="member-name-link">attachSyncDelegate</a><wbr>(<a href="BundleSyncDelegate.html" title="interface in com.arryn.satchel.common.bundle">BundleSyncDelegate</a>&nbsp;delegate)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Installs what <a href="#pulseSync(com.arryn.satchel.common.jig.guts.ScopeInfoImpl)"><code>pulseSync(com.arryn.satchel.common.jig.guts.ScopeInfoImpl)</code></a> calls.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#clearDirty()" class="member-name-link">clearDirty</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Clears the dirty mark.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#debugName()" class="member-name-link">debugName</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">The bundle's class, its scope and its identity hash, for a log line.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#forceSync()" class="member-name-link">forceSync</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">SAT_081: pushes this bundle's current full state to clients immediately, instead of waiting
- out <a href="#pulseSync(com.arryn.satchel.common.jig.guts.ScopeInfoImpl)"><code>pulseSync(com.arryn.satchel.common.jig.guts.ScopeInfoImpl)</code></a>'s fixed interval -- for a caller that considers a mutation visible-now
- (a boss's public marker at attach, say).</div>
+<div class="block">Pushes this bundle's current full state to clients immediately, instead of waiting out
+ <a href="#pulseSync(com.arryn.satchel.common.jig.guts.ScopeInfoImpl)"><code>pulseSync(com.arryn.satchel.common.jig.guts.ScopeInfoImpl)</code></a>'s fixed interval -- for a caller that considers a mutation visible-now (a
+ boss's public marker at attach, say).</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#forceWriteToDisk()" class="member-name-link">forceWriteToDisk</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">SAT_068: forces this bundle's current state to disk immediately, bypassing whatever
- <code>FlushPolicy</code> cadence it's otherwise governed by (including <code>NONE</code>) --
- for a caller that considers this bundle's current state too important to leave to the
- next automatic flush or Minecraft's own autosave cycle (a boss defeat, say).</div>
+<div class="block">Forces this bundle's current state to disk immediately, bypassing whatever
+ <code>FlushPolicy</code> cadence it's otherwise governed by (including <code>NONE</code>) -- for a
+ caller that considers this bundle's current state too important to leave to the next
+ automatic flush or Minecraft's own autosave cycle (a boss defeat, say).</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final &lt;T extends <a href="../fixture/SatchelFixture.html" title="class in com.arryn.satchel.common.fixture">SatchelFixture</a>&gt;<br><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Optional.html" title="class or interface in java.util" class="external-link">Optional</a>&lt;T&gt;</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#get(com.arryn.satchel.common.identity.FixtureKey)" class="member-name-link">get</a><wbr>(<a href="../identity/FixtureKey.html" title="class in com.arryn.satchel.common.identity">FixtureKey</a>&lt;T&gt;&nbsp;key)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">The fixture under <code>key</code>, or empty if this bundle has none.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final <a href="../identity/FixtureKey.html" title="class in com.arryn.satchel.common.identity">FixtureKey</a>&lt;?&gt;</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getKeyFor(com.arryn.satchel.common.fixture.SatchelFixture)" class="member-name-link">getKeyFor</a><wbr>(<a href="../fixture/SatchelFixture.html" title="class in com.arryn.satchel.common.fixture">SatchelFixture</a>&nbsp;fixture)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">The key <code>fixture</code> is held under.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final &lt;T extends <a href="../fixture/SatchelFixture.html" title="class in com.arryn.satchel.common.fixture">SatchelFixture</a>&gt;<br>T</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getOrCreateFixture(com.arryn.satchel.common.identity.FixtureKey,java.util.function.Supplier)" class="member-name-link">getOrCreateFixture</a><wbr>(<a href="../identity/FixtureKey.html" title="class in com.arryn.satchel.common.identity">FixtureKey</a>&lt;T&gt;&nbsp;key,
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/Supplier.html" title="class or interface in java.util.function" class="external-link">Supplier</a>&lt;? extends T&gt;&nbsp;factory)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">getOrCreate throws on fail.</div>
+<div class="block">The fixture under <code>key</code>, made with <code>factory</code> and attached if this bundle has none yet.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final boolean</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#hasFixture(com.arryn.satchel.common.identity.FixtureKey)" class="member-name-link">hasFixture</a><wbr>(<a href="../identity/FixtureKey.html" title="class in com.arryn.satchel.common.identity">FixtureKey</a>&lt;?&gt;&nbsp;key)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Whether this bundle has a fixture under <code>key</code>.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#healthCheckPulse()" class="member-name-link">healthCheckPulse</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">RM_SAT_013: runtime half of the silent-inertness health-check.</div>
+<div class="block">Runtime half of the silent-inertness health-check.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#hydrateAll(net.minecraft.nbt.CompoundTag)" class="member-name-link">hydrateAll</a><wbr>(net.minecraft.nbt.CompoundTag&nbsp;root)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Loads every fixture from a compound that <a href="#saveAll()"><code>saveAll()</code></a> made.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#hydrateFrom(com.arryn.satchel.common.persistence.FixtureHydrationSource)" class="member-name-link">hydrateFrom</a><wbr>(<a href="../persistence/FixtureHydrationSource.html" title="interface in com.arryn.satchel.common.persistence">FixtureHydrationSource</a>&nbsp;source)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Applies <code>source</code> to every existing fixture and marks this bundle hydrated, without
- itself performing any lifecycle transition -- promotion to LOADED/ACTIVE is the caller's
- job (see <a href="#onLoaded()"><code>onLoaded()</code></a>), driven by whatever capability axes the bundle actually
- declares via <a href="#required()"><code>required()</code></a>.</div>
+ itself performing any lifecycle transition -- promotion to LOADED/ACTIVE is the caller's job
+ (see <a href="#onLoaded()"><code>onLoaded()</code></a>), driven by whatever capability axes the bundle actually declares via
+ <a href="#required()"><code>required()</code></a>.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final boolean</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isDirty()" class="member-name-link">isDirty</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Whether something changed since the bundle was last written.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final boolean</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isHydrated()" class="member-name-link">isHydrated</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Whether saved or received data has been applied to this bundle.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final <a href="../identity/BundleKey.html" title="class in com.arryn.satchel.common.identity">BundleKey</a>&lt;?&gt;</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#key()" class="member-name-link">key</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">The key this bundle is declared under.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final <a href="LifecycleState.html" title="enum class in com.arryn.satchel.common.bundle">LifecycleState</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#lifeCycleState()" class="member-name-link">lifeCycleState</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Where this bundle is in its life.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#markDirty()" class="member-name-link">markDirty</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Records that something changed, so the engine writes the bundle at the next flush its policy allows.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#onCreated()" class="member-name-link">onCreated</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
@@ -253,31 +290,42 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#pulseSync(com.arryn.satchel.common.jig.guts.ScopeInfoImpl)" class="member-name-link">pulseSync</a><wbr>(<a href="../jig/guts/ScopeInfoImpl.html" title="class in com.arryn.satchel.common.jig.guts">ScopeInfoImpl</a>&nbsp;info)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Counts one execution pulse, and sends the bundle's state when the sync interval (100 pulses) has
+ passed.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#refreshFrom(com.arryn.satchel.common.persistence.FixtureHydrationSource)" class="member-name-link">refreshFrom</a><wbr>(<a href="../persistence/FixtureHydrationSource.html" title="interface in com.arryn.satchel.common.persistence">FixtureHydrationSource</a>&nbsp;source)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Applies <code>source</code> to every existing fixture WITHOUT any lifecycle transition --
- for refreshing an already-active bundle with a newer sync snapshot.</div>
+<div class="block">Applies <code>source</code> to every existing fixture WITHOUT any lifecycle transition -- for
+ refreshing an already-active bundle with a newer sync snapshot.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#removeFixture(com.arryn.satchel.common.identity.FixtureKey)" class="member-name-link">removeFixture</a><wbr>(<a href="../identity/FixtureKey.html" title="class in com.arryn.satchel.common.identity">FixtureKey</a>&lt;?&gt;&nbsp;key)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Drops the fixture under <code>key</code> and marks the bundle dirty.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>int</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#required()" class="member-name-link">required</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Bitmask (see <a href="Capability.html" title="enum class in com.arryn.satchel.common.bundle"><code>Capability</code></a>) of the capability axes this bundle actually needs
- satisfied before it can be promoted out of CREATED.</div>
+<div class="block">Bitmask (see <a href="Capability.html" title="enum class in com.arryn.satchel.common.bundle"><code>Capability</code></a>) of the capability axes this bundle actually needs satisfied
+ before it can be promoted out of CREATED.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final net.minecraft.nbt.CompoundTag</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#saveAll()" class="member-name-link">saveAll</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Every fixture's saved fields in one compound, keyed by fixture id.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final <a href="../jig/guts/SatchelScope.html" title="interface in com.arryn.satchel.common.jig.guts">SatchelScope</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#scope()" class="member-name-link">scope</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">The scope this bundle belongs to.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#sideString()" class="member-name-link">sideString</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block"><code>SERVER</code> or <code>CLIENT</code>, for a log line.</div>
+</div>
 </div>
 </div>
 </div>
@@ -299,18 +347,21 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="scope">
 <h3>scope</h3>
 <div class="member-signature"><span class="modifiers">protected final</span>&nbsp;<span class="return-type"><a href="../jig/guts/SatchelScope.html" title="interface in com.arryn.satchel.common.jig.guts">SatchelScope</a></span>&nbsp;<span class="element-name">scope</span></div>
+<div class="block">The scope this bundle belongs to.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="key">
 <h3>key</h3>
 <div class="member-signature"><span class="modifiers">protected final</span>&nbsp;<span class="return-type"><a href="../identity/BundleKey.html" title="class in com.arryn.satchel.common.identity">BundleKey</a>&lt;?&gt;</span>&nbsp;<span class="element-name">key</span></div>
+<div class="block">The key this bundle is declared under.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="dirty">
 <h3>dirty</h3>
 <div class="member-signature"><span class="modifiers">protected</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">dirty</span></div>
+<div class="block">Whether something changed since the bundle was last written.</div>
 </section>
 </li>
 </ul>
@@ -326,6 +377,8 @@ loadScripts(document, 'script');</script>
 <h3>SatchelBundle</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">SatchelBundle</span><wbr><span class="parameters">(<a href="../jig/guts/SatchelScope.html" title="interface in com.arryn.satchel.common.jig.guts">SatchelScope</a>&nbsp;scope,
  <a href="../identity/BundleKey.html" title="class in com.arryn.satchel.common.identity">BundleKey</a>&lt;?&gt;&nbsp;key)</span></div>
+<div class="block">Makes an empty bundle for <code>scope</code>. Satchel calls this through the factory in the jig's config;
+ module code asks for a bundle and never makes one.</div>
 </section>
 </li>
 </ul>
@@ -340,24 +393,28 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="lifeCycleState()">
 <h3>lifeCycleState</h3>
 <div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type"><a href="LifecycleState.html" title="enum class in com.arryn.satchel.common.bundle">LifecycleState</a></span>&nbsp;<span class="element-name">lifeCycleState</span>()</div>
+<div class="block">Where this bundle is in its life.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="key()">
 <h3>key</h3>
 <div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type"><a href="../identity/BundleKey.html" title="class in com.arryn.satchel.common.identity">BundleKey</a>&lt;?&gt;</span>&nbsp;<span class="element-name">key</span>()</div>
+<div class="block">The key this bundle is declared under.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="scope()">
 <h3>scope</h3>
 <div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type"><a href="../jig/guts/SatchelScope.html" title="interface in com.arryn.satchel.common.jig.guts">SatchelScope</a></span>&nbsp;<span class="element-name">scope</span>()</div>
+<div class="block">The scope this bundle belongs to.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="get(com.arryn.satchel.common.identity.FixtureKey)">
 <h3>get</h3>
 <div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="type-parameters">&lt;T extends <a href="../fixture/SatchelFixture.html" title="class in com.arryn.satchel.common.fixture">SatchelFixture</a>&gt;</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Optional.html" title="class or interface in java.util" class="external-link">Optional</a>&lt;T&gt;</span>&nbsp;<span class="element-name">get</span><wbr><span class="parameters">(<a href="../identity/FixtureKey.html" title="class in com.arryn.satchel.common.identity">FixtureKey</a>&lt;T&gt;&nbsp;key)</span></div>
+<div class="block">The fixture under <code>key</code>, or empty if this bundle has none. Never makes one.</div>
 </section>
 </li>
 <li>
@@ -365,14 +422,12 @@ loadScripts(document, 'script');</script>
 <h3>getOrCreateFixture</h3>
 <div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="type-parameters">&lt;T extends <a href="../fixture/SatchelFixture.html" title="class in com.arryn.satchel.common.fixture">SatchelFixture</a>&gt;</span>&nbsp;<span class="return-type">T</span>&nbsp;<span class="element-name">getOrCreateFixture</span><wbr><span class="parameters">(<a href="../identity/FixtureKey.html" title="class in com.arryn.satchel.common.identity">FixtureKey</a>&lt;T&gt;&nbsp;key,
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/Supplier.html" title="class or interface in java.util.function" class="external-link">Supplier</a>&lt;? extends T&gt;&nbsp;factory)</span></div>
-<div class="block">getOrCreate throws on fail.</div>
+<div class="block">The fixture under <code>key</code>, made with <code>factory</code> and attached if this bundle has none yet. A fixture
+ can be added only until the bundle has loaded; after that this only finds.</div>
 <dl class="notes">
-<dt>Type Parameters:</dt>
-<dd><code>T</code> - </dd>
-<dt>Parameters:</dt>
-<dd><code>key</code> - the associated fixture key</dd>
-<dd><code>factory</code> - </dd>
-<dt>Returns:</dt>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/IllegalStateException.html" title="class or interface in java.lang" class="external-link">IllegalStateException</a></code> - if the fixture is missing and could not be made: the bundle has loaded already,
+         or the factory failed or returned null</dd>
 </dl>
 </section>
 </li>
@@ -380,30 +435,38 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="hasFixture(com.arryn.satchel.common.identity.FixtureKey)">
 <h3>hasFixture</h3>
 <div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">hasFixture</span><wbr><span class="parameters">(<a href="../identity/FixtureKey.html" title="class in com.arryn.satchel.common.identity">FixtureKey</a>&lt;?&gt;&nbsp;key)</span></div>
+<div class="block">Whether this bundle has a fixture under <code>key</code>.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="removeFixture(com.arryn.satchel.common.identity.FixtureKey)">
 <h3>removeFixture</h3>
 <div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">removeFixture</span><wbr><span class="parameters">(<a href="../identity/FixtureKey.html" title="class in com.arryn.satchel.common.identity">FixtureKey</a>&lt;?&gt;&nbsp;key)</span></div>
+<div class="block">Drops the fixture under <code>key</code> and marks the bundle dirty. Does nothing if there is none. The
+ fixture gets no <code>onRemoved()</code> call.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="allFixtures()">
 <h3>allFixtures</h3>
 <div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Collection.html" title="class or interface in java.util" class="external-link">Collection</a>&lt;<a href="../fixture/SatchelFixture.html" title="class in com.arryn.satchel.common.fixture">SatchelFixture</a>&gt;</span>&nbsp;<span class="element-name">allFixtures</span>()</div>
+<div class="block">Every fixture in this bundle, in the order they were added. The collection is a read-only view.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="saveAll()">
 <h3>saveAll</h3>
 <div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type">net.minecraft.nbt.CompoundTag</span>&nbsp;<span class="element-name">saveAll</span>()</div>
+<div class="block">Every fixture's saved fields in one compound, keyed by fixture id. Allowed only while the bundle is
+ <code>LOADED</code> or <code>ACTIVE</code>.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="hydrateAll(net.minecraft.nbt.CompoundTag)">
 <h3>hydrateAll</h3>
 <div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">hydrateAll</span><wbr><span class="parameters">(net.minecraft.nbt.CompoundTag&nbsp;root)</span></div>
+<div class="block">Loads every fixture from a compound that <a href="#saveAll()"><code>saveAll()</code></a> made. As <a href="#hydrateFrom(com.arryn.satchel.common.persistence.FixtureHydrationSource)"><code>hydrateFrom(com.arryn.satchel.common.persistence.FixtureHydrationSource)</code></a>; does nothing
+ for null.</div>
 </section>
 </li>
 <li>
@@ -411,30 +474,27 @@ loadScripts(document, 'script');</script>
 <h3>hydrateFrom</h3>
 <div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">hydrateFrom</span><wbr><span class="parameters">(<a href="../persistence/FixtureHydrationSource.html" title="interface in com.arryn.satchel.common.persistence">FixtureHydrationSource</a>&nbsp;source)</span></div>
 <div class="block">Applies <code>source</code> to every existing fixture and marks this bundle hydrated, without
- itself performing any lifecycle transition -- promotion to LOADED/ACTIVE is the caller's
- job (see <a href="#onLoaded()"><code>onLoaded()</code></a>), driven by whatever capability axes the bundle actually
- declares via <a href="#required()"><code>required()</code></a>. Only callable in CREATED, and only meaningful once: a
- bundle whose <a href="#required()"><code>required()</code></a> doesn't include <a href="Capability.html#PERSISTENCE"><code>Capability.PERSISTENCE</code></a> should
- never call this at all and can be promoted straight from CREATED. Shared by both hydration
- entry points: client parcel application (<a href="#hydrateAll(net.minecraft.nbt.CompoundTag)"><code>hydrateAll(net.minecraft.nbt.CompoundTag)</code></a>, source is always NBT) and
- server SavedData ingress (ScopeEngine_Server.hydrateBundle, source may be real saved data
- OR an explicitly empty source when nothing has ever been persisted yet). Before HYDRATED
- was removed from the state machine (SAT_053), this method's own transition was what a
- bundle needing neither persistence nor networking could never reach -- see SAT_049.</div>
+ itself performing any lifecycle transition -- promotion to LOADED/ACTIVE is the caller's job
+ (see <a href="#onLoaded()"><code>onLoaded()</code></a>), driven by whatever capability axes the bundle actually declares via
+ <a href="#required()"><code>required()</code></a>. Only callable in CREATED, and only meaningful once: a bundle whose
+ <a href="#required()"><code>required()</code></a> doesn't include <a href="Capability.html#PERSISTENCE"><code>Capability.PERSISTENCE</code></a> should never call this at
+ all and can be promoted straight from CREATED. Shared by both hydration entry points: client
+ parcel application (<a href="#hydrateAll(net.minecraft.nbt.CompoundTag)"><code>hydrateAll(net.minecraft.nbt.CompoundTag)</code></a>, source is always NBT) and server SavedData ingress
+ (ScopeEngine_Server.hydrateBundle, source may be real saved data OR an explicitly empty
+ source when nothing has ever been persisted yet).</div>
 </section>
 </li>
 <li>
 <section class="detail" id="refreshFrom(com.arryn.satchel.common.persistence.FixtureHydrationSource)">
 <h3>refreshFrom</h3>
 <div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">refreshFrom</span><wbr><span class="parameters">(<a href="../persistence/FixtureHydrationSource.html" title="interface in com.arryn.satchel.common.persistence">FixtureHydrationSource</a>&nbsp;source)</span></div>
-<div class="block">Applies <code>source</code> to every existing fixture WITHOUT any lifecycle transition --
- for refreshing an already-active bundle with a newer sync snapshot. <a href="#hydrateFrom(com.arryn.satchel.common.persistence.FixtureHydrationSource)"><code>hydrateFrom(com.arryn.satchel.common.persistence.FixtureHydrationSource)</code></a>
- is one-time-only by design (its CREATED -> HYDRATED transition throws on any later call,
- since it's meant to fire exactly once, alongside <code>onLoaded()</code>); every parcel after
- the first that arrives for an already-loaded client bundle needs a way to apply updated
- data without repeating that transition or re-firing the loaded event. Required state
- mirrors <a href="#saveAll()"><code>saveAll()</code></a>'s own requirement, since both operate on a bundle already
- considered "live." See SAT_030.</div>
+<div class="block">Applies <code>source</code> to every existing fixture WITHOUT any lifecycle transition -- for
+ refreshing an already-active bundle with a newer sync snapshot. <a href="#hydrateFrom(com.arryn.satchel.common.persistence.FixtureHydrationSource)"><code>hydrateFrom(com.arryn.satchel.common.persistence.FixtureHydrationSource)</code></a> is
+ one-time-only by design (it throws once the bundle has left CREATED, since it's meant to run
+ exactly once, before <code>onLoaded()</code>); every parcel after the first that arrives for an
+ already-loaded client bundle needs a way to apply updated data without re-firing the loaded
+ event. Required state mirrors <a href="#saveAll()"><code>saveAll()</code></a>'s own requirement, since both operate on a
+ bundle already considered "live."</div>
 </section>
 </li>
 <li>
@@ -484,52 +544,64 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="isDirty()">
 <h3>isDirty</h3>
 <div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isDirty</span>()</div>
+<div class="block">Whether something changed since the bundle was last written.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="markDirty()">
 <h3>markDirty</h3>
 <div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">markDirty</span>()</div>
+<div class="block">Records that something changed, so the engine writes the bundle at the next flush its policy allows. A
+ fixture's own <code>markDirty()</code> calls this. Allowed from <code>CREATED</code> until the bundle is torn
+ down.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="clearDirty()">
 <h3>clearDirty</h3>
 <div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">clearDirty</span>()</div>
+<div class="block">Clears the dirty mark. The engine calls this once it has dealt with the change.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="attachSyncDelegate(com.arryn.satchel.common.bundle.BundleSyncDelegate)">
 <h3>attachSyncDelegate</h3>
 <div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">attachSyncDelegate</span><wbr><span class="parameters">(<a href="BundleSyncDelegate.html" title="interface in com.arryn.satchel.common.bundle">BundleSyncDelegate</a>&nbsp;delegate)</span></div>
+<div class="block">Installs what <a href="#pulseSync(com.arryn.satchel.common.jig.guts.ScopeInfoImpl)"><code>pulseSync(com.arryn.satchel.common.jig.guts.ScopeInfoImpl)</code></a> calls. The engine does this as it makes the bundle.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="pulseSync(com.arryn.satchel.common.jig.guts.ScopeInfoImpl)">
 <h3>pulseSync</h3>
 <div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">pulseSync</span><wbr><span class="parameters">(<a href="../jig/guts/ScopeInfoImpl.html" title="class in com.arryn.satchel.common.jig.guts">ScopeInfoImpl</a>&nbsp;info)</span></div>
+<div class="block">Counts one execution pulse, and sends the bundle's state when the sync interval (100 pulses) has
+ passed. It is sent whether or not anything changed.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="attachFlushDelegate(com.arryn.satchel.common.bundle.BundleFlushDelegate)">
 <h3>attachFlushDelegate</h3>
 <div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">attachFlushDelegate</span><wbr><span class="parameters">(<a href="BundleFlushDelegate.html" title="interface in com.arryn.satchel.common.bundle">BundleFlushDelegate</a>&nbsp;delegate)</span></div>
+<div class="block">Installs what <a href="#forceWriteToDisk()"><code>forceWriteToDisk()</code></a> calls. The server's engine does this as it makes the bundle;
+ a client's bundle has none.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="attachForceSyncDelegate(com.arryn.satchel.common.bundle.BundleForceSyncDelegate)">
 <h3>attachForceSyncDelegate</h3>
 <div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">attachForceSyncDelegate</span><wbr><span class="parameters">(<a href="BundleForceSyncDelegate.html" title="interface in com.arryn.satchel.common.bundle">BundleForceSyncDelegate</a>&nbsp;delegate)</span></div>
+<div class="block">Installs what <a href="#forceSync()"><code>forceSync()</code></a> calls. The server's engine does this as it makes the bundle; a
+ client's bundle has none.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="forceSync()">
 <h3>forceSync</h3>
 <div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">forceSync</span>()</div>
-<div class="block">SAT_081: pushes this bundle's current full state to clients immediately, instead of waiting
- out <a href="#pulseSync(com.arryn.satchel.common.jig.guts.ScopeInfoImpl)"><code>pulseSync(com.arryn.satchel.common.jig.guts.ScopeInfoImpl)</code></a>'s fixed interval -- for a caller that considers a mutation visible-now
- (a boss's public marker at attach, say). Same send path, payload, and client application as
- a timed sync; only the trigger differs. Not gated on <a href="#isDirty()"><code>isDirty()</code></a>, and resets the
+<div class="block">Pushes this bundle's current full state to clients immediately, instead of waiting out
+ <a href="#pulseSync(com.arryn.satchel.common.jig.guts.ScopeInfoImpl)"><code>pulseSync(com.arryn.satchel.common.jig.guts.ScopeInfoImpl)</code></a>'s fixed interval -- for a caller that considers a mutation visible-now (a
+ boss's public marker at attach, say). Same send path, payload, and client application as a
+ timed sync; only the trigger differs. Not gated on <a href="#isDirty()"><code>isDirty()</code></a>, and resets the
  interval counter so the next timed send isn't an immediate redundant repeat.
 
  <p>No-op if never attached -- true client-side only, mirroring <a href="#forceWriteToDisk()"><code>forceWriteToDisk()</code></a>.
@@ -544,13 +616,13 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="forceWriteToDisk()">
 <h3>forceWriteToDisk</h3>
 <div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">forceWriteToDisk</span>()</div>
-<div class="block">SAT_068: forces this bundle's current state to disk immediately, bypassing whatever
- <code>FlushPolicy</code> cadence it's otherwise governed by (including <code>NONE</code>) --
- for a caller that considers this bundle's current state too important to leave to the
- next automatic flush or Minecraft's own autosave cycle (a boss defeat, say). Not
- gated on <a href="#isDirty()"><code>isDirty()</code></a>: always re-serializes and writes the bundle's current state,
- since the caller's whole point is "make sure what's here right now is durable," not
- "only if something happens to think it's stale."
+<div class="block">Forces this bundle's current state to disk immediately, bypassing whatever
+ <code>FlushPolicy</code> cadence it's otherwise governed by (including <code>NONE</code>) -- for a
+ caller that considers this bundle's current state too important to leave to the next
+ automatic flush or Minecraft's own autosave cycle (a boss defeat, say). Not gated on
+ <a href="#isDirty()"><code>isDirty()</code></a>: always re-serializes and writes the bundle's current state, since the
+ caller's whole point is "make sure what's here right now is durable," not "only if something
+ happens to think it's stale."
 
  <p>No-op if never attached -- true client-side only, mirroring <a href="#pulseSync(com.arryn.satchel.common.jig.guts.ScopeInfoImpl)"><code>pulseSync(com.arryn.satchel.common.jig.guts.ScopeInfoImpl)</code></a>'s own
  null-delegate handling (no persistence engine exists to flush to). Server-side, the
@@ -564,48 +636,55 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="healthCheckPulse()">
 <h3>healthCheckPulse</h3>
 <div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">healthCheckPulse</span>()</div>
-<div class="block">RM_SAT_013: runtime half of the silent-inertness health-check. Called once per execution
- pulse by <code>ScopeEngine_Server</code>/<code>ScopeEngine_Client</code>, alongside
- <a href="#pulseSync(com.arryn.satchel.common.jig.guts.ScopeInfoImpl)"><code>pulseSync(com.arryn.satchel.common.jig.guts.ScopeInfoImpl)</code></a>. Diagnostic only, never throws: logs a single warning if this bundle has
- sat below <code>ACTIVE</code> for longer than a short grace window, then stays quiet -- resets
- the counter the moment <code>ACTIVE</code> is reached, and only ever warns once per bundle so a
- genuinely slow (but not actually broken) path, like a client bundle waiting on a delayed
- first parcel, doesn't spam the log every pulse afterward.</div>
+<div class="block">Runtime half of the silent-inertness health-check. Called once per execution pulse by
+ <code>ScopeEngine_Server</code>/<code>ScopeEngine_Client</code>, alongside <a href="#pulseSync(com.arryn.satchel.common.jig.guts.ScopeInfoImpl)"><code>pulseSync(com.arryn.satchel.common.jig.guts.ScopeInfoImpl)</code></a>.
+ Diagnostic only, never throws: logs a single warning if this bundle has sat below
+ <code>ACTIVE</code> for longer than a short grace window, then stays quiet -- resets the counter
+ the moment <code>ACTIVE</code> is reached, and only ever warns once per bundle so a genuinely
+ slow (but not actually broken) path, like a client bundle waiting on a delayed first parcel,
+ doesn't spam the log every pulse afterward.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="required()">
 <h3>required</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">required</span>()</div>
-<div class="block">Bitmask (see <a href="Capability.html" title="enum class in com.arryn.satchel.common.bundle"><code>Capability</code></a>) of the capability axes this bundle actually needs
- satisfied before it can be promoted out of CREATED. Declared by the bundle author --
- override per subclass. Defaults to <a href="Capability.html#NONE"><code>Capability.NONE</code></a>: a bundle that declares no
- requirements is promoted the moment it's created, with no hydration/network wait at all.
- See SAT_053 / SAT_049.</div>
+<div class="block">Bitmask (see <a href="Capability.html" title="enum class in com.arryn.satchel.common.bundle"><code>Capability</code></a>) of the capability axes this bundle actually needs satisfied
+ before it can be promoted out of CREATED. Declared by the bundle author -- override per
+ subclass. Defaults to <a href="Capability.html#NONE"><code>Capability.NONE</code></a>: a bundle that declares no requirements is
+ promoted the moment it's created, with no hydration/network wait at all.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="isHydrated()">
 <h3>isHydrated</h3>
 <div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isHydrated</span>()</div>
+<div class="block">Whether saved or received data has been applied to this bundle.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="getKeyFor(com.arryn.satchel.common.fixture.SatchelFixture)">
 <h3>getKeyFor</h3>
 <div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type"><a href="../identity/FixtureKey.html" title="class in com.arryn.satchel.common.identity">FixtureKey</a>&lt;?&gt;</span>&nbsp;<span class="element-name">getKeyFor</span><wbr><span class="parameters">(<a href="../fixture/SatchelFixture.html" title="class in com.arryn.satchel.common.fixture">SatchelFixture</a>&nbsp;fixture)</span></div>
+<div class="block">The key <code>fixture</code> is held under.</div>
+<dl class="notes">
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/IllegalStateException.html" title="class or interface in java.lang" class="external-link">IllegalStateException</a></code> - if the fixture is not in this bundle</dd>
+</dl>
 </section>
 </li>
 <li>
 <section class="detail" id="sideString()">
 <h3>sideString</h3>
 <div class="member-signature"><span class="modifiers">protected</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">sideString</span>()</div>
+<div class="block"><code>SERVER</code> or <code>CLIENT</code>, for a log line.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="debugName()">
 <h3>debugName</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">debugName</span>()</div>
+<div class="block">The bundle's class, its scope and its identity hash, for a log line.</div>
 </section>
 </li>
 </ul>

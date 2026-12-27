@@ -16,6 +16,7 @@ public class LevelScope extends ASatchelScope {
 
     private final Level level;
 
+    /** A scope for {@code level}, with the UUID {@link LevelResolver#determineUUID} gives it. */
     public LevelScope(Level level) {
         // LevelResolver.determineUUID is the one real UUID-derivation implementation (dimension
         // + bound world-identity token; throws SatchelException.NotReady if the token isn't
@@ -26,11 +27,17 @@ public class LevelScope extends ASatchelScope {
         this.level = Objects.requireNonNull(level);
     }
 
+    /**
+     * As {@link #LevelScope(Level)}, for a caller that holds the wider type.
+     *
+     * @throws ClassCastException if it is not a {@link Level}, such as a region that is still being generated
+     */
     public LevelScope(LevelAccessor level) {
         this((Level) level);
     }
 
 
+    /** The level. */
     public Level level() {
         return level;
     }

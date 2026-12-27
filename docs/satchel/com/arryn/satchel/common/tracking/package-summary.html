@@ -40,7 +40,7 @@ loadScripts(document, 'script');</script>
 <div>
 <ul class="sub-nav-list">
 <li>Package:&nbsp;</li>
-<li>Description&nbsp;|&nbsp;</li>
+<li><a href="#package-description">Description</a>&nbsp;|&nbsp;</li>
 <li>Related Packages&nbsp;|&nbsp;</li>
 <li><a href="#class-summary">Classes and Interfaces</a></li>
 </ul>
@@ -60,6 +60,10 @@ loadScripts(document, 'script');</script>
 </div>
 <hr>
 <div class="package-signature">package <span class="element-name">com.arryn.satchel.common.tracking</span></div>
+<section class="package-description" id="package-description">
+<div class="block">SatchelHealth, Satchel's checks on itself while the game runs. It is built the way a module is, with jigs,
+ bundles, Trinkets and events of its own. A check that fails is logged as a violation, and the game goes on.</div>
+</section>
 <section class="summary">
 <ul class="summary-list">
 <li>
@@ -70,7 +74,7 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color class-summary class-summary-tab2"><a href="CanaryData.html" title="class in com.arryn.satchel.common.tracking">CanaryData</a></div>
 <div class="col-last even-row-color class-summary class-summary-tab2">
-<div class="block">The mark SatchelHealth puts on its canary (SAT_113): one <code>MobData</code> namespace, saved with the
+<div class="block">The mark SatchelHealth puts on its canary: one <code>MobData</code> namespace, saved with the
  mob.</div>
 </div>
 <div class="col-first odd-row-color class-summary class-summary-tab2"><a href="CanaryEventIngress.html" title="class in com.arryn.satchel.common.tracking">CanaryEventIngress</a></div>
@@ -80,7 +84,7 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first even-row-color class-summary class-summary-tab2"><a href="HostProbe.html" title="class in com.arryn.satchel.common.tracking">HostProbe</a></div>
 <div class="col-last even-row-color class-summary class-summary-tab2">
-<div class="block">What every SatchelHealth host probe checks about its own life (SAT_121, SAT_131, SAT_134): a Trinket
+<div class="block">What every SatchelHealth host probe checks about its own life: a Trinket
  contributed to a host jig, as any module would, that confirms, loudly (a failure is logged as a
  violation and the run goes on):
  
@@ -100,7 +104,9 @@ loadScripts(document, 'script');</script>
 <div class="block">Forge's half of <code>HotEventHealthCheck</code>: its two events on <code>LivingHurtEvent</code>.</div>
 </div>
 <div class="col-first even-row-color class-summary class-summary-tab2"><a href="LevelTrackerBundle.html" title="class in com.arryn.satchel.common.tracking">LevelTrackerBundle</a></div>
-<div class="col-last even-row-color class-summary class-summary-tab2">&nbsp;</div>
+<div class="col-last even-row-color class-summary class-summary-tab2">
+<div class="block">SatchelHealth's bundle on a level scope.</div>
+</div>
 <div class="col-first odd-row-color class-summary class-summary-tab2"><a href="MobHealthCheck.html" title="class in com.arryn.satchel.common.tracking">MobHealthCheck</a></div>
 <div class="col-last odd-row-color class-summary class-summary-tab2">
 <div class="block">MobJig's slice of SatchelHealth -- see <a href="SatchelHealth.html" title="class in com.arryn.satchel.common.tracking"><code>SatchelHealth</code></a> for the shared
@@ -121,7 +127,9 @@ loadScripts(document, 'script');</script>
  and the raw listener that cancels the probe's join last among them.</div>
 </div>
 <div class="col-first odd-row-color class-summary class-summary-tab2"><a href="MobTrackerBundle.html" title="class in com.arryn.satchel.common.tracking">MobTrackerBundle</a></div>
-<div class="col-last odd-row-color class-summary class-summary-tab2">&nbsp;</div>
+<div class="col-last odd-row-color class-summary class-summary-tab2">
+<div class="block">SatchelHealth's bundle on a mob scope.</div>
+</div>
 <div class="col-first even-row-color class-summary class-summary-tab2"><a href="ModuleEventIngress.html" title="class in com.arryn.satchel.common.tracking">ModuleEventIngress</a></div>
 <div class="col-last even-row-color class-summary class-summary-tab2">
 <div class="block">Forge's half of <code>ModuleEventHealthCheck</code>: its events on <code>EntityJoinLevelEvent</code> and
@@ -134,7 +142,9 @@ loadScripts(document, 'script');</script>
  <code>PlayerChangedDimensionEvent</code> and <code>LivingDropsEvent</code>.</div>
 </div>
 <div class="col-first even-row-color class-summary class-summary-tab2"><a href="PlayerTrackerBundle.html" title="class in com.arryn.satchel.common.tracking">PlayerTrackerBundle</a></div>
-<div class="col-last even-row-color class-summary class-summary-tab2">&nbsp;</div>
+<div class="col-last even-row-color class-summary class-summary-tab2">
+<div class="block">SatchelHealth's bundle on a player scope.</div>
+</div>
 <div class="col-first odd-row-color class-summary class-summary-tab2"><a href="RealEventIngress.html" title="class in com.arryn.satchel.common.tracking">RealEventIngress</a></div>
 <div class="col-last odd-row-color class-summary class-summary-tab2">
 <div class="block">Forge's half of <code>RealEventHealthCheck</code>: its events on <code>MobSpawnEvent.FinalizeSpawn</code> and
@@ -151,10 +161,9 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first even-row-color class-summary class-summary-tab2"><a href="SatchelHealth.html" title="class in com.arryn.satchel.common.tracking">SatchelHealth</a></div>
 <div class="col-last even-row-color class-summary class-summary-tab2">
-<div class="block">SAT_039/SAT_040/SAT_060 -- the permanent home for every run-monitoring / self-verification
- module Satchel owns, not a single-purpose test: an automatic, silent-on-pass, loud-on-fail
- regression backstop proving each jig kind's teardown only ever happens for a reason its own
- contract actually allows.</div>
+<div class="block">The permanent home for every run-monitoring / self-verification module Satchel owns, not a single-purpose test: an
+ automatic, silent-on-pass, loud-on-fail regression backstop proving each jig kind's teardown only ever happens for a
+ reason its own contract actually allows.</div>
 </div>
 <div class="col-first odd-row-color class-summary class-summary-tab2"><a href="SpawnGateIngress.html" title="class in com.arryn.satchel.common.tracking">SpawnGateIngress</a></div>
 <div class="col-last odd-row-color class-summary class-summary-tab2">
@@ -168,9 +177,13 @@ loadScripts(document, 'script');</script>
  asks and holding no expectation of its own.</div>
 </div>
 <div class="col-first odd-row-color class-summary class-summary-tab2"><a href="TrackerFixture.html" title="class in com.arryn.satchel.common.tracking">TrackerFixture</a></div>
-<div class="col-last odd-row-color class-summary class-summary-tab2">&nbsp;</div>
+<div class="col-last odd-row-color class-summary class-summary-tab2">
+<div class="block">Counts what SatchelHealth sees happen to one scope: loads, unloads and ticks.</div>
+</div>
 <div class="col-first even-row-color class-summary class-summary-tab2"><a href="TrinketProbeBundle.html" title="class in com.arryn.satchel.common.tracking">TrinketProbeBundle</a></div>
-<div class="col-last even-row-color class-summary class-summary-tab2">&nbsp;</div>
+<div class="col-last even-row-color class-summary class-summary-tab2">
+<div class="block">Where SatchelHealth's Trinket probe keeps its counts.</div>
+</div>
 <div class="col-first odd-row-color class-summary class-summary-tab2"><a href="TrinketProbeFixture.html" title="class in com.arryn.satchel.common.tracking">TrinketProbeFixture</a></div>
 <div class="col-last odd-row-color class-summary class-summary-tab2">
 <div class="block">State for <code>TrinketHealthCheck</code>'s probe Trinket: a persisted count of detach writes (the

@@ -22,10 +22,11 @@ import com.arryn.satchel.common.jig.config.*;
  * ScopeEngine_Client} are the sharp exception: one shared per-side engine singleton has
  * {@code installJigConfig} called once per compiled jig config on that side, each call
  * overwriting the engine's own fields rather than accumulating -- so those fields on the
- * engine itself only ever reflect whichever jig installed last (see SAT_023). A caller
+ * engine itself only ever reflect whichever jig installed last. A caller
  * reading a specific jig's config off a shared implementer like the engine must read it
  * from the {@link ScopeInfoImpl}/{@link JigInfo} passed in, never off {@code this}.
  */
+// see SAT_023
 public interface IJigConfigurable {
 
     /**

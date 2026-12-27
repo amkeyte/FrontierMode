@@ -75,6 +75,7 @@ loadScripts(document, 'script');</script>
 <div class="type-signature"><span class="annotations"><a href="common/platform/PlatformBound.html" title="annotation interface in com.arryn.satchel.common.platform">@PlatformBound</a>(<a href="common/platform/PlatformBound.html#reason()">reason</a>="registration")
 </span><span class="modifiers">public class </span><span class="element-name type-name-label">SatchelMod</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
+<div class="block">Satchel's entry point, which the loader constructs.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -89,7 +90,9 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second even-row-color"><code><a href="#MODID" class="member-name-link">MODID</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Satchel's mod id.</div>
+</div>
 </div>
 </section>
 </li>
@@ -102,7 +105,9 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-first">Constructor</div>
 <div class="table-header col-last">Description</div>
 <div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E()" class="member-name-link">SatchelMod</a>()</code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Gives Satchel the loader's answers, then registers its config, its packets and its commands.</div>
+</div>
 </div>
 </section>
 </li>
@@ -128,6 +133,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="MODID">
 <h3>MODID</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">MODID</span></div>
+<div class="block">Satchel's mod id.</div>
 <dl class="notes">
 <dt>See Also:</dt>
 <dd>
@@ -150,6 +156,8 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="&lt;init&gt;()">
 <h3>SatchelMod</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">SatchelMod</span>()</div>
+<div class="block">Gives Satchel the loader's answers, then registers its config, its packets and its commands. The host
+ jigs and the health checks wait for common setup, when the config can be read.</div>
 </section>
 </li>
 </ul>

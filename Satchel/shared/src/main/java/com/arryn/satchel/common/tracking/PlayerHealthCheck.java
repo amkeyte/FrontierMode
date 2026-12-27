@@ -24,10 +24,9 @@ import java.util.UUID;
 
 /**
  * PlayerJig's slice of SatchelHealth -- see {@link SatchelHealth} for the shared
- * init/watch/pending-check machinery this registers into. Relocated from the single
- * SatchelHealth.java (SAT_060) once that file grew too large to keep editing as one piece --
- * same IDs, same behavior as before the split, not a rewrite.
+ * init/watch/pending-check machinery this registers into.
  */
+// see SAT_060
 final class PlayerHealthCheck {
 
     private PlayerHealthCheck() {}
@@ -163,12 +162,11 @@ final class PlayerHealthCheck {
      * flags as deliberately NOT hooked to this -- an easy mistake for someone to reintroduce later
      * without this check in place).
      *
-     * <p><b>Server-side only</b> (SAT_063 made this BOTH-applicability, but this specific check
-     * stays server-only, same "known limitation" shape as {@link
-     * LevelHealthCheck#onLevelScopeUnloaded}'s own check) -- there is no client-side equivalent
-     * of "is this player still in the server's online-player list" to check; a client-side
-     * teardown just tears down, uncontested, same as any ordinary scope unload elsewhere in
-     * Satchel.
+     * <p><b>Server-side only</b> (the jig itself is registered for {@code BOTH}, but this specific check
+     * stays server-only, same "known limitation" shape as {@link LevelHealthCheck#onLevelScopeUnloaded}'s
+     * own check) -- there is no client-side equivalent of "is this player still in the server's
+     * online-player list" to check; a client-side teardown just tears down, uncontested, same as any
+     * ordinary scope unload elsewhere in Satchel.
      *
      * <p><b>Deferred via {@link SatchelHealth#defer}</b>, same reasoning as {@link
      * LevelHealthCheck#onLevelScopeUnloaded}: a same-instant check would false-positive on every
@@ -179,6 +177,7 @@ final class PlayerHealthCheck {
      * gets pumped again and the check is silently abandoned -- correct here too, for the same
      * reason as the level check.
      */
+    // see SAT_063
     private static void onPlayerScopeUnloaded(ScopeEvent.Unloaded event) {
         ScopeInfoImpl info = ScopeInfoImpl.of(event.info());
 

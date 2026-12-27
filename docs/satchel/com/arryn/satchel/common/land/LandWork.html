@@ -92,7 +92,9 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-first">Constructor</div>
 <div class="table-header col-last">Description</div>
 <div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(java.util.function.Consumer)" class="member-name-link">LandWork</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/Consumer.html" title="class or interface in java.util.function" class="external-link">Consumer</a>&lt;<a href="LandProgress.html" title="class in com.arryn.satchel.common.land">LandProgress</a>&gt;&nbsp;post)</code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Work with no requests yet.</div>
+</div>
 </div>
 </section>
 </li>
@@ -121,7 +123,9 @@ loadScripts(document, 'script');</script>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#request(com.arryn.satchel.common.land.LandGround,java.util.List,boolean)" class="member-name-link">request</a><wbr>(<a href="LandGround.html" title="interface in com.arryn.satchel.common.land">LandGround</a>&nbsp;ground,
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;net.minecraft.world.level.ChunkPos&gt;&nbsp;chunks,
  boolean&nbsp;checks)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Takes on a request for <code>chunks</code> on <code>ground</code>.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#reset()" class="member-name-link">reset</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
@@ -155,6 +159,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="&lt;init&gt;(java.util.function.Consumer)">
 <h3>LandWork</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">LandWork</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/Consumer.html" title="class or interface in java.util.function" class="external-link">Consumer</a>&lt;<a href="LandProgress.html" title="class in com.arryn.satchel.common.land">LandProgress</a>&gt;&nbsp;post)</span></div>
+<div class="block">Work with no requests yet.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>post</code> - hears every <a href="LandProgress.html" title="class in com.arryn.satchel.common.land"><code>LandProgress</code></a>, from inside <a href="#tick(long,long,int)"><code>tick(long, long, int)</code></a> and nowhere else</dd>
@@ -175,6 +180,7 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="LandRequest.html" title="interface in com.arryn.satchel.common.land">LandRequest</a></span>&nbsp;<span class="element-name">request</span><wbr><span class="parameters">(<a href="LandGround.html" title="interface in com.arryn.satchel.common.land">LandGround</a>&nbsp;ground,
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;net.minecraft.world.level.ChunkPos&gt;&nbsp;chunks,
  boolean&nbsp;checks)</span></div>
+<div class="block">Takes on a request for <code>chunks</code> on <code>ground</code>. The work itself is done by <a href="#tick(long,long,int)"><code>tick(long, long, int)</code></a>.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>checks</code> - whether to find out first which of the chunks are built already</dd>

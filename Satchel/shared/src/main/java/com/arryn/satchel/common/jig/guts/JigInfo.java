@@ -32,7 +32,10 @@ import java.util.concurrent.ConcurrentHashMap;
 @MonitorHook(why = "names and keeps the item for each kind of a jig's work")
 public final class JigInfo implements IJigConfigurable {
 
+    /** The key the jig is installed under. */
     public final JigKey<?> key;
+
+    /** The jig itself. */
     public final SatchelJig<?> jig;
 
     private final ScopeCoupler coupler;
@@ -41,7 +44,18 @@ public final class JigInfo implements IJigConfigurable {
 
     /** The kinds of one jig's work the monitor gives an item each. */
     public enum Work {
-        UPKEEP("upkeep"), PULSE("pulse"), LOAD("load"), UNLOAD("unload"), PARCEL("parcel read");
+        /**
+         * What runs every tick: {@link SatchelJig#reconcile}, and {@link SatchelJig#onTick} for each scope.
+         */
+        UPKEEP("upkeep"),
+        /** The execution pulse, where scopes load and bundles are saved and synced. */
+        PULSE("pulse"),
+        /** A scope loading. */
+        LOAD("load"),
+        /** A scope unloading. */
+        UNLOAD("unload"),
+        /** A client reading what the server sent. */
+        PARCEL("parcel read");
 
         private final String label;
 
@@ -73,6 +87,8 @@ public final class JigInfo implements IJigConfigurable {
     private JigBundlesConfig<?> bundles;
 
     /**
+     * The record of a newly installed jig, with no scopes yet.
+     *
      * @param registrationIndex this jig's position in the order its config was registered, which is
      *                          the order the foundation walks jigs
      * @param foundation        the foundation this jig is installed in: the source of the scope
@@ -149,14 +165,17 @@ public final class JigInfo implements IJigConfigurable {
     // Type metadata
     // =============================================================
 
+    /** The record of {@code scope}, or empty if this jig does not have it. */
     public Optional<ScopeInfoImpl> scopeInfo(SatchelScope scope) {
         return Optional.ofNullable(scopeInfos.get(scope));
     }
 
+    /** The records of every scope this jig has now. It is a live view, in no particular order. */
     public Collection<ScopeInfoImpl> scopeInfos() {
         return scopeInfos.values();
     }
 
+    /** Whether this jig has {@code scope}. */
     public boolean hasScope(SatchelScope scope) {
         return scopeInfos.containsKey(scope);
     }
@@ -170,6 +189,7 @@ public final class JigInfo implements IJigConfigurable {
         return Optional.ofNullable(scopeInfosById.get(scopeId));
     }
 
+    /** Whether this jig has a scope with this id. */
     public boolean hasScope(UUID scopeId) {
         return scopeInfosById.containsKey(scopeId);
     }
@@ -246,6 +266,7 @@ public final class JigInfo implements IJigConfigurable {
         scopeInfosById.remove(scope.uuid(), removed);
     }
 
+    /** The class of this jig's scopes. */
     public Class<?> scopeType() {
         requireConfig();
         return binding().scopeType();
@@ -263,6 +284,7 @@ public final class JigInfo implements IJigConfigurable {
         }
     }
 
+    /** This jig's coupler. */
     public ScopeCoupler coupler() {
         return coupler;
     }

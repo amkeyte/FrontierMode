@@ -4,9 +4,11 @@ import com.arryn.satchel.common.jig.level.LevelScope;
 
 import java.util.UUID;
 
+/** Base class of every scope. Two scopes with the same id are equal, whatever they were made from. */
 public abstract class ASatchelScope implements SatchelScope {
 
 
+    /** This scope's id, which {@link #uuid()} returns. */
     protected final UUID scopeId;
 
 
@@ -21,6 +23,7 @@ public abstract class ASatchelScope implements SatchelScope {
     @Deprecated
     protected abstract UUID determineUUID(Object source);
 
+    /** Makes a scope with this id. */
     public ASatchelScope(UUID scopeId) {
         this.scopeId = scopeId;
     }

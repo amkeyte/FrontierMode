@@ -83,6 +83,8 @@ loadScripts(document, 'script');</script>
 <div class="type-signature"><span class="modifiers">public final class </span><span class="element-name type-name-label">ParcelHydrationSource</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>
 implements <a href="FixtureHydrationSource.html" title="interface in com.arryn.satchel.common.persistence">FixtureHydrationSource</a></span></div>
+<div class="block">A source over data already split up by fixture, for the client. Nothing in Satchel uses it: a parcel is
+ read with <a href="NbtFixtureHydrationSource.html" title="class in com.arryn.satchel.common.persistence"><code>NbtFixtureHydrationSource</code></a>.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -95,7 +97,9 @@ implements <a href="FixtureHydrationSource.html" title="interface in com.arryn.s
 <div class="table-header col-first">Constructor</div>
 <div class="table-header col-last">Description</div>
 <div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(java.util.Map)" class="member-name-link">ParcelHydrationSource</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;<a href="../identity/FixtureKey.html" title="class in com.arryn.satchel.common.identity">FixtureKey</a>&lt;?&gt;,<wbr>net.minecraft.nbt.CompoundTag&gt;&nbsp;entriesByKey)</code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Reads from <code>entriesByKey</code>, each value being one fixture's entry as <code>saveAll()</code> writes it.</div>
+</div>
 </div>
 </section>
 </li>
@@ -112,11 +116,15 @@ implements <a href="FixtureHydrationSource.html" title="interface in com.arryn.s
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#hydrate(com.arryn.satchel.common.fixture.SatchelFixture)" class="member-name-link">hydrate</a><wbr>(<a href="../fixture/SatchelFixture.html" title="class in com.arryn.satchel.common.fixture">SatchelFixture</a>&nbsp;facet)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Sets <code>facet</code>'s fields from the data held for it.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>&lt;T extends <a href="../fixture/SatchelFixture.html" title="class in com.arryn.satchel.common.fixture">SatchelFixture</a>&gt;<br>T</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#hydrate(com.arryn.satchel.common.identity.FixtureKey,java.util.function.Supplier)" class="member-name-link">hydrate</a><wbr>(<a href="../identity/FixtureKey.html" title="class in com.arryn.satchel.common.identity">FixtureKey</a>&lt;T&gt;&nbsp;key,
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/Supplier.html" title="class or interface in java.util.function" class="external-link">Supplier</a>&lt;? extends T&gt;&nbsp;factory)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Makes the fixture <code>key</code> names with <code>factory</code>, and sets its fields if there is data for it.</div>
+</div>
 </div>
 </div>
 </div>
@@ -138,6 +146,12 @@ implements <a href="FixtureHydrationSource.html" title="interface in com.arryn.s
 <section class="detail" id="&lt;init&gt;(java.util.Map)">
 <h3>ParcelHydrationSource</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">ParcelHydrationSource</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;<a href="../identity/FixtureKey.html" title="class in com.arryn.satchel.common.identity">FixtureKey</a>&lt;?&gt;,<wbr>net.minecraft.nbt.CompoundTag&gt;&nbsp;entriesByKey)</span></div>
+<div class="block">Reads from <code>entriesByKey</code>, each value being one fixture's entry as <code>saveAll()</code> writes it. A
+ null value counts as no data.</div>
+<dl class="notes">
+<dt>Throws:</dt>
+<dd><code><a href="../jig/guts/SatchelException.BadLogicalSide.html" title="class in com.arryn.satchel.common.jig.guts">SatchelException.BadLogicalSide</a></code> - on the server</dd>
+</dl>
 </section>
 </li>
 </ul>
@@ -152,9 +166,13 @@ implements <a href="FixtureHydrationSource.html" title="interface in com.arryn.s
 <section class="detail" id="hydrate(com.arryn.satchel.common.fixture.SatchelFixture)">
 <h3>hydrate</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">hydrate</span><wbr><span class="parameters">(<a href="../fixture/SatchelFixture.html" title="class in com.arryn.satchel.common.fixture">SatchelFixture</a>&nbsp;facet)</span></div>
+<div class="block"><span class="descfrm-type-label">Description copied from interface:&nbsp;<code><a href="FixtureHydrationSource.html#hydrate(com.arryn.satchel.common.fixture.SatchelFixture)">FixtureHydrationSource</a></code></span></div>
+<div class="block">Sets <code>facet</code>'s fields from the data held for it.</div>
 <dl class="notes">
 <dt>Specified by:</dt>
 <dd><code><a href="FixtureHydrationSource.html#hydrate(com.arryn.satchel.common.fixture.SatchelFixture)">hydrate</a></code>&nbsp;in interface&nbsp;<code><a href="FixtureHydrationSource.html" title="interface in com.arryn.satchel.common.persistence">FixtureHydrationSource</a></code></dd>
+<dt>Returns:</dt>
+<dd>whether there was any</dd>
 </dl>
 </section>
 </li>
@@ -163,9 +181,13 @@ implements <a href="FixtureHydrationSource.html" title="interface in com.arryn.s
 <h3>hydrate</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="type-parameters">&lt;T extends <a href="../fixture/SatchelFixture.html" title="class in com.arryn.satchel.common.fixture">SatchelFixture</a>&gt;</span>&nbsp;<span class="return-type">T</span>&nbsp;<span class="element-name">hydrate</span><wbr><span class="parameters">(<a href="../identity/FixtureKey.html" title="class in com.arryn.satchel.common.identity">FixtureKey</a>&lt;T&gt;&nbsp;key,
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/Supplier.html" title="class or interface in java.util.function" class="external-link">Supplier</a>&lt;? extends T&gt;&nbsp;factory)</span></div>
+<div class="block"><span class="descfrm-type-label">Description copied from interface:&nbsp;<code><a href="FixtureHydrationSource.html#hydrate(com.arryn.satchel.common.identity.FixtureKey,java.util.function.Supplier)">FixtureHydrationSource</a></code></span></div>
+<div class="block">Makes the fixture <code>key</code> names with <code>factory</code>, and sets its fields if there is data for it.</div>
 <dl class="notes">
 <dt>Specified by:</dt>
 <dd><code><a href="FixtureHydrationSource.html#hydrate(com.arryn.satchel.common.identity.FixtureKey,java.util.function.Supplier)">hydrate</a></code>&nbsp;in interface&nbsp;<code><a href="FixtureHydrationSource.html" title="interface in com.arryn.satchel.common.persistence">FixtureHydrationSource</a></code></dd>
+<dt>Returns:</dt>
+<dd>the new fixture, whether or not there was data</dd>
 </dl>
 </section>
 </li>

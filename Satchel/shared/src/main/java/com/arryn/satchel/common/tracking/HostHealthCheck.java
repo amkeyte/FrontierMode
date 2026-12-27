@@ -14,7 +14,7 @@ import com.arryn.satchel.common.util.out.OUT;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
- * The host jigs' slice of SatchelHealth (SAT_121, SAT_131) -- see {@link SatchelHealth}. Satchel
+ * The host jigs' slice of SatchelHealth -- see {@link SatchelHealth}. Satchel
  * contributes probe Trinkets to its own level host and player host, as any module would, and every
  * probe is a {@link HostProbe}, which confirms its own life (declared side only, attaches once, ticks
  * in both phases from the tick after it attached, detaches at unload). On top of that:
@@ -37,6 +37,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * </ul>
  * The probes show in {@code /satchel trinkets} with the module id they were contributed under.
  */
+// see SAT_121, SAT_131
 final class HostHealthCheck {
 
     private HostHealthCheck() {}
@@ -203,9 +204,10 @@ final class HostHealthCheck {
     }
 
     /**
-     * On the player host, server only: the shape of FRO_254's compass refresh and FRO_256's soulbound
-     * stash.
+     * On the player host, server only: the shape of a module's per-player item refresh, or of a stash
+     * that has to outlive a death.
      */
+    // see FRO_254, FRO_256
     public static final class ServerOnlyPlayerProbe extends HostProbe {
 
         public ServerOnlyPlayerProbe() {

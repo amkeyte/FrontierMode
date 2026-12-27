@@ -52,7 +52,12 @@ public abstract class ModuleSignal<N, C> implements ModuleEvent<C> {
      * stops it.
      */
     public enum Verdict {
-        DEFAULT, ALLOW, DENY
+        /** The game decides, or a later listener. */
+        DEFAULT,
+        /** The action goes ahead. */
+        ALLOW,
+        /** The action is stopped. */
+        DENY
     }
 
     private final N nativeEvent;
@@ -66,6 +71,8 @@ public abstract class ModuleSignal<N, C> implements ModuleEvent<C> {
     private Verdict closedVerdict;
 
     /**
+     * A module event that stands for {@code nativeEvent}.
+     *
      * @param nativeEvent the event being reflected; never null
      * @param context     the resolved context; null for an unscoped event
      */
@@ -160,6 +167,7 @@ public abstract class ModuleSignal<N, C> implements ModuleEvent<C> {
         return context;
     }
 
+    /** Whether dispatch has ended, after which the native event can no longer be read. */
     public final boolean isClosed() {
         return closed;
     }

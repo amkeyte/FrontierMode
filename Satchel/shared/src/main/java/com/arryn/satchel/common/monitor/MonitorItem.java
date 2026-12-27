@@ -18,8 +18,11 @@ public final class MonitorItem {
 
     /** What the monitor counts instead of timing. */
     public enum Count {
+        /** How often the game looked up a chunk. */
         CHUNK_LOOKUPS,
+        /** How many of those lookups the game's small chunk cache could not answer. */
         LOOKUP_MISSES,
+        /** How often the game searched an area for entities. */
         AREA_SEARCHES,
         /** What a module counted through {@link Measure#count}. */
         COUNTED
@@ -82,10 +85,12 @@ public final class MonitorItem {
         this.name = name;
     }
 
+    /** Whose work it is. */
     public Kind kind() {
         return kind;
     }
 
+    /** What the report calls it. */
     public String name() {
         return name;
     }

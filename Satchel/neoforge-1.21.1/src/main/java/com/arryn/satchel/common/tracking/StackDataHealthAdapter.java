@@ -18,6 +18,7 @@ public final class StackDataHealthAdapter {
 
     private StackDataHealthAdapter() {}
 
+    /** Gives the check this line's stacks. */
     public static void register() {
         StackDataHealthCheck.register(new LineStacks());
     }

@@ -27,6 +27,7 @@ public final class SpawnGateIngress {
 
     private static final IngressKey INGRESS = new IngressKey("satchelhealth:spawn_gates");
 
+    /** Registers this ingress, for the server, and gives the check NeoForge's own calls. */
     public static void register() {
         Satchel.registerIngress(JigPolicies.SideApplicability.SERVER, () -> build());
         SpawnGateHealthCheck.register(new ForgeLoader());

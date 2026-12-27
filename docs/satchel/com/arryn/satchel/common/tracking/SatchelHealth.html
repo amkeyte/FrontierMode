@@ -78,53 +78,44 @@ loadScripts(document, 'script');</script>
 <hr>
 <div class="type-signature"><span class="modifiers">public final class </span><span class="element-name type-name-label">SatchelHealth</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
-<div class="block">SAT_039/SAT_040/SAT_060 -- the permanent home for every run-monitoring / self-verification
- module Satchel owns, not a single-purpose test: an automatic, silent-on-pass, loud-on-fail
- regression backstop proving each jig kind's teardown only ever happens for a reason its own
- contract actually allows. Split by jig kind across four files (SAT_060, once this file grew
- too large to safely edit as one piece) -- <a href="MobHealthCheck.html" title="class in com.arryn.satchel.common.tracking"><code>MobHealthCheck</code></a>, <code>LevelHealthCheck</code>,
- and <code>PlayerHealthCheck</code> each own one jig kind's keys, registration, and event handlers;
- this file holds only what's genuinely shared across all three and what code outside this
- package actually calls: <a href="#init()"><code>init()</code></a>, the <code>#watch</code>/<code>#unwatch</code>/<code>#currentInterests</code> surface <code>MobTrackCommands</code> uses, and the <code>defer(java.lang.Runnable)</code>/<a href="#pumpPendingHealthChecks()"><code>pumpPendingHealthChecks()</code></a> deferred-check queue <code>
- LevelHealthCheck</code>/<code>PlayerHealthCheck</code> enqueue onto and <code>ServerLifecycle</code> drains.
- Same package, same conceptual "one home" as before the split -- just not one literal file.
+<div class="block">The permanent home for every run-monitoring / self-verification module Satchel owns, not a single-purpose test: an
+ automatic, silent-on-pass, loud-on-fail regression backstop proving each jig kind's teardown only ever happens for a
+ reason its own contract actually allows. Split by jig kind -- <a href="MobHealthCheck.html" title="class in com.arryn.satchel.common.tracking"><code>MobHealthCheck</code></a>, <code>LevelHealthCheck</code>, and
+ <code>PlayerHealthCheck</code> each own one jig kind's keys, registration, and event handlers; this file holds only what's
+ genuinely shared across all three and what code outside this package actually calls: <a href="#init()"><code>init()</code></a> and the
+ <code>defer(java.lang.Runnable)</code>/<a href="#pumpPendingHealthChecks()"><code>pumpPendingHealthChecks()</code></a> deferred-check queue
+ <code>LevelHealthCheck</code>/<code>PlayerHealthCheck</code> enqueue onto and <code>ServerLifecycle</code> drains.
 
- <p><b>MobJig, LevelJig, and PlayerJig are not the same shape underneath, and their checks
- aren't copy-pasted from one another.</b> MobJig's teardown has two triggers -- the leave event
- unloads most scopes, and a per-tick backstop unloads a scope whose mob has been removed -- so a
- scope can outlive its mob if both miss it, which is exactly the kind of failure that can go
- unseen (RM_SAT_022's whole premise). LevelJig and PlayerJig's teardown is <i>authoritative</i>
- -- <code>
- ServerLifecycle</code>/<code>ClientLifecycle</code> call <code>tryRemoveSource</code> from exactly one
- real Forge event each (<code>LevelEvent.Unload</code>, <code>PlayerLoggedOutEvent</code>), never inferred.
- So their violation checks aren't "is the backing thing still there" (Mob's shape) but "did
- teardown get triggered while the backing thing is still demonstrably live" -- catching a future
- regression that calls <code>tryRemoveSource</code> from the wrong place. See each file's own
- violation-check javadoc for the reasoning specific to that jig kind.
+ <p><b>MobJig, LevelJig, and PlayerJig are not the same shape underneath, and their checks aren't copy-pasted from one
+ another.</b> MobJig's teardown has two triggers -- the leave event unloads most scopes, and a per-tick backstop
+ unloads a scope whose mob has been removed -- so a scope can outlive its mob if both miss it, which is exactly the
+ kind of failure that can go unseen. LevelJig and PlayerJig's teardown is <i>authoritative</i> --
+ <code>ServerLifecycle</code>/<code>ClientLifecycle</code> call <code>tryRemoveSource</code> from exactly one real Forge event each
+ (<code>LevelEvent.Unload</code>, <code>PlayerLoggedOutEvent</code>), never inferred. So their violation checks aren't "is the
+ backing thing still there" (Mob's shape) but "did teardown get triggered while the backing thing is still
+ demonstrably live" -- catching a future regression that calls <code>tryRemoveSource</code> from the wrong place. See each
+ file's own violation-check javadoc for the reasoning specific to that jig kind.
 
- <p><b>Shape: a live-run monitor, not a build-time (JUnit/GameTest) test.</b> Project owner's
- explicit call: what's wanted is a permanent, in-repo "SatchelHealth" module that proves a
- major service each jig kind provides hasn't broken, checked every time someone actually runs a
- client/server, not gated behind <code>gradle test</code>. That trades CI-style gating (nothing stops
- a broken commit from landing unnoticed if nobody runs the client that session) for reaching
- something JUnit-without-Forge fundamentally can't: a live entity resolution path.
+ <p><b>Shape: a live-run monitor, not a build-time (JUnit/GameTest) test.</b> What's wanted is a permanent, in-repo
+ "SatchelHealth" module that proves a major service each jig kind provides hasn't broken, checked every time someone
+ actually runs a client/server, not gated behind <code>gradle test</code>. That trades CI-style gating (nothing stops a
+ broken commit from landing unnoticed if nobody runs the client that session) for reaching something
+ JUnit-without-Forge fundamentally can't: a live entity resolution path.
 
- <p><b>Known limitation, LevelJig:</b> the violation check only runs server-side, using <code>
- MinecraftServer#getLevel</code> to ask whether the dimension is still actively registered. There's no
- client-side equivalent here -- the only clean signal would be <code>
- Minecraft.getInstance().level</code>, and per this project's Forge Integration &amp; Sidedness Contract,
- <code>ClientLifecycle</code> and <code>ClientForgeEgress</code> are the only classes meant to touch client-engine state directly; adding
- that reference here would break that boundary for a check whose value hasn't been weighed
- against the cost. <code>LevelJig</code>'s config is still widened to <code>BOTH</code>, so the client-side
- load/tick/unload path is genuinely exercised -- an exception anywhere in it still crashes loudly
- -- just not this specific violation check.
+ <p><b>Known limitation, LevelJig:</b> the violation check only runs server-side, using
+ <code>MinecraftServer#getLevel</code> to ask whether the dimension is still actively registered. There's no client-side
+ equivalent here -- the only clean signal would be <code>Minecraft.getInstance().level</code>, and <code>ClientLifecycle</code>
+ and <code>ClientForgeEgress</code> are the only classes meant to touch client-engine state directly; adding that reference
+ here would break that boundary for a check whose value hasn't been weighed against the cost. <code>LevelJig</code>'s
+ config is still widened to <code>BOTH</code>, so the client-side load/tick/unload path is genuinely exercised -- an
+ exception anywhere in it still crashes loudly -- just not this specific violation check.
 
- <p><b>A violation is logged and the run carries on</b> (<a href="#violation(java.lang.String)"><code>violation(java.lang.String)</code></a>): SatchelHealth is the
- exception to Satchel's crash policy, so one run can show several errors, and it finds and reports
- them itself with no code inside Satchel. An exception Satchel throws through a probe is not a
- violation and still crashes. The switch is <a href="../config/SatchelConfig.html#HEALTH_ENABLED"><code>SatchelConfig.HEALTH_ENABLED</code></a> (SAT_060): <code>false</code> means <a href="#init()"><code>init()</code></a> registers none of the three jig configs, so no tracker bundle, no violation check,
- and no synthetic exercise of any kind runs at all. Intended for a release/production profile,
- or whenever this module's synthetic activity is unwanted -- there is no finer-grained
+ <p><b>A violation is logged and the run carries on</b> (<a href="#violation(java.lang.String)"><code>violation(java.lang.String)</code></a>): SatchelHealth is the exception to
+ Satchel's crash policy, so one run can show several errors, and it finds and reports them itself with no code inside
+ Satchel. An exception Satchel throws through a probe is not a violation and still crashes. The switch is
+ <a href="../config/SatchelConfig.html#HEALTH_ENABLED"><code>SatchelConfig.HEALTH_ENABLED</code></a>: <code>false</code> means <a href="#init()"><code>init()</code></a> registers none of the three jig configs, so
+ no tracker bundle, no violation check, and no synthetic exercise of any kind runs at all. Intended for a
+ release/production profile, or whenever this module's synthetic activity is unwanted -- there is no finer-grained
  per-check gate, on purpose; this is an all-or-nothing switch.</div>
 </section>
 <section class="summary">
@@ -154,7 +145,9 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#init()" class="member-name-link">init</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Registers every shared check, or none if <code>healthEnabled</code> is false.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#logOnce(java.lang.String,java.lang.String)" class="member-name-link">logOnce</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;key,
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;message)</code></div>
@@ -282,6 +275,8 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="init()">
 <h3>init</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">init</span>()</div>
+<div class="block">Registers every shared check, or none if <code>healthEnabled</code> is false. Called once, as the mod is set
+ up.</div>
 </section>
 </li>
 <li>

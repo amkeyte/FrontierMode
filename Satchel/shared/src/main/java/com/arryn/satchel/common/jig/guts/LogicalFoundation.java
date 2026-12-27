@@ -25,6 +25,11 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicLong;
 
+/**
+ * Satchel's running state for one side: its jigs, its event bus, its lifecycle dispatchers and its monitor.
+ * An integrated server has two at once, one per side. The side's booter builds it, and {@code
+ * Satchel.require()} finds the calling thread's.
+ */
 @MonitorHook(why = "holds the side's monitor and hands out items for Satchel's own work")
 public final class LogicalFoundation {
 
@@ -34,6 +39,7 @@ public final class LogicalFoundation {
 
     private final LogicalSide side;
 
+    /** A foundation for {@code side}, with nothing installed yet. */
     public LogicalFoundation(LogicalSide side) {
         this.side = Objects.requireNonNull(side, "side");
     }
@@ -62,12 +68,12 @@ public final class LogicalFoundation {
      * where a server foundation exists but isn't fully ready.
      *
      * <p>
-     * Client: additionally requires the world-identity token (RM_SAT_019) to have been received
-     * and bound. Before that, a client-side {@code LevelScope}'s identity isn't stable yet --
-     * see {@code LevelScope.determineUUID}, which throws {@code SatchelException.NotReady} rather
-     * than compute a value once this is the enforced precondition, instead of the earlier design's
-     * silent dimension-only fallback.
+     * Client: additionally requires the world-identity token to have been received and bound.
+     * Before that, a client-side {@code LevelScope}'s identity isn't stable yet -- see
+     * {@code LevelScope.determineUUID}, which throws {@code SatchelException.NotReady} rather than
+     * compute a value.
      */
+    // see RM_SAT_019
     public boolean isReady() {
         if (side == LogicalSide.CLIENT) {
             return WorldIdentityContext.current().isPresent();
@@ -78,6 +84,10 @@ public final class LogicalFoundation {
     /* =============================================================
      * Compiled configuration (installed once, pre-use)
      * ========================================================== */
+    /**
+     * Creates a jig for each config, in the order given, and subscribes its event handlers. The booter calls
+     * this once.
+     */
     public void installConfigs(List<CompiledJigConfig> configs) {
         Objects.requireNonNull(configs, "configs");
 
@@ -189,18 +199,16 @@ public final class LogicalFoundation {
     }
 
     /**
-     * RM_SAT_013: boot-time half of the silent-inertness health-check. Catches the FRO_018 shape
-     * at the source instead of waiting for a human to notice gameplay isn't syncing or
-     * persisting: a jig that allows the persistence or networking capability but never enables
-     * execution-pulse participation ticks fine (if tick is on) but never flushes or syncs
-     * anything -- {@code ScopeEngine_Server.flushIfDirty()}/{@code scheduleSync()} and
+     * Boot-time half of the silent-inertness health-check. Catches the mistake at the source
+     * instead of waiting for a human to notice gameplay isn't syncing or persisting: a jig that
+     * allows the persistence or networking capability but never enables execution-pulse
+     * participation ticks fine (if tick is on) but never flushes or syncs anything --
+     * {@code ScopeEngine_Server.flushIfDirty()}/{@code scheduleSync()} and
      * {@code ScopeEngine_Client.applyIncomingParcels()} only ever run from inside
-     * {@code onExecutionPulse} (see the Jig & Scope Runtime wiki page). No error, no exception --
-     * just quiet inertness. This only checks the two static config categories against each other
-     * at boot; it can't detect the separate, still-open question of whether the very first parcel
-     * push is proactive or purely interval-based -- see RM_SAT_013's own roadmap node log for
-     * that finding.
+     * {@code onExecutionPulse}. No error, no exception -- just quiet inertness. This only checks
+     * the two static config categories against each other at boot.
      */
+    // see RM_SAT_013, FRO_018, wiki satchel/architecture/foundation-dispatch
     private void checkExecutionPulseHealth(JigKey<?> key, CompiledJigConfig cfg) {
         var caps = cfg.policies().capabilities();
         boolean allowsFlushOrSync = caps.allowsPersistence() || caps.allowsNetworking();
@@ -246,10 +254,12 @@ public final class LogicalFoundation {
     /** The global, sorted list of every ready scope's ticking Trinkets. */
     private final TrinketTick trinketTick = new TrinketTick(monitor);
 
+    /** The list of every ready scope's ticking Trinkets. */
     public TrinketTick trinketTick() {
         return trinketTick;
     }
 
+    /** The key of every installed jig, in registration order. */
     public Collection<JigKey<?>> registeredJigs() {
         return orderedJigInfos.stream().<JigKey<?>>map(ji -> ji.key).toList();
     }
@@ -261,16 +271,18 @@ public final class LogicalFoundation {
         return Collections.unmodifiableList(orderedJigInfos);
     }
 
+    /** The record of the jig with this key, or empty if it is not installed here. */
     public Optional<JigInfo> askJigInfo(JigKey<?> key) {
         return Optional.ofNullable(jigInfos.get(key));
     }
 
     /**
-     * SAT_144, the arrival push: sends {@code player} the networked bundles of every ready level scope
-     * in the level they are now in, and no one else. Called when the player joins that audience: at
-     * login, on a dimension change and on a respawn. A duplicate of an earlier send is harmless, since
-     * every parcel is the bundle's whole state.
+     * The arrival push: sends {@code player} the networked bundles of every ready level scope in the
+     * level they are now in, and no one else. Called when the player joins that audience: at login, on
+     * a dimension change and on a respawn. A duplicate of an earlier send is harmless, since every
+     * parcel is the bundle's whole state.
      */
+    // see SAT_144
     public void pushLevelBundlesTo(Player player) {
         Objects.requireNonNull(player, "player");
         Level level = player.level();
@@ -285,6 +297,11 @@ public final class LogicalFoundation {
         }
     }
 
+    /**
+     * The record of the jig with this key.
+     *
+     * @throws SatchelException.JigNotFound if it is not installed here
+     */
     public JigInfo requireJigInfo(JigKey<?> key) {
         Objects.requireNonNull(key, "key");
 
@@ -298,6 +315,10 @@ public final class LogicalFoundation {
         );
     }
 
+    /**
+     * Offers a game object to every jig, in registration order. Each jig that recognises it, and has no scope
+     * for it yet, adds one.
+     */
     public void introduceSource(Object source) {
         Objects.requireNonNull(source, "source");
 
@@ -331,6 +352,8 @@ public final class LogicalFoundation {
             OUT.debug("Scope introduction from source matched no jigs.");
         }
     }
+
+    /** Unloads the scope each jig has for a game object. A jig that has none is left alone. */
     public void tryRemoveSource(Object source) {
         Objects.requireNonNull(source, "source");
 
@@ -349,6 +372,12 @@ public final class LogicalFoundation {
      * Scope access helpers
      * ========================================================== */
 
+    /**
+     * The record of {@code scope} in the jig with this key.
+     *
+     * @throws SatchelException.JigNotFound if the jig is not installed here
+     * @throws SatchelException.ScopeNotFound if the jig does not have the scope
+     */
     public ScopeInfoImpl requireScopeInfo(JigKey<?> jigKey, SatchelScope scope) {
         JigInfo ji = requireJigInfo(jigKey);
 
@@ -363,13 +392,14 @@ public final class LogicalFoundation {
 
     /**
      * Non-throwing sibling of {@link #requireScopeInfo(JigKey, SatchelScope)}. "This jig doesn't
-     * know this scope yet" is a legitimate, expected state now that client-side scope recognition
-     * can be deferred (see {@code LevelResolver.resolveScope}'s RM_SAT_019 block/defer behavior) —
-     * a caller reached during that window (e.g. render code running before the world-identity
-     * token round-trip completes) should treat it the same as any other "not ready yet" state
-     * rather than crash. Type mismatches (wrong jig for this scope type) still throw via
-     * {@code JigKey.validateTypes} -- that's a real programming error, not a timing window.
+     * know this scope yet" is a legitimate, expected state, since client-side scope recognition
+     * can be deferred (see {@code LevelResolver.resolveScope}) — a caller reached during that
+     * window (e.g. render code running before the world-identity token round-trip completes)
+     * should treat it the same as any other "not ready yet" state rather than crash. Type
+     * mismatches (wrong jig for this scope type) still throw via {@code JigKey.validateTypes} --
+     * that's a real programming error, not a timing window.
      */
+    // see RM_SAT_019
     public Optional<ScopeInfo> tryScopeInfo(JigKey<?> jigKey, SatchelScope scope) {
         // Uses askJigInfo (non-throwing) rather than requireJigInfo -- this method's own doc
         // promises to be the "non-throwing sibling" of requireScopeInfo, but delegating the
@@ -401,6 +431,7 @@ public final class LogicalFoundation {
     private FoundationLifecycleDispatcher foundationLifecycle;
     private BundleLifecycleDispatcher bundleLifecycle;
 
+    /** Creates this side's event bus, if there is none yet. */
     public void installEventBus() {
         if (eventBus == null) {
             eventBus = new SatchelEventBus(monitor);
@@ -408,11 +439,17 @@ public final class LogicalFoundation {
         }
     }
 
+    /**
+     * This side's event bus.
+     *
+     * @throws IllegalStateException if it is not installed yet
+     */
     public SatchelEventBus eventBus() {
         requireInstalled(eventBus, "EventBus");
         return eventBus;
     }
 
+    /** Creates what posts scope events, if there is none yet. */
     public void installScopeLifecycle() {
         if (scopeLifecycle == null) {
             scopeLifecycle = new ScopeLifecycleDispatcher(this);
@@ -420,11 +457,17 @@ public final class LogicalFoundation {
         }
     }
 
+    /**
+     * What posts this side's scope events.
+     *
+     * @throws IllegalStateException if it is not installed yet
+     */
     public ScopeLifecycleDispatcher scopeLifecycle() {
         requireInstalled(scopeLifecycle, "ScopeLifecycleDispatcher");
         return scopeLifecycle;
     }
 
+    /** Creates what runs the pulse, if there is none yet. */
     public void installFoundationLifecycle() {
         if (foundationLifecycle == null) {
             foundationLifecycle = new FoundationLifecycleDispatcher(this);
@@ -432,11 +475,17 @@ public final class LogicalFoundation {
         }
     }
 
+    /**
+     * What runs this side's pulse.
+     *
+     * @throws IllegalStateException if it is not installed yet
+     */
     public FoundationLifecycleDispatcher foundationLifecycle() {
         requireInstalled(foundationLifecycle, "FoundationLifecycleDispatcher");
         return foundationLifecycle;
     }
 
+    /** Creates what posts bundle events, if there is none yet. */
     public void installBundleLifecycle() {
         if (bundleLifecycle == null) {
             bundleLifecycle = new BundleLifecycleDispatcher(this);
@@ -444,6 +493,11 @@ public final class LogicalFoundation {
         }
     }
 
+    /**
+     * What posts this side's bundle events.
+     *
+     * @throws IllegalStateException if it is not installed yet
+     */
     public BundleLifecycleDispatcher bundleLifecycle() {
         requireInstalled(bundleLifecycle, "BundleLifecycleDispatcher");
         return bundleLifecycle;
@@ -459,6 +513,11 @@ public final class LogicalFoundation {
      * Booter
      * ========================================================== */
     private ASatchelFoundationBooter booter;
+
+    /**
+     * Sets the booter that builds this foundation. It supplies each jig's engine, so it comes before {@link
+     * #installConfigs}.
+     */
     public void installBooter(ASatchelFoundationBooter booter) {
         this.booter = Objects.requireNonNull(booter, "booter");
         OUT.debug("Foundation booter installed for side " + side);
@@ -481,14 +540,20 @@ public final class LogicalFoundation {
      * Installed once per foundation from inside each concrete booter's own
      * {@code installFoundation()} -- {@code ServerFoundationBooter} installs {@code
      * ServerForgeEgress}, {@code ClientFoundationBooter} installs {@code ClientForgeEgress}.
-     * Deliberately not routed through {@link #booter()} -- {@code booter()} is private (SAT_038),
+     * Deliberately not routed through {@link #booter()} -- {@code booter()} is private,
      * and a side-agnostic caller like {@code MobJig} should never need it just to resolve a UUID.
      */
+    // see SAT_038
     public void installEgress(ForgeEgress egress) {
         this.egress = Objects.requireNonNull(egress, "egress");
         OUT.debug("ForgeEgress installed for side " + side);
     }
 
+    /**
+     * What answers questions about this side's world: an entity, a player, the levels.
+     *
+     * @throws IllegalStateException if it is not installed yet
+     */
     public ForgeEgress egress() {
         requireInstalled(egress, "ForgeEgress");
         return egress;
@@ -499,11 +564,17 @@ public final class LogicalFoundation {
      * ========================================================== */
     private LandBuilder landBuilder;
 
+    /** Sets the land builder. Only the server's booter calls this. */
     public void installLandBuilder(LandBuilder landBuilder) {
         this.landBuilder = Objects.requireNonNull(landBuilder, "landBuilder");
         OUT.debug("[LogicalFoundation] installLandBuilder(): installed for side " + side);
     }
 
+    /**
+     * The server's land builder.
+     *
+     * @throws IllegalStateException on the client's foundation, which has none
+     */
     public LandBuilder landBuilder() {
         requireInstalled(landBuilder, "LandBuilder");
         return landBuilder;

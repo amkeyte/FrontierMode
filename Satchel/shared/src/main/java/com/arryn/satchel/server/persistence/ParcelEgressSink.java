@@ -41,14 +41,14 @@ public final class ParcelEgressSink {
     }
 
     /**
-     * Emits a parcel containing the given bundle snapshot. Picks the distributor by scope kind
-     * (SAT_063) -- {@link PlayerScope} goes out per-player via {@link
-     * ServerNetwork#sendToPlayer}, everything else still goes out per-dimension via {@link
-     * ServerNetwork#send} ({@link com.arryn.satchel.common.jig.level.LevelScope}-only, by that
-     * method's own doc; {@code MobScope} networking has no distribution path built at all yet --
-     * see the wiki's Networking § Known gaps section -- so nothing routes a {@code MobScope}
-     * through here today).
+     * Emits a parcel containing the given bundle snapshot. Picks the distributor by scope kind --
+     * {@link PlayerScope} goes out per-player via {@link ServerNetwork#sendToPlayer}, everything
+     * else still goes out per-dimension via {@link ServerNetwork#send}
+     * ({@link com.arryn.satchel.common.jig.level.LevelScope}-only, by that method's own doc;
+     * {@code MobScope} networking has no distribution path built at all yet, so nothing routes a
+     * {@code MobScope} through here today).
      */
+    // see SAT_063, wiki satchel/architecture/net
     public void emit(CompoundTag snapshot) {
         S2cBundleParcel parcel = new S2cBundleParcel(
                 scopeInfo.scopeId(),
@@ -65,10 +65,11 @@ public final class ParcelEgressSink {
     }
 
     /**
-     * Emits the snapshot to one player only (SAT_144): the arrival push of a level scope's bundle to a
+     * Emits the snapshot to one player only: the arrival push of a level scope's bundle to a
      * player who has just joined its audience. A player scope's bundle already goes to its one player
      * through {@link #emit}.
      */
+    // see SAT_144
     public void emitTo(ServerPlayer player, CompoundTag snapshot) {
         S2cBundleParcel parcel = new S2cBundleParcel(
                 scopeInfo.scopeId(),

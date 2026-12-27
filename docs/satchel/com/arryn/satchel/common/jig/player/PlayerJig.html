@@ -84,11 +84,9 @@ loadScripts(document, 'script');</script>
 <hr>
 <div class="type-signature"><span class="modifiers">public class </span><span class="element-name type-name-label">PlayerJig</span>
 <span class="extends-implements">extends <a href="../guts/ASatchelJig.html" title="class in com.arryn.satchel.common.jig.guts">ASatchelJig</a>&lt;<a href="PlayerScope.html" title="class in com.arryn.satchel.common.jig.player">PlayerScope</a>&gt;</span></div>
-<div class="block">RM_SAT_020 rebuild -- the third real jig kind, alongside <code>LevelJig</code> (the only other one
- exercised by anything real; <code>ModelJig</code> was deleted, see the Jig &amp; Scope Runtime wiki
- page). Not a resurrection of the old, pre-rename <code>PlayerJig</code> -- see <a href="PlayerResolver.html" title="class in com.arryn.satchel.common.jig.player"><code>PlayerResolver</code></a>
- for why. Mirrors <code>LevelJig</code>'s shape exactly; see <code>PlayerJigConfig</code> for the
- config-side defaults this jig is compiled against.</div>
+<div class="block">The player jig kind: one scope per logged-in player, on either side. Mirrors <code>LevelJig</code>'s
+ shape exactly; see <code>PlayerJigConfig</code> for the config-side defaults this jig is compiled
+ against.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -101,7 +99,9 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-first">Constructor</div>
 <div class="table-header col-last">Description</div>
 <div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E()" class="member-name-link">PlayerJig</a>()</code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Satchel makes the jig from its config.</div>
+</div>
 </div>
 </section>
 </li>
@@ -129,7 +129,9 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../../identity/JigKey.html" title="class in com.arryn.satchel.common.identity">JigKey</a>&lt;<a href="PlayerJig.html" title="class in com.arryn.satchel.common.jig.player">PlayerJig</a>&gt;</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#jigKey()" class="member-name-link">jigKey</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">The key this jig is installed under.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="PlayerScope.html" title="class in com.arryn.satchel.common.jig.player">PlayerScope</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#resolveScope(java.lang.Object)" class="member-name-link">resolveScope</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;source)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
@@ -138,7 +140,9 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Class.html" title="class or interface in java.lang" class="external-link">Class</a>&lt;<a href="PlayerScope.html" title="class in com.arryn.satchel.common.jig.player">PlayerScope</a>&gt;</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#scopeType()" class="member-name-link">scopeType</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">The class of this jig's scopes.</div>
+</div>
 </div>
 </div>
 </div>
@@ -166,6 +170,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="&lt;init&gt;()">
 <h3>PlayerJig</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">PlayerJig</span>()</div>
+<div class="block">Satchel makes the jig from its config. Module code gets one with <code>Satchel.playerJig</code>.</div>
 </section>
 </li>
 </ul>
@@ -180,6 +185,8 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="scopeType()">
 <h3>scopeType</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Class.html" title="class or interface in java.lang" class="external-link">Class</a>&lt;<a href="PlayerScope.html" title="class in com.arryn.satchel.common.jig.player">PlayerScope</a>&gt;</span>&nbsp;<span class="element-name">scopeType</span>()</div>
+<div class="block"><span class="descfrm-type-label">Description copied from interface:&nbsp;<code><a href="../guts/SatchelJig.html#scopeType()">SatchelJig</a></code></span></div>
+<div class="block">The class of this jig's scopes.</div>
 <dl class="notes">
 <dt>Specified by:</dt>
 <dd><code><a href="../guts/SatchelJig.html#scopeType()">scopeType</a></code>&nbsp;in interface&nbsp;<code><a href="../guts/SatchelJig.html" title="interface in com.arryn.satchel.common.jig.guts">SatchelJig</a>&lt;<a href="PlayerScope.html" title="class in com.arryn.satchel.common.jig.player">PlayerScope</a>&gt;</code></dd>
@@ -213,6 +220,8 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="jigKey()">
 <h3>jigKey</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="../../identity/JigKey.html" title="class in com.arryn.satchel.common.identity">JigKey</a>&lt;<a href="PlayerJig.html" title="class in com.arryn.satchel.common.jig.player">PlayerJig</a>&gt;</span>&nbsp;<span class="element-name">jigKey</span>()</div>
+<div class="block"><span class="descfrm-type-label">Description copied from interface:&nbsp;<code><a href="../guts/SatchelJig.html#jigKey()">SatchelJig</a></code></span></div>
+<div class="block">The key this jig is installed under.</div>
 <dl class="notes">
 <dt>Specified by:</dt>
 <dd><code><a href="../guts/SatchelJig.html#jigKey()">jigKey</a></code>&nbsp;in interface&nbsp;<code><a href="../guts/SatchelJig.html" title="interface in com.arryn.satchel.common.jig.guts">SatchelJig</a>&lt;<a href="PlayerScope.html" title="class in com.arryn.satchel.common.jig.player">PlayerScope</a>&gt;</code></dd>

@@ -3,14 +3,20 @@ package com.arryn.satchel.common.bundle;
 import java.util.EnumSet;
 import java.util.Objects;
 
+/**
+ * Holds a bundle's {@link LifecycleState} and refuses work that does not belong to it. A refused check throws
+ * an {@link IllegalStateException} that names the state it found and the one it wanted.
+ */
 public final class LifecycleGuard {
 
     private LifecycleState state;
 
+    /** Starts in {@code initial}. */
     public LifecycleGuard(LifecycleState initial) {
         this.state = Objects.requireNonNull(initial);
     }
 
+    /** The state it is in now. */
     public LifecycleState state() {
         return state;
     }

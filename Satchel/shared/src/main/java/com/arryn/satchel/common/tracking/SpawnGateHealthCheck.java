@@ -24,7 +24,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.BooleanSupplier;
 
 /**
- * Three real loader events a module gates a spawn or a conversion with, driven end to end (SAT_115) -- see
+ * Three real loader events a module gates a spawn or a conversion with, driven end to end -- see
  * {@link SatchelHealth}. Each is a module event on a real native event, with the same shape a game module gives it: a
  * resolver that filters, a context (the level, the mob, the converting mob) and one consumer. Server only.
  * <ul>
@@ -52,6 +52,7 @@ import java.util.function.BooleanSupplier;
  * built hooks from its constructors, installs {@link SpawnGateHealthCheck#consumers()}, and registers the check with
  * its {@link Loader}, the loader's two calls the game reaches only through the loader.
  */
+// see SAT_115
 final class SpawnGateHealthCheck {
 
     private SpawnGateHealthCheck() {}

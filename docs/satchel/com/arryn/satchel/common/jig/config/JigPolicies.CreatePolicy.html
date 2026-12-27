@@ -88,6 +88,7 @@ loadScripts(document, 'script');</script>
 <hr>
 <div class="type-signature"><span class="modifiers">public static enum </span><span class="element-name type-name-label">JigPolicies.CreatePolicy</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Enum.html" title="class or interface in java.lang" class="external-link">Enum</a>&lt;<a href="JigPolicies.CreatePolicy.html" title="enum class in com.arryn.satchel.common.jig.config">JigPolicies.CreatePolicy</a>&gt;</span></div>
+<div class="block">When a declared fixture is made. Nothing reads this: a fixture is always made with its bundle.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -109,11 +110,17 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-first">Enum Constant</div>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color"><code><a href="#ALWAYS" class="member-name-link">ALWAYS</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">With its bundle.</div>
+</div>
 <div class="col-first odd-row-color"><code><a href="#NEVER" class="member-name-link">NEVER</a></code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-last odd-row-color">
+<div class="block">Never by Satchel.</div>
+</div>
 <div class="col-first even-row-color"><code><a href="#ON_DEMAND" class="member-name-link">ON_DEMAND</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">When it is first asked for.</div>
+</div>
 </div>
 </section>
 </li>
@@ -163,18 +170,21 @@ the order they are declared.</div>
 <section class="detail" id="ALWAYS">
 <h3>ALWAYS</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="JigPolicies.CreatePolicy.html" title="enum class in com.arryn.satchel.common.jig.config">JigPolicies.CreatePolicy</a></span>&nbsp;<span class="element-name">ALWAYS</span></div>
+<div class="block">With its bundle.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="ON_DEMAND">
 <h3>ON_DEMAND</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="JigPolicies.CreatePolicy.html" title="enum class in com.arryn.satchel.common.jig.config">JigPolicies.CreatePolicy</a></span>&nbsp;<span class="element-name">ON_DEMAND</span></div>
+<div class="block">When it is first asked for.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="NEVER">
 <h3>NEVER</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="JigPolicies.CreatePolicy.html" title="enum class in com.arryn.satchel.common.jig.config">JigPolicies.CreatePolicy</a></span>&nbsp;<span class="element-name">NEVER</span></div>
+<div class="block">Never by Satchel.</div>
 </section>
 </li>
 </ul>

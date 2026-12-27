@@ -14,7 +14,7 @@ import java.util.Set;
 import java.util.function.IntFunction;
 
 /**
- * A hand-edited table of balance values, one row per key (SAT_092) -- the sibling of {@link
+ * A hand-edited table of balance values, one row per key -- the sibling of {@link
  * Tunable} for values that are a list per level rather than one number. One CSV file per table.
  *
  * <p>
@@ -47,6 +47,7 @@ import java.util.function.IntFunction;
  * Loading, files, and validation are {@link TuningTables}'; reads are only valid while a server is
  * running. A bad row is a crash at first load, naming the file and line.
  */
+// see SAT_092
 public final class TuningTable {
 
     /** One declared column. A seeded column has two CSV headers, {@code seedName} and {@code name}. */
@@ -77,10 +78,12 @@ public final class TuningTable {
         this.defaultRows = List.copyOf(b.defaultRows);
     }
 
+    /** Starts the declaration of the table {@code id}. */
     public static Builder builder(ResourceLocation id) {
         return new Builder(id);
     }
 
+    /** The table's id. */
     public ResourceLocation id() {
         return id;
     }
@@ -100,10 +103,12 @@ public final class TuningTable {
                 "Tuning table " + id + " has no row '" + key + "'"));
     }
 
+    /** The row for an integer key, or empty if there is none. */
     public Optional<Row> find(int key) {
         return find(String.valueOf(key));
     }
 
+    /** The row for a key, or empty if there is none. */
     public Optional<Row> find(String key) {
         return Optional.ofNullable(TuningTables.loaded(this).rows().get(key));
     }
@@ -185,18 +190,42 @@ public final class TuningTable {
             return cells.get(column) != null;
         }
 
+        /**
+         * The value in an {@code INT} column.
+         *
+         * @throws IllegalStateException if there is no such column, it is of another type, or its cell is
+         *        blank
+         */
         public int getInt(String column) {
             return get(column, Integer.class);
         }
 
+        /**
+         * The value in a {@code FLOAT} column.
+         *
+         * @throws IllegalStateException if there is no such column, it is of another type, or its cell is
+         *        blank
+         */
         public float getFloat(String column) {
             return get(column, Float.class);
         }
 
+        /**
+         * The value in a {@code STRING} column.
+         *
+         * @throws IllegalStateException if there is no such column, it is of another type, or its cell is
+         *        blank
+         */
         public String getString(String column) {
             return get(column, String.class);
         }
 
+        /**
+         * The value in an {@code ENTITY_TYPE} column.
+         *
+         * @throws IllegalStateException if there is no such column, it is of another type, or its cell is
+         *        blank
+         */
         public EntityType<?> getEntityType(String column) {
             return get(column, EntityType.class);
         }
@@ -222,6 +251,7 @@ public final class TuningTable {
      * Builder
      * ========================================================== */
 
+    /** Declares a table: its key first, then its columns. */
     public static final class Builder {
 
         private final ResourceLocation id;
@@ -291,6 +321,11 @@ public final class TuningTable {
             return this;
         }
 
+        /**
+         * Declares the table. It loads the first time a running server reads it.
+         *
+         * @throws IllegalStateException if it has no key or no columns, or its id is declared already
+         */
         public TuningTable build() {
             if (keyType == null) throw new IllegalStateException(id + ": no key declared");
             if (columns.isEmpty()) throw new IllegalStateException(id + ": no columns declared");

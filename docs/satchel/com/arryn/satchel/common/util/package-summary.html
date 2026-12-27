@@ -40,7 +40,7 @@ loadScripts(document, 'script');</script>
 <div>
 <ul class="sub-nav-list">
 <li>Package:&nbsp;</li>
-<li>Description&nbsp;|&nbsp;</li>
+<li><a href="#package-description">Description</a>&nbsp;|&nbsp;</li>
 <li><a href="#related-package-summary">Related Packages</a>&nbsp;|&nbsp;</li>
 <li><a href="#class-summary">Classes and Interfaces</a></li>
 </ul>
@@ -60,6 +60,10 @@ loadScripts(document, 'script');</script>
 </div>
 <hr>
 <div class="package-signature">package <span class="element-name">com.arryn.satchel.common.util</span></div>
+<section class="package-description" id="package-description">
+<div class="block">Helpers for module code: ids, data kept on a mob or on an item stack, and random rolls that come out the
+ same on both sides.</div>
+</section>
 <section class="summary">
 <ul class="summary-list">
 <li>
@@ -69,9 +73,14 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-first">Package</div>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color"><a href="out/package-summary.html">com.arryn.satchel.common.util.out</a></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Logging, with a tracer that limits how often each source gets through.</div>
+</div>
 <div class="col-first odd-row-color"><a href="schedule/package-summary.html">com.arryn.satchel.common.util.schedule</a></div>
-<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-last odd-row-color">
+<div class="block">Counting ticks: a gate that lets something through at most every so many ticks, a delay that lets it
+ through once after so many, and the clocks they count on.</div>
+</div>
 </div>
 </div>
 </li>
@@ -87,12 +96,12 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first odd-row-color class-summary class-summary-tab2"><a href="MobData.html" title="class in com.arryn.satchel.common.util">MobData</a></div>
 <div class="col-last odd-row-color class-summary class-summary-tab2">
-<div class="block">The only place module code reads or writes its own data on a mob, and the only place a mob's
- vanilla state is changed for a module (SAT_094) -- <a href="StackData.html" title="class in com.arryn.satchel.common.util"><code>StackData</code></a> for mobs.</div>
+<div class="block">The only place module code reads or writes its own data on a mob, and the only place a mob's vanilla state is changed
+ for a module -- <a href="StackData.html" title="class in com.arryn.satchel.common.util"><code>StackData</code></a> for mobs.</div>
 </div>
 <div class="col-first even-row-color class-summary class-summary-tab2"><a href="MobDataStore.html" title="class in com.arryn.satchel.common.util">MobDataStore</a></div>
 <div class="col-last even-row-color class-summary class-summary-tab2">
-<div class="block">Satchel-internal storage behind <a href="MobData.html" title="class in com.arryn.satchel.common.util"><code>MobData</code></a> (SAT_094): the <code>satchel:mob_data</code> Forge
+<div class="block">Satchel-internal storage behind <a href="MobData.html" title="class in com.arryn.satchel.common.util"><code>MobData</code></a>: the <code>satchel_ecosystem:mob_data</code> Forge
  capability -- Satchel's own private slot on an entity, saved with it.</div>
 </div>
 <div class="col-first odd-row-color class-summary class-summary-tab2"><a href="SimParity.html" title="class in com.arryn.satchel.common.util">SimParity</a></div>
@@ -102,7 +111,7 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first even-row-color class-summary class-summary-tab2"><a href="StackData.html" title="class in com.arryn.satchel.common.util">StackData</a></div>
 <div class="col-last even-row-color class-summary class-summary-tab2">
-<div class="block">The only place mod code reads or writes data on an <code>ItemStack</code> (SAT_088).</div>
+<div class="block">The only place mod code reads or writes data on an <code>ItemStack</code>.</div>
 </div>
 </div>
 </div>

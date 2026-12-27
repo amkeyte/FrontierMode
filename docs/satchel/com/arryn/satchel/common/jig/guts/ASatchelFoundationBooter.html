@@ -82,6 +82,8 @@ loadScripts(document, 'script');</script>
 <hr>
 <div class="type-signature"><span class="modifiers">public abstract class </span><span class="element-name type-name-label">ASatchelFoundationBooter</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
+<div class="block">Builds one side's <a href="LogicalFoundation.html" title="class in com.arryn.satchel.common.jig.guts"><code>LogicalFoundation</code></a> at startup, and binds threads to that side. The client and the
+ server each have one.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -111,13 +113,20 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>abstract void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#bindFoundation()" class="member-name-link">bindFoundation</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">Binds the calling thread to this side, so that every call to Satchel from it answers for this side.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>abstract <a href="ScopeEngine.html" title="interface in com.arryn.satchel.common.jig.guts">ScopeEngine</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#engine()" class="member-name-link">engine</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">A new engine of this side's kind.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>abstract void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#installFoundation()" class="member-name-link">installFoundation</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">Creates this side's foundation, installs its parts, then creates the jigs and ingress registered for
+ the side.</div>
+</div>
 </div>
 </div>
 </div>
@@ -153,18 +162,22 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="installFoundation()">
 <h3>installFoundation</h3>
 <div class="member-signature"><span class="modifiers">public abstract</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">installFoundation</span>()</div>
+<div class="block">Creates this side's foundation, installs its parts, then creates the jigs and ingress registered for
+ the side.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="engine()">
 <h3>engine</h3>
 <div class="member-signature"><span class="modifiers">public abstract</span>&nbsp;<span class="return-type"><a href="ScopeEngine.html" title="interface in com.arryn.satchel.common.jig.guts">ScopeEngine</a></span>&nbsp;<span class="element-name">engine</span>()</div>
+<div class="block">A new engine of this side's kind. Each jig gets its own.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="bindFoundation()">
 <h3>bindFoundation</h3>
 <div class="member-signature"><span class="modifiers">public abstract</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">bindFoundation</span>()</div>
+<div class="block">Binds the calling thread to this side, so that every call to Satchel from it answers for this side.</div>
 </section>
 </li>
 </ul>

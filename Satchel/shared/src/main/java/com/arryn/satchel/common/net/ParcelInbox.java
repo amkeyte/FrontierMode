@@ -5,6 +5,9 @@ import com.arryn.satchel.common.util.out.OUT;
 
 import java.util.*;
 
+/**
+ * The parcels a client has received and its engine has not read yet. Only the newest for each bundle is kept.
+ */
 public final class ParcelInbox {
 
     private static final Map<UUID, Map<UUID, S2cBundleParcel>> INBOX =
@@ -12,6 +15,7 @@ public final class ParcelInbox {
 
     private ParcelInbox() {}
 
+    /** Adds {@code parcel}, in place of an unread one for the same bundle. Client only. */
     public static synchronized void enqueue(S2cBundleParcel parcel) {
         Satchel.requireClient();
 
@@ -32,8 +36,9 @@ public final class ParcelInbox {
 
     /**
      * Whether a parcel for {@code bundleId} is queued under {@code scopeId}. A peek: nothing is removed. The client
-     * engine asks it before each drain, to create the bundle a waiting parcel is for (SAT_200).
+     * engine asks it before each drain, to create the bundle a waiting parcel is for.
      */
+    // see SAT_200
     public static synchronized boolean holds(UUID scopeId, UUID bundleId) {
         Map<UUID, S2cBundleParcel> parcels = INBOX.get(scopeId);
         return parcels != null && parcels.containsKey(bundleId);
@@ -55,10 +60,11 @@ public final class ParcelInbox {
     /**
      * Removes and returns only the parcels for {@code ownedBundleIds} under {@code scopeId} --
      * parcels for any other bundle on the same scope stay queued for whichever engine actually
-     * owns them (SAT_080). Every jig on a level shares that level's scope UUID but has its own
-     * engine, so draining the whole scope here let whichever jig pulsed first consume, and drop,
-     * every other jig's parcels.
+     * owns them. Every jig on a level shares that level's scope UUID but has its own engine, so
+     * draining the whole scope here would let whichever jig pulsed first consume, and drop, every
+     * other jig's parcels.
      */
+    // see SAT_080
     public static synchronized Collection<S2cBundleParcel> drainForScope(
             UUID scopeId,
             Set<UUID> ownedBundleIds

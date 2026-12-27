@@ -9,6 +9,7 @@ import net.minecraftforge.network.NetworkEvent;
 import java.util.UUID;
 import java.util.function.Supplier;
 
+/** One bundle's whole state, sent from the server to a client. */
 @PlatformBound(reason = "network")
 public final class S2cBundleParcel {
 
@@ -17,6 +18,14 @@ public final class S2cBundleParcel {
     private final String bundleName;
     private final CompoundTag data;
 
+    /**
+     * A parcel for one bundle.
+     *
+     * @param ownerScopeId the scope the bundle belongs to
+     * @param bundleId the bundle key's id
+     * @param bundleName the bundle key's name
+     * @param data the bundle's saved form
+     */
     public S2cBundleParcel(
             UUID ownerScopeId,
             UUID bundleId,
@@ -29,21 +38,27 @@ public final class S2cBundleParcel {
         this.data = data;
     }
 
+    /** The scope the bundle belongs to. */
     public UUID scopeId() {
         return ownerScopeId;
     }
 
+    /** The bundle key's id. */
     public UUID bundleId() {
         return bundleId;
     }
 
+    /** The bundle key's name. */
     public String bundleName() {
         return bundleName;
     }
 
+    /** The bundle's saved form. */
     public CompoundTag data() {
         return data;
     }
+
+    /** Writes {@code pkt} to the network buffer. */
     public static void encode(S2cBundleParcel pkt, FriendlyByteBuf buf) {
         buf.writeUUID(pkt.ownerScopeId);
         buf.writeUUID(pkt.bundleId);
@@ -51,6 +66,7 @@ public final class S2cBundleParcel {
         buf.writeNbt(pkt.data);
     }
 
+    /** Reads back what {@link S2cBundleParcel#encode} wrote. */
     public static S2cBundleParcel decode(FriendlyByteBuf buf) {
         return new S2cBundleParcel(
                 buf.readUUID(),
@@ -60,6 +76,10 @@ public final class S2cBundleParcel {
         );
     }
 
+    /**
+     * Runs on the client that receives it: puts the parcel in the {@link ParcelInbox} for the client's engine
+     * to pick up.
+     */
     public static void handle(
             S2cBundleParcel packet,
             Supplier<NetworkEvent.Context> ctx
@@ -74,6 +94,7 @@ public final class S2cBundleParcel {
     }
 
 
+    /** The parcel's contents as readable text, for logs. */
     public String dump() {
         StringBuilder sb = new StringBuilder();
 

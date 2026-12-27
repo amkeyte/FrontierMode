@@ -78,6 +78,7 @@ loadScripts(document, 'script');</script>
 <hr>
 <div class="type-signature"><span class="modifiers">public final class </span><span class="element-name type-name-label">LevelResolver</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
+<div class="block">Turns a level into its <a href="LevelScope.html" title="class in com.arryn.satchel.common.jig.level"><code>LevelScope</code></a> and that scope's UUID.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -100,10 +101,15 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="LevelScope.html" title="class in com.arryn.satchel.common.jig.level">LevelScope</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#resolveScope(java.lang.Object)" class="member-name-link">resolveScope</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;source)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">A new scope for <code>source</code>, or null if it is not a <code>Level</code> or Satchel is not ready on this
+ side yet.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Class.html" title="class or interface in java.lang" class="external-link">Class</a>&lt;net.minecraft.world.level.Level&gt;</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#scppeType()" class="member-name-link">scppeType</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">The kind of source this resolver takes: <code>Level</code>.</div>
+</div>
 </div>
 </div>
 </div>
@@ -125,12 +131,16 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="resolveScope(java.lang.Object)">
 <h3>resolveScope</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="LevelScope.html" title="class in com.arryn.satchel.common.jig.level">LevelScope</a></span>&nbsp;<span class="element-name">resolveScope</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;source)</span></div>
+<div class="block">A new scope for <code>source</code>, or null if it is not a <code>Level</code> or Satchel is not ready on this
+ side yet. On a client that means the world's identity has not arrived; Satchel offers the level again
+ once it has.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="scppeType()">
 <h3>scppeType</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Class.html" title="class or interface in java.lang" class="external-link">Class</a>&lt;net.minecraft.world.level.Level&gt;</span>&nbsp;<span class="element-name">scppeType</span>()</div>
+<div class="block">The kind of source this resolver takes: <code>Level</code>.</div>
 </section>
 </li>
 <li>
@@ -140,21 +150,13 @@ loadScripts(document, 'script');</script>
 <div class="block">Deterministic UUID for a level scope -- dimension key folded with the bound world-identity
  token. The one real implementation: <a href="LevelScope.html" title="class in com.arryn.satchel.common.jig.level"><code>LevelScope</code></a>'s constructor calls this directly
  (<code>super(LevelResolver.determineUUID(level))</code>) rather than duplicating the formula
- itself -- this used to be the other way around (two independent, hand-synced copies of the
- same logic, exactly the kind of thing that silently rots), and before that there were two
- separately-duplicated non-throwing "safe token lookup" helpers on top of that. This is also
- the method <code>LevelJigConfig.createPresets()</code>'s <code>uuidDeterminer</code> binding
- (`LevelResolver::determineUUID`) was always meant to point at -- a private method on
- <code>LevelScope</code> could never have satisfied that method-reference binding, so this
- direction of delegation also happens to match the pre-existing config wiring's intent, not
- just this pass's cleanup.
+ itself, and <code>LevelJigConfig.createPresets()</code> binds it as the <code>uuidDeterminer</code>.
 
  <p>
  Reached directly by <code>LevelScope</code>'s constructor and instance-level
- <code>determineUUID(Object)</code> override, and indirectly via <code>LevelJig.determineUUID</code>
- -- itself confirmed unreachable by anything live (see RM_SAT_019's investigation), kept
- correct rather than deleted since it's a real <code>@Override</code> satisfying
- <code>SatchelJig</code>'s contract.</div>
+ <code>determineUUID(Object)</code> override, and indirectly via <code>LevelJig.determineUUID</code> --
+ itself called by nothing live, kept correct rather than deleted since it's a real
+ <code>@Override</code> satisfying <code>SatchelJig</code>'s contract.</div>
 <dl class="notes">
 <dt>Throws:</dt>
 <dd><code><a href="../guts/SatchelException.NotReady.html" title="class in com.arryn.satchel.common.jig.guts">SatchelException.NotReady</a></code> - if the world-identity token isn't bound yet for this side.

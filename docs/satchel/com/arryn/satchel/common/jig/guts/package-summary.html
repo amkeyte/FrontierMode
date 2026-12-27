@@ -44,7 +44,7 @@ loadScripts(document, 'script');</script>
 <div>
 <ul class="sub-nav-list">
 <li>Package:&nbsp;</li>
-<li>Description&nbsp;|&nbsp;</li>
+<li><a href="#package-description">Description</a>&nbsp;|&nbsp;</li>
 <li>Related Packages&nbsp;|&nbsp;</li>
 <li><a href="#class-summary">Classes and Interfaces</a></li>
 </ul>
@@ -64,6 +64,11 @@ loadScripts(document, 'script');</script>
 </div>
 <hr>
 <div class="package-signature">package <span class="element-name">com.arryn.satchel.common.jig.guts</span></div>
+<section class="package-description" id="package-description">
+<div class="block">The runtime under every jig: the foundation each side has one of, the jigs installed in it, their scopes,
+ and the engine that runs them. <a href="ScopeInfo.html" title="interface in com.arryn.satchel.common.jig.guts"><code>ScopeInfo</code></a> is what module code sees
+ of a scope.</div>
+</section>
 <section class="summary">
 <ul class="summary-list">
 <li>
@@ -74,7 +79,9 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-first">Class</div>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color class-summary class-summary-tab2"><a href="ASatchelFoundationBooter.html" title="class in com.arryn.satchel.common.jig.guts">ASatchelFoundationBooter</a></div>
-<div class="col-last even-row-color class-summary class-summary-tab2">&nbsp;</div>
+<div class="col-last even-row-color class-summary class-summary-tab2">
+<div class="block">Builds one side's <a href="LogicalFoundation.html" title="class in com.arryn.satchel.common.jig.guts"><code>LogicalFoundation</code></a> at startup, and binds threads to that side.</div>
+</div>
 <div class="col-first odd-row-color class-summary class-summary-tab2"><a href="ASatchelJig.html" title="class in com.arryn.satchel.common.jig.guts">ASatchelJig</a>&lt;S extends <a href="SatchelScope.html" title="interface in com.arryn.satchel.common.jig.guts">SatchelScope</a>&gt;</div>
 <div class="col-last odd-row-color class-summary class-summary-tab2">
 <div class="block">Concrete base every real <a href="SatchelJig.html" title="interface in com.arryn.satchel.common.jig.guts"><code>SatchelJig</code></a> implementation extends -- <code>LevelJig</code>,
@@ -82,7 +89,9 @@ loadScripts(document, 'script');</script>
  <a href="SatchelJig.html" title="interface in com.arryn.satchel.common.jig.guts"><code>SatchelJig</code></a> from scratch.</div>
 </div>
 <div class="col-first even-row-color class-summary class-summary-tab2"><a href="ASatchelScope.html" title="class in com.arryn.satchel.common.jig.guts">ASatchelScope</a></div>
-<div class="col-last even-row-color class-summary class-summary-tab2">&nbsp;</div>
+<div class="col-last even-row-color class-summary class-summary-tab2">
+<div class="block">Base class of every scope.</div>
+</div>
 <div class="col-first odd-row-color class-summary class-summary-tab2"><a href="AScopeCoupler.html" title="class in com.arryn.satchel.common.jig.guts">AScopeCoupler</a></div>
 <div class="col-last odd-row-color class-summary class-summary-tab2">
 <div class="block">Base <a href="ScopeCoupler.html" title="interface in com.arryn.satchel.common.jig.guts"><code>ScopeCoupler</code></a> every real coupler (<code>LevelScopeCoupler</code>, <code>
@@ -90,8 +99,8 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first even-row-color class-summary class-summary-tab1"><a href="ForgeEgress.html" title="interface in com.arryn.satchel.common.jig.guts">ForgeEgress</a></div>
 <div class="col-last even-row-color class-summary class-summary-tab1">
-<div class="block">RM_SAT_022 ("Roger"): the side-resolved lookup abstraction that lets <code>MobJig</code>'s sweep ask
- "does this UUID resolve to a live entity in this level" without caring which side it's on.</div>
+<div class="block">The side-resolved lookup abstraction that lets <code>MobJig</code>'s sweep ask "does this UUID
+ resolve to a live entity in this level" without caring which side it's on.</div>
 </div>
 <div class="col-first odd-row-color class-summary class-summary-tab1"><a href="IJigConfigurable.html" title="interface in com.arryn.satchel.common.jig.guts">IJigConfigurable</a></div>
 <div class="col-last odd-row-color class-summary class-summary-tab1">
@@ -113,7 +122,9 @@ loadScripts(document, 'script');</script>
 <div class="block">Why a mob scope unloaded, as Satchel reports it.</div>
 </div>
 <div class="col-first odd-row-color class-summary class-summary-tab2"><a href="LogicalFoundation.html" title="class in com.arryn.satchel.common.jig.guts">LogicalFoundation</a></div>
-<div class="col-last odd-row-color class-summary class-summary-tab2">&nbsp;</div>
+<div class="col-last odd-row-color class-summary class-summary-tab2">
+<div class="block">Satchel's running state for one side: its jigs, its event bus, its lifecycle dispatchers and its monitor.</div>
+</div>
 <div class="col-first even-row-color class-summary class-summary-tab3"><a href="LogicalSide.html" title="enum class in com.arryn.satchel.common.jig.guts">LogicalSide</a></div>
 <div class="col-last even-row-color class-summary class-summary-tab3">
 <div class="block">Which logical side a foundation, an ingress or a thread belongs to: Satchel's own value, not the loader's.</div>
@@ -137,22 +148,34 @@ loadScripts(document, 'script');</script>
  due to an underlying error (IO, persistence, corruption, etc).</div>
 </div>
 <div class="col-first odd-row-color class-summary class-summary-tab5"><a href="SatchelException.BadLogicalSide.html" title="class in com.arryn.satchel.common.jig.guts">SatchelException.BadLogicalSide</a></div>
-<div class="col-last odd-row-color class-summary class-summary-tab5">&nbsp;</div>
+<div class="col-last odd-row-color class-summary class-summary-tab5">
+<div class="block">Thrown when code meant for one side runs on the other.</div>
+</div>
 <div class="col-first even-row-color class-summary class-summary-tab5"><a href="SatchelException.BundleNotFound.html" title="class in com.arryn.satchel.common.jig.guts">SatchelException.BundleNotFound</a></div>
-<div class="col-last even-row-color class-summary class-summary-tab5">&nbsp;</div>
+<div class="col-last even-row-color class-summary class-summary-tab5">
+<div class="block">Thrown when a scope has no bundle for a key.</div>
+</div>
 <div class="col-first odd-row-color class-summary class-summary-tab5"><a href="SatchelException.Generic.html" title="class in com.arryn.satchel.common.jig.guts">SatchelException.Generic</a></div>
-<div class="col-last odd-row-color class-summary class-summary-tab5">&nbsp;</div>
+<div class="col-last odd-row-color class-summary class-summary-tab5">
+<div class="block">Thrown for a failure that none of the other types covers.</div>
+</div>
 <div class="col-first even-row-color class-summary class-summary-tab5"><a href="SatchelException.JigNotFound.html" title="class in com.arryn.satchel.common.jig.guts">SatchelException.JigNotFound</a></div>
-<div class="col-last even-row-color class-summary class-summary-tab5">&nbsp;</div>
+<div class="col-last even-row-color class-summary class-summary-tab5">
+<div class="block">Thrown when no jig is installed under a key on this side.</div>
+</div>
 <div class="col-first odd-row-color class-summary class-summary-tab5"><a href="SatchelException.NotReady.html" title="class in com.arryn.satchel.common.jig.guts">SatchelException.NotReady</a></div>
 <div class="col-last odd-row-color class-summary class-summary-tab5">
 <div class="block">Thrown when code touches Satchel-dependent state before <code>Satchel.isReady()</code> for the
  calling side.</div>
 </div>
 <div class="col-first even-row-color class-summary class-summary-tab5"><a href="SatchelException.ScopeNotFound.html" title="class in com.arryn.satchel.common.jig.guts">SatchelException.ScopeNotFound</a></div>
-<div class="col-last even-row-color class-summary class-summary-tab5">&nbsp;</div>
+<div class="col-last even-row-color class-summary class-summary-tab5">
+<div class="block">Thrown when a jig has no record of a scope.</div>
+</div>
 <div class="col-first odd-row-color class-summary class-summary-tab5"><a href="SatchelException.ScopeNotReady.html" title="class in com.arryn.satchel.common.jig.guts">SatchelException.ScopeNotReady</a></div>
-<div class="col-last odd-row-color class-summary class-summary-tab5">&nbsp;</div>
+<div class="col-last odd-row-color class-summary class-summary-tab5">
+<div class="block">Thrown when a scope is used before it is ready.</div>
+</div>
 <div class="col-first even-row-color class-summary class-summary-tab1"><a href="SatchelJig.html" title="interface in com.arryn.satchel.common.jig.guts">SatchelJig</a>&lt;S extends <a href="SatchelScope.html" title="interface in com.arryn.satchel.common.jig.guts">SatchelScope</a>&gt;</div>
 <div class="col-last even-row-color class-summary class-summary-tab1">
 <div class="block">The interface a jig kind implements -- <code>LevelJig</code>, <code>PlayerJig</code>, and <code>
@@ -186,7 +209,9 @@ loadScripts(document, 'script');</script>
 <div class="block">Authoritative runtime record for a single scope instance.</div>
 </div>
 <div class="col-first odd-row-color class-summary class-summary-tab3"><a href="ScopeInfoImpl.Phase.html" title="enum class in com.arryn.satchel.common.jig.guts">ScopeInfoImpl.Phase</a></div>
-<div class="col-last odd-row-color class-summary class-summary-tab3">&nbsp;</div>
+<div class="col-last odd-row-color class-summary class-summary-tab3">
+<div class="block">Where a scope is in its life.</div>
+</div>
 </div>
 </div>
 </div>

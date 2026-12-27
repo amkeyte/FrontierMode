@@ -79,7 +79,7 @@ loadScripts(document, 'script');</script>
 <div class="type-signature"><span class="annotations"><a href="../../common/platform/PlatformBound.html" title="annotation interface in com.arryn.satchel.common.platform">@PlatformBound</a>(<a href="../../common/platform/PlatformBound.html#reason()">reason</a>="ingress")
 </span><span class="modifiers">public final class </span><span class="element-name type-name-label">ServerMobDataIngress</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
-<div class="block">Concern-grouped ingress for <a href="../../common/util/MobData.html" title="class in com.arryn.satchel.common.util"><code>MobData</code></a>'s own lifecycle (SAT_094): the three raw Forge events
+<div class="block">Concern-grouped ingress for <a href="../../common/util/MobData.html" title="class in com.arryn.satchel.common.util"><code>MobData</code></a>'s own lifecycle: the three raw Forge events
  that keep a mob's data container attached, carried across a conversion, and copied onto the
  damage carriers it spawns. Posts no signals -- this is Satchel maintaining its own storage, so
  module code never sees these events.

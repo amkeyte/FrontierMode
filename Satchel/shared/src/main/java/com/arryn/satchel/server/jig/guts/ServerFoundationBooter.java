@@ -13,6 +13,7 @@ import com.arryn.satchel.common.jig.config.JigConfigCompiler;
 
 import java.util.List;
 
+/** Builds the server's foundation, and binds the server's thread to it. */
 public class ServerFoundationBooter extends ASatchelFoundationBooter {
     private static ServerFoundationBooter instance;
 
@@ -24,6 +25,7 @@ public class ServerFoundationBooter extends ASatchelFoundationBooter {
         LogicalSideContext.bind(LogicalSide.SERVER);
     }
 
+    /** The one server booter, made on first use. */
     public static ServerFoundationBooter INSTANCE() {
         if (instance == null) instance = new ServerFoundationBooter();
         return instance;

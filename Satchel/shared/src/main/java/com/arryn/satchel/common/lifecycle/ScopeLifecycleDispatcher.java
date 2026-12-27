@@ -28,6 +28,7 @@ public final class ScopeLifecycleDispatcher {
 
     private final LogicalFoundation foundation;
 
+    /** Posts on {@code foundation}'s bus. */
     public ScopeLifecycleDispatcher(LogicalFoundation foundation) {
         this.foundation = Objects.requireNonNull(foundation, "foundation");
     }

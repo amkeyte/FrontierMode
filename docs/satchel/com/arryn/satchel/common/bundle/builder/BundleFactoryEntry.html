@@ -74,6 +74,7 @@ loadScripts(document, 'script');</script>
 <hr>
 <div class="type-signature"><span class="modifiers">public final class </span><span class="element-name type-name-label">BundleFactoryEntry&lt;T extends <a href="../SatchelBundle.html" title="class in com.arryn.satchel.common.bundle">SatchelBundle</a>&gt;</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
+<div class="block">One bundle registered through <a href="BundleFactories.html" title="class in com.arryn.satchel.common.bundle.builder"><code>BundleFactories</code></a>: its key, how to make it, and its fixtures.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -88,13 +89,19 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color"><code>final <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;<a href="../../jig/guts/SatchelScope.html" title="interface in com.arryn.satchel.common.jig.guts">SatchelScope</a>,<wbr><a href="BundleFactoryEntry.html" title="type parameter in BundleFactoryEntry">T</a>&gt;</code></div>
 <div class="col-second even-row-color"><code><a href="#bundleFactory" class="member-name-link">bundleFactory</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Makes the bundle for a scope.</div>
+</div>
 <div class="col-first odd-row-color"><code>final <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="FixtureRegistration.html" title="class in com.arryn.satchel.common.bundle.builder">FixtureRegistration</a>&lt;?&gt;&gt;</code></div>
 <div class="col-second odd-row-color"><code><a href="#fixtureRegistrations" class="member-name-link">fixtureRegistrations</a></code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-last odd-row-color">
+<div class="block">The fixtures the bundle is registered with, in the order they were added.</div>
+</div>
 <div class="col-first even-row-color"><code>final <a href="../../identity/BundleKey.html" title="class in com.arryn.satchel.common.identity">BundleKey</a>&lt;<a href="BundleFactoryEntry.html" title="type parameter in BundleFactoryEntry">T</a>&gt;</code></div>
 <div class="col-second even-row-color"><code><a href="#key" class="member-name-link">key</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">The bundle's key.</div>
+</div>
 </div>
 </section>
 </li>
@@ -108,7 +115,9 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(com.arryn.satchel.common.identity.BundleKey,java.util.function.Function)" class="member-name-link">BundleFactoryEntry</a><wbr>(<a href="../../identity/BundleKey.html" title="class in com.arryn.satchel.common.identity">BundleKey</a>&lt;<a href="BundleFactoryEntry.html" title="type parameter in BundleFactoryEntry">T</a>&gt;&nbsp;key,
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;<a href="../../jig/guts/SatchelScope.html" title="interface in com.arryn.satchel.common.jig.guts">SatchelScope</a>,<wbr><a href="BundleFactoryEntry.html" title="type parameter in BundleFactoryEntry">T</a>&gt;&nbsp;bundleFactory)</code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">An entry with no fixtures yet.</div>
+</div>
 </div>
 </section>
 </li>
@@ -134,18 +143,21 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="key">
 <h3>key</h3>
 <div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type"><a href="../../identity/BundleKey.html" title="class in com.arryn.satchel.common.identity">BundleKey</a>&lt;<a href="BundleFactoryEntry.html" title="type parameter in BundleFactoryEntry">T</a> extends <a href="../SatchelBundle.html" title="class in com.arryn.satchel.common.bundle">SatchelBundle</a>&gt;</span>&nbsp;<span class="element-name">key</span></div>
+<div class="block">The bundle's key.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="bundleFactory">
 <h3>bundleFactory</h3>
 <div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;<a href="../../jig/guts/SatchelScope.html" title="interface in com.arryn.satchel.common.jig.guts">SatchelScope</a>,<wbr><a href="BundleFactoryEntry.html" title="type parameter in BundleFactoryEntry">T</a> extends <a href="../SatchelBundle.html" title="class in com.arryn.satchel.common.bundle">SatchelBundle</a>&gt;</span>&nbsp;<span class="element-name">bundleFactory</span></div>
+<div class="block">Makes the bundle for a scope.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="fixtureRegistrations">
 <h3>fixtureRegistrations</h3>
 <div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="FixtureRegistration.html" title="class in com.arryn.satchel.common.bundle.builder">FixtureRegistration</a>&lt;?&gt;&gt;</span>&nbsp;<span class="element-name">fixtureRegistrations</span></div>
+<div class="block">The fixtures the bundle is registered with, in the order they were added.</div>
 </section>
 </li>
 </ul>
@@ -161,6 +173,7 @@ loadScripts(document, 'script');</script>
 <h3>BundleFactoryEntry</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">BundleFactoryEntry</span><wbr><span class="parameters">(<a href="../../identity/BundleKey.html" title="class in com.arryn.satchel.common.identity">BundleKey</a>&lt;<a href="BundleFactoryEntry.html" title="type parameter in BundleFactoryEntry">T</a>&gt;&nbsp;key,
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;<a href="../../jig/guts/SatchelScope.html" title="interface in com.arryn.satchel.common.jig.guts">SatchelScope</a>,<wbr><a href="BundleFactoryEntry.html" title="type parameter in BundleFactoryEntry">T</a>&gt;&nbsp;bundleFactory)</span></div>
+<div class="block">An entry with no fixtures yet.</div>
 </section>
 </li>
 </ul>

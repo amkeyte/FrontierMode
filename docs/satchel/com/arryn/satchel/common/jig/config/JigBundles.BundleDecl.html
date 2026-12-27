@@ -78,12 +78,19 @@ loadScripts(document, 'script');</script>
 </div>
 <section class="class-description" id="class-description">
 <dl class="notes">
+<dt>Record Components:</dt>
+<dd><code><span id="param-key">key</span></code> - the bundle's key, declared once per jig</dd>
+<dd><code><span id="param-factory">factory</span></code> - makes the bundle for a scope</dd>
+<dd><code><span id="param-fixtures">fixtures</span></code> - the fixtures the bundle is made with</dd>
+</dl>
+<dl class="notes">
 <dt>Enclosing class:</dt>
 <dd><a href="JigBundles.html" title="class in com.arryn.satchel.common.jig.config">JigBundles</a></dd>
 </dl>
 <hr>
 <div class="type-signature"><span class="modifiers">public static record </span><span class="element-name type-name-label">JigBundles.BundleDecl&lt;S extends <a href="../guts/SatchelScope.html" title="interface in com.arryn.satchel.common.jig.guts">SatchelScope</a>,<wbr>B extends <a href="../../bundle/SatchelBundle.html" title="class in com.arryn.satchel.common.bundle">SatchelBundle</a>&gt;</span>(<a href="../../identity/BundleKey.html" title="class in com.arryn.satchel.common.identity">BundleKey</a>&lt;<a href="JigBundles.BundleDecl.html" title="type parameter in JigBundles.BundleDecl">B</a> extends <a href="../../bundle/SatchelBundle.html" title="class in com.arryn.satchel.common.bundle">SatchelBundle</a>&gt;&nbsp;key, <a href="JigBundles.Factory.html" title="interface in com.arryn.satchel.common.jig.config">JigBundles.Factory</a>&lt;<a href="JigBundles.BundleDecl.html" title="type parameter in JigBundles.BundleDecl">S</a> extends <a href="../guts/SatchelScope.html" title="interface in com.arryn.satchel.common.jig.guts">SatchelScope</a>,<wbr><a href="JigBundles.BundleDecl.html" title="type parameter in JigBundles.BundleDecl">B</a> extends <a href="../../bundle/SatchelBundle.html" title="class in com.arryn.satchel.common.bundle">SatchelBundle</a>&gt;&nbsp;factory, <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="JigBundles.FixtureDecl.html" title="class in com.arryn.satchel.common.jig.config">JigBundles.FixtureDecl</a>&lt;?&gt;&gt;&nbsp;fixtures)
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Record.html" title="class or interface in java.lang" class="external-link">Record</a></span></div>
+<div class="block">One bundle a jig declares.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -99,7 +106,7 @@ loadScripts(document, 'script');</script>
  <a href="JigBundles.Factory.html" title="interface in com.arryn.satchel.common.jig.config">JigBundles.Factory</a>&lt;<a href="JigBundles.BundleDecl.html" title="type parameter in JigBundles.BundleDecl">S</a>,<wbr><a href="JigBundles.BundleDecl.html" title="type parameter in JigBundles.BundleDecl">B</a>&gt;&nbsp;factory,
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="JigBundles.FixtureDecl.html" title="class in com.arryn.satchel.common.jig.config">JigBundles.FixtureDecl</a>&lt;?&gt;&gt;&nbsp;fixtures)</code></div>
 <div class="col-last even-row-color">
-<div class="block">Creates an instance of a <code>BundleDecl</code> record class.</div>
+<div class="block">Refuses a null key, factory or fixture list.</div>
 </div>
 </div>
 </section>
@@ -123,12 +130,12 @@ loadScripts(document, 'script');</script>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="JigBundles.Factory.html" title="interface in com.arryn.satchel.common.jig.config">JigBundles.Factory</a>&lt;<a href="JigBundles.BundleDecl.html" title="type parameter in JigBundles.BundleDecl">S</a>,<wbr><a href="JigBundles.BundleDecl.html" title="type parameter in JigBundles.BundleDecl">B</a>&gt;</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#factory()" class="member-name-link">factory</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Returns the value of the <code>factory</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-factory"><code>factory</code></a> record component.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="JigBundles.FixtureDecl.html" title="class in com.arryn.satchel.common.jig.config">JigBundles.FixtureDecl</a>&lt;?&gt;&gt;</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#fixtures()" class="member-name-link">fixtures</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Returns the value of the <code>fixtures</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-fixtures"><code>fixtures</code></a> record component.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final int</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#hashCode()" class="member-name-link">hashCode</a>()</code></div>
@@ -138,7 +145,7 @@ loadScripts(document, 'script');</script>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../../identity/BundleKey.html" title="class in com.arryn.satchel.common.identity">BundleKey</a>&lt;<a href="JigBundles.BundleDecl.html" title="type parameter in JigBundles.BundleDecl">B</a>&gt;</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#key()" class="member-name-link">key</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Returns the value of the <code>key</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-key"><code>key</code></a> record component.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#toString()" class="member-name-link">toString</a>()</code></div>
@@ -168,13 +175,7 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">BundleDecl</span><wbr><span class="parameters">(<a href="../../identity/BundleKey.html" title="class in com.arryn.satchel.common.identity">BundleKey</a>&lt;<a href="JigBundles.BundleDecl.html" title="type parameter in JigBundles.BundleDecl">B</a>&gt;&nbsp;key,
  <a href="JigBundles.Factory.html" title="interface in com.arryn.satchel.common.jig.config">JigBundles.Factory</a>&lt;<a href="JigBundles.BundleDecl.html" title="type parameter in JigBundles.BundleDecl">S</a>,<wbr><a href="JigBundles.BundleDecl.html" title="type parameter in JigBundles.BundleDecl">B</a>&gt;&nbsp;factory,
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="JigBundles.FixtureDecl.html" title="class in com.arryn.satchel.common.jig.config">JigBundles.FixtureDecl</a>&lt;?&gt;&gt;&nbsp;fixtures)</span></div>
-<div class="block">Creates an instance of a <code>BundleDecl</code> record class.</div>
-<dl class="notes">
-<dt>Parameters:</dt>
-<dd><code>key</code> - the value for the <code>key</code> record component</dd>
-<dd><code>factory</code> - the value for the <code>factory</code> record component</dd>
-<dd><code>fixtures</code> - the value for the <code>fixtures</code> record component</dd>
-</dl>
+<div class="block">Refuses a null key, factory or fixture list.</div>
 </section>
 </li>
 </ul>
@@ -230,10 +231,10 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="key()">
 <h3>key</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="../../identity/BundleKey.html" title="class in com.arryn.satchel.common.identity">BundleKey</a>&lt;<a href="JigBundles.BundleDecl.html" title="type parameter in JigBundles.BundleDecl">B</a>&gt;</span>&nbsp;<span class="element-name">key</span>()</div>
-<div class="block">Returns the value of the <code>key</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-key"><code>key</code></a> record component.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>the value of the <code>key</code> record component</dd>
+<dd>the value of the <a href="#param-key"><code>key</code></a> record component</dd>
 </dl>
 </section>
 </li>
@@ -241,10 +242,10 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="factory()">
 <h3>factory</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="JigBundles.Factory.html" title="interface in com.arryn.satchel.common.jig.config">JigBundles.Factory</a>&lt;<a href="JigBundles.BundleDecl.html" title="type parameter in JigBundles.BundleDecl">S</a>,<wbr><a href="JigBundles.BundleDecl.html" title="type parameter in JigBundles.BundleDecl">B</a>&gt;</span>&nbsp;<span class="element-name">factory</span>()</div>
-<div class="block">Returns the value of the <code>factory</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-factory"><code>factory</code></a> record component.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>the value of the <code>factory</code> record component</dd>
+<dd>the value of the <a href="#param-factory"><code>factory</code></a> record component</dd>
 </dl>
 </section>
 </li>
@@ -252,10 +253,10 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="fixtures()">
 <h3>fixtures</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="JigBundles.FixtureDecl.html" title="class in com.arryn.satchel.common.jig.config">JigBundles.FixtureDecl</a>&lt;?&gt;&gt;</span>&nbsp;<span class="element-name">fixtures</span>()</div>
-<div class="block">Returns the value of the <code>fixtures</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-fixtures"><code>fixtures</code></a> record component.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>the value of the <code>fixtures</code> record component</dd>
+<dd>the value of the <a href="#param-fixtures"><code>fixtures</code></a> record component</dd>
 </dl>
 </section>
 </li>

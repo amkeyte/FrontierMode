@@ -21,6 +21,7 @@ import java.util.function.Supplier;
  */
 public abstract class JigTrinketsConfig {
 
+    /** For a jig kind's config to extend. */
     protected JigTrinketsConfig() {}
 
     /* =============================================================
@@ -93,12 +94,14 @@ public abstract class JigTrinketsConfig {
      * Preset access
      * ========================================================== */
 
+    /** The stored values these methods read and write. */
     protected abstract Presets presets();
 
     /* =============================================================
      * Preset node (owned by JigConfig)
      * ========================================================== */
 
+    /** The stored values behind a {@link JigTrinketsConfig}. */
     public static class Presets {
 
         /**

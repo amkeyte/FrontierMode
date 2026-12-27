@@ -19,7 +19,7 @@ import java.util.concurrent.CompletableFuture;
 
 /**
  * {@code /satchel tables} -- list and reload {@link com.arryn.satchel.common.tunable.TuningTable}s
- * without restarting the server (SAT_092). The table files are the editing surface; these commands
+ * without restarting the server. The table files are the editing surface; these commands
  * only show where they are and re-read them. Every rule lives in {@link TuningTables}.
  *
  * <ul>
@@ -31,12 +31,14 @@ import java.util.concurrent.CompletableFuture;
  * Table ids carry a {@code ':'}, which Brigadier's unquoted-string argument doesn't accept, so the
  * table is one greedy argument, as in {@link TunableCommands}.
  */
+// see SAT_092
 @PlatformBound(reason = "commands")
 public final class TuningTableCommands {
 
     private TuningTableCommands() {
     }
 
+    /** Adds {@code /satchel tables}, for permission level 2. */
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
                 Commands.literal("satchel")
@@ -54,6 +56,7 @@ public final class TuningTableCommands {
         );
     }
 
+    /** The loader's event for adding commands. */
     public static void onRegisterCommands(RegisterCommandsEvent event) {
         register(event.getDispatcher());
     }

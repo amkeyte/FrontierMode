@@ -87,6 +87,7 @@ loadScripts(document, 'script');</script>
 <div class="type-signature"><span class="modifiers">public abstract class </span><span class="element-name type-name-label">ASatchelScope</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>
 implements <a href="SatchelScope.html" title="interface in com.arryn.satchel.common.jig.guts">SatchelScope</a></span></div>
+<div class="block">Base class of every scope. Two scopes with the same id are equal, whatever they were made from.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -101,7 +102,9 @@ implements <a href="SatchelScope.html" title="interface in com.arryn.satchel.com
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color"><code>protected final <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a></code></div>
 <div class="col-second even-row-color"><code><a href="#scopeId" class="member-name-link">scopeId</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">This scope's id, which <a href="#uuid()"><code>uuid()</code></a> returns.</div>
+</div>
 </div>
 </section>
 </li>
@@ -114,7 +117,9 @@ implements <a href="SatchelScope.html" title="interface in com.arryn.satchel.com
 <div class="table-header col-first">Constructor</div>
 <div class="table-header col-last">Description</div>
 <div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(java.util.UUID)" class="member-name-link">ASatchelScope</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a>&nbsp;scopeId)</code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Makes a scope with this id.</div>
+</div>
 </div>
 </section>
 </li>
@@ -171,6 +176,7 @@ implements <a href="SatchelScope.html" title="interface in com.arryn.satchel.com
 <section class="detail" id="scopeId">
 <h3>scopeId</h3>
 <div class="member-signature"><span class="modifiers">protected final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a></span>&nbsp;<span class="element-name">scopeId</span></div>
+<div class="block">This scope's id, which <a href="#uuid()"><code>uuid()</code></a> returns.</div>
 </section>
 </li>
 </ul>
@@ -185,6 +191,7 @@ implements <a href="SatchelScope.html" title="interface in com.arryn.satchel.com
 <section class="detail" id="&lt;init&gt;(java.util.UUID)">
 <h3>ASatchelScope</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">ASatchelScope</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a>&nbsp;scopeId)</span></div>
+<div class="block">Makes a scope with this id.</div>
 </section>
 </li>
 </ul>

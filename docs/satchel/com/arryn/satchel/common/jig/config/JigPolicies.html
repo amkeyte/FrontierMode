@@ -80,14 +80,12 @@ loadScripts(document, 'script');</script>
  records are built from.
 
  <p>
- These records describe constraints and guarantees a jig author declares, not behavior
- the records themselves implement. Whether a given field actually changes engine behavior
- depends entirely on whether something downstream reads it -- and per SAT_054's field-by-
- field audit (2026-09-10), most of them currently don't. Each record's own javadoc below
- says exactly which of its fields are read today and which are declared but inert, so a
- consumer setting a field can tell whether they're describing real behavior or writing
- down an intention nothing enforces yet. See SAT_054 for the live audit and its boss-
- secrecy motivating case for why "unread today" isn't the same as "not worth having."</div>
+ These records describe constraints and guarantees a jig author declares, not behavior the
+ records themselves implement. Whether a given field actually changes engine behavior depends
+ entirely on whether something downstream reads it -- and for most of them, nothing does.
+ Each record's own javadoc below says exactly which of its fields are read today and which
+ are declared but inert, so a consumer setting a field can tell whether they're describing
+ real behavior or writing down an intention nothing enforces yet.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -103,12 +101,15 @@ loadScripts(document, 'script');</script>
 <div class="col-first even-row-color"><code>static final record&nbsp;</code></div>
 <div class="col-second even-row-color"><code><a href="JigPolicies.Capabilities.html" class="type-name-link" title="class in com.arryn.satchel.common.jig.config">JigPolicies.Capabilities</a></code></div>
 <div class="col-last even-row-color">
-<div class="block">SAT_053 (revised 2026-09-10): what THIS JIG declares supported/allowed, not what any
- particular bundle needs -- that's <a href="../../bundle/SatchelBundle.html" title="class in com.arryn.satchel.common.bundle"><code>#required()</code></a>, a separate, bundle-author-owned declaration.</div>
+<div class="block">What THIS JIG declares supported/allowed, not what any particular bundle needs -- that's
+ <a href="../../bundle/SatchelBundle.html#required()"><code>SatchelBundle.required()</code></a>, a separate,
+ bundle-author-owned declaration.</div>
 </div>
 <div class="col-first odd-row-color"><code>static enum&nbsp;</code></div>
 <div class="col-second odd-row-color"><code><a href="JigPolicies.CreatePolicy.html" class="type-name-link" title="enum class in com.arryn.satchel.common.jig.config">JigPolicies.CreatePolicy</a></code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-last odd-row-color">
+<div class="block">When a declared fixture is made.</div>
+</div>
 <div class="col-first even-row-color"><code>static final record&nbsp;</code></div>
 <div class="col-second even-row-color"><code><a href="JigPolicies.Diagnostics.html" class="type-name-link" title="class in com.arryn.satchel.common.jig.config">JigPolicies.Diagnostics</a></code></div>
 <div class="col-last even-row-color">
@@ -117,23 +118,24 @@ loadScripts(document, 'script');</script>
 <div class="col-first odd-row-color"><code>static final record&nbsp;</code></div>
 <div class="col-second odd-row-color"><code><a href="JigPolicies.Errors.html" class="type-name-link" title="class in com.arryn.satchel.common.jig.config">JigPolicies.Errors</a></code></div>
 <div class="col-last odd-row-color">
-<div class="block">Declares how each failure mode (access violation, missing bundle, hydration
- failure, sync failure) should be handled -- throw, warn, or ignore.</div>
+<div class="block">Declares how each failure mode (access violation, missing bundle, hydration failure, sync
+ failure) should be handled -- throw, warn, or ignore.</div>
 </div>
 <div class="col-first even-row-color"><code>static enum&nbsp;</code></div>
 <div class="col-second even-row-color"><code><a href="JigPolicies.FlushPolicy.html" class="type-name-link" title="enum class in com.arryn.satchel.common.jig.config">JigPolicies.FlushPolicy</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">When a changed bundle is saved.</div>
+</div>
 <div class="col-first odd-row-color"><code>static final record&nbsp;</code></div>
 <div class="col-second odd-row-color"><code><a href="JigPolicies.Lifecycle.html" class="type-name-link" title="class in com.arryn.satchel.common.jig.config">JigPolicies.Lifecycle</a></code></div>
 <div class="col-last odd-row-color">
-<div class="block">When this jig's execution engine calls in -- the one policy record in this class
- that's fully load-bearing (SAT_054): all four fields are read by the jig/engine
- machinery to decide whether to fire load, unload, per-tick, and execution-pulse
- callbacks.</div>
+<div class="block">When this jig's execution engine calls in.</div>
 </div>
 <div class="col-first even-row-color"><code>static enum&nbsp;</code></div>
 <div class="col-second even-row-color"><code><a href="JigPolicies.MissingDataPolicy.html" class="type-name-link" title="enum class in com.arryn.satchel.common.jig.config">JigPolicies.MissingDataPolicy</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">What to do when a bundle that is saved has no saved data, as when it is first made in a world.</div>
+</div>
 <div class="col-first odd-row-color"><code>static final record&nbsp;</code></div>
 <div class="col-second odd-row-color"><code><a href="JigPolicies.Persistence.html" class="type-name-link" title="class in com.arryn.satchel.common.jig.config">JigPolicies.Persistence</a></code></div>
 <div class="col-last odd-row-color">
@@ -147,22 +149,30 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first odd-row-color"><code>static enum&nbsp;</code></div>
 <div class="col-second odd-row-color"><code><a href="JigPolicies.ReadinessMode.html" class="type-name-link" title="enum class in com.arryn.satchel.common.jig.config">JigPolicies.ReadinessMode</a></code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-last odd-row-color">
+<div class="block">When a scope may be used.</div>
+</div>
 <div class="col-first even-row-color"><code>static enum&nbsp;</code></div>
 <div class="col-second even-row-color"><code><a href="JigPolicies.SideApplicability.html" class="type-name-link" title="enum class in com.arryn.satchel.common.jig.config">JigPolicies.SideApplicability</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Which side or sides something applies to.</div>
+</div>
 <div class="col-first odd-row-color"><code>static final record&nbsp;</code></div>
 <div class="col-second odd-row-color"><code><a href="JigPolicies.Sync.html" class="type-name-link" title="class in com.arryn.satchel.common.jig.config">JigPolicies.Sync</a></code></div>
 <div class="col-last odd-row-color">
-<div class="block">Declares how a bundle's data is expected to synchronize to clients -- mode,
- interval, dirty/tick-triggered sync, tolerance for unknown or out-of-order data.</div>
+<div class="block">Declares how a bundle's data is expected to synchronize to clients -- mode, interval,
+ dirty/tick-triggered sync, tolerance for unknown or out-of-order data.</div>
 </div>
 <div class="col-first even-row-color"><code>static enum&nbsp;</code></div>
 <div class="col-second even-row-color"><code><a href="JigPolicies.SyncMode.html" class="type-name-link" title="enum class in com.arryn.satchel.common.jig.config">JigPolicies.SyncMode</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Which way a bundle's data syncs.</div>
+</div>
 <div class="col-first odd-row-color"><code>static enum&nbsp;</code></div>
 <div class="col-second odd-row-color"><code><a href="JigPolicies.ViolationPolicy.html" class="type-name-link" title="enum class in com.arryn.satchel.common.jig.config">JigPolicies.ViolationPolicy</a></code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-last odd-row-color">
+<div class="block">How a failure is answered, for <a href="JigPolicies.Errors.html" title="class in com.arryn.satchel.common.jig.config"><code>JigPolicies.Errors</code></a>.</div>
+</div>
 </div>
 </section>
 </li>

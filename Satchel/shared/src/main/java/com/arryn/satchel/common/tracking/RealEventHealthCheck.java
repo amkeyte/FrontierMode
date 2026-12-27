@@ -14,7 +14,7 @@ import com.arryn.satchel.common.trinket.Ticking;
 import com.arryn.satchel.common.util.out.OUT;
 
 /**
- * Real loader events, counted against a raw loader listener (SAT_134 probes 1 and 6) -- see {@link SatchelHealth}.
+ * Real loader events, counted against a raw loader listener -- see {@link SatchelHealth}.
  * Each probe is a module event on an ingress, and beside it a plain listener on the loader's own bus that counts the
  * same firings, so the ingress is checked against what the loader really fired and not against itself.
  *
@@ -27,11 +27,11 @@ import com.arryn.satchel.common.util.out.OUT;
  *   <li><b>A pre-level event is not delivered.</b> The loader posts the trades event before the server's first level
  *   loads, so no side is bound and no foundation is ready. A probe ingress on it receives nothing, on the first server
  *   of a session and on a second in the same session. (On the first server the ingress is not even installed yet: a
- *   server foundation is booted by the first level load.) This documents the gap SAT_133 left open on purpose: a
- *   module takes the event by its own direct listener, not through the ingress. Where the loader posts the event
- *   differs by line: before the server's about-to-start event, or during it. A loader that posts it again while the
- *   server runs (a data reload) may do so on a bound thread, where the ingress delivers it; the probe reads before
- *   the first level, so it does not see that.</li>
+ *   server foundation is booted by the first level load.) The gap is there on purpose: a module takes the event by its
+ *   own direct listener, not through the ingress. Where the loader posts the event differs by line: before the
+ *   server's about-to-start event, or during it. A loader that posts it again while the server runs (a data reload)
+ *   may do so on a bound thread, where the ingress delivers it; the probe reads before the first level, so it does not
+ *   see that.</li>
  * </ul>
  *
  * <p>
@@ -45,6 +45,7 @@ import com.arryn.satchel.common.util.out.OUT;
  * trades probe is read from shared code, not a line's listener: {@code ServerLifecycle.firstLevelLoad()} calls
  * {@link SatchelHealth#onServerFirstLevelLoad()} as a server's first level begins to load.
  */
+// see SAT_134 probes 1 and 6, SAT_133
 final class RealEventHealthCheck {
 
     private RealEventHealthCheck() {}

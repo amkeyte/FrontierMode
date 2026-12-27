@@ -88,9 +88,7 @@ loadScripts(document, 'script');</script>
  itself is never called anywhere in either repo either — so the entire mechanism is doubly inert
  right now (no implementer to make the flag true, and no caller of the method the flag would affect).
 
- <p>Ticket <code>SAT_053</code> ("Redesign engine-level lifecycle promotion / hydration coupling") flags this
- interface for removal as a housekeeping item. It is still here; <code>PersistStitch</code>, flagged with it,
- was deleted on 2026-11-21.</div>
+ <p>This interface is due for removal.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -107,7 +105,9 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>boolean</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#allowCreateAtHydrate()" class="member-name-link">allowCreateAtHydrate</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">Whether loading this bundle may make a fixture that it has data for and does not hold yet.</div>
+</div>
 </div>
 </div>
 </div>
@@ -126,10 +126,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="allowCreateAtHydrate()">
 <h3>allowCreateAtHydrate</h3>
 <div class="member-signature"><span class="return-type">boolean</span>&nbsp;<span class="element-name">allowCreateAtHydrate</span>()</div>
-<dl class="notes">
-<dt>Returns:</dt>
-<dd>true if persistence may create missing facets during hydrate</dd>
-</dl>
+<div class="block">Whether loading this bundle may make a fixture that it has data for and does not hold yet.</div>
 </section>
 </li>
 </ul>

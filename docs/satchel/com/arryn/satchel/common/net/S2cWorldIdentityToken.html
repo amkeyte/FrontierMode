@@ -79,13 +79,12 @@ loadScripts(document, 'script');</script>
 <div class="type-signature"><span class="annotations"><a href="../platform/PlatformBound.html" title="annotation interface in com.arryn.satchel.common.platform">@PlatformBound</a>(<a href="../platform/PlatformBound.html#reason()">reason</a>="network")
 </span><span class="modifiers">public final class </span><span class="element-name type-name-label">S2cWorldIdentityToken</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
-<div class="block">RM_SAT_019 — S2C packet carrying the server's world-identity token.
+<div class="block">S2C packet carrying the server's world-identity token.
 
  <p>
- Sent at join, and again on each dimension change per the node's "cheap on each dimension
- change, for robustness against a missed initial packet" policy — always the same UUID for one
- server session, so re-delivery is harmless, just a <a href="../identity/WorldIdentityContext.html#bindClientToken(java.util.UUID)"><code>WorldIdentityContext.bindClientToken(java.util.UUID)</code></a>
- re-bind to the same value.
+ Sent at join, and again on each dimension change, for robustness against a missed initial
+ packet — always the same UUID for one server session, so re-delivery is harmless, just a
+ <a href="../identity/WorldIdentityContext.html#bindClientToken(java.util.UUID)"><code>WorldIdentityContext.bindClientToken(java.util.UUID)</code></a> re-bind to the same value.
 
  <p>
  Deliberately a single-field packet rather than folded into <code>S2cBundleParcel</code> — this is
@@ -103,7 +102,9 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-first">Constructor</div>
 <div class="table-header col-last">Description</div>
 <div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(java.util.UUID)" class="member-name-link">S2cWorldIdentityToken</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a>&nbsp;token)</code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Carries <code>token</code>.</div>
+</div>
 </div>
 </section>
 </li>
@@ -120,18 +121,26 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="S2cWorldIdentityToken.html" title="class in com.arryn.satchel.common.net">S2cWorldIdentityToken</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#decode(net.minecraft.network.FriendlyByteBuf)" class="member-name-link">decode</a><wbr>(net.minecraft.network.FriendlyByteBuf&nbsp;buf)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Reads back what <a href="#encode(com.arryn.satchel.common.net.S2cWorldIdentityToken,net.minecraft.network.FriendlyByteBuf)"><code>encode(com.arryn.satchel.common.net.S2cWorldIdentityToken, net.minecraft.network.FriendlyByteBuf)</code></a> wrote.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#encode(com.arryn.satchel.common.net.S2cWorldIdentityToken,net.minecraft.network.FriendlyByteBuf)" class="member-name-link">encode</a><wbr>(<a href="S2cWorldIdentityToken.html" title="class in com.arryn.satchel.common.net">S2cWorldIdentityToken</a>&nbsp;pkt,
  net.minecraft.network.FriendlyByteBuf&nbsp;buf)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Writes <code>pkt</code> to the network buffer.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#handle(com.arryn.satchel.common.net.S2cWorldIdentityToken,java.util.function.Supplier)" class="member-name-link">handle</a><wbr>(<a href="S2cWorldIdentityToken.html" title="class in com.arryn.satchel.common.net">S2cWorldIdentityToken</a>&nbsp;packet,
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/Supplier.html" title="class or interface in java.util.function" class="external-link">Supplier</a>&lt;net.minecraftforge.network.NetworkEvent.Context&gt;&nbsp;ctx)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Runs on the client that receives it: takes the token as the identity of the world it is in.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#token()" class="member-name-link">token</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">The world's identity token.</div>
+</div>
 </div>
 </div>
 </div>
@@ -153,6 +162,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="&lt;init&gt;(java.util.UUID)">
 <h3>S2cWorldIdentityToken</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">S2cWorldIdentityToken</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a>&nbsp;token)</span></div>
+<div class="block">Carries <code>token</code>.</div>
 </section>
 </li>
 </ul>
@@ -167,6 +177,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="token()">
 <h3>token</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a></span>&nbsp;<span class="element-name">token</span>()</div>
+<div class="block">The world's identity token.</div>
 </section>
 </li>
 <li>
@@ -174,12 +185,14 @@ loadScripts(document, 'script');</script>
 <h3>encode</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">encode</span><wbr><span class="parameters">(<a href="S2cWorldIdentityToken.html" title="class in com.arryn.satchel.common.net">S2cWorldIdentityToken</a>&nbsp;pkt,
  net.minecraft.network.FriendlyByteBuf&nbsp;buf)</span></div>
+<div class="block">Writes <code>pkt</code> to the network buffer.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="decode(net.minecraft.network.FriendlyByteBuf)">
 <h3>decode</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="S2cWorldIdentityToken.html" title="class in com.arryn.satchel.common.net">S2cWorldIdentityToken</a></span>&nbsp;<span class="element-name">decode</span><wbr><span class="parameters">(net.minecraft.network.FriendlyByteBuf&nbsp;buf)</span></div>
+<div class="block">Reads back what <a href="#encode(com.arryn.satchel.common.net.S2cWorldIdentityToken,net.minecraft.network.FriendlyByteBuf)"><code>encode(com.arryn.satchel.common.net.S2cWorldIdentityToken, net.minecraft.network.FriendlyByteBuf)</code></a> wrote.</div>
 </section>
 </li>
 <li>
@@ -187,6 +200,7 @@ loadScripts(document, 'script');</script>
 <h3>handle</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">handle</span><wbr><span class="parameters">(<a href="S2cWorldIdentityToken.html" title="class in com.arryn.satchel.common.net">S2cWorldIdentityToken</a>&nbsp;packet,
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/Supplier.html" title="class or interface in java.util.function" class="external-link">Supplier</a>&lt;net.minecraftforge.network.NetworkEvent.Context&gt;&nbsp;ctx)</span></div>
+<div class="block">Runs on the client that receives it: takes the token as the identity of the world it is in.</div>
 </section>
 </li>
 </ul>

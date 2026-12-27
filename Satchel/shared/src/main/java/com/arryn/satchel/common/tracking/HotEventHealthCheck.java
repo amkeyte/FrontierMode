@@ -18,7 +18,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * A resolver on a hot event (SAT_134 probe 4) -- see {@link SatchelHealth}. The hurt event fires for every hit on
+ * A resolver on a hot event -- see {@link SatchelHealth}. The hurt event fires for every hit on
  * every living thing, so a module registers it behind a resolver that is a cheap filter, and the module event is built
  * only when the resolver answers. Two registrations on it:
  * <ul>
@@ -37,6 +37,7 @@ import java.util.UUID;
  * and {@link HotEventHealthCheck#onTaggedBuilt()} from its events' constructors, and installs
  * {@link HotEventHealthCheck#consumers()}.
  */
+// see SAT_134 probe 4
 final class HotEventHealthCheck {
 
     private HotEventHealthCheck() {}

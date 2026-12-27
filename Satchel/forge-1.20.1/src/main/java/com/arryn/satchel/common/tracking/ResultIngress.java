@@ -18,6 +18,7 @@ public final class ResultIngress {
 
     private static final IngressKey INGRESS = new IngressKey("satchelhealth:result_events");
 
+    /** Registers this ingress, for both sides, and gives the check Forge's way of posting the event. */
     public static void register() {
         Satchel.registerIngress(JigPolicies.SideApplicability.BOTH, () -> build());
         ResultHealthCheck.register(new ForgeLoader());

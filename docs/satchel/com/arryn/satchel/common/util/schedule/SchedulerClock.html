@@ -83,11 +83,9 @@ loadScripts(document, 'script');</script>
 <hr>
 <div class="type-signature"><span class="modifiers">public interface </span><span class="element-name type-name-label">SchedulerClock</span></div>
 <div class="block">A monotonic "elapsed" counter, queried on demand -- what <a href="TickThrottler.html" title="class in com.arryn.satchel.common.util.schedule"><code>TickThrottler</code></a> and
- <a href="TickDelay.html" title="class in com.arryn.satchel.common.util.schedule"><code>TickDelay</code></a> both gate against. Implementations decide what a unit is: real game
- ticks, wall time, number of times this clock has been polled (<a href="SchedulerClock.AutoClock.html" title="class in com.arryn.satchel.common.util.schedule"><code>SchedulerClock.AutoClock</code></a>), anything
- monotonic. Moved out from under <code>TickThrottler</code>'s own namespace (SAT_070) once
- <a href="TickDelay.html" title="class in com.arryn.satchel.common.util.schedule"><code>TickDelay</code></a>, an unrelated consumer, needed the same clock abstraction -- named for the
- role, not for either specific gate built on top of it.</div>
+ <a href="TickDelay.html" title="class in com.arryn.satchel.common.util.schedule"><code>TickDelay</code></a> both gate against. Implementations decide what a unit is: real game ticks,
+ wall time, number of times this clock has been polled (<a href="SchedulerClock.AutoClock.html" title="class in com.arryn.satchel.common.util.schedule"><code>SchedulerClock.AutoClock</code></a>), anything
+ monotonic. Named for the role, not for either specific gate built on top of it.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -137,7 +135,9 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/LongSupplier.html" title="class or interface in java.util.function" class="external-link">LongSupplier</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#elapsedSupplier()" class="member-name-link">elapsedSupplier</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block"><a href="#elapsed()"><code>elapsed()</code></a> as a supplier.</div>
+</div>
 </div>
 </div>
 </div>
@@ -164,6 +164,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="elapsedSupplier()">
 <h3>elapsedSupplier</h3>
 <div class="member-signature"><span class="return-type"><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/LongSupplier.html" title="class or interface in java.util.function" class="external-link">LongSupplier</a></span>&nbsp;<span class="element-name">elapsedSupplier</span>()</div>
+<div class="block"><a href="#elapsed()"><code>elapsed()</code></a> as a supplier.</div>
 </section>
 </li>
 </ul>

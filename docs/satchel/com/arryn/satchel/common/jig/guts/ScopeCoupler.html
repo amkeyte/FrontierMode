@@ -89,16 +89,15 @@ extends <a href="IJigConfigurable.html" title="interface in com.arryn.satchel.co
  not per scope instance.
 
  <p>
- This is the "Coupler" touch point named in SAT_053's ownership split: it owns
- scope-readiness, a different axis on a different clock than a bundle's own lifecycle
- state machine -- a scope can be gate-able independently of whether any one of its
- bundles has loaded (a future BlockJig's chunk actually loaded vs. ticket-requested; a
- future <code>BossMobScopeCoupler</code> answering "is this mob actually materialized," not
- just "does the entity resolve"). <a href="AScopeCoupler.html" title="class in com.arryn.satchel.common.jig.guts"><code>AScopeCoupler</code></a> supplies no hook: a coupler
- implements every hook below, and <a href="#markReady(com.arryn.satchel.common.jig.guts.ScopeInfo)"><code>markReady(com.arryn.satchel.common.jig.guts.ScopeInfo)</code></a>, so what it gates is stated and
- never inherited. A module supplies its own through <code>JigBindingConfig#couplerType</code>.
- The three couplers Satchel supplies implement each hook as a pass-through and are the
- worked example; none of them gates anything yet.</div>
+ The coupler owns scope-readiness, a different axis on a different clock than a bundle's own
+ lifecycle state machine -- a scope can be gate-able independently of whether any one of its
+ bundles has loaded (a future BlockJig's chunk actually loaded vs. ticket-requested; a future
+ <code>BossMobScopeCoupler</code> answering "is this mob actually materialized," not just "does
+ the entity resolve"). <a href="AScopeCoupler.html" title="class in com.arryn.satchel.common.jig.guts"><code>AScopeCoupler</code></a> supplies no hook: a coupler implements every
+ hook below, and <a href="#markReady(com.arryn.satchel.common.jig.guts.ScopeInfo)"><code>markReady(com.arryn.satchel.common.jig.guts.ScopeInfo)</code></a>, so what it gates is stated and never inherited. A module
+ supplies its own through <code>JigBindingConfig#couplerType</code>. The three couplers Satchel
+ supplies implement each hook as a pass-through and are the worked example; none of them
+ gates anything yet.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -212,7 +211,9 @@ extends <a href="IJigConfigurable.html" title="interface in com.arryn.satchel.co
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#installEngine(com.arryn.satchel.common.jig.guts.ScopeEngine)" class="member-name-link">installEngine</a><wbr>(<a href="ScopeEngine.html" title="interface in com.arryn.satchel.common.jig.guts">ScopeEngine</a>&nbsp;engine)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">Gives the coupler its engine.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>boolean</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#isReady(com.arryn.satchel.common.jig.guts.ScopeInfo)" class="member-name-link">isReady</a><wbr>(<a href="ScopeInfo.html" title="interface in com.arryn.satchel.common.jig.guts">ScopeInfo</a>&nbsp;info)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
@@ -222,32 +223,42 @@ extends <a href="IJigConfigurable.html" title="interface in com.arryn.satchel.co
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>boolean</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#markReady(com.arryn.satchel.common.jig.guts.ScopeInfo)" class="member-name-link">markReady</a><wbr>(<a href="ScopeInfo.html" title="interface in com.arryn.satchel.common.jig.guts">ScopeInfo</a>&nbsp;info)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
-<div class="block">Coupler-level readiness check/latch -- meant to inspect external state (a player's
- network sync state, a chunk's load state, a boss mob's materialization) and flip
- this scope ready if that state now allows it.</div>
+<div class="block">Coupler-level readiness check/latch -- meant to inspect external state (a player's network
+ sync state, a chunk's load state, a boss mob's materialization) and flip this scope ready if
+ that state now allows it.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#onExecutionPulse(com.arryn.satchel.common.jig.guts.ScopeInfoImpl)" class="member-name-link">onExecutionPulse</a><wbr>(<a href="ScopeInfoImpl.html" title="class in com.arryn.satchel.common.jig.guts">ScopeInfoImpl</a>&nbsp;info)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">Saves and syncs the scope's bundles, if the jig takes part in the execution pulse.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#onJigTick(com.arryn.satchel.common.jig.guts.ScopeInfoImpl)" class="member-name-link">onJigTick</a><wbr>(<a href="ScopeInfoImpl.html" title="class in com.arryn.satchel.common.jig.guts">ScopeInfoImpl</a>&nbsp;info)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">Ticks the scope's bundles, if the jig takes part in the tick.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#onScopeLoad(com.arryn.satchel.common.jig.guts.ScopeInfoImpl)" class="member-name-link">onScopeLoad</a><wbr>(<a href="ScopeInfoImpl.html" title="class in com.arryn.satchel.common.jig.guts">ScopeInfoImpl</a>&nbsp;info)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">The scope is loading: creates and attaches its Trinkets.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#onScopeUnload(com.arryn.satchel.common.jig.guts.ScopeInfoImpl)" class="member-name-link">onScopeUnload</a><wbr>(<a href="ScopeInfoImpl.html" title="class in com.arryn.satchel.common.jig.guts">ScopeInfoImpl</a>&nbsp;info)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">The scope is unloading: detaches its Trinkets and unloads its bundles.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#pushTo(com.arryn.satchel.common.jig.guts.ScopeInfoImpl,net.minecraft.world.entity.player.Player)" class="member-name-link">pushTo</a><wbr>(<a href="ScopeInfoImpl.html" title="class in com.arryn.satchel.common.jig.guts">ScopeInfoImpl</a>&nbsp;info,
  net.minecraft.world.entity.player.Player&nbsp;player)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
-<div class="block">Sends this scope's networked bundles to one player, who has just joined its audience (SAT_144).</div>
+<div class="block">Sends this scope's networked bundles to one player, who has just joined its audience.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#requireReady(com.arryn.satchel.common.jig.guts.ScopeInfo,com.arryn.satchel.common.identity.BundleKey)" class="member-name-link">requireReady</a><wbr>(<a href="ScopeInfo.html" title="interface in com.arryn.satchel.common.jig.guts">ScopeInfo</a>&nbsp;info,
  <a href="../../identity/BundleKey.html" title="class in com.arryn.satchel.common.identity">BundleKey</a>&lt;?&gt;&nbsp;key)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">Checks that a scope may be used now.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#tickTrinketAfter(com.arryn.satchel.common.jig.guts.ScopeInfoImpl,com.arryn.satchel.common.trinket.Ticking)" class="member-name-link">tickTrinketAfter</a><wbr>(<a href="ScopeInfoImpl.html" title="class in com.arryn.satchel.common.jig.guts">ScopeInfoImpl</a>&nbsp;info,
  <a href="../../trinket/Ticking.html" title="interface in com.arryn.satchel.common.trinket">Ticking</a>&nbsp;trinket)</code></div>
@@ -333,7 +344,7 @@ extends <a href="IJigConfigurable.html" title="interface in com.arryn.satchel.co
 <div class="member-signature"><span class="type-parameters">&lt;B extends <a href="../../bundle/SatchelBundle.html" title="class in com.arryn.satchel.common.bundle">SatchelBundle</a>&gt;</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Optional.html" title="class or interface in java.util" class="external-link">Optional</a>&lt;B&gt;</span>&nbsp;<span class="element-name">createIfAllowed</span><wbr><span class="parameters">(<a href="ScopeInfoImpl.html" title="class in com.arryn.satchel.common.jig.guts">ScopeInfoImpl</a>&nbsp;info,
  <a href="../../identity/BundleKey.html" title="class in com.arryn.satchel.common.identity">BundleKey</a>&lt;B&gt;&nbsp;key)</span></div>
 <div class="block">Creates the bundle if the create hooks allow it, and answers empty, throwing nothing, if they do not. The client
- engine calls it for a bundle it does not hold whose parcel has arrived (SAT_200), so a gate can hold the bundle
+ engine calls it for a bundle it does not hold whose parcel has arrived, so a gate can hold the bundle
  back and the engine asks again on a later pulse. The access hooks do not run, since nothing is handed to a
  reader.</div>
 </section>
@@ -342,13 +353,13 @@ extends <a href="IJigConfigurable.html" title="interface in com.arryn.satchel.co
 <section class="detail" id="markReady(com.arryn.satchel.common.jig.guts.ScopeInfo)">
 <h3>markReady</h3>
 <div class="member-signature"><span class="return-type">boolean</span>&nbsp;<span class="element-name">markReady</span><wbr><span class="parameters">(<a href="ScopeInfo.html" title="interface in com.arryn.satchel.common.jig.guts">ScopeInfo</a>&nbsp;info)</span></div>
-<div class="block">Coupler-level readiness check/latch -- meant to inspect external state (a player's
- network sync state, a chunk's load state, a boss mob's materialization) and flip
- this scope ready if that state now allows it. Distinct from <a href="../config/JigPolicies.Readiness.html#mode()"><code>JigPolicies.Readiness.mode()</code></a>, which only selects IMMEDIATE vs. DEFERRED; this is
- the hook a DEFERRED coupler would actually implement. <a href="AScopeCoupler.html" title="class in com.arryn.satchel.common.jig.guts"><code>AScopeCoupler</code></a> has no
- default body for this one (every concrete coupler must supply it), but as of
- SAT_053's audit (2026-09-10) every real coupler runs IMMEDIATE mode, so none of them
- currently give it real logic.</div>
+<div class="block">Coupler-level readiness check/latch -- meant to inspect external state (a player's network
+ sync state, a chunk's load state, a boss mob's materialization) and flip this scope ready if
+ that state now allows it. Distinct from <a href="../config/JigPolicies.Readiness.html#mode()"><code>JigPolicies.Readiness.mode()</code></a>, which only
+ selects IMMEDIATE vs. DEFERRED; this is the hook a DEFERRED coupler would actually
+ implement. <a href="AScopeCoupler.html" title="class in com.arryn.satchel.common.jig.guts"><code>AScopeCoupler</code></a> has no default body for this one (every concrete coupler
+ must supply it), but every coupler Satchel supplies runs IMMEDIATE mode, so none of them
+ gives it real logic.</div>
 </section>
 </li>
 <li>
@@ -376,30 +387,41 @@ extends <a href="IJigConfigurable.html" title="interface in com.arryn.satchel.co
 <h3>requireReady</h3>
 <div class="member-signature"><span class="return-type">void</span>&nbsp;<span class="element-name">requireReady</span><wbr><span class="parameters">(<a href="ScopeInfo.html" title="interface in com.arryn.satchel.common.jig.guts">ScopeInfo</a>&nbsp;info,
  <a href="../../identity/BundleKey.html" title="class in com.arryn.satchel.common.identity">BundleKey</a>&lt;?&gt;&nbsp;key)</span></div>
+<div class="block">Checks that a scope may be used now.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>key</code> - the bundle being asked for, for the message</dd>
+<dt>Throws:</dt>
+<dd><code><a href="SatchelException.AccessFailed.html" title="class in com.arryn.satchel.common.jig.guts">SatchelException.AccessFailed</a></code> - if the scope is not ready</dd>
+</dl>
 </section>
 </li>
 <li>
 <section class="detail" id="onScopeLoad(com.arryn.satchel.common.jig.guts.ScopeInfoImpl)">
 <h3>onScopeLoad</h3>
 <div class="member-signature"><span class="return-type">void</span>&nbsp;<span class="element-name">onScopeLoad</span><wbr><span class="parameters">(<a href="ScopeInfoImpl.html" title="class in com.arryn.satchel.common.jig.guts">ScopeInfoImpl</a>&nbsp;info)</span></div>
+<div class="block">The scope is loading: creates and attaches its Trinkets.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="onExecutionPulse(com.arryn.satchel.common.jig.guts.ScopeInfoImpl)">
 <h3>onExecutionPulse</h3>
 <div class="member-signature"><span class="return-type">void</span>&nbsp;<span class="element-name">onExecutionPulse</span><wbr><span class="parameters">(<a href="ScopeInfoImpl.html" title="class in com.arryn.satchel.common.jig.guts">ScopeInfoImpl</a>&nbsp;info)</span></div>
+<div class="block">Saves and syncs the scope's bundles, if the jig takes part in the execution pulse.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="onJigTick(com.arryn.satchel.common.jig.guts.ScopeInfoImpl)">
 <h3>onJigTick</h3>
 <div class="member-signature"><span class="return-type">void</span>&nbsp;<span class="element-name">onJigTick</span><wbr><span class="parameters">(<a href="ScopeInfoImpl.html" title="class in com.arryn.satchel.common.jig.guts">ScopeInfoImpl</a>&nbsp;info)</span></div>
+<div class="block">Ticks the scope's bundles, if the jig takes part in the tick.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="onScopeUnload(com.arryn.satchel.common.jig.guts.ScopeInfoImpl)">
 <h3>onScopeUnload</h3>
 <div class="member-signature"><span class="return-type">void</span>&nbsp;<span class="element-name">onScopeUnload</span><wbr><span class="parameters">(<a href="ScopeInfoImpl.html" title="class in com.arryn.satchel.common.jig.guts">ScopeInfoImpl</a>&nbsp;info)</span></div>
+<div class="block">The scope is unloading: detaches its Trinkets and unloads its bundles.</div>
 </section>
 </li>
 <li>
@@ -407,7 +429,7 @@ extends <a href="IJigConfigurable.html" title="interface in com.arryn.satchel.co
 <h3>pushTo</h3>
 <div class="member-signature"><span class="modifiers">default</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">pushTo</span><wbr><span class="parameters">(<a href="ScopeInfoImpl.html" title="class in com.arryn.satchel.common.jig.guts">ScopeInfoImpl</a>&nbsp;info,
  net.minecraft.world.entity.player.Player&nbsp;player)</span></div>
-<div class="block">Sends this scope's networked bundles to one player, who has just joined its audience (SAT_144).
+<div class="block">Sends this scope's networked bundles to one player, who has just joined its audience.
  Forwarded to the engine; a client's does nothing.</div>
 </section>
 </li>
@@ -482,6 +504,7 @@ extends <a href="IJigConfigurable.html" title="interface in com.arryn.satchel.co
 <section class="detail" id="installEngine(com.arryn.satchel.common.jig.guts.ScopeEngine)">
 <h3>installEngine</h3>
 <div class="member-signature"><span class="return-type">void</span>&nbsp;<span class="element-name">installEngine</span><wbr><span class="parameters">(<a href="ScopeEngine.html" title="interface in com.arryn.satchel.common.jig.guts">ScopeEngine</a>&nbsp;engine)</span></div>
+<div class="block">Gives the coupler its engine. Satchel calls this once, when it creates the coupler.</div>
 </section>
 </li>
 <li>

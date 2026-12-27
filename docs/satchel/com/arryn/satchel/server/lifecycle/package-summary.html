@@ -40,7 +40,7 @@ loadScripts(document, 'script');</script>
 <div>
 <ul class="sub-nav-list">
 <li>Package:&nbsp;</li>
-<li>Description&nbsp;|&nbsp;</li>
+<li><a href="#package-description">Description</a>&nbsp;|&nbsp;</li>
 <li>Related Packages&nbsp;|&nbsp;</li>
 <li><a href="#class-summary">Classes and Interfaces</a></li>
 </ul>
@@ -60,6 +60,11 @@ loadScripts(document, 'script');</script>
 </div>
 <hr>
 <div class="package-signature">package <span class="element-name">com.arryn.satchel.server.lifecycle</span></div>
+<section class="package-description" id="package-description">
+<div class="block">What Satchel does on the server as a server starts and stops, levels load and unload, and players come and
+ go: the listeners on the loader's events, the ordered work behind them, and the server's answers to lookups
+ such as an entity by UUID.</div>
+</section>
 <section class="summary">
 <ul class="summary-list">
 <li>
@@ -70,24 +75,22 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color class-summary class-summary-tab2"><a href="ServerForgeEgress.html" title="class in com.arryn.satchel.server.lifecycle">ServerForgeEgress</a></div>
 <div class="col-last even-row-color class-summary class-summary-tab2">
-<div class="block">Server-side <a href="../../common/jig/guts/ForgeEgress.html" title="interface in com.arryn.satchel.common.jig.guts"><code>ForgeEgress</code></a>: today's exact <code>MobJig</code> lookup logic
- (<code>ServerLevel#getEntity(UUID)</code>, backed by the server's own entity index), relocated here
- rather than rewritten.</div>
+<div class="block">Server-side <a href="../../common/jig/guts/ForgeEgress.html" title="interface in com.arryn.satchel.common.jig.guts"><code>ForgeEgress</code></a>: <code>ServerLevel#getEntity(UUID)</code>, backed by the server's
+ own entity index.</div>
 </div>
 <div class="col-first odd-row-color class-summary class-summary-tab2"><a href="ServerForgeIngress.html" title="class in com.arryn.satchel.server.lifecycle">ServerForgeIngress</a></div>
 <div class="col-last odd-row-color class-summary class-summary-tab2">
 <div class="block">Forge ingress for server-side scopeInfo discovery: one listener per event, each of which reads the
- values out of the event, applies the event's own guard and calls <a href="ServerLifecycle.html" title="class in com.arryn.satchel.server.lifecycle"><code>ServerLifecycle</code></a> (SAT_180),
+ values out of the event, applies the event's own guard and calls <a href="ServerLifecycle.html" title="class in com.arryn.satchel.server.lifecycle"><code>ServerLifecycle</code></a>,
  where the ordering lives.</div>
 </div>
 <div class="col-first even-row-color class-summary class-summary-tab2"><a href="ServerLifecycle.html" title="class in com.arryn.satchel.server.lifecycle">ServerLifecycle</a></div>
 <div class="col-last even-row-color class-summary class-summary-tab2">
-<div class="block">What the server's lifecycle does, and in what order, once the loader has said something happened
- (SAT_180).</div>
+<div class="block">What the server's lifecycle does, and in what order, once the loader has said something happened.</div>
 </div>
 <div class="col-first odd-row-color class-summary class-summary-tab2"><a href="ServerMobDataIngress.html" title="class in com.arryn.satchel.server.lifecycle">ServerMobDataIngress</a></div>
 <div class="col-last odd-row-color class-summary class-summary-tab2">
-<div class="block">Concern-grouped ingress for <a href="../../common/util/MobData.html" title="class in com.arryn.satchel.common.util"><code>MobData</code></a>'s own lifecycle (SAT_094): the three raw Forge events
+<div class="block">Concern-grouped ingress for <a href="../../common/util/MobData.html" title="class in com.arryn.satchel.common.util"><code>MobData</code></a>'s own lifecycle: the three raw Forge events
  that keep a mob's data container attached, carried across a conversion, and copied onto the
  damage carriers it spawns.</div>
 </div>

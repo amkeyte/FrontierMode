@@ -110,7 +110,9 @@ loadScripts(document, 'script');</script>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#register(com.arryn.satchel.common.jig.config.JigPolicies.SideApplicability,java.util.function.Supplier)" class="member-name-link">register</a><wbr>(<a href="../jig/config/JigPolicies.SideApplicability.html" title="enum class in com.arryn.satchel.common.jig.config">JigPolicies.SideApplicability</a>&nbsp;side,
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/Supplier.html" title="class or interface in java.util.function" class="external-link">Supplier</a>&lt;<a href="IngressConfig.html" title="class in com.arryn.satchel.common.ingress">IngressConfig</a>&gt;&nbsp;factory)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Registers a module's ingress for one side or both.</div>
+</div>
 </div>
 </div>
 </div>
@@ -133,6 +135,7 @@ loadScripts(document, 'script');</script>
 <h3>register</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">register</span><wbr><span class="parameters">(<a href="../jig/config/JigPolicies.SideApplicability.html" title="enum class in com.arryn.satchel.common.jig.config">JigPolicies.SideApplicability</a>&nbsp;side,
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/Supplier.html" title="class or interface in java.util.function" class="external-link">Supplier</a>&lt;<a href="IngressConfig.html" title="class in com.arryn.satchel.common.ingress">IngressConfig</a>&gt;&nbsp;factory)</span></div>
+<div class="block">Registers a module's ingress for one side or both. The factory runs once for each side, as that side boots.</div>
 <dl class="notes">
 <dt>Throws:</dt>
 <dd><code><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/IllegalStateException.html" title="class or interface in java.lang" class="external-link">IllegalStateException</a></code> - if a side this applies to has already booted</dd>

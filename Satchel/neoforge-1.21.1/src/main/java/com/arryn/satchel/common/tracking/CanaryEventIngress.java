@@ -21,6 +21,7 @@ public final class CanaryEventIngress {
 
     private static final IngressKey INGRESS = new IngressKey("satchelhealth:canary_events");
 
+    /** Registers this ingress, for the server. */
     public static void register() {
         Satchel.registerIngress(JigPolicies.SideApplicability.SERVER, () -> build());
     }

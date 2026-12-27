@@ -84,10 +84,9 @@ loadScripts(document, 'script');</script>
 </span><span class="modifiers">public final class </span><span class="element-name type-name-label">ServerForgeEgress</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>
 implements <a href="../../common/jig/guts/ForgeEgress.html" title="interface in com.arryn.satchel.common.jig.guts">ForgeEgress</a></span></div>
-<div class="block">Server-side <a href="../../common/jig/guts/ForgeEgress.html" title="interface in com.arryn.satchel.common.jig.guts"><code>ForgeEgress</code></a>: today's exact <code>MobJig</code> lookup logic
- (<code>ServerLevel#getEntity(UUID)</code>, backed by the server's own entity index), relocated here
- rather than rewritten. Paired with <a href="ServerForgeIngress.html" title="class in com.arryn.satchel.server.lifecycle"><code>ServerForgeIngress</code></a>, same package, same "one file
- touches this Forge/engine capability" convention -- see RM_SAT_022 ("Roger").
+<div class="block">Server-side <a href="../../common/jig/guts/ForgeEgress.html" title="interface in com.arryn.satchel.common.jig.guts"><code>ForgeEgress</code></a>: <code>ServerLevel#getEntity(UUID)</code>, backed by the server's
+ own entity index. Paired with <a href="ServerForgeIngress.html" title="class in com.arryn.satchel.server.lifecycle"><code>ServerForgeIngress</code></a>, same package, same "one file touches
+ this Forge/engine capability" convention.
 
  <p>
  Installed once per server foundation, from <code>ServerFoundationBooter#installFoundation()</code>.</div>
@@ -121,14 +120,15 @@ implements <a href="../../common/jig/guts/ForgeEgress.html" title="interface in 
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Optional.html" title="class or interface in java.util" class="external-link">Optional</a>&lt;net.minecraft.world.entity.Entity&gt;</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getEntity(net.minecraft.world.level.Level,java.util.UUID)" class="member-name-link">getEntity</a><wbr>(net.minecraft.world.level.Level&nbsp;level,
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a>&nbsp;uuid)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">The entity with this id in <code>level</code>, or empty if it is not there now.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Optional.html" title="class or interface in java.util" class="external-link">Optional</a>&lt;net.minecraft.world.entity.player.Player&gt;</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getPlayer(java.util.UUID)" class="member-name-link">getPlayer</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a>&nbsp;uuid)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">SAT_071: reaches the online-player list directly via <code>ServerLifecycleHooks</code> --
- verified real against the mapped MC jar, not assumed -- rather than through any specific
- <code>ServerLevel</code>, since a player's current dimension is exactly the thing a caller
- resolving fresh every call doesn't have cached anywhere to ask.</div>
+<div class="block">Reaches the online-player list directly via <code>ServerLifecycleHooks</code> rather than through
+ any specific <code>ServerLevel</code>, since a player's current dimension is exactly the thing a
+ caller resolving fresh every call doesn't have cached anywhere to ask.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Iterable.html" title="class or interface in java.lang" class="external-link">Iterable</a>&lt;net.minecraft.world.level.Level&gt;</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#levels()" class="member-name-link">levels</a>()</code></div>
@@ -173,6 +173,8 @@ implements <a href="../../common/jig/guts/ForgeEgress.html" title="interface in 
 <h3>getEntity</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Optional.html" title="class or interface in java.util" class="external-link">Optional</a>&lt;net.minecraft.world.entity.Entity&gt;</span>&nbsp;<span class="element-name">getEntity</span><wbr><span class="parameters">(net.minecraft.world.level.Level&nbsp;level,
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a>&nbsp;uuid)</span></div>
+<div class="block"><span class="descfrm-type-label">Description copied from interface:&nbsp;<code><a href="../../common/jig/guts/ForgeEgress.html#getEntity(net.minecraft.world.level.Level,java.util.UUID)">ForgeEgress</a></code></span></div>
+<div class="block">The entity with this id in <code>level</code>, or empty if it is not there now.</div>
 <dl class="notes">
 <dt>Specified by:</dt>
 <dd><code><a href="../../common/jig/guts/ForgeEgress.html#getEntity(net.minecraft.world.level.Level,java.util.UUID)">getEntity</a></code>&nbsp;in interface&nbsp;<code><a href="../../common/jig/guts/ForgeEgress.html" title="interface in com.arryn.satchel.common.jig.guts">ForgeEgress</a></code></dd>
@@ -183,10 +185,9 @@ implements <a href="../../common/jig/guts/ForgeEgress.html" title="interface in 
 <section class="detail" id="getPlayer(java.util.UUID)">
 <h3>getPlayer</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Optional.html" title="class or interface in java.util" class="external-link">Optional</a>&lt;net.minecraft.world.entity.player.Player&gt;</span>&nbsp;<span class="element-name">getPlayer</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a>&nbsp;uuid)</span></div>
-<div class="block">SAT_071: reaches the online-player list directly via <code>ServerLifecycleHooks</code> --
- verified real against the mapped MC jar, not assumed -- rather than through any specific
- <code>ServerLevel</code>, since a player's current dimension is exactly the thing a caller
- resolving fresh every call doesn't have cached anywhere to ask.</div>
+<div class="block">Reaches the online-player list directly via <code>ServerLifecycleHooks</code> rather than through
+ any specific <code>ServerLevel</code>, since a player's current dimension is exactly the thing a
+ caller resolving fresh every call doesn't have cached anywhere to ask.</div>
 <dl class="notes">
 <dt>Specified by:</dt>
 <dd><code><a href="../../common/jig/guts/ForgeEgress.html#getPlayer(java.util.UUID)">getPlayer</a></code>&nbsp;in interface&nbsp;<code><a href="../../common/jig/guts/ForgeEgress.html" title="interface in com.arryn.satchel.common.jig.guts">ForgeEgress</a></code></dd>

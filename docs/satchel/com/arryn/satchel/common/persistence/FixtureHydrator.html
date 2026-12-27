@@ -98,7 +98,9 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(com.arryn.satchel.common.bundle.SatchelBundle,com.arryn.satchel.common.persistence.FixtureHydrationSource)" class="member-name-link">FixtureHydrator</a><wbr>(<a href="../bundle/SatchelBundle.html" title="class in com.arryn.satchel.common.bundle">SatchelBundle</a>&nbsp;bundle,
  <a href="FixtureHydrationSource.html" title="interface in com.arryn.satchel.common.persistence">FixtureHydrationSource</a>&nbsp;source)</code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Loads <code>bundle</code>'s fixtures from <code>source</code>.</div>
+</div>
 </div>
 </section>
 </li>
@@ -147,6 +149,8 @@ loadScripts(document, 'script');</script>
 <h3>FixtureHydrator</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">FixtureHydrator</span><wbr><span class="parameters">(<a href="../bundle/SatchelBundle.html" title="class in com.arryn.satchel.common.bundle">SatchelBundle</a>&nbsp;bundle,
  <a href="FixtureHydrationSource.html" title="interface in com.arryn.satchel.common.persistence">FixtureHydrationSource</a>&nbsp;source)</span></div>
+<div class="block">Loads <code>bundle</code>'s fixtures from <code>source</code>. It makes missing fixtures only if the bundle is a
+ <a href="../stitch/CreateAtHydrateStitch.html" title="interface in com.arryn.satchel.common.stitch"><code>CreateAtHydrateStitch</code></a> that allows it.</div>
 </section>
 </li>
 </ul>

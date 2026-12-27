@@ -79,11 +79,11 @@ loadScripts(document, 'script');</script>
 <div class="type-signature"><span class="annotations"><a href="../../common/platform/PlatformBound.html" title="annotation interface in com.arryn.satchel.common.platform">@PlatformBound</a>(<a href="../../common/platform/PlatformBound.html#reason()">reason</a>="health-probe")
 </span><span class="modifiers">public final class </span><span class="element-name type-name-label">CanaryCleanupHealthCheck</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
-<div class="block">Discards the canaries an earlier run left behind (SAT_113). A canary is persistent and the world keeps it,
- so every earlier run's canary is still at spawn carrying the mark, and this run's UUID is not remembered
- across a restart. Repeated on every pass, because a stray's chunk can finish loading a few ticks after the
- first. Server only: it walks the loaded entities of a <code>ServerLevel</code>. The canary itself is kept alive by
- <code>CanaryHealthCheck</code>, which is why this ran from there until it had to name the server's class.</div>
+<div class="block">Discards the canaries an earlier run left behind. A canary is persistent and the world keeps it, so every
+ earlier run's canary is still at spawn carrying the mark, and this run's UUID is not remembered across a
+ restart. Repeated on every pass, because a stray's chunk can finish loading a few ticks after the first.
+ Server only: it walks the loaded entities of a <code>ServerLevel</code>. The canary itself is kept alive by
+ <code>CanaryHealthCheck</code>.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -118,7 +118,9 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#register()" class="member-name-link">register</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Contributes the check to the server's level host.</div>
+</div>
 </div>
 </div>
 </div>
@@ -140,6 +142,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="register()">
 <h3>register</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">register</span>()</div>
+<div class="block">Contributes the check to the server's level host.</div>
 </section>
 </li>
 </ul>

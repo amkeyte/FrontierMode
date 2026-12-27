@@ -78,6 +78,8 @@ loadScripts(document, 'script');</script>
 <hr>
 <div class="type-signature"><span class="modifiers">public final class </span><span class="element-name type-name-label">JigConfigValidator</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
+<div class="block">Checks a jig's config before it is compiled, so that a mistake stops the boot with a message naming the
+ jig.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -95,7 +97,9 @@ loadScripts(document, 'script');</script>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#validate(com.arryn.satchel.common.identity.JigKey,com.arryn.satchel.common.jig.config.JigConfig.Presets)" class="member-name-link">validate</a><wbr>(<a href="../../identity/JigKey.html" title="class in com.arryn.satchel.common.identity">JigKey</a>&lt;?&gt;&nbsp;key,
  <a href="JigConfig.Presets.html" title="class in com.arryn.satchel.common.jig.config">JigConfig.Presets</a>&lt;?,<wbr>?&gt;&nbsp;p)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Checks every part of a config.</div>
+</div>
 </div>
 </div>
 </div>
@@ -118,6 +122,14 @@ loadScripts(document, 'script');</script>
 <h3>validate</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">validate</span><wbr><span class="parameters">(<a href="../../identity/JigKey.html" title="class in com.arryn.satchel.common.identity">JigKey</a>&lt;?&gt;&nbsp;key,
  <a href="JigConfig.Presets.html" title="class in com.arryn.satchel.common.jig.config">JigConfig.Presets</a>&lt;?,<wbr>?&gt;&nbsp;p)</span></div>
+<div class="block">Checks every part of a config.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>key</code> - the jig, for the message</dd>
+<dd><code>p</code> - the config's stored values</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/IllegalStateException.html" title="class or interface in java.lang" class="external-link">IllegalStateException</a></code> - if a required value is missing, or two values contradict each other</dd>
+</dl>
 </section>
 </li>
 </ul>

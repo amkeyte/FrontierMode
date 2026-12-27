@@ -20,7 +20,7 @@ import javax.annotation.Nullable;
 import java.util.Optional;
 
 /**
- * Satchel-internal storage behind {@link MobData} (SAT_094): the {@code satchel:mob_data} Forge
+ * Satchel-internal storage behind {@link MobData}: the {@code satchel_ecosystem:mob_data} Forge
  * capability -- Satchel's own private slot on an entity, saved with it. Module code never touches
  * this class; it reads and writes through {@link MobData}. Public only so Satchel's registration
  * ({@code SatchelMod}) and ingress ({@code ServerMobDataIngress}) can reach it.
@@ -35,11 +35,14 @@ import java.util.Optional;
  * are invalid; doing it this way means {@code reviveCaps()} really brings the data back, which is
  * what copying data off a mob that conversion has just discarded relies on.
  */
+// see SAT_094
 @PlatformBound(reason = "mob data namespace")
 public final class MobDataStore {
 
+    /** The capability's id, {@code satchel_ecosystem:mob_data}. */
     public static final ResourceLocation ID = Ids.id(SatchelMod.MODID, "mob_data");
 
+    /** The capability an entity's store is found by. */
     public static final Capability<MobDataStore> CAPABILITY = CapabilityManager.get(new CapabilityToken<>() {});
 
     private CompoundTag data = new CompoundTag();
@@ -102,7 +105,7 @@ public final class MobDataStore {
     }
 
     /**
-     * For the {@code MobData.has} health probe (SAT_179): puts {@code mob} in the state a saved mob is
+     * For the {@code MobData.has} health probe: puts {@code mob} in the state a saved mob is
      * in when its {@code namespace} compound came back empty. Saves the mob, replaces that namespace's
      * compound in the saved copy of this container with an empty one, and loads the copy back. Where the
      * capability's data sits in the entity's saved tag is known here and nowhere else, so the probe does
@@ -112,6 +115,7 @@ public final class MobDataStore {
      *                               namespace}: the probe wrote it first, so the layout is not what
      *                               this method reads
      */
+    // see SAT_179
     public static void reloadWithEmptyCompound(Mob mob, ResourceLocation namespace) {
         CompoundTag saved = new CompoundTag();
         mob.saveWithoutId(saved);

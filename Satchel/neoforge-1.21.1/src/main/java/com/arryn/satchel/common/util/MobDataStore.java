@@ -21,7 +21,7 @@ import java.util.Optional;
 import java.util.function.Supplier;
 
 /**
- * Satchel-internal storage behind {@link MobData} (SAT_094): the {@code satchel:mob_data} NeoForge
+ * Satchel-internal storage behind {@link MobData}: the {@code satchel_ecosystem:mob_data} NeoForge
  * data attachment -- Satchel's own private slot on an entity, saved with it. Module code never touches
  * this class; it reads and writes through {@link MobData}. Public only so Satchel's registration
  * ({@code SatchelMod}) can reach it.
@@ -37,9 +37,11 @@ import java.util.function.Supplier;
  * readable; {@link #ofDiscarded} reads it anyway, for copying data off a mob that conversion has just
  * discarded.
  */
+// see SAT_094
 @PlatformBound(reason = "mob data namespace")
 public final class MobDataStore implements INBTSerializable<CompoundTag> {
 
+    /** The capability's id, {@code satchel_ecosystem:mob_data}. */
     public static final ResourceLocation ID = Ids.id(SatchelMod.MODID, "mob_data");
 
     private static final DeferredRegister<AttachmentType<?>> ATTACHMENT_TYPES =
@@ -116,7 +118,7 @@ public final class MobDataStore implements INBTSerializable<CompoundTag> {
     }
 
     /**
-     * For the {@code MobData.has} health probe (SAT_179): puts {@code mob} in the state a saved mob is
+     * For the {@code MobData.has} health probe: puts {@code mob} in the state a saved mob is
      * in when its {@code namespace} compound came back empty. Saves the mob, replaces that namespace's
      * compound in the saved copy of this container with an empty one, and loads the copy back. Where the
      * capability's data sits in the entity's saved tag is known here and nowhere else, so the probe does
@@ -126,6 +128,7 @@ public final class MobDataStore implements INBTSerializable<CompoundTag> {
      *                               namespace}: the probe wrote it first, so the layout is not what
      *                               this method reads
      */
+    // see SAT_179
     public static void reloadWithEmptyCompound(Mob mob, ResourceLocation namespace) {
         CompoundTag saved = new CompoundTag();
         mob.saveWithoutId(saved);

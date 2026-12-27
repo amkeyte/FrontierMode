@@ -21,6 +21,7 @@ public final class NbtFixtureHydrationSource
 
     private final CompoundTag root;
 
+    /** Reads from {@code root}, a compound that {@link com.arryn.satchel.common.bundle.SatchelBundle#saveAll()} made. */
     public NbtFixtureHydrationSource(CompoundTag root) {
         this.root = Objects.requireNonNull(root, "root");
     }

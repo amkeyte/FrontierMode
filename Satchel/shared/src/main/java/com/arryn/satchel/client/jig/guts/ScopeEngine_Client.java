@@ -19,9 +19,14 @@ import com.arryn.satchel.common.util.out.OUT;
 
 import java.util.*;
 
+/**
+ * The client's engine: creates bundles, applies the parcels that arrive for them, and ticks them. It saves
+ * nothing and sends nothing.
+ */
 @MonitorHook(why = "opens an item around each parcel a client reads")
 public final class ScopeEngine_Client implements ScopeEngine {
 
+    /** Made on the client's thread only. */
     public ScopeEngine_Client() {
         Satchel.requireClient();
     }
@@ -230,12 +235,13 @@ public final class ScopeEngine_Client implements ScopeEngine {
     }
 
     /**
-     * Creates each bundle this jig declares, and this scope does not hold, whose parcel is waiting (SAT_200). The
+     * Creates each bundle this jig declares, and this scope does not hold, whose parcel is waiting. The
      * server's send is what makes a client bundle, so nothing on the client has to ask for one first, and a parcel
      * cannot sit in {@link ParcelInbox} for want of a reader. The coupler's create hooks apply: a bundle they refuse is
      * not made, its parcel stays, and the next pulse asks again. A bundle the server never sends is made only by a
      * {@code getOrCreate}, as before.
      */
+    // see SAT_200
     private void createBundlesWithWaitingParcels(ScopeInfoImpl info) {
         for (BundleKey<?> key : bundleDecls.keySet()) {
             if (ask(info, key).isPresent()) continue;
@@ -352,6 +358,7 @@ public final class ScopeEngine_Client implements ScopeEngine {
         }
     }
 
+    /** This engine's name, for log lines. */
     public String debugName() {
         return getClass().getSimpleName() + "@" + System.identityHashCode(this);
     }

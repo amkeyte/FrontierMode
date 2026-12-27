@@ -88,6 +88,7 @@ loadScripts(document, 'script');</script>
 <hr>
 <div class="type-signature"><span class="modifiers">public static enum </span><span class="element-name type-name-label">JigPolicies.MissingDataPolicy</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Enum.html" title="class or interface in java.lang" class="external-link">Enum</a>&lt;<a href="JigPolicies.MissingDataPolicy.html" title="enum class in com.arryn.satchel.common.jig.config">JigPolicies.MissingDataPolicy</a>&gt;</span></div>
+<div class="block">What to do when a bundle that is saved has no saved data, as when it is first made in a world.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -109,11 +110,17 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-first">Enum Constant</div>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color"><code><a href="#ERROR" class="member-name-link">ERROR</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Throw <code>SatchelException.AccessFailed</code>.</div>
+</div>
 <div class="col-first odd-row-color"><code><a href="#IGNORE" class="member-name-link">IGNORE</a></code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-last odd-row-color">
+<div class="block">Leave its fixtures as they were made, and say nothing.</div>
+</div>
 <div class="col-first even-row-color"><code><a href="#WARN" class="member-name-link">WARN</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Leave its fixtures as they were made, and log a warning.</div>
+</div>
 </div>
 </section>
 </li>
@@ -163,18 +170,21 @@ the order they are declared.</div>
 <section class="detail" id="IGNORE">
 <h3>IGNORE</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="JigPolicies.MissingDataPolicy.html" title="enum class in com.arryn.satchel.common.jig.config">JigPolicies.MissingDataPolicy</a></span>&nbsp;<span class="element-name">IGNORE</span></div>
+<div class="block">Leave its fixtures as they were made, and say nothing.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="WARN">
 <h3>WARN</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="JigPolicies.MissingDataPolicy.html" title="enum class in com.arryn.satchel.common.jig.config">JigPolicies.MissingDataPolicy</a></span>&nbsp;<span class="element-name">WARN</span></div>
+<div class="block">Leave its fixtures as they were made, and log a warning.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="ERROR">
 <h3>ERROR</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="JigPolicies.MissingDataPolicy.html" title="enum class in com.arryn.satchel.common.jig.config">JigPolicies.MissingDataPolicy</a></span>&nbsp;<span class="element-name">ERROR</span></div>
+<div class="block">Throw <code>SatchelException.AccessFailed</code>.</div>
 </section>
 </li>
 </ul>

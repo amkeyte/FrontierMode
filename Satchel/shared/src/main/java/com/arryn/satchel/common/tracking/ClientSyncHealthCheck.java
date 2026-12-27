@@ -15,7 +15,7 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Whether the data a client is owed has arrived and been applied (SAT_126) -- see {@link SatchelHealth}.
+ * Whether the data a client is owed has arrived and been applied -- see {@link SatchelHealth}.
  * The server syncs the canary's bundle to every client with a level scope (a parcel: the bundle's full
  * state in one message), and its fixture is ready on the client only once that parcel has been applied.
  * Satchel's own packet handlers and the client engine log a failure and drop the parcel, so a parcel
@@ -27,18 +27,19 @@ import java.util.UUID;
  *
  * <p>
  * No client code creates the canary's bundle: this probe and the canary only {@code ask} for it. So it also
- * confirms that the client engine makes a synced bundle when its parcel arrives (SAT_200).
+ * confirms that the client engine makes a synced bundle when its parcel arrives.
  *
  * <p>
  * It assumes SatchelHealth runs on both sides of the connection. A dropped world-identity token cannot
  * be seen here: without the token the client has no level scope, so no Trinket to tick.
  *
  * <p>
- * The same probe confirms the client's parcel inbox does not outlive its world (SAT_146). At a world's first
+ * The same probe confirms the client's parcel inbox does not outlive its world. At a world's first
  * client level tick it finds nothing under a fixed stray id and plants one parcel there that no engine owns, so
  * the logout that ends the world has to empty the inbox for the next world's check to pass. A violation therefore
  * needs two worlds in one session.
  */
+// see SAT_126, SAT_200, SAT_146
 final class ClientSyncHealthCheck {
 
     private ClientSyncHealthCheck() {}

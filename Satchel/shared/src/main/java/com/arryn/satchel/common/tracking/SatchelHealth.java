@@ -13,59 +13,47 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * SAT_039/SAT_040/SAT_060 -- the permanent home for every run-monitoring / self-verification
- * module Satchel owns, not a single-purpose test: an automatic, silent-on-pass, loud-on-fail
- * regression backstop proving each jig kind's teardown only ever happens for a reason its own
- * contract actually allows. Split by jig kind across four files (SAT_060, once this file grew
- * too large to safely edit as one piece) -- {@link MobHealthCheck}, {@link LevelHealthCheck},
- * and {@link PlayerHealthCheck} each own one jig kind's keys, registration, and event handlers;
- * this file holds only what's genuinely shared across all three and what code outside this
- * package actually calls: {@link #init()}, the {@link #watch}/{@link #unwatch}/{@link
- * #currentInterests} surface {@code MobTrackCommands} uses, and the {@link
- * #defer}/{@link #pumpPendingHealthChecks} deferred-check queue {@code
- * LevelHealthCheck}/{@code PlayerHealthCheck} enqueue onto and {@code ServerLifecycle} drains.
- * Same package, same conceptual "one home" as before the split -- just not one literal file.
+ * The permanent home for every run-monitoring / self-verification module Satchel owns, not a single-purpose test: an
+ * automatic, silent-on-pass, loud-on-fail regression backstop proving each jig kind's teardown only ever happens for a
+ * reason its own contract actually allows. Split by jig kind -- {@link MobHealthCheck}, {@link LevelHealthCheck}, and
+ * {@link PlayerHealthCheck} each own one jig kind's keys, registration, and event handlers; this file holds only what's
+ * genuinely shared across all three and what code outside this package actually calls: {@link #init()} and the
+ * {@link #defer}/{@link #pumpPendingHealthChecks} deferred-check queue
+ * {@code LevelHealthCheck}/{@code PlayerHealthCheck} enqueue onto and {@code ServerLifecycle} drains.
  *
- * <p><b>MobJig, LevelJig, and PlayerJig are not the same shape underneath, and their checks
- * aren't copy-pasted from one another.</b> MobJig's teardown has two triggers -- the leave event
- * unloads most scopes, and a per-tick backstop unloads a scope whose mob has been removed -- so a
- * scope can outlive its mob if both miss it, which is exactly the kind of failure that can go
- * unseen (RM_SAT_022's whole premise). LevelJig and PlayerJig's teardown is <i>authoritative</i>
- * -- {@code
- * ServerLifecycle}/{@code ClientLifecycle} call {@code tryRemoveSource} from exactly one
- * real Forge event each ({@code LevelEvent.Unload}, {@code PlayerLoggedOutEvent}), never inferred.
- * So their violation checks aren't "is the backing thing still there" (Mob's shape) but "did
- * teardown get triggered while the backing thing is still demonstrably live" -- catching a future
- * regression that calls {@code tryRemoveSource} from the wrong place. See each file's own
- * violation-check javadoc for the reasoning specific to that jig kind.
+ * <p><b>MobJig, LevelJig, and PlayerJig are not the same shape underneath, and their checks aren't copy-pasted from one
+ * another.</b> MobJig's teardown has two triggers -- the leave event unloads most scopes, and a per-tick backstop
+ * unloads a scope whose mob has been removed -- so a scope can outlive its mob if both miss it, which is exactly the
+ * kind of failure that can go unseen. LevelJig and PlayerJig's teardown is <i>authoritative</i> --
+ * {@code ServerLifecycle}/{@code ClientLifecycle} call {@code tryRemoveSource} from exactly one real Forge event each
+ * ({@code LevelEvent.Unload}, {@code PlayerLoggedOutEvent}), never inferred. So their violation checks aren't "is the
+ * backing thing still there" (Mob's shape) but "did teardown get triggered while the backing thing is still
+ * demonstrably live" -- catching a future regression that calls {@code tryRemoveSource} from the wrong place. See each
+ * file's own violation-check javadoc for the reasoning specific to that jig kind.
  *
- * <p><b>Shape: a live-run monitor, not a build-time (JUnit/GameTest) test.</b> Project owner's
- * explicit call: what's wanted is a permanent, in-repo "SatchelHealth" module that proves a
- * major service each jig kind provides hasn't broken, checked every time someone actually runs a
- * client/server, not gated behind {@code gradle test}. That trades CI-style gating (nothing stops
- * a broken commit from landing unnoticed if nobody runs the client that session) for reaching
- * something JUnit-without-Forge fundamentally can't: a live entity resolution path.
+ * <p><b>Shape: a live-run monitor, not a build-time (JUnit/GameTest) test.</b> What's wanted is a permanent, in-repo
+ * "SatchelHealth" module that proves a major service each jig kind provides hasn't broken, checked every time someone
+ * actually runs a client/server, not gated behind {@code gradle test}. That trades CI-style gating (nothing stops a
+ * broken commit from landing unnoticed if nobody runs the client that session) for reaching something
+ * JUnit-without-Forge fundamentally can't: a live entity resolution path.
  *
- * <p><b>Known limitation, LevelJig:</b> the violation check only runs server-side, using {@code
- * MinecraftServer#getLevel} to ask whether the dimension is still actively registered. There's no
- * client-side equivalent here -- the only clean signal would be {@code
- * Minecraft.getInstance().level}, and per this project's Forge Integration & Sidedness Contract,
- * {@code ClientLifecycle} and {@code ClientForgeEgress} are the only classes meant to touch client-engine state directly; adding
- * that reference here would break that boundary for a check whose value hasn't been weighed
- * against the cost. {@code LevelJig}'s config is still widened to {@code BOTH}, so the client-side
- * load/tick/unload path is genuinely exercised -- an exception anywhere in it still crashes loudly
- * -- just not this specific violation check.
+ * <p><b>Known limitation, LevelJig:</b> the violation check only runs server-side, using
+ * {@code MinecraftServer#getLevel} to ask whether the dimension is still actively registered. There's no client-side
+ * equivalent here -- the only clean signal would be {@code Minecraft.getInstance().level}, and {@code ClientLifecycle}
+ * and {@code ClientForgeEgress} are the only classes meant to touch client-engine state directly; adding that reference
+ * here would break that boundary for a check whose value hasn't been weighed against the cost. {@code LevelJig}'s
+ * config is still widened to {@code BOTH}, so the client-side load/tick/unload path is genuinely exercised -- an
+ * exception anywhere in it still crashes loudly -- just not this specific violation check.
  *
- * <p><b>A violation is logged and the run carries on</b> ({@link #violation}): SatchelHealth is the
- * exception to Satchel's crash policy, so one run can show several errors, and it finds and reports
- * them itself with no code inside Satchel. An exception Satchel throws through a probe is not a
- * violation and still crashes. The switch is {@link
- * SatchelConfig#HEALTH_ENABLED} (SAT_060): {@code false} means {@link
- * #init()} registers none of the three jig configs, so no tracker bundle, no violation check,
- * and no synthetic exercise of any kind runs at all. Intended for a release/production profile,
- * or whenever this module's synthetic activity is unwanted -- there is no finer-grained
+ * <p><b>A violation is logged and the run carries on</b> ({@link #violation}): SatchelHealth is the exception to
+ * Satchel's crash policy, so one run can show several errors, and it finds and reports them itself with no code inside
+ * Satchel. An exception Satchel throws through a probe is not a violation and still crashes. The switch is
+ * {@link SatchelConfig#HEALTH_ENABLED}: {@code false} means {@link #init()} registers none of the three jig configs, so
+ * no tracker bundle, no violation check, and no synthetic exercise of any kind runs at all. Intended for a
+ * release/production profile, or whenever this module's synthetic activity is unwanted -- there is no finer-grained
  * per-check gate, on purpose; this is an all-or-nothing switch.
  */
+// see SAT_039, SAT_040, SAT_060, RM_SAT_022, wiki satchel/spec/forge-integration
 public final class SatchelHealth {
 
     private SatchelHealth() {
@@ -188,6 +176,10 @@ public final class SatchelHealth {
     // Registration
     // =================================================================
 
+    /**
+     * Registers every shared check, or none if {@code healthEnabled} is false. Called once, as the mod is set
+     * up.
+     */
     public static void init() {
         if (!SatchelConfig.HEALTH_ENABLED.get()) {
             OUT.info("SatchelHealth disabled via config (healthEnabled=false) -- not registering.");

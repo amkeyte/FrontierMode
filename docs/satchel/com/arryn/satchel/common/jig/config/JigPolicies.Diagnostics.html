@@ -87,8 +87,8 @@ loadScripts(document, 'script');</script>
 <div class="block">Declares tracing/metrics/lifecycle-event verbosity for a jig. Partially wired:
  <a href="#enableTracing()"><code>enableTracing()</code></a> is read (three call sites in <code>ASatchelJig</code>, each just
  guarding a trace log). <a href="#emitLifecycleEvents()"><code>emitLifecycleEvents()</code></a> and <a href="#emitMetrics()"><code>emitMetrics()</code></a> are
- declared but read by nothing -- no lifecycle-event or metrics emission is currently
- gated on either flag. See SAT_054.</div>
+ declared but read by nothing -- no lifecycle-event or metrics emission is currently gated on
+ either flag.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -122,7 +122,9 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="JigPolicies.Diagnostics.html" title="class in com.arryn.satchel.common.jig.config">JigPolicies.Diagnostics</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#defaults()" class="member-name-link">defaults</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Everything off.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#emitLifecycleEvents()" class="member-name-link">emitLifecycleEvents</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
@@ -197,6 +199,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="defaults()">
 <h3>defaults</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="JigPolicies.Diagnostics.html" title="class in com.arryn.satchel.common.jig.config">JigPolicies.Diagnostics</a></span>&nbsp;<span class="element-name">defaults</span>()</div>
+<div class="block">Everything off.</div>
 </section>
 </li>
 <li>

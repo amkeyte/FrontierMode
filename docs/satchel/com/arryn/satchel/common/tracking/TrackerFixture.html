@@ -80,6 +80,7 @@ loadScripts(document, 'script');</script>
 <hr>
 <div class="type-signature"><span class="modifiers">public final class </span><span class="element-name type-name-label">TrackerFixture</span>
 <span class="extends-implements">extends <a href="../fixture/SatchelFixture.html" title="class in com.arryn.satchel.common.fixture">SatchelFixture</a></span></div>
+<div class="block">Counts what SatchelHealth sees happen to one scope: loads, unloads and ticks. Saved between runs.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -92,7 +93,9 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-first">Constructor</div>
 <div class="table-header col-last">Description</div>
 <div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E()" class="member-name-link">TrackerFixture</a>()</code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Registers the four counts as saved fields.</div>
+</div>
 </div>
 </section>
 </li>
@@ -109,13 +112,19 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#countExternalTick()" class="member-name-link">countExternalTick</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Counts a tick seen from outside the bundle.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#countLoaded()" class="member-name-link">countLoaded</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Counts a load, and marks the bundle dirty on the server.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#countUnloaded()" class="member-name-link">countUnloaded</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Counts an unload, and marks the bundle dirty on the server.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#onJigTick()" class="member-name-link">onJigTick</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
@@ -148,6 +157,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="&lt;init&gt;()">
 <h3>TrackerFixture</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">TrackerFixture</span>()</div>
+<div class="block">Registers the four counts as saved fields.</div>
 </section>
 </li>
 </ul>
@@ -162,18 +172,22 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="countLoaded()">
 <h3>countLoaded</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">countLoaded</span>()</div>
+<div class="block">Counts a load, and marks the bundle dirty on the server.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="countUnloaded()">
 <h3>countUnloaded</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">countUnloaded</span>()</div>
+<div class="block">Counts an unload, and marks the bundle dirty on the server.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="countExternalTick()">
 <h3>countExternalTick</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">countExternalTick</span>()</div>
+<div class="block">Counts a tick seen from outside the bundle. It does not mark the bundle dirty: the count is saved with
+ the next change that does.</div>
 </section>
 </li>
 <li>

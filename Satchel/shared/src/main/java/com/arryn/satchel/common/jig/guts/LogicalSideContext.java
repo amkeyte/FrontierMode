@@ -54,7 +54,7 @@ public final class LogicalSideContext {
      * ========================================================== */
 
     /**
-     * @return the currently bound logical side, if any
+     * The side the calling thread is bound to, if any.
      */
     public static Optional<LogicalSide> current() {
         return Optional.ofNullable(SIDE.get());
@@ -69,7 +69,8 @@ public final class LogicalSideContext {
     }
 
     /**
-     * @return the currently bound logical side
+     * The side the calling thread is bound to.
+     *
      * @throws IllegalStateException if no side is bound
      */
     public static LogicalSide require() {

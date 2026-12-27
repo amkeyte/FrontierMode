@@ -17,9 +17,6 @@ import com.arryn.satchel.common.jig.guts.ScopeInfo;
  * <p>
  * A Trinket's writes reach disk and the client on the next execution pulse, not at the tick: the
  * phase decides what fixtures see, not when anything is saved.
- *
- * <p>
- * <b>Unstable:</b> see {@link Trinket}.
  */
 public interface Ticking extends Trinket {
 

@@ -9,7 +9,7 @@ import com.arryn.satchel.common.trinket.Ticking;
 import com.arryn.satchel.common.util.out.OUT;
 
 /**
- * What every SatchelHealth host probe checks about its own life (SAT_121, SAT_131, SAT_134): a Trinket
+ * What every SatchelHealth host probe checks about its own life: a Trinket
  * contributed to a host jig, as any module would, that confirms, loudly (a failure is logged as a
  * violation and the run goes on):
  * <ul>
@@ -24,6 +24,7 @@ import com.arryn.satchel.common.util.out.OUT;
  * Public only because Satchel constructs the subclasses by type, and so a probe that must name a
  * client-only type can live in the client package.
  */
+// see SAT_121, SAT_131, SAT_134
 public abstract class HostProbe implements Ticking {
 
     private final String name;
@@ -36,6 +37,8 @@ public abstract class HostProbe implements Ticking {
     private LogicalSide side;
 
     /**
+     * A probe that checks it is only ever made and run where it was contributed.
+     *
      * @param name     what the probe is called in a violation message
      * @param declared the side or sides its contribution names
      */
@@ -53,14 +56,17 @@ public abstract class HostProbe implements Ticking {
         SatchelHealth.violation("[SatchelHealth] VIOLATION: Host " + message);
     }
 
+    /** What this probe is called in a violation message. */
     public final String probeName() {
         return name;
     }
 
+    /** How many times it has been attached. */
     public final int attaches() {
         return attaches;
     }
 
+    /** How many times it has been detached. */
     public final int detaches() {
         return detaches;
     }

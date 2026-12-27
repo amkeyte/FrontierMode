@@ -45,10 +45,12 @@ public final class EventHandlers {
     // Builder
     // ---------------------------------------------------------------------
 
+    /** Starts an empty collection. */
     public static Builder builder() {
         return new Builder();
     }
 
+    /** Collects subscriptions for an {@link EventHandlers}. */
     public static class Builder {
 
         private final List<Consumer<SatchelEventBus>> installers =
@@ -92,6 +94,7 @@ public final class EventHandlers {
             return this;
         }
 
+        /** The collection. Adding to the builder afterwards does not change it. */
         public EventHandlers build() {
             return new EventHandlers(List.copyOf(installers));
         }

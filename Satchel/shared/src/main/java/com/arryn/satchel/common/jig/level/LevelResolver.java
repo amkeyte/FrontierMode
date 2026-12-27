@@ -9,10 +9,16 @@ import java.nio.charset.StandardCharsets;
 import java.util.Objects;
 import java.util.UUID;
 
+/** Turns a level into its {@link LevelScope} and that scope's UUID. */
 public final class LevelResolver {
 
     private LevelResolver() {}
 
+    /**
+     * A new scope for {@code source}, or null if it is not a {@link Level} or Satchel is not ready on this
+     * side yet. On a client that means the world's identity has not arrived; Satchel offers the level again
+     * once it has.
+     */
     public static LevelScope resolveScope(Object source) {
         Objects.requireNonNull(source, "source");
 
@@ -38,6 +44,7 @@ public final class LevelResolver {
         return new LevelScope(level);
     }
 
+    /** The kind of source this resolver takes: {@code Level}. */
     public static Class<Level> scppeType(){
         return Level.class;
     }
@@ -46,25 +53,18 @@ public final class LevelResolver {
      * Deterministic UUID for a level scope -- dimension key folded with the bound world-identity
      * token. The one real implementation: {@link LevelScope}'s constructor calls this directly
      * ({@code super(LevelResolver.determineUUID(level))}) rather than duplicating the formula
-     * itself -- this used to be the other way around (two independent, hand-synced copies of the
-     * same logic, exactly the kind of thing that silently rots), and before that there were two
-     * separately-duplicated non-throwing "safe token lookup" helpers on top of that. This is also
-     * the method {@code LevelJigConfig.createPresets()}'s {@code uuidDeterminer} binding
-     * (`LevelResolver::determineUUID`) was always meant to point at -- a private method on
-     * {@code LevelScope} could never have satisfied that method-reference binding, so this
-     * direction of delegation also happens to match the pre-existing config wiring's intent, not
-     * just this pass's cleanup.
+     * itself, and {@code LevelJigConfig.createPresets()} binds it as the {@code uuidDeterminer}.
      *
      * <p>
      * Reached directly by {@code LevelScope}'s constructor and instance-level
-     * {@code determineUUID(Object)} override, and indirectly via {@code LevelJig.determineUUID}
-     * -- itself confirmed unreachable by anything live (see RM_SAT_019's investigation), kept
-     * correct rather than deleted since it's a real {@code @Override} satisfying
-     * {@code SatchelJig}'s contract.
+     * {@code determineUUID(Object)} override, and indirectly via {@code LevelJig.determineUUID} --
+     * itself called by nothing live, kept correct rather than deleted since it's a real
+     * {@code @Override} satisfying {@code SatchelJig}'s contract.
      *
      * @throws SatchelException.NotReady if the world-identity token isn't bound yet for this side.
      *         {@code Satchel.isReady()} is the proactive check to avoid ever hitting this.
      */
+    // see RM_SAT_019
     public static UUID determineUUID(Object source) {
         if (!(source instanceof Level level)) {
             throw new IllegalStateException(

@@ -14,7 +14,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * The registration slice of SatchelHealth (SAT_118) -- see {@link SatchelHealth}. Three empty
+ * The registration slice of SatchelHealth -- see {@link SatchelHealth}. Three empty
  * ingress registrations, one per side keyword, whose factories check the call they get:
  * <ul>
  *   <li>a {@code CLIENT} factory is never invoked on a dedicated server, so the classes it names
@@ -26,6 +26,7 @@ import java.util.Map;
  * Ingress is the vehicle because it is the smallest registration that needs no jig; jigs share the
  * mechanism ({@code JigConfigCompiler}), and SatchelHealth's host jigs register through it.
  */
+// see SAT_118
 final class RegistrationHealthCheck {
 
     private RegistrationHealthCheck() {}

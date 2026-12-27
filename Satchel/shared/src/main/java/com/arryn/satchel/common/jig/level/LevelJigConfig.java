@@ -9,6 +9,11 @@ import com.arryn.satchel.common.jig.level.LevelScope;
 import com.arryn.satchel.common.jig.level.LevelScopeCoupler;
 import net.minecraft.world.level.Level;
 
+/**
+ * The config for a {@link LevelJig}. It comes with the level's own binding (jig, coupler, scope and
+ * resolver), default policies, and ticks on, so a module sets only what it adds: its bundles, its Trinkets,
+ * and any policy it needs.
+ */
 public class LevelJigConfig extends JigConfig<LevelScope, Level> {
 
     private final Binding binding = new Binding();
@@ -17,6 +22,7 @@ public class LevelJigConfig extends JigConfig<LevelScope, Level> {
     private final Execution execution = new Execution();
     private final Trinkets trinkets = new Trinkets();
 
+    /** A config for the jig {@code key} names. */
     public LevelJigConfig(JigKey<? extends SatchelJig<LevelScope>> key) {
         super(key);
     }
@@ -136,8 +142,10 @@ public class LevelJigConfig extends JigConfig<LevelScope, Level> {
         }
     }
 
+    /** The lifecycle a level jig has unless its module sets another. */
     public static final class LevelJigLifecycle {
 
+        /** Ticks on, execution pulse off. A jig that saves or syncs turns the pulse on. */
         public static final JigPolicies.Lifecycle VALUE =
                 JigPolicies.Lifecycle.defaults()
                         .withTick(true)

@@ -11,6 +11,7 @@ public final class ServerHealth {
 
     private ServerHealth() {}
 
+    /** Registers these probes, or none if {@code healthEnabled} is false. */
     public static void init() {
         if (!SatchelConfig.HEALTH_ENABLED.get()) return;
 

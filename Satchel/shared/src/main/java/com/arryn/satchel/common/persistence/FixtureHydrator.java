@@ -22,6 +22,10 @@ public final class FixtureHydrator {
     private final FixtureHydrationSource source;
     private final boolean allowCreate;
 
+    /**
+     * Loads {@code bundle}'s fixtures from {@code source}. It makes missing fixtures only if the bundle is a
+     * {@link CreateAtHydrateStitch} that allows it.
+     */
     public FixtureHydrator(SatchelBundle bundle, FixtureHydrationSource source) {
         this.bundle = bundle;
         this.source = source;

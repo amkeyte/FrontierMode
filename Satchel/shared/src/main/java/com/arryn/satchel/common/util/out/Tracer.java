@@ -12,8 +12,13 @@ import com.google.common.collect.HashBiMap;
 import com.mojang.logging.LogUtils;
 import org.slf4j.Logger;
 
+/**
+ * Trace logging with a limit on how often each source gets through, for code that runs every tick or frame.
+ */
 public final class Tracer {
     private static final Logger LOGGER = LogUtils.getLogger();
+
+    /** The id {@link OUT} registers it under. */
     public final String tracerId;
     private final Map<String, Caller> CALLERS = new ConcurrentHashMap<>();
     private boolean enabled = true;
@@ -23,11 +28,13 @@ public final class Tracer {
     // ctor
     // =====================================================================
 
+    /** A tracer with its identity hash as its id. */
     public Tracer() {
         this.tracerId = String.valueOf(System.identityHashCode(this));
         ;
     }
 
+    /** A tracer with this id. */
     public Tracer(String tracerId) {
         this.tracerId = tracerId;
     }
@@ -37,15 +44,18 @@ public final class Tracer {
     // properties
     // =====================================================================
 
+    /** Whether it logs anything. On by default. */
     public boolean isEnabled() {
         return enabled;
     }
 
+    /** Turns it on. */
     public Tracer enable() {
         enabled = true;
         return this;
     }
 
+    /** Turns it off. */
     public Tracer disable() {
         enabled = false;
         return this;
@@ -57,6 +67,7 @@ public final class Tracer {
     // =====================================================================
 
 
+    /** {@link #log(Object, String, String)} with no tag. */
     public void log(Object source, String message) {
         if (!isEnabled()) return;
         log(source, null, message);
@@ -120,6 +131,11 @@ public final class Tracer {
     // =====================================================================
 
 
+    /**
+     * Registers {@code source} with a clock and an interval. The first for a source is kept.
+     *
+     * @param interval how far the clock must advance between two messages; null or below 1 for no limit
+     */
     public void registerCaller(
             Object source,
             SchedulerClock clockSource,
@@ -135,6 +151,9 @@ public final class Tracer {
     }
 
 
+    /**
+     * Registers {@code source}, with the interval counted in its own calls. The first for a source is kept.
+     */
     public void registerCaller(Object source, long interval) {
         Caller caller = new Caller(
                 source,
@@ -144,6 +163,9 @@ public final class Tracer {
         registerCaller(caller);
     }
 
+    /**
+     * As {@link #registerCaller(Object, SchedulerClock, Long)}, for {@code source} and {@code tag} together.
+     */
     public void registerCaller(
             Object source,
             String tag,
@@ -157,6 +179,8 @@ public final class Tracer {
 
         registerCaller(caller);
     }
+
+    /** Registers {@code source} once for each of {@code tags}, all on one clock. */
     public void registerCaller(Object source, SchedulerClock clockSource,long interval, String... tags) {
         for (String tag : tags) {
             Caller caller = new Caller(
@@ -169,6 +193,10 @@ public final class Tracer {
         }
     }
 
+    /**
+     * As {@link #registerCaller(Object, String, SchedulerClock, Long)}, asking {@code clockSource} for the
+     * clock once, now.
+     */
     public void registerCaller(
             Object source,
             String tag,
@@ -184,10 +212,12 @@ public final class Tracer {
     }
 
 
+    /** Registers {@code caller} under its source id. The first for an id is kept. */
     public void registerCaller(Caller caller) {
         CALLERS.putIfAbsent(caller.sourceId, caller);
     }
 
+    /** Registers each of {@code callers}. */
     public void registerCallers(Iterable<Caller> callers) {
         for (Caller caller : callers) {
             registerCaller(caller);
@@ -198,11 +228,16 @@ public final class Tracer {
     // =====================================================================
 
 
+    /** {@link #getCaller(Object, String)} with no tag. */
     public Caller getCaller(Object source) {
         return getCaller(source, null);
     }
 
 
+    /**
+     * The caller for {@code source} and {@code tag}. If there is none it is made now, with an interval of 200
+     * of its own calls.
+     */
     public Caller getCaller(Object source, String tag) {
         String sourceId = Caller.determineSourceId(source,tag);
 
@@ -218,6 +253,11 @@ public final class Tracer {
     }
 
 
+    /**
+     * Forgets the caller with this source id.
+     *
+     * @return whether there was one
+     */
     public boolean removeCaller(String callerId) {
         return CALLERS.remove(callerId) != null;
     }
@@ -251,15 +291,31 @@ public final class Tracer {
     }
 
 
+    /** One source of messages, with its own limit. */
     public static class Caller {
+        /** What it was made for. */
         public final Object source;
+
+        /** The id it is filed under. */
         public final String sourceId;
+
+        /** What its interval is counted on. */
         public final SchedulerClock clock;
+
+        /** The interval, or null for no limit. */
         public final Long interval;
+
+        /** The limit itself, or null if there is none. */
         public final TickThrottler throttler; // may be null
         long gatedCalls;
         private boolean enabled = true;
 
+        /**
+         * A caller for {@code source}: a string is its own id, and anything else goes by its identity hash.
+         *
+         * @param clock what the interval is counted on
+         * @param interval how far the clock must advance between two messages; null or below 1 for no limit
+         */
         public Caller(Object source, SchedulerClock clock, Long interval) {
             this.source = source;
 
@@ -286,6 +342,10 @@ public final class Tracer {
             return sourceId + "::" + tag;
         }
 
+        /**
+         * The id for a source: a string as it is, anything else by its identity hash, with {@code ::tag}
+         * after it if there is a tag.
+         */
         public static String determineSourceId(Object source, String tag) {
             if (source == null) {
                 return addTag("NullSource", tag);
@@ -299,28 +359,38 @@ public final class Tracer {
             }
         }
 
+        /** {@link Caller#determineSourceId(Object, String)} with no tag. */
         public static String determineSourceId(Object source) {
             return determineSourceId(source, null);
         }
 
+        /** Whether its messages are logged. On by default. */
         public boolean isEnabled() {
             return enabled;
         }
 
+        /** Turns it on. */
         public Caller enable() {
             enabled = true;
             return this;
         }
 
+        /** Turns it off. */
         public Caller disable() {
             enabled = false;
             return this;
         }
 
+        /** How many messages the limit has held back since the last reset. */
         public long gatedCalls() {
             return gatedCalls;
         }
 
+        /**
+         * Sets the count back to zero.
+         *
+         * @return the count before
+         */
         public long resetGatedCalls() {
             long currentCalls = gatedCalls;
             gatedCalls = 0;

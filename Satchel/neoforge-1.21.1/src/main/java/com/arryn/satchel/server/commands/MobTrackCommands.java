@@ -27,12 +27,12 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * The in-game surface for the health mob jig's interest API (RM_SAT_021, then SAT_125), so the
- * verification checklist can be exercised from chat without code access or a debugger attached to
- * the running server: {@code watch} is {@code interest(uuid)}, {@code unwatch} is {@code
- * lostInterest(uuid)}, {@code getfor} is {@code scopeFor(uuid)}, and {@code list} prints the jig's
- * entries with the count against the cap. Mirrors {@code BorderCommands}/{@code
- * BorderCommandHandler}'s Brigadier registration idiom.
+ * The in-game surface for the health mob jig's interest API, so the verification checklist can be
+ * exercised from chat without code access or a debugger attached to the running server:
+ * {@code watch} is {@code interest(uuid)}, {@code unwatch} is {@code lostInterest(uuid)},
+ * {@code getfor} is {@code scopeFor(uuid)}, and {@code list} prints the jig's entries with the
+ * count against the cap. Mirrors {@code BorderCommands}/{@code BorderCommandHandler}'s Brigadier
+ * registration idiom.
  *
  * <p>
  * {@code watch}/{@code getfor} target "the nearest {@link Mob} to the command source" rather than
@@ -40,6 +40,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * the command) and avoids introducing a new Brigadier argument type. {@code unwatch} does NOT
  * re-run that same nearest-mob search -- see {@link #unwatch} for why.
  */
+// see RM_SAT_021, SAT_125
 @PlatformBound(reason = "commands")
 public final class MobTrackCommands {
 
@@ -66,6 +67,7 @@ public final class MobTrackCommands {
     private record LastWatched(UUID mobUuid, String label) {
     }
 
+    /** Adds {@code /satchel mobtrack}, for permission level 2. */
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
                 Commands.literal("satchel")
@@ -83,6 +85,7 @@ public final class MobTrackCommands {
         );
     }
 
+    /** The loader's event for adding commands. */
     public static void onRegisterCommands(RegisterCommandsEvent event) {
         register(event.getDispatcher());
     }
@@ -122,19 +125,18 @@ public final class MobTrackCommands {
      * Ends the interest in the mob the caller last {@code watch}ed -- NOT a fresh nearest-mob search.
      *
      * <p>
-     * A first build of this command re-ran the same nearest-mob search {@code watch} uses. On
-     * real-server testing (SAT_035 log, 2026-08-21/22) that produced a silent failure: the
-     * player had walked around between calls, so the nearest mob at {@code unwatch} time was a
-     * wolf that was never watched at all -- {@code unwatch} happily reported success while the
-     * actually-watched skeleton stayed registered, with no error and no indication anything was
-     * wrong. Nearest-mob targeting is only stable at the single instant {@code watch} runs; it is
-     * not a reliable way to refer back to that same mob later. Tracking the caller's last-watched
-     * target in {@link #LAST_WATCHED} and releasing that instead makes {@code unwatch} always end
-     * the interest {@code watch} actually added, regardless of what else is nearby now.
+     * A search here would fail silently: the caller may have walked around between calls, so the
+     * nearest mob at {@code unwatch} time can be one that was never watched, and {@code unwatch}
+     * would report success while the watched mob stayed registered. Nearest-mob targeting is only
+     * stable at the single instant {@code watch} runs; it is not a reliable way to refer back to that
+     * same mob later. Tracking the caller's last-watched target in {@link #LAST_WATCHED} and
+     * releasing that instead makes {@code unwatch} always end the interest {@code watch} actually
+     * added, regardless of what else is nearby now.
      *
      * <p>
      * {@code lostInterest} ends the interest only: a live scope stays until its mob leaves.
      */
+    // see SAT_035
     private static int unwatch(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
         CommandSourceStack source = ctx.getSource();
         MobJig jig = healthJig(source);

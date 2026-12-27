@@ -19,6 +19,7 @@ public final class ResultIngress {
 
     private static final IngressKey INGRESS = new IngressKey("satchelhealth:result_events");
 
+    /** Registers this ingress, for both sides, and gives the check NeoForge's way of posting the event. */
     public static void register() {
         Satchel.registerIngress(JigPolicies.SideApplicability.BOTH, () -> build());
         ResultHealthCheck.register(new ForgeLoader());
@@ -26,7 +27,15 @@ public final class ResultIngress {
 
     /** The NeoForge event: carries its own result, and the mode the consumers act on. */
     public static final class ProbeResultEvent extends Event {
-        public enum Result { ALLOW, DEFAULT, DENY }
+        /** What a listener asked for. */
+        public enum Result {
+            /** The action goes ahead. */
+            ALLOW,
+            /** Nothing asked for either. */
+            DEFAULT,
+            /** The action is stopped. */
+            DENY
+        }
 
         final int mode;
         private Result result = Result.DEFAULT;
@@ -35,10 +44,12 @@ public final class ResultIngress {
             this.mode = mode;
         }
 
+        /** Where the result stands. */
         public Result getResult() {
             return result;
         }
 
+        /** Sets the result, over whatever an earlier listener set. */
         public void setResult(Result result) {
             this.result = result;
         }

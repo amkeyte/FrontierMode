@@ -14,6 +14,7 @@ public final class SavedStatus implements SkipAll {
 
     private String status = "";
 
+    /** Whether the chunk was saved fully generated. False if it is not in the file. */
     public boolean isFull() {
         return status.equals(FULL);
     }

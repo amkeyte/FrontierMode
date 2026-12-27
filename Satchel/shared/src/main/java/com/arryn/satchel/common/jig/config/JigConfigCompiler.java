@@ -184,6 +184,12 @@ public final class JigConfigCompiler {
      * ========================================================== */
 
     //find me a home later.
+    /**
+     * Creates a jig from its config: constructs it, then installs the config and the key.
+     *
+     * @throws IllegalStateException if its class cannot be constructed, or is not the class {@code jigKey}
+     *        names
+     */
     public static SatchelJig<?> instantiateJig(
             JigKey<?> jigKey,
             CompiledJigConfig config
@@ -208,6 +214,11 @@ public final class JigConfigCompiler {
     }
 
     //find me a home later.
+    /**
+     * Creates a jig's coupler from its config, and gives {@code engine} the bundles the jig declares.
+     *
+     * @throws IllegalStateException if the coupler cannot be constructed or the engine refuses a bundle
+     */
     public static ScopeCoupler instantiateCoupler(
             JigKey<?> jigKey,
             CompiledJigConfig config,

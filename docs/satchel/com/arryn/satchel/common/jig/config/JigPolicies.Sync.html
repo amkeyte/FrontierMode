@@ -84,13 +84,12 @@ loadScripts(document, 'script');</script>
 <hr>
 <div class="type-signature"><span class="modifiers">public static record </span><span class="element-name type-name-label">JigPolicies.Sync</span>(<a href="JigPolicies.SyncMode.html" title="enum class in com.arryn.satchel.common.jig.config">JigPolicies.SyncMode</a>&nbsp;mode, <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Integer.html" title="class or interface in java.lang" class="external-link">Integer</a>&nbsp;intervalTicks, boolean&nbsp;syncOnDirty, boolean&nbsp;syncOnTick, boolean&nbsp;tolerateUnknownBundles, boolean&nbsp;tolerateOutOfOrder)
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Record.html" title="class or interface in java.lang" class="external-link">Record</a></span></div>
-<div class="block">Declares how a bundle's data is expected to synchronize to clients -- mode,
- interval, dirty/tick-triggered sync, tolerance for unknown or out-of-order data.
- Currently fully declarative: SAT_054's audit found zero reads of any of these six
- fields anywhere in either repo. The server-to-client sync path that exists today
- (bundle parcels, <code>SatchelBundle#pulseSync</code>) runs unconditionally rather than
- being driven by this record. Setting these fields records intent for a future sync
- engine, not a lever that changes behavior right now.</div>
+<div class="block">Declares how a bundle's data is expected to synchronize to clients -- mode, interval,
+ dirty/tick-triggered sync, tolerance for unknown or out-of-order data. Fully declarative:
+ nothing reads any of these six fields. The server-to-client sync path that exists today
+ (bundle parcels, <code>SatchelBundle#pulseSync</code>) runs unconditionally rather than being
+ driven by this record. Setting these fields records intent for a future sync engine, not a
+ lever that changes behavior right now.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -127,7 +126,9 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="JigPolicies.Sync.html" title="class in com.arryn.satchel.common.jig.config">JigPolicies.Sync</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#defaults()" class="member-name-link">defaults</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">No sync mode and no interval, with unknown and out-of-order data tolerated.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final boolean</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#equals(java.lang.Object)" class="member-name-link">equals</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;o)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
@@ -223,6 +224,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="defaults()">
 <h3>defaults</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="JigPolicies.Sync.html" title="class in com.arryn.satchel.common.jig.config">JigPolicies.Sync</a></span>&nbsp;<span class="element-name">defaults</span>()</div>
+<div class="block">No sync mode and no interval, with unknown and out-of-order data tolerated.</div>
 </section>
 </li>
 <li>

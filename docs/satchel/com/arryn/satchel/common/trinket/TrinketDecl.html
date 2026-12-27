@@ -101,18 +101,22 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(java.lang.Class,java.util.function.Supplier)" class="member-name-link">TrinketDecl</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Class.html" title="class or interface in java.lang" class="external-link">Class</a>&lt;<a href="TrinketDecl.html" title="type parameter in TrinketDecl">T</a>&gt;&nbsp;type,
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/Supplier.html" title="class or interface in java.util.function" class="external-link">Supplier</a>&lt;? extends <a href="TrinketDecl.html" title="type parameter in TrinketDecl">T</a>&gt;&nbsp;factory)</code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">A Trinket on both sides, at <a href="Order.html#NORMAL"><code>Order.NORMAL</code></a>.</div>
+</div>
 <div class="col-constructor-name odd-row-color"><code><a href="#%3Cinit%3E(java.lang.Class,java.util.function.Supplier,int)" class="member-name-link">TrinketDecl</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Class.html" title="class or interface in java.lang" class="external-link">Class</a>&lt;<a href="TrinketDecl.html" title="type parameter in TrinketDecl">T</a>&gt;&nbsp;type,
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/Supplier.html" title="class or interface in java.util.function" class="external-link">Supplier</a>&lt;? extends <a href="TrinketDecl.html" title="type parameter in TrinketDecl">T</a>&gt;&nbsp;factory,
  int&nbsp;order)</code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-last odd-row-color">
+<div class="block">A Trinket on both sides, at <code>order</code>.</div>
+</div>
 <div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(java.lang.Class,java.util.function.Supplier,int,com.arryn.satchel.common.jig.config.JigPolicies.SideApplicability,java.lang.String)" class="member-name-link">TrinketDecl</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Class.html" title="class or interface in java.lang" class="external-link">Class</a>&lt;<a href="TrinketDecl.html" title="type parameter in TrinketDecl">T</a>&gt;&nbsp;type,
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/Supplier.html" title="class or interface in java.util.function" class="external-link">Supplier</a>&lt;? extends <a href="TrinketDecl.html" title="type parameter in TrinketDecl">T</a>&gt;&nbsp;factory,
  int&nbsp;order,
  <a href="../jig/config/JigPolicies.SideApplicability.html" title="enum class in com.arryn.satchel.common.jig.config">JigPolicies.SideApplicability</a>&nbsp;side,
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;owner)</code></div>
 <div class="col-last even-row-color">
-<div class="block">Creates an instance of a <code>TrinketDecl</code> record class.</div>
+<div class="block">Refuses a null type, factory or side.</div>
 </div>
 </div>
 </section>
@@ -178,7 +182,9 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="TrinketDecl.html" title="class in com.arryn.satchel.common.trinket">TrinketDecl</a>&lt;<a href="TrinketDecl.html" title="type parameter in TrinketDecl">T</a>&gt;</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#withOrder(int)" class="member-name-link">withOrder</a><wbr>(int&nbsp;order)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">A copy at <code>order</code>.</div>
+</div>
 </div>
 </div>
 </div>
@@ -204,15 +210,7 @@ loadScripts(document, 'script');</script>
  int&nbsp;order,
  <a href="../jig/config/JigPolicies.SideApplicability.html" title="enum class in com.arryn.satchel.common.jig.config">JigPolicies.SideApplicability</a>&nbsp;side,
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;owner)</span></div>
-<div class="block">Creates an instance of a <code>TrinketDecl</code> record class.</div>
-<dl class="notes">
-<dt>Parameters:</dt>
-<dd><code>type</code> - the value for the <code>type</code> record component</dd>
-<dd><code>factory</code> - the value for the <code>factory</code> record component</dd>
-<dd><code>order</code> - the value for the <code>order</code> record component</dd>
-<dd><code>side</code> - the value for the <code>side</code> record component</dd>
-<dd><code>owner</code> - the value for the <code>owner</code> record component</dd>
-</dl>
+<div class="block">Refuses a null type, factory or side.</div>
 </section>
 </li>
 <li>
@@ -220,6 +218,7 @@ loadScripts(document, 'script');</script>
 <h3>TrinketDecl</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">TrinketDecl</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Class.html" title="class or interface in java.lang" class="external-link">Class</a>&lt;<a href="TrinketDecl.html" title="type parameter in TrinketDecl">T</a>&gt;&nbsp;type,
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/Supplier.html" title="class or interface in java.util.function" class="external-link">Supplier</a>&lt;? extends <a href="TrinketDecl.html" title="type parameter in TrinketDecl">T</a>&gt;&nbsp;factory)</span></div>
+<div class="block">A Trinket on both sides, at <a href="Order.html#NORMAL"><code>Order.NORMAL</code></a>.</div>
 </section>
 </li>
 <li>
@@ -228,6 +227,7 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">TrinketDecl</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Class.html" title="class or interface in java.lang" class="external-link">Class</a>&lt;<a href="TrinketDecl.html" title="type parameter in TrinketDecl">T</a>&gt;&nbsp;type,
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/Supplier.html" title="class or interface in java.util.function" class="external-link">Supplier</a>&lt;? extends <a href="TrinketDecl.html" title="type parameter in TrinketDecl">T</a>&gt;&nbsp;factory,
  int&nbsp;order)</span></div>
+<div class="block">A Trinket on both sides, at <code>order</code>.</div>
 </section>
 </li>
 </ul>
@@ -242,6 +242,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="withOrder(int)">
 <h3>withOrder</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="TrinketDecl.html" title="class in com.arryn.satchel.common.trinket">TrinketDecl</a>&lt;<a href="TrinketDecl.html" title="type parameter in TrinketDecl">T</a>&gt;</span>&nbsp;<span class="element-name">withOrder</span><wbr><span class="parameters">(int&nbsp;order)</span></div>
+<div class="block">A copy at <code>order</code>.</div>
 </section>
 </li>
 <li>

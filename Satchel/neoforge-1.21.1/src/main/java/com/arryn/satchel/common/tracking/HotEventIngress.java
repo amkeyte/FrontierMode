@@ -19,6 +19,7 @@ public final class HotEventIngress {
 
     private static final IngressKey INGRESS = new IngressKey("satchelhealth:hot_events");
 
+    /** Registers this ingress, for the server. */
     public static void register() {
         Satchel.registerIngress(JigPolicies.SideApplicability.SERVER, () -> build());
     }

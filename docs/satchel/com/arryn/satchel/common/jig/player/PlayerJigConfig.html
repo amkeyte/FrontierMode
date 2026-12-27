@@ -80,13 +80,15 @@ loadScripts(document, 'script');</script>
 <hr>
 <div class="type-signature"><span class="modifiers">public class </span><span class="element-name type-name-label">PlayerJigConfig</span>
 <span class="extends-implements">extends <a href="../config/JigConfig.html" title="class in com.arryn.satchel.common.jig.config">JigConfig</a>&lt;<a href="PlayerScope.html" title="class in com.arryn.satchel.common.jig.player">PlayerScope</a>,<wbr>net.minecraft.world.entity.player.Player&gt;</span></div>
-<div class="block">RM_SAT_020: the config-side half of the <code>PlayerJig</code> rebuild, mirroring
- <code>LevelJigConfig</code>'s four-category-lens shape exactly. Real consumers: FrontierMode's
- <code>BorderModule</code> (per-player border evaluation) and Satchel's own <code>
- PlayerHealthCheck</code>. Source type widened from <code>ServerPlayer</code> to the abstract <code>Player</code> by SAT_063 -- see <a href="PlayerScope.html" title="class in com.arryn.satchel.common.jig.player"><code>PlayerScope</code></a>'s own class doc for why. The config declares no
- side of its own: the registration supplies it (<code>Satchel.registerJig(side, factory)</code>), and
- a config registered through <code>registerJigConfig</code> that leaves it unset reads as <code>
- SERVER</code>. A consumer registers <code>BOTH</code> when it actually wants the client-side path (see
+<div class="block">The config-side half of <code>PlayerJig</code>, mirroring
+ <a href="../level/LevelJigConfig.html" title="class in com.arryn.satchel.common.jig.level"><code>LevelJigConfig</code></a>'s four-category-lens
+ shape exactly. Real consumers: FrontierMode's <code>BorderModule</code> (per-player border
+ evaluation) and Satchel's own <code>PlayerHealthCheck</code>. The source type is the abstract
+ <code>Player</code>, not <code>ServerPlayer</code> -- see <a href="PlayerScope.html" title="class in com.arryn.satchel.common.jig.player"><code>PlayerScope</code></a>'s own class doc for why.
+ The config declares no side of its own: the registration supplies it
+ (<code>Satchel.registerJig(side, factory)</code>), and a config registered through
+ <code>registerJigConfig</code> that leaves it unset reads as <code>SERVER</code>. A consumer registers
+ <code>BOTH</code> when it actually wants the client-side path (see
  <code>PlayerHealthCheck.register()</code> for the first real consumer doing exactly that).</div>
 </section>
 <section class="summary">
@@ -102,7 +104,9 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color"><code>static final class&nbsp;</code></div>
 <div class="col-second even-row-color"><code><a href="PlayerJigConfig.PlayerJigLifecycle.html" class="type-name-link" title="class in com.arryn.satchel.common.jig.player">PlayerJigConfig.PlayerJigLifecycle</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">The lifecycle a player jig has unless its module sets another.</div>
+</div>
 </div>
 <div class="inherited-list">
 <h2 id="nested-classes-inherited-from-class-com.arryn.satchel.common.jig.config.JigConfig">Nested classes/interfaces inherited from class&nbsp;com.arryn.satchel.common.jig.config.<a href="../config/JigConfig.html" title="class in com.arryn.satchel.common.jig.config">JigConfig</a></h2>
@@ -118,7 +122,9 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-first">Constructor</div>
 <div class="table-header col-last">Description</div>
 <div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(com.arryn.satchel.common.identity.JigKey)" class="member-name-link">PlayerJigConfig</a><wbr>(<a href="../../identity/JigKey.html" title="class in com.arryn.satchel.common.identity">JigKey</a>&lt;? extends <a href="../guts/SatchelJig.html" title="interface in com.arryn.satchel.common.jig.guts">SatchelJig</a>&lt;<a href="PlayerScope.html" title="class in com.arryn.satchel.common.jig.player">PlayerScope</a>&gt;&gt;&nbsp;key)</code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">A config for the jig <code>key</code> names.</div>
+</div>
 </div>
 </section>
 </li>
@@ -135,10 +141,14 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../config/JigBindingConfig.html" title="class in com.arryn.satchel.common.jig.config">JigBindingConfig</a>&lt;<a href="PlayerScope.html" title="class in com.arryn.satchel.common.jig.player">PlayerScope</a>,<wbr>net.minecraft.world.entity.player.Player&gt;</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#binding()" class="member-name-link">binding</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">What the jig tracks: its types, how a scope is found and how a scope's id is derived.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../config/JigBundlesConfig.html" title="class in com.arryn.satchel.common.jig.config">JigBundlesConfig</a>&lt;<a href="PlayerScope.html" title="class in com.arryn.satchel.common.jig.player">PlayerScope</a>&gt;</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#bundles()" class="member-name-link">bundles</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">The bundles and fixtures the jig holds.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected <a href="../config/JigConfig.Presets.html" title="class in com.arryn.satchel.common.jig.config">JigConfig.Presets</a>&lt;<a href="PlayerScope.html" title="class in com.arryn.satchel.common.jig.player">PlayerScope</a>,<wbr>net.minecraft.world.entity.player.Player&gt;</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#createPresets()" class="member-name-link">createPresets</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
@@ -146,13 +156,19 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../config/JigExecutionConfig.html" title="class in com.arryn.satchel.common.jig.config">JigExecutionConfig</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#execution()" class="member-name-link">execution</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Which parts of the tick the jig takes part in, and its event handlers.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../config/JigPoliciesConfig.html" title="class in com.arryn.satchel.common.jig.config">JigPoliciesConfig</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#policies()" class="member-name-link">policies</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">What the jig may do and how it behaves.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../config/JigTrinketsConfig.html" title="class in com.arryn.satchel.common.jig.config">JigTrinketsConfig</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#trinkets()" class="member-name-link">trinkets</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">The Trinkets the jig's scopes hold.</div>
+</div>
 </div>
 </div>
 </div>
@@ -177,6 +193,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="&lt;init&gt;(com.arryn.satchel.common.identity.JigKey)">
 <h3>PlayerJigConfig</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">PlayerJigConfig</span><wbr><span class="parameters">(<a href="../../identity/JigKey.html" title="class in com.arryn.satchel.common.identity">JigKey</a>&lt;? extends <a href="../guts/SatchelJig.html" title="interface in com.arryn.satchel.common.jig.guts">SatchelJig</a>&lt;<a href="PlayerScope.html" title="class in com.arryn.satchel.common.jig.player">PlayerScope</a>&gt;&gt;&nbsp;key)</span></div>
+<div class="block">A config for the jig <code>key</code> names.</div>
 </section>
 </li>
 </ul>
@@ -204,6 +221,8 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="binding()">
 <h3>binding</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="../config/JigBindingConfig.html" title="class in com.arryn.satchel.common.jig.config">JigBindingConfig</a>&lt;<a href="PlayerScope.html" title="class in com.arryn.satchel.common.jig.player">PlayerScope</a>,<wbr>net.minecraft.world.entity.player.Player&gt;</span>&nbsp;<span class="element-name">binding</span>()</div>
+<div class="block"><span class="descfrm-type-label">Description copied from class:&nbsp;<code><a href="../config/JigConfig.html#binding()">JigConfig</a></code></span></div>
+<div class="block">What the jig tracks: its types, how a scope is found and how a scope's id is derived.</div>
 <dl class="notes">
 <dt>Specified by:</dt>
 <dd><code><a href="../config/JigConfig.html#binding()">binding</a></code>&nbsp;in class&nbsp;<code><a href="../config/JigConfig.html" title="class in com.arryn.satchel.common.jig.config">JigConfig</a>&lt;<a href="PlayerScope.html" title="class in com.arryn.satchel.common.jig.player">PlayerScope</a>,<wbr>net.minecraft.world.entity.player.Player&gt;</code></dd>
@@ -214,6 +233,8 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="bundles()">
 <h3>bundles</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="../config/JigBundlesConfig.html" title="class in com.arryn.satchel.common.jig.config">JigBundlesConfig</a>&lt;<a href="PlayerScope.html" title="class in com.arryn.satchel.common.jig.player">PlayerScope</a>&gt;</span>&nbsp;<span class="element-name">bundles</span>()</div>
+<div class="block"><span class="descfrm-type-label">Description copied from class:&nbsp;<code><a href="../config/JigConfig.html#bundles()">JigConfig</a></code></span></div>
+<div class="block">The bundles and fixtures the jig holds.</div>
 <dl class="notes">
 <dt>Specified by:</dt>
 <dd><code><a href="../config/JigConfig.html#bundles()">bundles</a></code>&nbsp;in class&nbsp;<code><a href="../config/JigConfig.html" title="class in com.arryn.satchel.common.jig.config">JigConfig</a>&lt;<a href="PlayerScope.html" title="class in com.arryn.satchel.common.jig.player">PlayerScope</a>,<wbr>net.minecraft.world.entity.player.Player&gt;</code></dd>
@@ -224,6 +245,8 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="policies()">
 <h3>policies</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="../config/JigPoliciesConfig.html" title="class in com.arryn.satchel.common.jig.config">JigPoliciesConfig</a></span>&nbsp;<span class="element-name">policies</span>()</div>
+<div class="block"><span class="descfrm-type-label">Description copied from class:&nbsp;<code><a href="../config/JigConfig.html#policies()">JigConfig</a></code></span></div>
+<div class="block">What the jig may do and how it behaves.</div>
 <dl class="notes">
 <dt>Specified by:</dt>
 <dd><code><a href="../config/JigConfig.html#policies()">policies</a></code>&nbsp;in class&nbsp;<code><a href="../config/JigConfig.html" title="class in com.arryn.satchel.common.jig.config">JigConfig</a>&lt;<a href="PlayerScope.html" title="class in com.arryn.satchel.common.jig.player">PlayerScope</a>,<wbr>net.minecraft.world.entity.player.Player&gt;</code></dd>
@@ -234,6 +257,8 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="execution()">
 <h3>execution</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="../config/JigExecutionConfig.html" title="class in com.arryn.satchel.common.jig.config">JigExecutionConfig</a></span>&nbsp;<span class="element-name">execution</span>()</div>
+<div class="block"><span class="descfrm-type-label">Description copied from class:&nbsp;<code><a href="../config/JigConfig.html#execution()">JigConfig</a></code></span></div>
+<div class="block">Which parts of the tick the jig takes part in, and its event handlers.</div>
 <dl class="notes">
 <dt>Specified by:</dt>
 <dd><code><a href="../config/JigConfig.html#execution()">execution</a></code>&nbsp;in class&nbsp;<code><a href="../config/JigConfig.html" title="class in com.arryn.satchel.common.jig.config">JigConfig</a>&lt;<a href="PlayerScope.html" title="class in com.arryn.satchel.common.jig.player">PlayerScope</a>,<wbr>net.minecraft.world.entity.player.Player&gt;</code></dd>
@@ -244,6 +269,8 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="trinkets()">
 <h3>trinkets</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="../config/JigTrinketsConfig.html" title="class in com.arryn.satchel.common.jig.config">JigTrinketsConfig</a></span>&nbsp;<span class="element-name">trinkets</span>()</div>
+<div class="block"><span class="descfrm-type-label">Description copied from class:&nbsp;<code><a href="../config/JigConfig.html#trinkets()">JigConfig</a></code></span></div>
+<div class="block">The Trinkets the jig's scopes hold.</div>
 <dl class="notes">
 <dt>Specified by:</dt>
 <dd><code><a href="../config/JigConfig.html#trinkets()">trinkets</a></code>&nbsp;in class&nbsp;<code><a href="../config/JigConfig.html" title="class in com.arryn.satchel.common.jig.config">JigConfig</a>&lt;<a href="PlayerScope.html" title="class in com.arryn.satchel.common.jig.player">PlayerScope</a>,<wbr>net.minecraft.world.entity.player.Player&gt;</code></dd>

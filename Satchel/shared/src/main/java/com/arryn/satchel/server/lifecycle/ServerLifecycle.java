@@ -19,10 +19,10 @@ import net.minecraft.world.entity.Mob;
 import java.util.UUID;
 
 /**
- * What the server's lifecycle does, and in what order, once the loader has said something happened
- * (SAT_180). {@code ServerForgeIngress} listens for the loader's events; it reads the values out of
- * each, applies the event's own guard ({@code instanceof}, the tick phase) and calls one method here
- * with plain values. The ordering therefore lives in one place that every line compiles, and a second
+ * What the server's lifecycle does, and in what order, once the loader has said something happened.
+ * {@code ServerForgeIngress} listens for the loader's events; it reads the values out of each,
+ * applies the event's own guard ({@code instanceof}, the tick phase) and calls one method here with
+ * plain values. The ordering therefore lives in one place that every line compiles, and a second
  * line's listeners call it rather than copy it.
  *
  * <p>
@@ -33,7 +33,7 @@ import java.util.UUID;
  *   <li>Drive execution pulses, and the land builder after each</li>
  *   <li>Unload a mob's scope when the mob leaves its level</li>
  *   <li>Push a level's networked bundles to a player who arrives (login, dimension change, respawn)</li>
- *   <li>Re-read Tunables before each server starts, and save them as it stops (SAT_093)</li>
+ *   <li>Re-read Tunables before each server starts, and save them as it stops</li>
  * </ul>
  *
  * <p>
@@ -44,6 +44,7 @@ import java.util.UUID;
  *   <li>Infer jig participation</li>
  * </ul>
  */
+// see SAT_180, SAT_093
 @MonitorHook(why = "opens an item around each of Satchel's own game events and around the land builder")
 public final class ServerLifecycle {
 
@@ -83,6 +84,10 @@ public final class ServerLifecycle {
         SatchelHealth.onServerAboutToStart();
     }
 
+    /**
+     * The server is stopping: saves the Tunables, resets the foundation and the land builder, and tells the
+     * monitor its thread has stopped.
+     */
     public static void serverStopping() {
         TunableManager.save();
 
@@ -138,6 +143,7 @@ public final class ServerLifecycle {
         foundation.monitor().close(item);
     }
 
+    /** Unloads each jig's scope for {@code level}, and tells the land builder the level is gone. */
     public static void levelUnloaded(ServerLevel level) {
         BOOTER.bindFoundation();
 
@@ -165,6 +171,10 @@ public final class ServerLifecycle {
     // the world-identity token sync) -- deliberately kept as two clearly-named concerns, rather than
     // folding scope discovery into the token-sync method, per this project's "one clearly-named place
     // per concern" convention (see Forge Integration & Sidedness Contract).
+    /**
+     * Introduces {@code player} to every jig that takes players. At login only: a dimension change keeps the
+     * scope.
+     */
     public static void introducePlayer(ServerPlayer player) {
         BOOTER.bindFoundation();
         ensureInstalled();
@@ -185,6 +195,7 @@ public final class ServerLifecycle {
     // intact (see RM_SAT_020's design log: buffs and border-compass attunement are identity-tied, not
     // level-derivable), unlike LevelScope, which is legitimately torn down and re-resolved per
     // dimension. Only login/logout affect this scope's lifecycle.
+    /** Unloads each jig's scope for {@code player}. At logout only. */
     public static void removePlayer(ServerPlayer player) {
         BOOTER.bindFoundation();
 
@@ -222,9 +233,10 @@ public final class ServerLifecycle {
     }
 
     /**
-     * SAT_144, the arrival push: the player has joined a level's audience, so they get that level's
+     * The arrival push: the player has joined a level's audience, so they get that level's
      * networked bundles now and do not wait for the timer. To that player only.
      */
+    // see SAT_144
     private static void pushLevelBundles(ServerPlayer player) {
         if (!Satchel.isReady()) return;
 
@@ -236,10 +248,10 @@ public final class ServerLifecycle {
     }
 
     /**
-     * Re-sent on every dimension change, not just at login -- cheap (one UUID), and per
-     * RM_SAT_019's proposal this is deliberate robustness against a missed initial packet rather
-     * than an optimization to skip.
+     * Re-sent on every dimension change, not just at login -- cheap (one UUID), and deliberate
+     * robustness against a missed initial packet rather than an optimization to skip.
      */
+    // see RM_SAT_019
     private static void syncWorldIdentityToken(ServerPlayer player) {
         BOOTER.bindFoundation();
 
@@ -255,10 +267,11 @@ public final class ServerLifecycle {
     }
 
     /**
-     * Unloads a mob's scope the moment the mob leaves its level (SAT_123): whatever the reason, a
+     * Unloads a mob's scope the moment the mob leaves its level: whatever the reason, a
      * kill, a chunk unload, a level change, and with the interest left as it is. The listener runs at
      * LOW priority, so another listener of the same event still finds the scope it was tracking.
      */
+    // see SAT_123
     public static void mobLeft(Mob mob) {
         if (!Satchel.isReady()) return;
 

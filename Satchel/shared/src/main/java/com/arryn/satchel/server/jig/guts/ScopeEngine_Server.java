@@ -441,12 +441,11 @@ public final class ScopeEngine_Server implements ScopeEngine {
     }
 
     /**
-     * SAT_068: the delegate behind {@link SatchelBundle#forceWriteToDisk()}. Diagnosed live:
-     * {@code EXECUTION_PULSE}'s own {@link #flushIfDirty} only refreshes {@link BundleSavedData}'s
-     * in-memory snapshot and marks vanilla's own dirty flag -- actual disk durability was still
-     * entirely bounded by Minecraft's own autosave cycle (default ~5 min) or a clean shutdown, so
-     * a crash inside that window still lost a "significant event" mutation (a boss kill, e.g.)
-     * FRO_101's flushOn wiring alone couldn't have closed. This is a distinct, explicit,
+     * The delegate behind {@link SatchelBundle#forceWriteToDisk()}. {@code EXECUTION_PULSE}'s own
+     * {@link #flushIfDirty} only refreshes {@link BundleSavedData}'s in-memory snapshot and marks
+     * vanilla's own dirty flag -- actual disk durability is bounded by Minecraft's own autosave
+     * cycle (default ~5 min) or a clean shutdown, so a crash inside that window loses a
+     * "significant event" mutation (a boss kill, e.g.). This is a distinct, explicit,
      * caller-invoked path -- unlike {@link #flushIfDirty}, it ignores {@code flushOn} entirely
      * (including {@code NONE}) and isn't gated on {@link SatchelBundle#isDirty()}: the caller's
      * whole point is "this is durable right now," not "only if something already thinks it's
@@ -457,6 +456,7 @@ public final class ScopeEngine_Server implements ScopeEngine {
      * written to disk at all is a caller wiring mistake, the same "crash loudly, don't paper over
      * it" precedent {@link #resolveServerLevel} already sets for a jig/bundle capability mismatch.
      */
+    // see SAT_068, FRO_101
     private void forceFlushToDisk(ScopeInfoImpl info, BundleKey<?> key, SatchelBundle bundle) {
         if ((bundle.required() & Capability.PERSISTENCE.bit()) == 0) {
             throw new SatchelException.AccessFailed(
@@ -488,14 +488,15 @@ public final class ScopeEngine_Server implements ScopeEngine {
     }
 
     /**
-     * SAT_081: the delegate behind {@link SatchelBundle#forceSync()}. Runs the exact same {@link
-     * #scheduleSync} the fixed timer runs -- one send path, two triggers -- so it inherits that
-     * method's skip when nobody is in the dimension, and {@code ServerNetwork.send}'s jig-level
-     * {@code allowsNetworking()} gate. Unlike the timed path, a missing {@code
-     * Capability.NETWORKING} declaration throws rather than silently sending: calling this on a
-     * bundle that was never meant to be networked is a caller wiring mistake, the same "crash
+     * The delegate behind {@link SatchelBundle#forceSync()}. Runs the exact same
+     * {@link #scheduleSync} the fixed timer runs -- one send path, two triggers -- so it inherits
+     * that method's skip when nobody is in the dimension, and {@code ServerNetwork.send}'s
+     * jig-level {@code allowsNetworking()} gate. Unlike the timed path, a missing
+     * {@code Capability.NETWORKING} declaration throws rather than silently sending: calling this
+     * on a bundle that was never meant to be networked is a caller wiring mistake, the same "crash
      * loudly" precedent {@link #forceFlushToDisk} sets for a missing PERSISTENCE declaration.
      */
+    // see SAT_081
     private void forceSyncNow(ScopeInfoImpl info, BundleKey<?> key, SatchelBundle bundle) {
         if ((bundle.required() & Capability.NETWORKING.bit()) == 0) {
             throw new SatchelException.AccessFailed(
@@ -534,12 +535,13 @@ public final class ScopeEngine_Server implements ScopeEngine {
     }
 
     /**
-     * SAT_144, the arrival push: sends this scope's networked bundles to {@code player} alone, who has
-     * just joined its audience (a login, a dimension change, a respawn). The "nobody would receive
-     * this" skip does not apply, since the player is the audience. A bundle that does not declare
+     * The arrival push: sends this scope's networked bundles to {@code player} alone, who has just
+     * joined its audience (a login, a dimension change, a respawn). The "nobody would receive this"
+     * skip does not apply, since the player is the audience. A bundle that does not declare
      * NETWORKING, or is not yet LOADED or ACTIVE, is left to the timer, and a jig that does not allow
      * networking never sends.
      */
+    // see SAT_144
     @Override
     public void pushTo(ScopeInfoImpl info, Player player) {
         // The one place a Player becomes a ServerPlayer: only this engine runs, and only on the
@@ -570,13 +572,14 @@ public final class ScopeEngine_Server implements ScopeEngine {
      * True if this scope's sync target currently has nobody able to receive it, so the
      * NBT-serialize-and-send work in {@link #scheduleSync} can be skipped this pulse.
      * {@link com.arryn.satchel.server.net.ServerNetwork#send} only supports {@link LevelScope}
-     * today (its own doc: "future scope types need different distribution logic entirely," see
-     * SAT_028) -- for a level-scoped bundle, its audience is whoever's in that dimension, so an
-     * empty dimension really does mean nobody would receive this. Any other scope kind (a future
+     * today (its own doc: "future scope types need different distribution logic entirely") -- for
+     * a level-scoped bundle, its audience is whoever's in that dimension, so an empty dimension
+     * really does mean nobody would receive this. Any other scope kind (a future
      * {@code PlayerScope}-backed networked bundle, for instance) doesn't have a dimension-wide
      * audience to check this way -- conservatively assume someone might receive it rather than
      * guessing at a different kind of scope's audience.
      */
+    // see SAT_028
     private boolean noOneWouldReceiveThis(ScopeInfo info) {
         if (!(info.scope() instanceof LevelScope levelScope)) {
             return false;
@@ -585,13 +588,19 @@ public final class ScopeEngine_Server implements ScopeEngine {
                 && serverLevel.players().isEmpty();
     }
 
+    /** This engine's name, for log lines. */
     public String debugName() {
         return getClass().getSimpleName()
                 + "@" + System.identityHashCode(this);
     }
+
+    /** What a bundle wants its scope's level for. The engine first checks that the jig allows it. */
     public enum CapableOf {
+        /** Saving and loading its bundles. */
         PERSISTENCE,
+        /** Sending its bundles to clients. Nothing asks for the level under this name. */
         NETWORKING,
+        /** Reading the level's time. Nothing asks for the level under this name. */
         CLOCK
     }
 

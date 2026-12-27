@@ -21,7 +21,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * A scope is built only for a mob that has joined the level (SAT_135) -- see {@link SatchelHealth}. The loader posts
+ * A scope is built only for a mob that has joined the level -- see {@link SatchelHealth}. The loader posts
  * a mob's own join event before the mob is in the level, where the join can still be cancelled, so a module event on it
  * resolved with {@code Scopes.of} on a mob jig must find no scope for the mob. The server probe adds a synthetic mob of
  * its own, once per world, to the health mob jig's interest and checks, with a listener that cancels the join after the
@@ -41,6 +41,7 @@ import java.util.UUID;
  * listeners, installs {@link MobJoinHealthCheck#consumers()}, and cancels a join last among the listeners when
  * {@link MobJoinHealthCheck#refusesJoin(Entity)} says to.
  */
+// see SAT_135
 final class MobJoinHealthCheck {
 
     private MobJoinHealthCheck() {}

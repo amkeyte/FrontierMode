@@ -84,34 +84,29 @@ loadScripts(document, 'script');</script>
 <hr>
 <div class="type-signature"><span class="modifiers">public class </span><span class="element-name type-name-label">PlayerScope</span>
 <span class="extends-implements">extends <a href="../guts/ASatchelScope.html" title="class in com.arryn.satchel.common.jig.guts">ASatchelScope</a></span></div>
-<div class="block">SatchelScope representing a logged-in player, either side. RM_SAT_020's rebuild originally
- narrowed this to <code>ServerPlayer</code> specifically ("server-only by design"), matching the
- only real consumers that existed at the time. SAT_063 widens it back to the abstract <code>Player</code> -- the common supertype of <code>ServerPlayer</code> (server) and <code>LocalPlayer</code>
- (client) -- since nothing about a player's identity is actually server-only; that was never
- an architectural ceiling, just the only side anyone had built. Mirrors <a href="../level/LevelScope.html" title="class in com.arryn.satchel.common.jig.level"><code>LevelScope</code></a>'s shape, which already holds the equally
+<div class="block">SatchelScope representing a logged-in player, either side. Typed on the abstract <code>Player</code>
+ -- the common supertype of <code>ServerPlayer</code> (server) and <code>LocalPlayer</code> (client) --
+ since nothing about a player's identity is actually server-only. Mirrors
+ <a href="../level/LevelScope.html" title="class in com.arryn.satchel.common.jig.level"><code>LevelScope</code></a>'s shape, which already holds the equally
  side-agnostic <code>Level</code>.
 
  <p>
- Server-side call sites needing <code>ServerPlayer</code>-specific behavior (e.g. <code>
- serverLevel()</code>) cast down explicitly -- safe wherever the caller already knows it's only ever
- reached server-side (every <code>PlayerJig</code> consumer as of SAT_063 still declares <code>
- sideApplicability(SERVER)</code> unless it deliberately opts into <code>BOTH</code>).
+ Server-side call sites needing <code>ServerPlayer</code>-specific behavior (e.g.
+ <code>serverLevel()</code>) cast down explicitly -- safe wherever the caller already knows it's only
+ ever reached server-side (a <code>PlayerJig</code> consumer declares
+ <code>sideApplicability(SERVER)</code> unless it deliberately opts into <code>BOTH</code>).
 
  <p>
- <b>SAT_071: does not cache the backing <code>Player</code> object.</b> Only the player's own raw
- UUID is held; <a href="#player()"><code>player()</code></a> resolves fresh, every call, via <code>
- Satchel.player(uuid)</code>. This scope used to keep the <code>Player</code>
- reference it was constructed with for its whole lifetime, which vanilla/Forge respawn broke
- silently: <code>PlayerList.respawn</code> replaces the <code>ServerPlayer</code> *instance* for a
- connection (same UUID, new object, which is exactly why Forge fires <code>
- PlayerEvent.Clone</code> for mods to migrate per-instance data across the swap), and nothing in
- Satchel listened for that -- the cached field kept pointing at a discarded entity indefinitely,
- frozen mid-world, no longer ticking or receiving movement. Resolving fresh on every call closes
- that whole class of bug rather than patching the one diagnosed instance-swap case: any future
- scenario that swaps the underlying object (a different mod's own respawn-shaped trick, a
- vanilla path nobody's hit yet) is handled for free, with no new event hook to add. The lookup
- itself is cheap either side -- a UUID-keyed map lookup server-side, a direct field read
- client-side -- so this isn't a cached-field-vs-recompute tradeoff worth agonizing over.</div>
+ <b>Does not cache the backing <code>Player</code> object.</b> Only the player's own raw UUID is
+ held; <a href="#player()"><code>player()</code></a> resolves fresh, every call, via <code>Satchel.player(uuid)</code>. A cached
+ reference would go stale at a respawn: <code>PlayerList.respawn</code> replaces the
+ <code>ServerPlayer</code> *instance* for a connection (same UUID, new object, which is exactly why
+ Forge fires <code>PlayerEvent.Clone</code> for mods to migrate per-instance data across the swap),
+ and the old object is a discarded entity, frozen mid-world, no longer ticking or receiving
+ movement. Resolving fresh covers anything else that swaps the underlying object too (a
+ different mod's own respawn-shaped trick, say), with no event hook to add. The lookup itself is
+ cheap either side -- a UUID-keyed map lookup server-side, a direct field read client-side -- so
+ this isn't a cached-field-vs-recompute tradeoff worth agonizing over.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -133,7 +128,9 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-first">Constructor</div>
 <div class="table-header col-last">Description</div>
 <div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(net.minecraft.world.entity.player.Player)" class="member-name-link">PlayerScope</a><wbr>(net.minecraft.world.entity.player.Player&nbsp;player)</code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">A scope for <code>player</code>, with the UUID <a href="PlayerResolver.html#determineUUID(java.lang.Object)"><code>PlayerResolver.determineUUID(java.lang.Object)</code></a> gives it.</div>
+</div>
 </div>
 </section>
 </li>
@@ -188,6 +185,8 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="&lt;init&gt;(net.minecraft.world.entity.player.Player)">
 <h3>PlayerScope</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">PlayerScope</span><wbr><span class="parameters">(net.minecraft.world.entity.player.Player&nbsp;player)</span></div>
+<div class="block">A scope for <code>player</code>, with the UUID <a href="PlayerResolver.html#determineUUID(java.lang.Object)"><code>PlayerResolver.determineUUID(java.lang.Object)</code></a> gives it. The player
+ object itself is not kept.</div>
 </section>
 </li>
 </ul>

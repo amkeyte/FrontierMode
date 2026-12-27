@@ -22,10 +22,9 @@ import java.util.Objects;
 
 /**
  * LevelJig's slice of SatchelHealth -- see {@link SatchelHealth} for the shared
- * init/watch/pending-check machinery this registers into. Relocated from the single
- * SatchelHealth.java (SAT_060) once that file grew too large to keep editing as one piece --
- * same IDs, same behavior as before the split, not a rewrite.
+ * init/watch/pending-check machinery this registers into.
  */
+// see SAT_060
 final class LevelHealthCheck {
 
     private LevelHealthCheck() {}
@@ -132,14 +131,14 @@ final class LevelHealthCheck {
 
     /**
      * Unlike {@link MobHealthCheck}'s check, {@code LevelJig} teardown isn't <i>inferred</i> from
-     * a poll -- {@code ServerLifecycle#levelUnloaded} is the only place that calls {@code
-     * tryRemoveSource(level)}, and it only runs from a real {@code LevelEvent.Unload}. So the
-     * violation this check catches isn't "is the dimension actually gone" (trivially true given
-     * how teardown is wired today) but "did teardown get triggered for a dimension that's still
-     * the server's actively-registered instance for that key" -- exactly what a future regression
-     * that calls {@code tryRemoveSource} from the wrong place (a stray extra hook, a
-     * stale-reference bug like RM_SAT_014's) would produce. Server-side only -- see {@link
-     * SatchelHealth}'s own docs for why there's no client-side equivalent yet.
+     * a poll -- {@code ServerLifecycle#levelUnloaded} is the only place that calls
+     * {@code tryRemoveSource(level)}, and it only runs from a real {@code LevelEvent.Unload}. So
+     * the violation this check catches isn't "is the dimension actually gone" (trivially true
+     * given how teardown is wired today) but "did teardown get triggered for a dimension that's
+     * still the server's actively-registered instance for that key" -- exactly what a future
+     * regression that calls {@code tryRemoveSource} from the wrong place (a stray extra hook, a
+     * stale-reference bug) would produce. Server-side only -- see {@link SatchelHealth}'s own docs
+     * for why there's no client-side equivalent yet.
      *
      * <p><b>Deferred via {@link SatchelHealth#defer}, not a direct check.</b>
      * {@code BlockableEventLoop#execute} runs its task INLINE when called from the thread that
@@ -153,6 +152,7 @@ final class LevelHealthCheck {
      * event, so the queue is never pumped again and the check is silently abandoned rather than
      * firing wrongly -- correct behavior, not a gap.
      */
+    // see RM_SAT_014
     private static void onLevelScopeUnloaded(ScopeEvent.Unloaded event) {
         ScopeInfoImpl info = ScopeInfoImpl.of(event.info());
 

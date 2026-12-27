@@ -61,7 +61,9 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-first">Class</div>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/jig/guts/ASatchelFoundationBooter.html" title="class in com.arryn.satchel.common.jig.guts">ASatchelFoundationBooter</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab2">&nbsp;</div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="block">Builds one side's <a href="com/arryn/satchel/common/jig/guts/LogicalFoundation.html" title="class in com.arryn.satchel.common.jig.guts"><code>LogicalFoundation</code></a> at startup, and binds threads to that side.</div>
+</div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/jig/guts/ASatchelJig.html" title="class in com.arryn.satchel.common.jig.guts">ASatchelJig</a>&lt;<a href="com/arryn/satchel/common/jig/guts/ASatchelJig.html" title="type parameter in ASatchelJig">S</a> extends <a href="com/arryn/satchel/common/jig/guts/SatchelScope.html" title="interface in com.arryn.satchel.common.jig.guts">SatchelScope</a>&gt;</div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block">Concrete base every real <a href="com/arryn/satchel/common/jig/guts/SatchelJig.html" title="interface in com.arryn.satchel.common.jig.guts"><code>SatchelJig</code></a> implementation extends -- <code>LevelJig</code>,
@@ -69,43 +71,62 @@ loadScripts(document, 'script');</script>
  <a href="com/arryn/satchel/common/jig/guts/SatchelJig.html" title="interface in com.arryn.satchel.common.jig.guts"><code>SatchelJig</code></a> from scratch.</div>
 </div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/jig/guts/ASatchelScope.html" title="class in com.arryn.satchel.common.jig.guts">ASatchelScope</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab2">&nbsp;</div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="block">Base class of every scope.</div>
+</div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/jig/guts/AScopeCoupler.html" title="class in com.arryn.satchel.common.jig.guts">AScopeCoupler</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block">Base <a href="com/arryn/satchel/common/jig/guts/ScopeCoupler.html" title="interface in com.arryn.satchel.common.jig.guts"><code>ScopeCoupler</code></a> every real coupler (<code>LevelScopeCoupler</code>, <code>
  MobScopeCoupler</code>, <code>PlayerScopeCoupler</code>) extends.</div>
 </div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/lifecycle/BundleEvent.html" title="class in com.arryn.satchel.common.lifecycle">BundleEvent</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab2">&nbsp;</div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="block">Something happened to a bundle: it loaded, ticked or is unloading.</div>
+</div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/lifecycle/BundleEvent.Loaded.html" title="class in com.arryn.satchel.common.lifecycle">BundleEvent.Loaded</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">&nbsp;</div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="block">The bundle is in use from now on.</div>
+</div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/lifecycle/BundleEvent.Tick.html" title="class in com.arryn.satchel.common.lifecycle">BundleEvent.Tick</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab2">&nbsp;</div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="block">The bundle has just ticked.</div>
+</div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/lifecycle/BundleEvent.Unloaded.html" title="class in com.arryn.satchel.common.lifecycle">BundleEvent.Unloaded</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">&nbsp;</div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="block">The bundle is about to be torn down.</div>
+</div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/bundle/builder/BundleFactories.html" title="class in com.arryn.satchel.common.bundle.builder">BundleFactories</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab2">
 <div class="block">Registry of bundle construction functions.</div>
 </div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/bundle/builder/BundleFactoryBuilder.html" title="class in com.arryn.satchel.common.bundle.builder">BundleFactoryBuilder</a>&lt;<a href="com/arryn/satchel/common/bundle/builder/BundleFactoryBuilder.html" title="type parameter in BundleFactoryBuilder">T</a> extends <a href="com/arryn/satchel/common/bundle/SatchelBundle.html" title="class in com.arryn.satchel.common.bundle">SatchelBundle</a>&gt;</div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">&nbsp;</div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="block">Adds fixtures to a bundle registered through <a href="com/arryn/satchel/common/bundle/builder/BundleFactories.html" title="class in com.arryn.satchel.common.bundle.builder"><code>BundleFactories</code></a>.</div>
+</div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/bundle/builder/BundleFactoryEntries.html" title="class in com.arryn.satchel.common.bundle.builder">BundleFactoryEntries</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab2">&nbsp;</div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="block">The table behind <a href="com/arryn/satchel/common/bundle/builder/BundleFactories.html" title="class in com.arryn.satchel.common.bundle.builder"><code>BundleFactories</code></a>, one entry per bundle key.</div>
+</div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/bundle/builder/BundleFactoryEntry.html" title="class in com.arryn.satchel.common.bundle.builder">BundleFactoryEntry</a>&lt;<a href="com/arryn/satchel/common/bundle/builder/BundleFactoryEntry.html" title="type parameter in BundleFactoryEntry">T</a> extends <a href="com/arryn/satchel/common/bundle/SatchelBundle.html" title="class in com.arryn.satchel.common.bundle">SatchelBundle</a>&gt;</div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">&nbsp;</div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="block">One bundle registered through <a href="com/arryn/satchel/common/bundle/builder/BundleFactories.html" title="class in com.arryn.satchel.common.bundle.builder"><code>BundleFactories</code></a>: its key, how to make it, and its fixtures.</div>
+</div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab1"><a href="com/arryn/satchel/common/bundle/BundleFlushDelegate.html" title="interface in com.arryn.satchel.common.bundle">BundleFlushDelegate</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab1">
-<div class="block">SAT_068: engine-installed callback behind <a href="com/arryn/satchel/common/bundle/SatchelBundle.html#forceWriteToDisk()"><code>SatchelBundle.forceWriteToDisk()</code></a> -- a
+<div class="block">Engine-installed callback behind <a href="com/arryn/satchel/common/bundle/SatchelBundle.html#forceWriteToDisk()"><code>SatchelBundle.forceWriteToDisk()</code></a> -- a
  caller-directed immediate disk write, distinct from the automatic dirty-driven cadence
  <code>FlushPolicy</code> controls.</div>
 </div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab1"><a href="com/arryn/satchel/common/bundle/BundleForceSyncDelegate.html" title="interface in com.arryn.satchel.common.bundle">BundleForceSyncDelegate</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab1">
-<div class="block">SAT_081: engine-installed callback behind <a href="com/arryn/satchel/common/bundle/SatchelBundle.html#forceSync()"><code>SatchelBundle.forceSync()</code></a> -- a
- caller-directed immediate network push, distinct from the fixed-interval timer <a href="com/arryn/satchel/common/bundle/BundleSyncDelegate.html" title="interface in com.arryn.satchel.common.bundle"><code>BundleSyncDelegate</code></a> rides.</div>
+<div class="block">Engine-installed callback behind <a href="com/arryn/satchel/common/bundle/SatchelBundle.html#forceSync()"><code>SatchelBundle.forceSync()</code></a> -- a caller-directed
+ immediate network push, distinct from the fixed-interval timer <a href="com/arryn/satchel/common/bundle/BundleSyncDelegate.html" title="interface in com.arryn.satchel.common.bundle"><code>BundleSyncDelegate</code></a>
+ rides.</div>
 </div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/identity/BundleKey.html" title="class in com.arryn.satchel.common.identity">BundleKey</a>&lt;<a href="com/arryn/satchel/common/identity/BundleKey.html" title="type parameter in BundleKey">T</a> extends <a href="com/arryn/satchel/common/bundle/SatchelBundle.html" title="class in com.arryn.satchel.common.bundle">SatchelBundle</a>&gt;</div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab2">&nbsp;</div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="block">Names a bundle.</div>
+</div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/lifecycle/BundleLifecycleDispatcher.html" title="class in com.arryn.satchel.common.lifecycle">BundleLifecycleDispatcher</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block">Emits Satchel bundle lifecycle events.</div>
@@ -115,10 +136,13 @@ loadScripts(document, 'script');</script>
 <div class="block">Satchel per-bundle persistence record.</div>
 </div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab1"><a href="com/arryn/satchel/common/bundle/BundleSyncDelegate.html" title="interface in com.arryn.satchel.common.bundle">BundleSyncDelegate</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab1">&nbsp;</div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab1">
+<div class="block">Engine-installed callback behind <a href="com/arryn/satchel/common/bundle/SatchelBundle.html#pulseSync(com.arryn.satchel.common.jig.guts.ScopeInfoImpl)"><code>SatchelBundle.pulseSync(com.arryn.satchel.common.jig.guts.ScopeInfoImpl)</code></a>: sends a bundle's current state each time
+ its sync interval has passed.</div>
+</div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/server/tracking/CanaryCleanupHealthCheck.html" title="class in com.arryn.satchel.server.tracking">CanaryCleanupHealthCheck</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab2">
-<div class="block">Discards the canaries an earlier run left behind (SAT_113).</div>
+<div class="block">Discards the canaries an earlier run left behind.</div>
 </div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/server/tracking/CanaryCleanupHealthCheck.Cleanup.html" title="class in com.arryn.satchel.server.tracking">CanaryCleanupHealthCheck.Cleanup</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
@@ -127,7 +151,7 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/tracking/CanaryData.html" title="class in com.arryn.satchel.common.tracking">CanaryData</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab2">
-<div class="block">The mark SatchelHealth puts on its canary (SAT_113): one <code>MobData</code> namespace, saved with the
+<div class="block">The mark SatchelHealth puts on its canary: one <code>MobData</code> namespace, saved with the
  mob.</div>
 </div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/tracking/CanaryEventIngress.html" title="class in com.arryn.satchel.common.tracking">CanaryEventIngress</a></div>
@@ -151,27 +175,30 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/client/lifecycle/ClientForgeIngress.html" title="class in com.arryn.satchel.client.lifecycle">ClientForgeIngress</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
-<div class="block">Forge ingress for client-side scopeInfo discovery -- <code>Level</code> sources (every jig kind
- whose config opts into <code>BOTH</code>) and, since SAT_063, <code>Player</code> sources for <code>
- PlayerJig</code> consumers that do the same: one listener per event, each of which reads the values out
- of the event, applies the event's own guard and calls <a href="com/arryn/satchel/client/lifecycle/ClientLifecycle.html" title="class in com.arryn.satchel.client.lifecycle"><code>ClientLifecycle</code></a> (SAT_180), where the
- ordering lives.</div>
+<div class="block">Forge ingress for client-side scopeInfo discovery -- <code>Level</code> sources (every jig kind whose
+ config opts into <code>BOTH</code>) and <code>Player</code> sources for <code>PlayerJig</code> consumers that do
+ the same: one listener per event, each of which reads the values out of the event, applies the
+ event's own guard and calls <a href="com/arryn/satchel/client/lifecycle/ClientLifecycle.html" title="class in com.arryn.satchel.client.lifecycle"><code>ClientLifecycle</code></a>, where the ordering lives.</div>
 </div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/client/jig/guts/ClientFoundationBooter.html" title="class in com.arryn.satchel.client.jig.guts">ClientFoundationBooter</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab2">&nbsp;</div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="block">Builds the client's foundation, and binds the client's thread to it.</div>
+</div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/client/tracking/ClientLevelHostProbe.html" title="class in com.arryn.satchel.client.tracking">ClientLevelHostProbe</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
-<div class="block">SAT_131: a Trinket contributed to the level host for the client only, whose tick body names a
- client-only type.</div>
+<div class="block">A Trinket contributed to the level host for the client only, whose tick body names a client-only
+ type.</div>
 </div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/client/lifecycle/ClientLifecycle.html" title="class in com.arryn.satchel.client.lifecycle">ClientLifecycle</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab2">
-<div class="block">What the client's lifecycle does, and in what order, once the loader has said something happened
- (SAT_180) -- <code>Level</code> sources (every jig kind whose config opts into <code>BOTH</code>) and, since
- SAT_063, <code>Player</code> sources for <code>PlayerJig</code> consumers that do the same.</div>
+<div class="block">What the client's lifecycle does, and in what order, once the loader has said something happened --
+ <code>Level</code> sources (every jig kind whose config opts into <code>BOTH</code>) and <code>Player</code>
+ sources for <code>PlayerJig</code> consumers that do the same.</div>
 </div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/jig/config/CompiledJigConfig.html" title="class in com.arryn.satchel.common.jig.config">CompiledJigConfig</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">&nbsp;</div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="block">One jig's finished configuration for one side: its key and its five parts.</div>
+</div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab1"><a href="com/arryn/satchel/common/lifecycle/ContextKeyed.html" title="interface in com.arryn.satchel.common.lifecycle">ContextKeyed</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab1">
 <div class="block">A module event's context that names its own key on the <a href="com/arryn/satchel/common/lifecycle/SatchelEventBus.html" title="class in com.arryn.satchel.common.lifecycle"><code>SatchelEventBus</code></a>.</div>
@@ -188,27 +215,37 @@ loadScripts(document, 'script');</script>
  module adds to one scope while it runs.</div>
 </div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/identity/EmptySatchelKey.html" title="class in com.arryn.satchel.common.identity">EmptySatchelKey</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">&nbsp;</div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="block">The key that names nothing: <a href="com/arryn/satchel/common/identity/SatchelKey.html#as(java.lang.Class)"><code>SatchelKey.as(java.lang.Class&lt;K&gt;)</code></a> answers it where a key is not of the kind asked for.</div>
+</div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/lifecycle/EventHandlers.html" title="class in com.arryn.satchel.common.lifecycle">EventHandlers</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab2">
 <div class="block">Declarative collection of event subscriptions.</div>
 </div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/lifecycle/EventHandlers.Builder.html" title="class in com.arryn.satchel.common.lifecycle">EventHandlers.Builder</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">&nbsp;</div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="block">Collects subscriptions for an <a href="com/arryn/satchel/common/lifecycle/EventHandlers.html" title="class in com.arryn.satchel.common.lifecycle"><code>EventHandlers</code></a>.</div>
+</div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab1"><a href="com/arryn/satchel/common/persistence/FixtureHydrationSource.html" title="interface in com.arryn.satchel.common.persistence">FixtureHydrationSource</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab1">&nbsp;</div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab1">
+<div class="block">Somewhere a bundle's fixtures can get their data from: a save, or a message from the server.</div>
+</div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/persistence/FixtureHydrator.html" title="class in com.arryn.satchel.common.persistence">FixtureHydrator</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block">Coordinates ingress hydration for a bundle.</div>
 </div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/identity/FixtureKey.html" title="class in com.arryn.satchel.common.identity">FixtureKey</a>&lt;<a href="com/arryn/satchel/common/identity/FixtureKey.html" title="type parameter in FixtureKey">T</a> extends <a href="com/arryn/satchel/common/fixture/SatchelFixture.html" title="class in com.arryn.satchel.common.fixture">SatchelFixture</a>&gt;</div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab2">&nbsp;</div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="block">Names a fixture inside a bundle.</div>
+</div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab4"><a href="com/arryn/satchel/common/bundle/builder/FixtureRegistration.html" title="class in com.arryn.satchel.common.bundle.builder">FixtureRegistration</a>&lt;<a href="com/arryn/satchel/common/bundle/builder/FixtureRegistration.html" title="type parameter in FixtureRegistration">T</a> extends <a href="com/arryn/satchel/common/fixture/SatchelFixture.html" title="class in com.arryn.satchel.common.fixture">SatchelFixture</a>&gt;</div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab4">
+<div class="block">One fixture of a bundle registered through <a href="com/arryn/satchel/common/bundle/builder/BundleFactories.html" title="class in com.arryn.satchel.common.bundle.builder"><code>BundleFactories</code></a>.</div>
+</div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab1"><a href="com/arryn/satchel/common/jig/guts/ForgeEgress.html" title="interface in com.arryn.satchel.common.jig.guts">ForgeEgress</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab1">
-<div class="block">RM_SAT_022 ("Roger"): the side-resolved lookup abstraction that lets <code>MobJig</code>'s sweep ask
- "does this UUID resolve to a live entity in this level" without caring which side it's on.</div>
+<div class="block">The side-resolved lookup abstraction that lets <code>MobJig</code>'s sweep ask "does this UUID
+ resolve to a live entity in this level" without caring which side it's on.</div>
 </div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/platform/ForgeEnvironment.html" title="class in com.arryn.satchel.common.platform">ForgeEnvironment</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
@@ -240,7 +277,7 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/tracking/HostProbe.html" title="class in com.arryn.satchel.common.tracking">HostProbe</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
-<div class="block">What every SatchelHealth host probe checks about its own life (SAT_121, SAT_131, SAT_134): a Trinket
+<div class="block">What every SatchelHealth host probe checks about its own life: a Trinket
  contributed to a host jig, as any module would, that confirms, loudly (a failure is logged as a
  violation and the run goes on):
  
@@ -293,54 +330,83 @@ loadScripts(document, 'script');</script>
 <div class="block">What one item did over a stretch of time, as plain values a report can print.</div>
 </div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/jig/config/JigBinding.html" title="class in com.arryn.satchel.common.jig.config">JigBinding</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab2">&nbsp;</div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="block">The function types a <a href="com/arryn/satchel/common/jig/config/JigBindingConfig.html" title="class in com.arryn.satchel.common.jig.config"><code>JigBindingConfig</code></a> takes.</div>
+</div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab1"><a href="com/arryn/satchel/common/jig/config/JigBinding.ScopeResolver.html" title="interface in com.arryn.satchel.common.jig.config">JigBinding.ScopeResolver</a>&lt;<a href="com/arryn/satchel/common/jig/config/JigBinding.ScopeResolver.html" title="type parameter in JigBinding.ScopeResolver">S</a> extends <a href="com/arryn/satchel/common/jig/guts/SatchelScope.html" title="interface in com.arryn.satchel.common.jig.guts">SatchelScope</a>&gt;</div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab1">&nbsp;</div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab1">
+<div class="block">Finds the scope for a game object, such as a level, a player or a mob.</div>
+</div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab1"><a href="com/arryn/satchel/common/jig/config/JigBinding.UuidDerterminer.html" title="interface in com.arryn.satchel.common.jig.config">JigBinding.UuidDerterminer</a>&lt;<a href="com/arryn/satchel/common/jig/config/JigBinding.UuidDerterminer.html" title="type parameter in JigBinding.UuidDerterminer">SRC</a>&gt;</div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab1">&nbsp;</div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab1">
+<div class="block">Derives a scope's id from the game object the scope is for.</div>
+</div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/jig/config/JigBindingConfig.html" title="class in com.arryn.satchel.common.jig.config">JigBindingConfig</a>&lt;<a href="com/arryn/satchel/common/jig/config/JigBindingConfig.html" title="type parameter in JigBindingConfig">S</a> extends <a href="com/arryn/satchel/common/jig/guts/SatchelScope.html" title="interface in com.arryn.satchel.common.jig.guts">SatchelScope</a>,<wbr><a href="com/arryn/satchel/common/jig/config/JigBindingConfig.html" title="type parameter in JigBindingConfig">SRC</a>&gt;</div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block">Identity and scope binding configuration for a Jig.</div>
 </div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/jig/config/JigBindingConfig.Presets.html" title="class in com.arryn.satchel.common.jig.config">JigBindingConfig.Presets</a>&lt;<a href="com/arryn/satchel/common/jig/config/JigBindingConfig.Presets.html" title="type parameter in JigBindingConfig.Presets">S</a> extends <a href="com/arryn/satchel/common/jig/guts/SatchelScope.html" title="interface in com.arryn.satchel.common.jig.guts">SatchelScope</a>,<wbr><a href="com/arryn/satchel/common/jig/config/JigBindingConfig.Presets.html" title="type parameter in JigBindingConfig.Presets">SRC</a>&gt;</div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab2">&nbsp;</div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="block">The stored values behind a <a href="com/arryn/satchel/common/jig/config/JigBindingConfig.html" title="class in com.arryn.satchel.common.jig.config"><code>JigBindingConfig</code></a>.</div>
+</div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/jig/config/JigBundles.html" title="class in com.arryn.satchel.common.jig.config">JigBundles</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">&nbsp;</div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="block">The types that declare which bundles a jig holds, and which fixtures each bundle holds.</div>
+</div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab4"><a href="com/arryn/satchel/common/jig/config/JigBundles.BundleDecl.html" title="class in com.arryn.satchel.common.jig.config">JigBundles.BundleDecl</a>&lt;<a href="com/arryn/satchel/common/jig/config/JigBundles.BundleDecl.html" title="type parameter in JigBundles.BundleDecl">S</a> extends <a href="com/arryn/satchel/common/jig/guts/SatchelScope.html" title="interface in com.arryn.satchel.common.jig.guts">SatchelScope</a>,<wbr><a href="com/arryn/satchel/common/jig/config/JigBundles.BundleDecl.html" title="type parameter in JigBundles.BundleDecl">B</a> extends <a href="com/arryn/satchel/common/bundle/SatchelBundle.html" title="class in com.arryn.satchel.common.bundle">SatchelBundle</a>&gt;</div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab4">
+<div class="block">One bundle a jig declares.</div>
+</div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab1"><a href="com/arryn/satchel/common/jig/config/JigBundles.Factory.html" title="interface in com.arryn.satchel.common.jig.config">JigBundles.Factory</a>&lt;<a href="com/arryn/satchel/common/jig/config/JigBundles.Factory.html" title="type parameter in JigBundles.Factory">S</a> extends <a href="com/arryn/satchel/common/jig/guts/SatchelScope.html" title="interface in com.arryn.satchel.common.jig.guts">SatchelScope</a>,<wbr><a href="com/arryn/satchel/common/jig/config/JigBundles.Factory.html" title="type parameter in JigBundles.Factory">B</a> extends <a href="com/arryn/satchel/common/bundle/SatchelBundle.html" title="class in com.arryn.satchel.common.bundle">SatchelBundle</a>&gt;</div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab1">&nbsp;</div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab1">
+<div class="block">Makes a bundle for a scope.</div>
+</div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab4"><a href="com/arryn/satchel/common/jig/config/JigBundles.FixtureDecl.html" title="class in com.arryn.satchel.common.jig.config">JigBundles.FixtureDecl</a>&lt;<a href="com/arryn/satchel/common/jig/config/JigBundles.FixtureDecl.html" title="type parameter in JigBundles.FixtureDecl">F</a> extends <a href="com/arryn/satchel/common/fixture/SatchelFixture.html" title="class in com.arryn.satchel.common.fixture">SatchelFixture</a>&gt;</div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab4">
+<div class="block">One fixture a bundle declares.</div>
+</div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab1"><a href="com/arryn/satchel/common/jig/config/JigBundles.FixtureFactory.html" title="interface in com.arryn.satchel.common.jig.config">JigBundles.FixtureFactory</a>&lt;<a href="com/arryn/satchel/common/jig/config/JigBundles.FixtureFactory.html" title="type parameter in JigBundles.FixtureFactory">F</a> extends <a href="com/arryn/satchel/common/fixture/SatchelFixture.html" title="class in com.arryn.satchel.common.fixture">SatchelFixture</a>&gt;</div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab1">&nbsp;</div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab1">
+<div class="block">Makes a fixture.</div>
+</div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab4"><a href="com/arryn/satchel/common/jig/config/JigBundles.Schema.html" title="class in com.arryn.satchel.common.jig.config">JigBundles.Schema</a>&lt;<a href="com/arryn/satchel/common/jig/config/JigBundles.Schema.html" title="type parameter in JigBundles.Schema">S</a> extends <a href="com/arryn/satchel/common/jig/guts/SatchelScope.html" title="interface in com.arryn.satchel.common.jig.guts">SatchelScope</a>&gt;</div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab4">
+<div class="block">Every bundle a jig declares.</div>
+</div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/jig/config/JigBundlesConfig.html" title="class in com.arryn.satchel.common.jig.config">JigBundlesConfig</a>&lt;<a href="com/arryn/satchel/common/jig/config/JigBundlesConfig.html" title="type parameter in JigBundlesConfig">S</a> extends <a href="com/arryn/satchel/common/jig/guts/SatchelScope.html" title="interface in com.arryn.satchel.common.jig.guts">SatchelScope</a>&gt;</div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block">Bundle schema configuration for a Jig.</div>
 </div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/jig/config/JigBundlesConfig.Presets.html" title="class in com.arryn.satchel.common.jig.config">JigBundlesConfig.Presets</a>&lt;<a href="com/arryn/satchel/common/jig/config/JigBundlesConfig.Presets.html" title="type parameter in JigBundlesConfig.Presets">S</a> extends <a href="com/arryn/satchel/common/jig/guts/SatchelScope.html" title="interface in com.arryn.satchel.common.jig.guts">SatchelScope</a>&gt;</div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab2">&nbsp;</div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="block">The stored values behind a <a href="com/arryn/satchel/common/jig/config/JigBundlesConfig.html" title="class in com.arryn.satchel.common.jig.config"><code>JigBundlesConfig</code></a>.</div>
+</div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/jig/config/JigConfig.html" title="class in com.arryn.satchel.common.jig.config">JigConfig</a>&lt;<a href="com/arryn/satchel/common/jig/config/JigConfig.html" title="type parameter in JigConfig">S</a> extends <a href="com/arryn/satchel/common/jig/guts/SatchelScope.html" title="interface in com.arryn.satchel.common.jig.guts">SatchelScope</a>,<wbr><a href="com/arryn/satchel/common/jig/config/JigConfig.html" title="type parameter in JigConfig">SRC</a>&gt;</div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block">Declarative configuration describing how a Jig operates.</div>
 </div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/jig/config/JigConfig.Presets.html" title="class in com.arryn.satchel.common.jig.config">JigConfig.Presets</a>&lt;<a href="com/arryn/satchel/common/jig/config/JigConfig.Presets.html" title="type parameter in JigConfig.Presets">S</a> extends <a href="com/arryn/satchel/common/jig/guts/SatchelScope.html" title="interface in com.arryn.satchel.common.jig.guts">SatchelScope</a>,<wbr><a href="com/arryn/satchel/common/jig/config/JigConfig.Presets.html" title="type parameter in JigConfig.Presets">SRC</a>&gt;</div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab2">&nbsp;</div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="block">The stored values behind a <a href="com/arryn/satchel/common/jig/config/JigConfig.html" title="class in com.arryn.satchel.common.jig.config"><code>JigConfig</code></a>, in one group for each part.</div>
+</div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/jig/config/JigConfigCompiler.html" title="class in com.arryn.satchel.common.jig.config">JigConfigCompiler</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block">Collects jig registrations during mod initialization and compiles them into fully materialized
  <a href="com/arryn/satchel/common/jig/config/CompiledJigConfig.html" title="class in com.arryn.satchel.common.jig.config"><code>CompiledJigConfig</code></a> instances for a specific logical side.</div>
 </div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/jig/config/JigConfigValidator.html" title="class in com.arryn.satchel.common.jig.config">JigConfigValidator</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab2">&nbsp;</div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="block">Checks a jig's config before it is compiled, so that a mistake stops the boot with a message naming the
+ jig.</div>
+</div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/jig/config/JigExecutionConfig.html" title="class in com.arryn.satchel.common.jig.config">JigExecutionConfig</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block">Execution and lifecycle participation configuration for a Jig.</div>
 </div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/jig/config/JigExecutionConfig.Presets.html" title="class in com.arryn.satchel.common.jig.config">JigExecutionConfig.Presets</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab2">&nbsp;</div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="block">The stored values behind a <a href="com/arryn/satchel/common/jig/config/JigExecutionConfig.html" title="class in com.arryn.satchel.common.jig.config"><code>JigExecutionConfig</code></a>.</div>
+</div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/jig/guts/JigInfo.html" title="class in com.arryn.satchel.common.jig.guts">JigInfo</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block">Runtime record for one installed jig -- pairs a <a href="com/arryn/satchel/common/identity/JigKey.html" title="class in com.arryn.satchel.common.identity"><code>JigKey</code></a>, a <a href="com/arryn/satchel/common/jig/guts/SatchelJig.html" title="interface in com.arryn.satchel.common.jig.guts"><code>SatchelJig</code></a>
@@ -352,7 +418,9 @@ loadScripts(document, 'script');</script>
 <div class="block">The kinds of one jig's work the monitor gives an item each.</div>
 </div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/identity/JigKey.html" title="class in com.arryn.satchel.common.identity">JigKey</a>&lt;<a href="com/arryn/satchel/common/identity/JigKey.html" title="type parameter in JigKey">J</a> extends <a href="com/arryn/satchel/common/jig/guts/SatchelJig.html" title="interface in com.arryn.satchel.common.jig.guts">SatchelJig</a>&lt;? extends <a href="com/arryn/satchel/common/jig/guts/SatchelScope.html" title="interface in com.arryn.satchel.common.jig.guts">SatchelScope</a>&gt;&gt;</div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">&nbsp;</div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="block">Names a jig.</div>
+</div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/jig/config/JigPolicies.html" title="class in com.arryn.satchel.common.jig.config">JigPolicies</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab2">
 <div class="block">Container for the declarative policy records a <a href="com/arryn/satchel/common/jig/config/JigPoliciesConfig.html" title="class in com.arryn.satchel.common.jig.config"><code>JigPoliciesConfig</code></a> exposes per
@@ -362,31 +430,35 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab4"><a href="com/arryn/satchel/common/jig/config/JigPolicies.Capabilities.html" title="class in com.arryn.satchel.common.jig.config">JigPolicies.Capabilities</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab4">
-<div class="block">SAT_053 (revised 2026-09-10): what THIS JIG declares supported/allowed, not what any
- particular bundle needs -- that's <a href="com/arryn/satchel/common/bundle/SatchelBundle.html" title="class in com.arryn.satchel.common.bundle"><code>#required()</code></a>, a separate, bundle-author-owned declaration.</div>
+<div class="block">What THIS JIG declares supported/allowed, not what any particular bundle needs -- that's
+ <a href="com/arryn/satchel/common/bundle/SatchelBundle.html#required()"><code>SatchelBundle.required()</code></a>, a separate,
+ bundle-author-owned declaration.</div>
 </div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab3"><a href="com/arryn/satchel/common/jig/config/JigPolicies.CreatePolicy.html" title="enum class in com.arryn.satchel.common.jig.config">JigPolicies.CreatePolicy</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab3">&nbsp;</div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab3">
+<div class="block">When a declared fixture is made.</div>
+</div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab4"><a href="com/arryn/satchel/common/jig/config/JigPolicies.Diagnostics.html" title="class in com.arryn.satchel.common.jig.config">JigPolicies.Diagnostics</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab4">
 <div class="block">Declares tracing/metrics/lifecycle-event verbosity for a jig.</div>
 </div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab4"><a href="com/arryn/satchel/common/jig/config/JigPolicies.Errors.html" title="class in com.arryn.satchel.common.jig.config">JigPolicies.Errors</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab4">
-<div class="block">Declares how each failure mode (access violation, missing bundle, hydration
- failure, sync failure) should be handled -- throw, warn, or ignore.</div>
+<div class="block">Declares how each failure mode (access violation, missing bundle, hydration failure, sync
+ failure) should be handled -- throw, warn, or ignore.</div>
 </div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab3"><a href="com/arryn/satchel/common/jig/config/JigPolicies.FlushPolicy.html" title="enum class in com.arryn.satchel.common.jig.config">JigPolicies.FlushPolicy</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab3">&nbsp;</div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab3">
+<div class="block">When a changed bundle is saved.</div>
+</div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab4"><a href="com/arryn/satchel/common/jig/config/JigPolicies.Lifecycle.html" title="class in com.arryn.satchel.common.jig.config">JigPolicies.Lifecycle</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab4">
-<div class="block">When this jig's execution engine calls in -- the one policy record in this class
- that's fully load-bearing (SAT_054): all four fields are read by the jig/engine
- machinery to decide whether to fire load, unload, per-tick, and execution-pulse
- callbacks.</div>
+<div class="block">When this jig's execution engine calls in.</div>
 </div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab3"><a href="com/arryn/satchel/common/jig/config/JigPolicies.MissingDataPolicy.html" title="enum class in com.arryn.satchel.common.jig.config">JigPolicies.MissingDataPolicy</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab3">&nbsp;</div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab3">
+<div class="block">What to do when a bundle that is saved has no saved data, as when it is first made in a world.</div>
+</div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab4"><a href="com/arryn/satchel/common/jig/config/JigPolicies.Persistence.html" title="class in com.arryn.satchel.common.jig.config">JigPolicies.Persistence</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab4">
 <div class="block">Declares whether a bundle persists and how.</div>
@@ -397,24 +469,34 @@ loadScripts(document, 'script');</script>
  is.</div>
 </div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab3"><a href="com/arryn/satchel/common/jig/config/JigPolicies.ReadinessMode.html" title="enum class in com.arryn.satchel.common.jig.config">JigPolicies.ReadinessMode</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab3">&nbsp;</div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab3">
+<div class="block">When a scope may be used.</div>
+</div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab3"><a href="com/arryn/satchel/common/jig/config/JigPolicies.SideApplicability.html" title="enum class in com.arryn.satchel.common.jig.config">JigPolicies.SideApplicability</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab3">&nbsp;</div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab3">
+<div class="block">Which side or sides something applies to.</div>
+</div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab4"><a href="com/arryn/satchel/common/jig/config/JigPolicies.Sync.html" title="class in com.arryn.satchel.common.jig.config">JigPolicies.Sync</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab4">
-<div class="block">Declares how a bundle's data is expected to synchronize to clients -- mode,
- interval, dirty/tick-triggered sync, tolerance for unknown or out-of-order data.</div>
+<div class="block">Declares how a bundle's data is expected to synchronize to clients -- mode, interval,
+ dirty/tick-triggered sync, tolerance for unknown or out-of-order data.</div>
 </div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab3"><a href="com/arryn/satchel/common/jig/config/JigPolicies.SyncMode.html" title="enum class in com.arryn.satchel.common.jig.config">JigPolicies.SyncMode</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab3">&nbsp;</div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab3">
+<div class="block">Which way a bundle's data syncs.</div>
+</div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab3"><a href="com/arryn/satchel/common/jig/config/JigPolicies.ViolationPolicy.html" title="enum class in com.arryn.satchel.common.jig.config">JigPolicies.ViolationPolicy</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab3">&nbsp;</div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab3">
+<div class="block">How a failure is answered, for <a href="com/arryn/satchel/common/jig/config/JigPolicies.Errors.html" title="class in com.arryn.satchel.common.jig.config"><code>JigPolicies.Errors</code></a>.</div>
+</div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/jig/config/JigPoliciesConfig.html" title="class in com.arryn.satchel.common.jig.config">JigPoliciesConfig</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block">Policy configuration for a Jig.</div>
 </div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/jig/config/JigPoliciesConfig.Presets.html" title="class in com.arryn.satchel.common.jig.config">JigPoliciesConfig.Presets</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab2">&nbsp;</div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="block">The stored values behind a <a href="com/arryn/satchel/common/jig/config/JigPoliciesConfig.html" title="class in com.arryn.satchel.common.jig.config"><code>JigPoliciesConfig</code></a>.</div>
+</div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/jig/config/JigTrinketsConfig.html" title="class in com.arryn.satchel.common.jig.config">JigTrinketsConfig</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block">The Trinkets a jig's scopes hold: for each, its type, its <code>order</code> and a factory.</div>
@@ -425,7 +507,9 @@ loadScripts(document, 'script');</script>
  factory.</div>
 </div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/jig/config/JigTrinketsConfig.Presets.html" title="class in com.arryn.satchel.common.jig.config">JigTrinketsConfig.Presets</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">&nbsp;</div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="block">The stored values behind a <a href="com/arryn/satchel/common/jig/config/JigTrinketsConfig.html" title="class in com.arryn.satchel.common.jig.config"><code>JigTrinketsConfig</code></a>.</div>
+</div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab1"><a href="com/arryn/satchel/common/land/LandBuilder.html" title="interface in com.arryn.satchel.common.land">LandBuilder</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab1">
 <div class="block">Builds land that does not exist yet without making the server wait for it: what is behind <code>
@@ -467,7 +551,9 @@ loadScripts(document, 'script');</script>
 <div class="block">A module's handle on the land it asked for with <code>Satchel.requestLand</code>.</div>
 </div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab3"><a href="com/arryn/satchel/common/land/LandRequest.State.html" title="enum class in com.arryn.satchel.common.land">LandRequest.State</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab3">&nbsp;</div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab3">
+<div class="block">Where a request is.</div>
+</div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/land/LandRules.html" title="class in com.arryn.satchel.common.land">LandRules</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab2">
 <div class="block">The land builder's numbers.</div>
@@ -490,13 +576,21 @@ loadScripts(document, 'script');</script>
 <div class="block">Ability: the Trinket hears why a mob scope is unloading.</div>
 </div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/jig/level/LevelJig.html" title="class in com.arryn.satchel.common.jig.level">LevelJig</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">&nbsp;</div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="block">The level jig kind: one scope per loaded dimension, on either side.</div>
+</div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/jig/level/LevelJigConfig.html" title="class in com.arryn.satchel.common.jig.level">LevelJigConfig</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab2">&nbsp;</div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="block">The config for a <a href="com/arryn/satchel/common/jig/level/LevelJig.html" title="class in com.arryn.satchel.common.jig.level"><code>LevelJig</code></a>.</div>
+</div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/jig/level/LevelJigConfig.LevelJigLifecycle.html" title="class in com.arryn.satchel.common.jig.level">LevelJigConfig.LevelJigLifecycle</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">&nbsp;</div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="block">The lifecycle a level jig has unless its module sets another.</div>
+</div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/jig/level/LevelResolver.html" title="class in com.arryn.satchel.common.jig.level">LevelResolver</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab2">&nbsp;</div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="block">Turns a level into its <a href="com/arryn/satchel/common/jig/level/LevelScope.html" title="class in com.arryn.satchel.common.jig.level"><code>LevelScope</code></a> and that scope's UUID.</div>
+</div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/jig/level/LevelScope.html" title="class in com.arryn.satchel.common.jig.level">LevelScope</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block">SatchelScope representing a Minecraft level.</div>
@@ -506,13 +600,21 @@ loadScripts(document, 'script');</script>
 <div class="block">This class defines the policy boundary for level-scoped bundles.</div>
 </div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/tracking/LevelTrackerBundle.html" title="class in com.arryn.satchel.common.tracking">LevelTrackerBundle</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">&nbsp;</div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="block">SatchelHealth's bundle on a level scope.</div>
+</div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/bundle/LifecycleGuard.html" title="class in com.arryn.satchel.common.bundle">LifecycleGuard</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab2">&nbsp;</div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="block">Holds a bundle's <a href="com/arryn/satchel/common/bundle/LifecycleState.html" title="enum class in com.arryn.satchel.common.bundle"><code>LifecycleState</code></a> and refuses work that does not belong to it.</div>
+</div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab3"><a href="com/arryn/satchel/common/bundle/LifecycleState.html" title="enum class in com.arryn.satchel.common.bundle">LifecycleState</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab3">&nbsp;</div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab3">
+<div class="block">Where a <a href="com/arryn/satchel/common/bundle/SatchelBundle.html" title="class in com.arryn.satchel.common.bundle"><code>SatchelBundle</code></a> is in its life, in the order the states come.</div>
+</div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/jig/guts/LogicalFoundation.html" title="class in com.arryn.satchel.common.jig.guts">LogicalFoundation</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab2">&nbsp;</div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="block">Satchel's running state for one side: its jigs, its event bus, its lifecycle dispatchers and its monitor.</div>
+</div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab3"><a href="com/arryn/satchel/common/jig/guts/LogicalSide.html" title="enum class in com.arryn.satchel.common.jig.guts">LogicalSide</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab3">
 <div class="block">Which logical side a foundation, an ingress or a thread belongs to: Satchel's own value, not the loader's.</div>
@@ -533,21 +635,21 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/util/MobData.html" title="class in com.arryn.satchel.common.util">MobData</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
-<div class="block">The only place module code reads or writes its own data on a mob, and the only place a mob's
- vanilla state is changed for a module (SAT_094) -- <a href="com/arryn/satchel/common/util/StackData.html" title="class in com.arryn.satchel.common.util"><code>StackData</code></a> for mobs.</div>
+<div class="block">The only place module code reads or writes its own data on a mob, and the only place a mob's vanilla state is changed
+ for a module -- <a href="com/arryn/satchel/common/util/StackData.html" title="class in com.arryn.satchel.common.util"><code>StackData</code></a> for mobs.</div>
 </div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/util/MobDataStore.html" title="class in com.arryn.satchel.common.util">MobDataStore</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab2">
-<div class="block">Satchel-internal storage behind <a href="com/arryn/satchel/common/util/MobData.html" title="class in com.arryn.satchel.common.util"><code>MobData</code></a> (SAT_094): the <code>satchel:mob_data</code> Forge
+<div class="block">Satchel-internal storage behind <a href="com/arryn/satchel/common/util/MobData.html" title="class in com.arryn.satchel.common.util"><code>MobData</code></a>: the <code>satchel_ecosystem:mob_data</code> Forge
  capability -- Satchel's own private slot on an entity, saved with it.</div>
 </div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/ingress/MobDespawnCheck.html" title="class in com.arryn.satchel.common.ingress">MobDespawnCheck</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
-<div class="block">Satchel's event for vanilla deciding whether a mob despawns, posted before vanilla's own logic, on the server (SAT_207).</div>
+<div class="block">Satchel's event for vanilla deciding whether a mob despawns, posted before vanilla's own logic, on the server.</div>
 </div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/mixin/MobDespawnMixin.html" title="class in com.arryn.satchel.mixin">MobDespawnMixin</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab2">
-<div class="block">Posts <a href="com/arryn/satchel/common/ingress/MobDespawnCheck.html" title="class in com.arryn.satchel.common.ingress"><code>MobDespawnCheck</code></a> at the head of vanilla's despawn check (SAT_207).</div>
+<div class="block">Posts <a href="com/arryn/satchel/common/ingress/MobDespawnCheck.html" title="class in com.arryn.satchel.common.ingress"><code>MobDespawnCheck</code></a> at the head of vanilla's despawn check.</div>
 </div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/tracking/MobHealthCheck.html" title="class in com.arryn.satchel.common.tracking">MobHealthCheck</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
@@ -569,12 +671,14 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/jig/mob/MobJigConfig.html" title="class in com.arryn.satchel.common.jig.mob">MobJigConfig</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
-<div class="block">The config-side half of the <code>MobJig</code> build (RM_SAT_021, "Frank"), mirroring
- <a href="com/arryn/satchel/common/jig/player/PlayerJigConfig.html" title="class in com.arryn.satchel.common.jig.player"><code>PlayerJigConfig</code></a>'s four-category-lens shape structurally, with one deliberate
- departure: this class ships <b>no default <code>sideApplicability</code></b>.</div>
+<div class="block">The config-side half of <code>MobJig</code>, mirroring <a href="com/arryn/satchel/common/jig/player/PlayerJigConfig.html" title="class in com.arryn.satchel.common.jig.player"><code>PlayerJigConfig</code></a>'s four-category-lens
+ shape structurally, with one deliberate departure: this class ships <b>no default
+ <code>sideApplicability</code></b>.</div>
 </div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/jig/mob/MobJigConfig.MobJigLifecycle.html" title="class in com.arryn.satchel.common.jig.mob">MobJigConfig.MobJigLifecycle</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab2">&nbsp;</div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="block">The lifecycle a mob jig has unless its module sets another.</div>
+</div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/tracking/MobJoinIngress.html" title="class in com.arryn.satchel.common.tracking">MobJoinIngress</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block">Forge's half of <code>MobJoinHealthCheck</code>: its event on <code>EntityJoinLevelEvent</code>, first among the listeners,
@@ -582,7 +686,7 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/jig/mob/MobScope.html" title="class in com.arryn.satchel.common.jig.mob">MobScope</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab2">
-<div class="block">SatchelScope representing a tagged <code>Mob</code> -- the fourth jig kind (RM_SAT_021, "Frank").</div>
+<div class="block">SatchelScope representing a tagged <code>Mob</code>.</div>
 </div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/jig/mob/MobScopeCoupler.html" title="class in com.arryn.satchel.common.jig.mob">MobScopeCoupler</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
@@ -590,14 +694,16 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/server/commands/MobTrackCommands.html" title="class in com.arryn.satchel.server.commands">MobTrackCommands</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab2">
-<div class="block">The in-game surface for the health mob jig's interest API (RM_SAT_021, then SAT_125), so the
- verification checklist can be exercised from chat without code access or a debugger attached to
- the running server: <code>watch</code> is <code>interest(uuid)</code>, <code>unwatch</code> is <code>
- lostInterest(uuid)</code>, <code>getfor</code> is <code>scopeFor(uuid)</code>, and <code>list</code> prints the jig's
- entries with the count against the cap.</div>
+<div class="block">The in-game surface for the health mob jig's interest API, so the verification checklist can be
+ exercised from chat without code access or a debugger attached to the running server:
+ <code>watch</code> is <code>interest(uuid)</code>, <code>unwatch</code> is <code>lostInterest(uuid)</code>,
+ <code>getfor</code> is <code>scopeFor(uuid)</code>, and <code>list</code> prints the jig's entries with the
+ count against the cap.</div>
 </div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/tracking/MobTrackerBundle.html" title="class in com.arryn.satchel.common.tracking">MobTrackerBundle</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">&nbsp;</div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="block">SatchelHealth's bundle on a mob scope.</div>
+</div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab1"><a href="com/arryn/satchel/common/ingress/ModuleEvent.html" title="interface in com.arryn.satchel.common.ingress">ModuleEvent</a>&lt;<a href="com/arryn/satchel/common/ingress/ModuleEvent.html" title="type parameter in ModuleEvent">C</a>&gt;</div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab1">
 <div class="block">The root of every module event: what any consumer may ask of one, whatever line built it.</div>
@@ -675,15 +781,21 @@ loadScripts(document, 'script');</script>
 <div class="block">The named anchors for a Trinket's <code>order</code>: an int, lower runs first, default <a href="com/arryn/satchel/common/trinket/Order.html#NORMAL"><code>Order.NORMAL</code></a>.</div>
 </div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/util/out/OUT.html" title="class in com.arryn.satchel.common.util.out">OUT</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">&nbsp;</div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="block">Satchel's logging helpers, all over one logger.</div>
+</div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/server/persistence/ParcelEgressSink.html" title="class in com.arryn.satchel.server.persistence">ParcelEgressSink</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab2">
 <div class="block">Terminal parcel egress emitter.</div>
 </div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/persistence/ParcelHydrationSource.html" title="class in com.arryn.satchel.common.persistence">ParcelHydrationSource</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">&nbsp;</div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="block">A source over data already split up by fixture, for the client.</div>
+</div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/net/ParcelInbox.html" title="class in com.arryn.satchel.common.net">ParcelInbox</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab2">&nbsp;</div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="block">The parcels a client has received and its engine has not read yet.</div>
+</div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab7"><a href="com/arryn/satchel/common/platform/PlatformBound.html" title="annotation interface in com.arryn.satchel.common.platform">PlatformBound</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab7">
 <div class="block">Marks a class that holds Minecraft or Forge references on purpose, so a port to another loader or
@@ -691,17 +803,18 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/jig/player/PlayerJig.html" title="class in com.arryn.satchel.common.jig.player">PlayerJig</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab2">
-<div class="block">RM_SAT_020 rebuild -- the third real jig kind, alongside <code>LevelJig</code> (the only other one
- exercised by anything real; <code>ModelJig</code> was deleted, see the Jig &amp; Scope Runtime wiki
- page).</div>
+<div class="block">The player jig kind: one scope per logged-in player, on either side.</div>
 </div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/jig/player/PlayerJigConfig.html" title="class in com.arryn.satchel.common.jig.player">PlayerJigConfig</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
-<div class="block">RM_SAT_020: the config-side half of the <code>PlayerJig</code> rebuild, mirroring
- <code>LevelJigConfig</code>'s four-category-lens shape exactly.</div>
+<div class="block">The config-side half of <code>PlayerJig</code>, mirroring
+ <a href="com/arryn/satchel/common/jig/level/LevelJigConfig.html" title="class in com.arryn.satchel.common.jig.level"><code>LevelJigConfig</code></a>'s four-category-lens
+ shape exactly.</div>
 </div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/jig/player/PlayerJigConfig.PlayerJigLifecycle.html" title="class in com.arryn.satchel.common.jig.player">PlayerJigConfig.PlayerJigLifecycle</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab2">&nbsp;</div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="block">The lifecycle a player jig has unless its module sets another.</div>
+</div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/tracking/PlayerLifeIngress.html" title="class in com.arryn.satchel.common.tracking">PlayerLifeIngress</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block">Forge's half of <code>PlayerLifeHealthCheck</code>: its events on <code>PlayerRespawnEvent</code>,
@@ -709,7 +822,7 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/jig/player/PlayerResolver.html" title="class in com.arryn.satchel.common.jig.player">PlayerResolver</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab2">
-<div class="block">RM_SAT_020 rebuild.</div>
+<div class="block">Turns a player into its <a href="com/arryn/satchel/common/jig/player/PlayerScope.html" title="class in com.arryn.satchel.common.jig.player"><code>PlayerScope</code></a> and that scope's UUID.</div>
 </div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/jig/player/PlayerScope.html" title="class in com.arryn.satchel.common.jig.player">PlayerScope</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
@@ -720,7 +833,9 @@ loadScripts(document, 'script');</script>
 <div class="block">Policy boundary for player-scoped bundles.</div>
 </div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/tracking/PlayerTrackerBundle.html" title="class in com.arryn.satchel.common.tracking">PlayerTrackerBundle</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">&nbsp;</div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="block">SatchelHealth's bundle on a player scope.</div>
+</div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/tracking/RealEventIngress.html" title="class in com.arryn.satchel.common.tracking">RealEventIngress</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab2">
 <div class="block">Forge's half of <code>RealEventHealthCheck</code>: its events on <code>MobSpawnEvent.FinalizeSpawn</code> and
@@ -736,10 +851,12 @@ loadScripts(document, 'script');</script>
 <div class="block">The Forge event: carries a result, and the mode the consumers act on.</div>
 </div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/net/S2cBundleParcel.html" title="class in com.arryn.satchel.common.net">S2cBundleParcel</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">&nbsp;</div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="block">One bundle's whole state, sent from the server to a client.</div>
+</div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/net/S2cWorldIdentityToken.html" title="class in com.arryn.satchel.common.net">S2cWorldIdentityToken</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab2">
-<div class="block">RM_SAT_019 — S2C packet carrying the server's world-identity token.</div>
+<div class="block">S2C packet carrying the server's world-identity token.</div>
 </div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/Satchel.html" title="class in com.arryn.satchel">Satchel</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
@@ -747,8 +864,7 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/bundle/SatchelBundle.html" title="class in com.arryn.satchel.common.bundle">SatchelBundle</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab2">
-<div class="block">Per-scope, per-key persisted state container -- the "Bundle" touch point named in
- SAT_053's ownership split.</div>
+<div class="block">Per-scope, per-key persisted state container.</div>
 </div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/config/SatchelConfig.html" title="class in com.arryn.satchel.common.config">SatchelConfig</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
@@ -778,8 +894,7 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/lifecycle/SatchelEvent.Stopped.html" title="class in com.arryn.satchel.common.lifecycle">SatchelEvent.Stopped</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab2">
-<div class="block">Emitted exactly once when Satchel shuts down
- on this logical side.</div>
+<div class="block">Satchel shut down on this logical side.</div>
 </div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/lifecycle/SatchelEventBus.html" title="class in com.arryn.satchel.common.lifecycle">SatchelEventBus</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
@@ -813,33 +928,43 @@ loadScripts(document, 'script');</script>
  due to an underlying error (IO, persistence, corruption, etc).</div>
 </div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab5"><a href="com/arryn/satchel/common/jig/guts/SatchelException.BadLogicalSide.html" title="class in com.arryn.satchel.common.jig.guts">SatchelException.BadLogicalSide</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab5">&nbsp;</div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab5">
+<div class="block">Thrown when code meant for one side runs on the other.</div>
+</div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab5"><a href="com/arryn/satchel/common/jig/guts/SatchelException.BundleNotFound.html" title="class in com.arryn.satchel.common.jig.guts">SatchelException.BundleNotFound</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab5">&nbsp;</div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab5">
+<div class="block">Thrown when a scope has no bundle for a key.</div>
+</div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab5"><a href="com/arryn/satchel/common/jig/guts/SatchelException.Generic.html" title="class in com.arryn.satchel.common.jig.guts">SatchelException.Generic</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab5">&nbsp;</div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab5">
+<div class="block">Thrown for a failure that none of the other types covers.</div>
+</div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab5"><a href="com/arryn/satchel/common/jig/guts/SatchelException.JigNotFound.html" title="class in com.arryn.satchel.common.jig.guts">SatchelException.JigNotFound</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab5">&nbsp;</div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab5">
+<div class="block">Thrown when no jig is installed under a key on this side.</div>
+</div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab5"><a href="com/arryn/satchel/common/jig/guts/SatchelException.NotReady.html" title="class in com.arryn.satchel.common.jig.guts">SatchelException.NotReady</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab5">
 <div class="block">Thrown when code touches Satchel-dependent state before <code>Satchel.isReady()</code> for the
  calling side.</div>
 </div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab5"><a href="com/arryn/satchel/common/jig/guts/SatchelException.ScopeNotFound.html" title="class in com.arryn.satchel.common.jig.guts">SatchelException.ScopeNotFound</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab5">&nbsp;</div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab5">
+<div class="block">Thrown when a jig has no record of a scope.</div>
+</div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab5"><a href="com/arryn/satchel/common/jig/guts/SatchelException.ScopeNotReady.html" title="class in com.arryn.satchel.common.jig.guts">SatchelException.ScopeNotReady</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab5">&nbsp;</div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab5">
+<div class="block">Thrown when a scope is used before it is ready.</div>
+</div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/fixture/SatchelFixture.html" title="class in com.arryn.satchel.common.fixture">SatchelFixture</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
-<div class="block">Base class for a per-instance, deterministic unit of a <a href="com/arryn/satchel/common/bundle/SatchelBundle.html" title="class in com.arryn.satchel.common.bundle"><code>SatchelBundle</code></a>'s state --
- the "Fixture" touch point named in SAT_053's ownership split.</div>
+<div class="block">Base class for a per-instance, deterministic unit of a <a href="com/arryn/satchel/common/bundle/SatchelBundle.html" title="class in com.arryn.satchel.common.bundle"><code>SatchelBundle</code></a>'s state.</div>
 </div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/tracking/SatchelHealth.html" title="class in com.arryn.satchel.common.tracking">SatchelHealth</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab2">
-<div class="block">SAT_039/SAT_040/SAT_060 -- the permanent home for every run-monitoring / self-verification
- module Satchel owns, not a single-purpose test: an automatic, silent-on-pass, loud-on-fail
- regression backstop proving each jig kind's teardown only ever happens for a reason its own
- contract actually allows.</div>
+<div class="block">The permanent home for every run-monitoring / self-verification module Satchel owns, not a single-purpose test: an
+ automatic, silent-on-pass, loud-on-fail regression backstop proving each jig kind's teardown only ever happens for a
+ reason its own contract actually allows.</div>
 </div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab1"><a href="com/arryn/satchel/common/jig/guts/SatchelJig.html" title="interface in com.arryn.satchel.common.jig.guts">SatchelJig</a>&lt;<a href="com/arryn/satchel/common/jig/guts/SatchelJig.html" title="type parameter in SatchelJig">S</a> extends <a href="com/arryn/satchel/common/jig/guts/SatchelScope.html" title="interface in com.arryn.satchel.common.jig.guts">SatchelScope</a>&gt;</div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab1">
@@ -848,9 +973,13 @@ loadScripts(document, 'script');</script>
  concrete base that supplies this interface's actual dispatch logic.</div>
 </div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/identity/SatchelKey.html" title="class in com.arryn.satchel.common.identity">SatchelKey</a>&lt;<a href="com/arryn/satchel/common/identity/SatchelKey.html" title="type parameter in SatchelKey">T</a>&gt;</div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab2">&nbsp;</div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="block">A typed name for something Satchel holds.</div>
+</div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/SatchelMod.html" title="class in com.arryn.satchel">SatchelMod</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">&nbsp;</div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="block">Satchel's entry point, which the loader constructs.</div>
+</div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/net/SatchelNetwork.html" title="class in com.arryn.satchel.common.net">SatchelNetwork</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab2">
 <div class="block">Satchel 2.0 — Unified networking entry point.</div>
@@ -903,13 +1032,17 @@ loadScripts(document, 'script');</script>
 <div class="block">Satchel-internal execution engine for bundle backends.</div>
 </div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/client/jig/guts/ScopeEngine_Client.html" title="class in com.arryn.satchel.client.jig.guts">ScopeEngine_Client</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab2">&nbsp;</div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="block">The client's engine: creates bundles, applies the parcels that arrive for them, and ticks them.</div>
+</div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/server/jig/guts/ScopeEngine_Server.html" title="class in com.arryn.satchel.server.jig.guts">ScopeEngine_Server</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block">Server-side backend execution engine.</div>
 </div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab3"><a href="com/arryn/satchel/server/jig/guts/ScopeEngine_Server.CapableOf.html" title="enum class in com.arryn.satchel.server.jig.guts">ScopeEngine_Server.CapableOf</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab3">&nbsp;</div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab3">
+<div class="block">What a bundle wants its scope's level for.</div>
+</div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/lifecycle/ScopeEvent.html" title="class in com.arryn.satchel.common.lifecycle">ScopeEvent</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block">Base scopeType for Satchel scopeInfo lifecycle events.</div>
@@ -933,7 +1066,9 @@ loadScripts(document, 'script');</script>
 <div class="block">Authoritative runtime record for a single scope instance.</div>
 </div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab3"><a href="com/arryn/satchel/common/jig/guts/ScopeInfoImpl.Phase.html" title="enum class in com.arryn.satchel.common.jig.guts">ScopeInfoImpl.Phase</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab3">&nbsp;</div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab3">
+<div class="block">Where a scope is in its life.</div>
+</div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/lifecycle/ScopeLifecycleDispatcher.html" title="class in com.arryn.satchel.common.lifecycle">ScopeLifecycleDispatcher</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block">Emits Satchel scopeInfo lifecycle events.</div>
@@ -945,18 +1080,19 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/server/lifecycle/ServerForgeEgress.html" title="class in com.arryn.satchel.server.lifecycle">ServerForgeEgress</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
-<div class="block">Server-side <a href="com/arryn/satchel/common/jig/guts/ForgeEgress.html" title="interface in com.arryn.satchel.common.jig.guts"><code>ForgeEgress</code></a>: today's exact <code>MobJig</code> lookup logic
- (<code>ServerLevel#getEntity(UUID)</code>, backed by the server's own entity index), relocated here
- rather than rewritten.</div>
+<div class="block">Server-side <a href="com/arryn/satchel/common/jig/guts/ForgeEgress.html" title="interface in com.arryn.satchel.common.jig.guts"><code>ForgeEgress</code></a>: <code>ServerLevel#getEntity(UUID)</code>, backed by the server's
+ own entity index.</div>
 </div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/server/lifecycle/ServerForgeIngress.html" title="class in com.arryn.satchel.server.lifecycle">ServerForgeIngress</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab2">
 <div class="block">Forge ingress for server-side scopeInfo discovery: one listener per event, each of which reads the
- values out of the event, applies the event's own guard and calls <a href="com/arryn/satchel/server/lifecycle/ServerLifecycle.html" title="class in com.arryn.satchel.server.lifecycle"><code>ServerLifecycle</code></a> (SAT_180),
+ values out of the event, applies the event's own guard and calls <a href="com/arryn/satchel/server/lifecycle/ServerLifecycle.html" title="class in com.arryn.satchel.server.lifecycle"><code>ServerLifecycle</code></a>,
  where the ordering lives.</div>
 </div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/server/jig/guts/ServerFoundationBooter.html" title="class in com.arryn.satchel.server.jig.guts">ServerFoundationBooter</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">&nbsp;</div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="block">Builds the server's foundation, and binds the server's thread to it.</div>
+</div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/server/tracking/ServerHealth.html" title="class in com.arryn.satchel.server.tracking">ServerHealth</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab2">
 <div class="block">The SatchelHealth probes that need the server's own classes, registered after the shared ones in <code>
@@ -968,12 +1104,11 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/server/lifecycle/ServerLifecycle.html" title="class in com.arryn.satchel.server.lifecycle">ServerLifecycle</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab2">
-<div class="block">What the server's lifecycle does, and in what order, once the loader has said something happened
- (SAT_180).</div>
+<div class="block">What the server's lifecycle does, and in what order, once the loader has said something happened.</div>
 </div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/server/lifecycle/ServerMobDataIngress.html" title="class in com.arryn.satchel.server.lifecycle">ServerMobDataIngress</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
-<div class="block">Concern-grouped ingress for <a href="com/arryn/satchel/common/util/MobData.html" title="class in com.arryn.satchel.common.util"><code>MobData</code></a>'s own lifecycle (SAT_094): the three raw Forge events
+<div class="block">Concern-grouped ingress for <a href="com/arryn/satchel/common/util/MobData.html" title="class in com.arryn.satchel.common.util"><code>MobData</code></a>'s own lifecycle: the three raw Forge events
  that keep a mob's data container attached, carried across a conversion, and copied onto the
  damage carriers it spawns.</div>
 </div>
@@ -988,7 +1123,9 @@ loadScripts(document, 'script');</script>
  of the method that makes the profiler.</div>
 </div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/server/util/schedule/ServerWorldTimeClockSource.html" title="class in com.arryn.satchel.server.util.schedule">ServerWorldTimeClockSource</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab2">&nbsp;</div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="block">Meant as a clock on the server's world time.</div>
+</div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/util/SimParity.html" title="class in com.arryn.satchel.common.util">SimParity</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block">Stateless simulation-parity primitive: lets server and client independently compute the
@@ -1002,7 +1139,7 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/util/StackData.html" title="class in com.arryn.satchel.common.util">StackData</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
-<div class="block">The only place mod code reads or writes data on an <code>ItemStack</code> (SAT_088).</div>
+<div class="block">The only place mod code reads or writes data on an <code>ItemStack</code>.</div>
 </div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/tracking/StackDataHealthAdapter.html" title="class in com.arryn.satchel.common.tracking">StackDataHealthAdapter</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab2">
@@ -1015,8 +1152,8 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/util/schedule/TickDelay.html" title="class in com.arryn.satchel.common.util.schedule">TickDelay</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab2">
-<div class="block">SAT_070: <a href="com/arryn/satchel/common/util/schedule/TickThrottler.html" title="class in com.arryn.satchel.common.util.schedule"><code>TickThrottler</code></a>'s one-shot sibling -- same construction and polling shape
- (inject a clock, poll a boolean each tick), except <a href="com/arryn/satchel/common/util/schedule/TickDelay.html#allow()"><code>TickDelay.allow()</code></a> fires at most once.</div>
+<div class="block"><a href="com/arryn/satchel/common/util/schedule/TickThrottler.html" title="class in com.arryn.satchel.common.util.schedule"><code>TickThrottler</code></a>'s one-shot sibling -- same construction and polling shape (inject a clock,
+ poll a boolean each tick), except <a href="com/arryn/satchel/common/util/schedule/TickDelay.html#allow()"><code>TickDelay.allow()</code></a> fires at most once.</div>
 </div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab1"><a href="com/arryn/satchel/common/trinket/Ticking.html" title="interface in com.arryn.satchel.common.trinket">Ticking</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab1">
@@ -1031,11 +1168,17 @@ loadScripts(document, 'script');</script>
 <div class="block">elapsed count based throttler driven by an injected clock source.</div>
 </div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/util/out/Tracer.html" title="class in com.arryn.satchel.common.util.out">Tracer</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab2">&nbsp;</div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="block">Trace logging with a limit on how often each source gets through, for code that runs every tick or frame.</div>
+</div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/util/out/Tracer.Caller.html" title="class in com.arryn.satchel.common.util.out">Tracer.Caller</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">&nbsp;</div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="block">One source of messages, with its own limit.</div>
+</div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/tracking/TrackerFixture.html" title="class in com.arryn.satchel.common.tracking">TrackerFixture</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab2">&nbsp;</div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="block">Counts what SatchelHealth sees happen to one scope: loads, unloads and ticks.</div>
+</div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab1"><a href="com/arryn/satchel/common/trinket/Trinket.html" title="interface in com.arryn.satchel.common.trinket">Trinket</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab1">
 <div class="block">A declared, scope-bound runtime component: runtime state and behavior for one scope, held by the
@@ -1044,7 +1187,7 @@ loadScripts(document, 'script');</script>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/server/commands/TrinketCommands.html" title="class in com.arryn.satchel.server.commands">TrinketCommands</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab2">
 <div class="block"><code>/satchel trinkets</code> -- lists, per jig and scope, every <a href="com/arryn/satchel/common/trinket/Trinket.html" title="interface in com.arryn.satchel.common.trinket"><code>Trinket</code></a> the scope's coupler
- holds, its abilities, and its <a href="com/arryn/satchel/common/trinket/Trinket.html#describe()"><code>Trinket.describe()</code></a> line (SAT_097).</div>
+ holds, its abilities, and its <a href="com/arryn/satchel/common/trinket/Trinket.html#describe()"><code>Trinket.describe()</code></a> line.</div>
 </div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab4"><a href="com/arryn/satchel/common/trinket/TrinketDecl.html" title="class in com.arryn.satchel.common.trinket">TrinketDecl</a>&lt;<a href="com/arryn/satchel/common/trinket/TrinketDecl.html" title="type parameter in TrinketDecl">T</a> extends <a href="com/arryn/satchel/common/trinket/Trinket.html" title="interface in com.arryn.satchel.common.trinket">Trinket</a>&gt;</div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab4">
@@ -1053,7 +1196,9 @@ loadScripts(document, 'script');</script>
  <a href="com/arryn/satchel/common/trinket/Order.html" title="class in com.arryn.satchel.common.trinket"><code>Order</code></a>).</div>
 </div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/tracking/TrinketProbeBundle.html" title="class in com.arryn.satchel.common.tracking">TrinketProbeBundle</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab2">&nbsp;</div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="block">Where SatchelHealth's Trinket probe keeps its counts.</div>
+</div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/tracking/TrinketProbeFixture.html" title="class in com.arryn.satchel.common.tracking">TrinketProbeFixture</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block">State for <code>TrinketHealthCheck</code>'s probe Trinket: a persisted count of detach writes (the
@@ -1094,7 +1239,7 @@ loadScripts(document, 'script');</script>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/server/commands/TunableCommands.html" title="class in com.arryn.satchel.server.commands">TunableCommands</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block"><code>/satchel tunables</code> -- tune, reload, and save <a href="com/arryn/satchel/common/tunable/TunableManager.html" title="class in com.arryn.satchel.common.tunable"><code>TunableManager</code></a>'s registry without
- restarting the server (SAT_090).</div>
+ restarting the server.</div>
 </div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/tunable/TunableManager.html" title="class in com.arryn.satchel.common.tunable">TunableManager</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab2">
@@ -1107,17 +1252,21 @@ loadScripts(document, 'script');</script>
  tunables</code> and <code>/satchel tables</code> commands) to switch on.</div>
 </div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab3"><a href="com/arryn/satchel/common/tunable/TunableOutcome.Kind.html" title="enum class in com.arryn.satchel.common.tunable">TunableOutcome.Kind</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab3">&nbsp;</div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab3">
+<div class="block">How an operation went.</div>
+</div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab3"><a href="com/arryn/satchel/common/tunable/TunableType.html" title="enum class in com.arryn.satchel.common.tunable">TunableType</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab3">
 <div class="block">The value shape a <a href="com/arryn/satchel/common/tunable/Tunable.html" title="class in com.arryn.satchel.common.tunable"><code>Tunable</code></a> holds -- drives both CSV parsing and range validation.</div>
 </div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/tunable/TuningTable.html" title="class in com.arryn.satchel.common.tunable">TuningTable</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab2">
-<div class="block">A hand-edited table of balance values, one row per key (SAT_092) -- the sibling of <a href="com/arryn/satchel/common/tunable/Tunable.html" title="class in com.arryn.satchel.common.tunable"><code>Tunable</code></a> for values that are a list per level rather than one number.</div>
+<div class="block">A hand-edited table of balance values, one row per key -- the sibling of <a href="com/arryn/satchel/common/tunable/Tunable.html" title="class in com.arryn.satchel.common.tunable"><code>Tunable</code></a> for values that are a list per level rather than one number.</div>
 </div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/tunable/TuningTable.Builder.html" title="class in com.arryn.satchel.common.tunable">TuningTable.Builder</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">&nbsp;</div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="block">Declares a table: its key first, then its columns.</div>
+</div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/tunable/TuningTable.Row.html" title="class in com.arryn.satchel.common.tunable">TuningTable.Row</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab2">
 <div class="block">One loaded row: typed reads by column name.</div>
@@ -1125,19 +1274,19 @@ loadScripts(document, 'script');</script>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/server/commands/TuningTableCommands.html" title="class in com.arryn.satchel.server.commands">TuningTableCommands</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block"><code>/satchel tables</code> -- list and reload <a href="com/arryn/satchel/common/tunable/TuningTable.html" title="class in com.arryn.satchel.common.tunable"><code>TuningTable</code></a>s
- without restarting the server (SAT_092).</div>
+ without restarting the server.</div>
 </div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/tunable/TuningTables.html" title="class in com.arryn.satchel.common.tunable">TuningTables</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab2">
-<div class="block">Registry, loading, and files for <a href="com/arryn/satchel/common/tunable/TuningTable.html" title="class in com.arryn.satchel.common.tunable"><code>TuningTable</code></a> (SAT_092).</div>
+<div class="block">Registry, loading, and files for <a href="com/arryn/satchel/common/tunable/TuningTable.html" title="class in com.arryn.satchel.common.tunable"><code>TuningTable</code></a>.</div>
 </div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/common/identity/WorldIdentityContext.html" title="class in com.arryn.satchel.common.identity">WorldIdentityContext</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
-<div class="block">RM_SAT_019 — per-world identity token, side-bound.</div>
+<div class="block">Per-world identity token, side-bound.</div>
 </div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/arryn/satchel/server/persistence/WorldIdentitySavedData.html" title="class in com.arryn.satchel.server.persistence">WorldIdentitySavedData</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab2">
-<div class="block">RM_SAT_019 — persisted per-world identity token.</div>
+<div class="block">Persisted per-world identity token.</div>
 </div>
 </div>
 </div>

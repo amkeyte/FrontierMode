@@ -79,7 +79,7 @@ loadScripts(document, 'script');</script>
 <div class="type-signature"><span class="annotations"><a href="../platform/PlatformBound.html" title="annotation interface in com.arryn.satchel.common.platform">@PlatformBound</a>(<a href="../platform/PlatformBound.html#reason()">reason</a>="stack data namespace")
 </span><span class="modifiers">public final class </span><span class="element-name type-name-label">StackData</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
-<div class="block">The only place mod code reads or writes data on an <code>ItemStack</code> (SAT_088). Stack NBT is
+<div class="block">The only place mod code reads or writes data on an <code>ItemStack</code>. Stack NBT is
  replaced by data components in 1.20.5, so every raw <code>getTag</code>/<code>getOrCreateTag</code>/
  <code>setTag</code> call is a rewrite at the port; routing them all through here makes the port one
  class.

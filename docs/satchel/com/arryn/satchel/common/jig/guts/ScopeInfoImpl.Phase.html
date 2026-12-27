@@ -88,6 +88,7 @@ loadScripts(document, 'script');</script>
 <hr>
 <div class="type-signature"><span class="modifiers">public static enum </span><span class="element-name type-name-label">ScopeInfoImpl.Phase</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Enum.html" title="class or interface in java.lang" class="external-link">Enum</a>&lt;<a href="ScopeInfoImpl.Phase.html" title="enum class in com.arryn.satchel.common.jig.guts">ScopeInfoImpl.Phase</a>&gt;</span></div>
+<div class="block">Where a scope is in its life.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -109,13 +110,21 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-first">Enum Constant</div>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color"><code><a href="#LOADED" class="member-name-link">LOADED</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">In use.</div>
+</div>
 <div class="col-first odd-row-color"><code><a href="#NEW" class="member-name-link">NEW</a></code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-last odd-row-color">
+<div class="block">Created, and not loaded yet.</div>
+</div>
 <div class="col-first even-row-color"><code><a href="#UNLOADED" class="member-name-link">UNLOADED</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Torn down.</div>
+</div>
 <div class="col-first odd-row-color"><code><a href="#UNLOADING" class="member-name-link">UNLOADING</a></code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-last odd-row-color">
+<div class="block">Being torn down.</div>
+</div>
 </div>
 </section>
 </li>
@@ -165,24 +174,29 @@ the order they are declared.</div>
 <section class="detail" id="NEW">
 <h3>NEW</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="ScopeInfoImpl.Phase.html" title="enum class in com.arryn.satchel.common.jig.guts">ScopeInfoImpl.Phase</a></span>&nbsp;<span class="element-name">NEW</span></div>
+<div class="block">Created, and not loaded yet.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="LOADED">
 <h3>LOADED</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="ScopeInfoImpl.Phase.html" title="enum class in com.arryn.satchel.common.jig.guts">ScopeInfoImpl.Phase</a></span>&nbsp;<span class="element-name">LOADED</span></div>
+<div class="block">In use.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="UNLOADING">
 <h3>UNLOADING</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="ScopeInfoImpl.Phase.html" title="enum class in com.arryn.satchel.common.jig.guts">ScopeInfoImpl.Phase</a></span>&nbsp;<span class="element-name">UNLOADING</span></div>
+<div class="block">Being torn down. <code>ScopeEvent.Unloaded</code> is posted in this phase, while its bundles can still
+ be read.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="UNLOADED">
 <h3>UNLOADED</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="ScopeInfoImpl.Phase.html" title="enum class in com.arryn.satchel.common.jig.guts">ScopeInfoImpl.Phase</a></span>&nbsp;<span class="element-name">UNLOADED</span></div>
+<div class="block">Torn down.</div>
 </section>
 </li>
 </ul>

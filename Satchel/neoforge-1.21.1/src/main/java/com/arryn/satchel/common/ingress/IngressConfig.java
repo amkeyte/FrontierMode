@@ -61,10 +61,12 @@ public final class IngressConfig {
     private boolean pendingReceiveCancelled;
     private boolean frozen;
 
+    /** An empty declaration, named by {@code key}. */
     public IngressConfig(IngressKey key) {
         this.key = Objects.requireNonNull(key, "key");
     }
 
+    /** The key this config was made with. */
     public IngressKey key() {
         return key;
     }

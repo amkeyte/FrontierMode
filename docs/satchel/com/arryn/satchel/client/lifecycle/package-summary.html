@@ -40,7 +40,7 @@ loadScripts(document, 'script');</script>
 <div>
 <ul class="sub-nav-list">
 <li>Package:&nbsp;</li>
-<li>Description&nbsp;|&nbsp;</li>
+<li><a href="#package-description">Description</a>&nbsp;|&nbsp;</li>
 <li>Related Packages&nbsp;|&nbsp;</li>
 <li><a href="#class-summary">Classes and Interfaces</a></li>
 </ul>
@@ -60,6 +60,10 @@ loadScripts(document, 'script');</script>
 </div>
 <hr>
 <div class="package-signature">package <span class="element-name">com.arryn.satchel.client.lifecycle</span></div>
+<section class="package-description" id="package-description">
+<div class="block">What Satchel does on the client as a world comes and goes: the listeners on the loader's events, the
+ ordered work behind them, and the client's answers to lookups such as an entity by UUID.</div>
+</section>
 <section class="summary">
 <ul class="summary-list">
 <li>
@@ -74,17 +78,16 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first odd-row-color class-summary class-summary-tab2"><a href="ClientForgeIngress.html" title="class in com.arryn.satchel.client.lifecycle">ClientForgeIngress</a></div>
 <div class="col-last odd-row-color class-summary class-summary-tab2">
-<div class="block">Forge ingress for client-side scopeInfo discovery -- <code>Level</code> sources (every jig kind
- whose config opts into <code>BOTH</code>) and, since SAT_063, <code>Player</code> sources for <code>
- PlayerJig</code> consumers that do the same: one listener per event, each of which reads the values out
- of the event, applies the event's own guard and calls <a href="ClientLifecycle.html" title="class in com.arryn.satchel.client.lifecycle"><code>ClientLifecycle</code></a> (SAT_180), where the
- ordering lives.</div>
+<div class="block">Forge ingress for client-side scopeInfo discovery -- <code>Level</code> sources (every jig kind whose
+ config opts into <code>BOTH</code>) and <code>Player</code> sources for <code>PlayerJig</code> consumers that do
+ the same: one listener per event, each of which reads the values out of the event, applies the
+ event's own guard and calls <a href="ClientLifecycle.html" title="class in com.arryn.satchel.client.lifecycle"><code>ClientLifecycle</code></a>, where the ordering lives.</div>
 </div>
 <div class="col-first even-row-color class-summary class-summary-tab2"><a href="ClientLifecycle.html" title="class in com.arryn.satchel.client.lifecycle">ClientLifecycle</a></div>
 <div class="col-last even-row-color class-summary class-summary-tab2">
-<div class="block">What the client's lifecycle does, and in what order, once the loader has said something happened
- (SAT_180) -- <code>Level</code> sources (every jig kind whose config opts into <code>BOTH</code>) and, since
- SAT_063, <code>Player</code> sources for <code>PlayerJig</code> consumers that do the same.</div>
+<div class="block">What the client's lifecycle does, and in what order, once the loader has said something happened --
+ <code>Level</code> sources (every jig kind whose config opts into <code>BOTH</code>) and <code>Player</code>
+ sources for <code>PlayerJig</code> consumers that do the same.</div>
 </div>
 </div>
 </div>

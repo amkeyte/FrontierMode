@@ -16,10 +16,12 @@ public abstract sealed class SatchelEvent
 
     private final LogicalSide side;
 
+    /** An event about {@code side}'s Satchel. */
     protected SatchelEvent(LogicalSide side) {
         this.side = Objects.requireNonNull(side, "side");
     }
 
+    /** The side it happened on. */
     public final LogicalSide side() {
         return side;
     }
@@ -33,16 +35,18 @@ public abstract sealed class SatchelEvent
      * on this logical side.
      */
     public static final class Started extends SatchelEvent {
+        /** Posted by Satchel only. */
         public Started(LogicalSide side) {
             super(side);
         }
     }
 
     /**
-     * Emitted exactly once when Satchel shuts down
-     * on this logical side.
+     * Satchel shut down on this logical side. Nothing posts it: a foundation stays up from one world to the next
+     * and is never stopped.
      */
     public static final class Stopped extends SatchelEvent {
+        /** Says {@code side} has stopped. */
         public Stopped(LogicalSide side) {
             super(side);
         }

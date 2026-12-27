@@ -79,7 +79,7 @@ loadScripts(document, 'script');</script>
 <div class="type-signature"><span class="annotations"><a href="../platform/PlatformBound.html" title="annotation interface in com.arryn.satchel.common.platform">@PlatformBound</a>(<a href="../platform/PlatformBound.html#reason()">reason</a>="mob data namespace")
 </span><span class="modifiers">public final class </span><span class="element-name type-name-label">MobDataStore</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
-<div class="block">Satchel-internal storage behind <a href="MobData.html" title="class in com.arryn.satchel.common.util"><code>MobData</code></a> (SAT_094): the <code>satchel:mob_data</code> Forge
+<div class="block">Satchel-internal storage behind <a href="MobData.html" title="class in com.arryn.satchel.common.util"><code>MobData</code></a>: the <code>satchel_ecosystem:mob_data</code> Forge
  capability -- Satchel's own private slot on an entity, saved with it. Module code never touches
  this class; it reads and writes through <a href="MobData.html" title="class in com.arryn.satchel.common.util"><code>MobData</code></a>. Public only so Satchel's registration
  (<code>SatchelMod</code>) and ingress (<code>ServerMobDataIngress</code>) can reach it.
@@ -107,10 +107,14 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color"><code>static final net.minecraftforge.common.capabilities.Capability&lt;<a href="MobDataStore.html" title="class in com.arryn.satchel.common.util">MobDataStore</a>&gt;</code></div>
 <div class="col-second even-row-color"><code><a href="#CAPABILITY" class="member-name-link">CAPABILITY</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">The capability an entity's store is found by.</div>
+</div>
 <div class="col-first odd-row-color"><code>static final net.minecraft.resources.ResourceLocation</code></div>
 <div class="col-second odd-row-color"><code><a href="#ID" class="member-name-link">ID</a></code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-last odd-row-color">
+<div class="block">The capability's id, <code>satchel_ecosystem:mob_data</code>.</div>
+</div>
 </div>
 </section>
 </li>
@@ -141,7 +145,7 @@ loadScripts(document, 'script');</script>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#reloadWithEmptyCompound(net.minecraft.world.entity.Mob,net.minecraft.resources.ResourceLocation)" class="member-name-link">reloadWithEmptyCompound</a><wbr>(net.minecraft.world.entity.Mob&nbsp;mob,
  net.minecraft.resources.ResourceLocation&nbsp;namespace)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">For the <code>MobData.has</code> health probe (SAT_179): puts <code>mob</code> in the state a saved mob is
+<div class="block">For the <code>MobData.has</code> health probe: puts <code>mob</code> in the state a saved mob is
  in when its <code>namespace</code> compound came back empty.</div>
 </div>
 </div>
@@ -165,12 +169,14 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="ID">
 <h3>ID</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">net.minecraft.resources.ResourceLocation</span>&nbsp;<span class="element-name">ID</span></div>
+<div class="block">The capability's id, <code>satchel_ecosystem:mob_data</code>.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="CAPABILITY">
 <h3>CAPABILITY</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">net.minecraftforge.common.capabilities.Capability&lt;<a href="MobDataStore.html" title="class in com.arryn.satchel.common.util">MobDataStore</a>&gt;</span>&nbsp;<span class="element-name">CAPABILITY</span></div>
+<div class="block">The capability an entity's store is found by.</div>
 </section>
 </li>
 </ul>
@@ -202,7 +208,7 @@ loadScripts(document, 'script');</script>
 <h3>reloadWithEmptyCompound</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">reloadWithEmptyCompound</span><wbr><span class="parameters">(net.minecraft.world.entity.Mob&nbsp;mob,
  net.minecraft.resources.ResourceLocation&nbsp;namespace)</span></div>
-<div class="block">For the <code>MobData.has</code> health probe (SAT_179): puts <code>mob</code> in the state a saved mob is
+<div class="block">For the <code>MobData.has</code> health probe: puts <code>mob</code> in the state a saved mob is
  in when its <code>namespace</code> compound came back empty. Saves the mob, replaces that namespace's
  compound in the saved copy of this container with an empty one, and loads the copy back. Where the
  capability's data sits in the entity's saved tag is known here and nowhere else, so the probe does

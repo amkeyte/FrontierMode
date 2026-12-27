@@ -6,6 +6,7 @@ import com.arryn.satchel.common.identity.BundleKey;
 import java.util.HashMap;
 import java.util.Map;
 
+/** The table behind {@link BundleFactories}, one entry per bundle key. */
 public final class BundleFactoryEntries {
 
     private static final Map<BundleKey<?>, BundleFactoryEntry<?>> ENTRIES =

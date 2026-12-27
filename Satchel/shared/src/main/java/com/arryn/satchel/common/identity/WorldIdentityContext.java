@@ -8,10 +8,10 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * RM_SAT_019 — per-world identity token, side-bound.
+ * Per-world identity token, side-bound.
  *
  * <p>
- * Defense-in-depth on top of RM_SAT_014's real fix (proper scope teardown on level unload).
+ * Defense-in-depth on top of proper scope teardown on level unload.
  * {@link com.arryn.satchel.common.jig.level.LevelScope}'s scope UUID is deterministic from the
  * dimension key alone ({@code LevelResolver.determineUUID}/{@code LevelScope}'s own internal
  * derivation) — correct and necessary for one persistent world reconnecting across server
@@ -37,6 +37,7 @@ import java.util.UUID;
  * persisted: {@code ClientLifecycle.loggingOut} clears it, so a later connection to a
  * different server can never see a stale token from a previous session.
  */
+// see RM_SAT_019, RM_SAT_014
 public final class WorldIdentityContext {
 
     private WorldIdentityContext() {}

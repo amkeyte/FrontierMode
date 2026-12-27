@@ -78,6 +78,9 @@ loadScripts(document, 'script');</script>
 <hr>
 <div class="type-signature"><span class="modifiers">public final class </span><span class="element-name type-name-label">CompiledJigConfig</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
+<div class="block">One jig's finished configuration for one side: its key and its five parts. <a href="JigConfigCompiler.html" title="class in com.arryn.satchel.common.jig.config"><code>JigConfigCompiler</code></a> builds
+ it from a <a href="JigConfig.html" title="class in com.arryn.satchel.common.jig.config"><code>JigConfig</code></a> that passed validation, and Satchel hands the same one to the jig, its coupler,
+ its engine and every scope it creates. The parts are the config's own objects, not copies.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -95,7 +98,9 @@ loadScripts(document, 'script');</script>
  <a href="JigPoliciesConfig.html" title="class in com.arryn.satchel.common.jig.config">JigPoliciesConfig</a>&nbsp;policies,
  <a href="JigBundlesConfig.html" title="class in com.arryn.satchel.common.jig.config">JigBundlesConfig</a>&lt;?&gt;&nbsp;bundles,
  <a href="JigTrinketsConfig.html" title="class in com.arryn.satchel.common.jig.config">JigTrinketsConfig</a>&nbsp;trinkets)</code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Holds the parts as given.</div>
+</div>
 </div>
 </section>
 </li>
@@ -112,22 +117,34 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="JigBindingConfig.html" title="class in com.arryn.satchel.common.jig.config">JigBindingConfig</a>&lt;?,<wbr>?&gt;</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#binding()" class="member-name-link">binding</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">What the jig tracks: its types, how a scope is found and how a scope's id is derived.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="JigBundlesConfig.html" title="class in com.arryn.satchel.common.jig.config">JigBundlesConfig</a>&lt;?&gt;</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#bundles()" class="member-name-link">bundles</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">The bundles and fixtures the jig holds.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="JigExecutionConfig.html" title="class in com.arryn.satchel.common.jig.config">JigExecutionConfig</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#execution()" class="member-name-link">execution</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Which parts of the tick the jig takes part in, and its event handlers.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../../identity/JigKey.html" title="class in com.arryn.satchel.common.identity">JigKey</a>&lt;?&gt;</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#jigKey()" class="member-name-link">jigKey</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">The key of the jig this configures.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="JigPoliciesConfig.html" title="class in com.arryn.satchel.common.jig.config">JigPoliciesConfig</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#policies()" class="member-name-link">policies</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">What the jig may do and how it behaves.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="JigTrinketsConfig.html" title="class in com.arryn.satchel.common.jig.config">JigTrinketsConfig</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#trinkets()" class="member-name-link">trinkets</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">The Trinkets the jig's scopes hold.</div>
+</div>
 </div>
 </div>
 </div>
@@ -154,6 +171,7 @@ loadScripts(document, 'script');</script>
  <a href="JigPoliciesConfig.html" title="class in com.arryn.satchel.common.jig.config">JigPoliciesConfig</a>&nbsp;policies,
  <a href="JigBundlesConfig.html" title="class in com.arryn.satchel.common.jig.config">JigBundlesConfig</a>&lt;?&gt;&nbsp;bundles,
  <a href="JigTrinketsConfig.html" title="class in com.arryn.satchel.common.jig.config">JigTrinketsConfig</a>&nbsp;trinkets)</span></div>
+<div class="block">Holds the parts as given. <a href="JigConfigCompiler.html#compileForSide(com.arryn.satchel.common.jig.guts.LogicalSide)"><code>JigConfigCompiler.compileForSide(com.arryn.satchel.common.jig.guts.LogicalSide)</code></a> calls this.</div>
 </section>
 </li>
 </ul>
@@ -168,36 +186,42 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="jigKey()">
 <h3>jigKey</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="../../identity/JigKey.html" title="class in com.arryn.satchel.common.identity">JigKey</a>&lt;?&gt;</span>&nbsp;<span class="element-name">jigKey</span>()</div>
+<div class="block">The key of the jig this configures.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="binding()">
 <h3>binding</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="JigBindingConfig.html" title="class in com.arryn.satchel.common.jig.config">JigBindingConfig</a>&lt;?,<wbr>?&gt;</span>&nbsp;<span class="element-name">binding</span>()</div>
+<div class="block">What the jig tracks: its types, how a scope is found and how a scope's id is derived.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="execution()">
 <h3>execution</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="JigExecutionConfig.html" title="class in com.arryn.satchel.common.jig.config">JigExecutionConfig</a></span>&nbsp;<span class="element-name">execution</span>()</div>
+<div class="block">Which parts of the tick the jig takes part in, and its event handlers.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="policies()">
 <h3>policies</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="JigPoliciesConfig.html" title="class in com.arryn.satchel.common.jig.config">JigPoliciesConfig</a></span>&nbsp;<span class="element-name">policies</span>()</div>
+<div class="block">What the jig may do and how it behaves.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="bundles()">
 <h3>bundles</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="JigBundlesConfig.html" title="class in com.arryn.satchel.common.jig.config">JigBundlesConfig</a>&lt;?&gt;</span>&nbsp;<span class="element-name">bundles</span>()</div>
+<div class="block">The bundles and fixtures the jig holds.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="trinkets()">
 <h3>trinkets</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="JigTrinketsConfig.html" title="class in com.arryn.satchel.common.jig.config">JigTrinketsConfig</a></span>&nbsp;<span class="element-name">trinkets</span>()</div>
+<div class="block">The Trinkets the jig's scopes hold.</div>
 </section>
 </li>
 </ul>

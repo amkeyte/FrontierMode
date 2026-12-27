@@ -27,7 +27,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Trinket's slice of SatchelHealth (SAT_097) -- see {@link SatchelHealth}. Two plain test jigs of
+ * Trinket's slice of SatchelHealth -- see {@link SatchelHealth}. Two plain test jigs of
  * their own, kept apart from every real jig so the check can't be satisfied by the code it guards.
  * Both are {@code LevelJig}s: the first holds a {@link Probe}, a {@link Gated} probe and one persisted
  * fixture; the second, registered after it and holding no bundle, holds an {@link EarlyProbe} and a
@@ -55,6 +55,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * loads; a value above zero after a restart confirms a write made in {@code onDetach} reached disk.
  * The probes show in {@code /satchel trinkets}.
  */
+// see SAT_097
 final class TrinketHealthCheck {
 
     private TrinketHealthCheck() {}

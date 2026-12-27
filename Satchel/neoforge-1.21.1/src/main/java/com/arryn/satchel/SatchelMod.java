@@ -32,11 +32,17 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 
+/** Satchel's entry point, which the loader constructs. */
 @PlatformBound(reason = "registration")
 @Mod(SatchelMod.MODID)
 public class SatchelMod {
+    /** Satchel's mod id. */
     public static final String MODID = "satchel_ecosystem";
 
+    /**
+     * Gives Satchel the loader's answers, then registers its config, its packets and its commands. The host jigs
+     * and the health checks wait for common setup, when the config can be read.
+     */
     public SatchelMod(IEventBus modBus, ModContainer container) {
         OUT.info("HELLO SATCHEL");
 
@@ -55,7 +61,7 @@ public class SatchelMod {
 
         modBus.addListener(this::commonSetup);
 
-        // SAT_094: MobData's container, the satchel:mob_data data attachment.
+        // SAT_094: MobData's container, the satchel_ecosystem:mob_data data attachment.
         MobDataStore.register(modBus);
 
         // /satchel mobtrack -- the in-game surface for exercising SatchelHealth's own

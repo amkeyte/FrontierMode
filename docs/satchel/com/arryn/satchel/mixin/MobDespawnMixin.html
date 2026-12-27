@@ -75,7 +75,7 @@ loadScripts(document, 'script');</script>
 <div class="type-signature"><span class="annotations"><a href="../common/platform/PlatformBound.html" title="annotation interface in com.arryn.satchel.common.platform">@PlatformBound</a>(<a href="../common/platform/PlatformBound.html#reason()">reason</a>="ingress")
 </span><span class="modifiers">public abstract class </span><span class="element-name type-name-label">MobDespawnMixin</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
-<div class="block">Posts <a href="../common/ingress/MobDespawnCheck.html" title="class in com.arryn.satchel.common.ingress"><code>MobDespawnCheck</code></a> at the head of vanilla's despawn check (SAT_207). Forge 1.20.1 has no event there: it
+<div class="block">Posts <a href="../common/ingress/MobDespawnCheck.html" title="class in com.arryn.satchel.common.ingress"><code>MobDespawnCheck</code></a> at the head of vanilla's despawn check. Forge 1.20.1 has no event there: it
  removes a hostile mob on Peaceful before it posts anything. The Wither overrides the check without calling
  <code>Mob</code>'s, so it is a target of its own. <code>require</code> makes a target that did not take a load failure, not a
  hook that silently does nothing.</div>

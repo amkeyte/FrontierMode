@@ -14,7 +14,7 @@ import com.arryn.satchel.common.trinket.Ticking;
 import com.arryn.satchel.common.util.out.OUT;
 
 /**
- * A module event on a native event that carries a result (SAT_134 probe 3) -- see {@link SatchelHealth}. The probe has
+ * A module event on a native event that carries a result -- see {@link SatchelHealth}. The probe has
  * the line post a synthetic result-carrying event of its own on the loader's bus, so it travels the real path (the
  * ingress's listener, the registration layer binding the event's result, the guards, the bus), and three consumers at
  * high, normal and low priority act on it. Afterwards the line reads the <i>native</i> event's result, which is what a
@@ -33,6 +33,7 @@ import com.arryn.satchel.common.util.out.OUT;
  * event, installs {@link ResultHealthCheck#consumers()}, and registers the check with its {@link Loader}; a line whose
  * loader has none registers no such probe.
  */
+// see SAT_134 probe 3
 final class ResultHealthCheck {
 
     private ResultHealthCheck() {}

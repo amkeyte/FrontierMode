@@ -78,7 +78,7 @@ loadScripts(document, 'script');</script>
 <hr>
 <div class="type-signature"><span class="modifiers">public final class </span><span class="element-name type-name-label">TuningTable</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
-<div class="block">A hand-edited table of balance values, one row per key (SAT_092) -- the sibling of <a href="Tunable.html" title="class in com.arryn.satchel.common.tunable"><code>Tunable</code></a> for values that are a list per level rather than one number. One CSV file per table.
+<div class="block">A hand-edited table of balance values, one row per key -- the sibling of <a href="Tunable.html" title="class in com.arryn.satchel.common.tunable"><code>Tunable</code></a> for values that are a list per level rather than one number. One CSV file per table.
 
  <p>
  A table is declared once, in code, by the module that reads it (typically a <code>static
@@ -123,7 +123,9 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color"><code>static final class&nbsp;</code></div>
 <div class="col-second even-row-color"><code><a href="TuningTable.Builder.html" class="type-name-link" title="class in com.arryn.satchel.common.tunable">TuningTable.Builder</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Declares a table: its key first, then its columns.</div>
+</div>
 <div class="col-first odd-row-color"><code>static final class&nbsp;</code></div>
 <div class="col-second odd-row-color"><code><a href="TuningTable.Row.html" class="type-name-link" title="class in com.arryn.satchel.common.tunable">TuningTable.Row</a></code></div>
 <div class="col-last odd-row-color">
@@ -145,16 +147,24 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="TuningTable.Builder.html" title="class in com.arryn.satchel.common.tunable">TuningTable.Builder</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#builder(net.minecraft.resources.ResourceLocation)" class="member-name-link">builder</a><wbr>(net.minecraft.resources.ResourceLocation&nbsp;id)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Starts the declaration of the table <code>id</code>.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Optional.html" title="class or interface in java.util" class="external-link">Optional</a>&lt;<a href="TuningTable.Row.html" title="class in com.arryn.satchel.common.tunable">TuningTable.Row</a>&gt;</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#find(int)" class="member-name-link">find</a><wbr>(int&nbsp;key)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">The row for an integer key, or empty if there is none.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Optional.html" title="class or interface in java.util" class="external-link">Optional</a>&lt;<a href="TuningTable.Row.html" title="class in com.arryn.satchel.common.tunable">TuningTable.Row</a>&gt;</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#find(java.lang.String)" class="member-name-link">find</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;key)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">The row for a key, or empty if there is none.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>net.minecraft.resources.ResourceLocation</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#id()" class="member-name-link">id</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">The table's id.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="TuningTable.Row.html" title="class in com.arryn.satchel.common.tunable">TuningTable.Row</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#row(int)" class="member-name-link">row</a><wbr>(int&nbsp;key)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
@@ -191,12 +201,14 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="builder(net.minecraft.resources.ResourceLocation)">
 <h3>builder</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="TuningTable.Builder.html" title="class in com.arryn.satchel.common.tunable">TuningTable.Builder</a></span>&nbsp;<span class="element-name">builder</span><wbr><span class="parameters">(net.minecraft.resources.ResourceLocation&nbsp;id)</span></div>
+<div class="block">Starts the declaration of the table <code>id</code>.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="id()">
 <h3>id</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">net.minecraft.resources.ResourceLocation</span>&nbsp;<span class="element-name">id</span>()</div>
+<div class="block">The table's id.</div>
 </section>
 </li>
 <li>
@@ -217,12 +229,14 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="find(int)">
 <h3>find</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Optional.html" title="class or interface in java.util" class="external-link">Optional</a>&lt;<a href="TuningTable.Row.html" title="class in com.arryn.satchel.common.tunable">TuningTable.Row</a>&gt;</span>&nbsp;<span class="element-name">find</span><wbr><span class="parameters">(int&nbsp;key)</span></div>
+<div class="block">The row for an integer key, or empty if there is none.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="find(java.lang.String)">
 <h3>find</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Optional.html" title="class or interface in java.util" class="external-link">Optional</a>&lt;<a href="TuningTable.Row.html" title="class in com.arryn.satchel.common.tunable">TuningTable.Row</a>&gt;</span>&nbsp;<span class="element-name">find</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;key)</span></div>
+<div class="block">The row for a key, or empty if there is none.</div>
 </section>
 </li>
 <li>

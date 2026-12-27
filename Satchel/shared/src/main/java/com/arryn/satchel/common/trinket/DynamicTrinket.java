@@ -40,8 +40,7 @@ import java.util.stream.Collectors;
  * it, and {@link #subscribers(Class)} finds a scope's subscribers of a type.
  *
  * <p>
- * Used from the thread of the scope's own side, like every Trinket. <b>Unstable:</b> see {@link
- * Trinket}.
+ * Used from the thread of the scope's own side, like every Trinket.
  */
 public final class DynamicTrinket implements Trinket, Leaving {
 

@@ -10,16 +10,18 @@ import com.arryn.satchel.common.jig.player.PlayerScopeCoupler;
 import net.minecraft.world.entity.player.Player;
 
 /**
- * RM_SAT_020: the config-side half of the {@code PlayerJig} rebuild, mirroring
- * {@link LevelJigConfig}'s four-category-lens shape exactly. Real consumers: FrontierMode's
- * {@code BorderModule} (per-player border evaluation) and Satchel's own {@code
- * PlayerHealthCheck}. Source type widened from {@code ServerPlayer} to the abstract {@link
- * Player} by SAT_063 -- see {@link PlayerScope}'s own class doc for why. The config declares no
- * side of its own: the registration supplies it ({@code Satchel.registerJig(side, factory)}), and
- * a config registered through {@code registerJigConfig} that leaves it unset reads as {@code
- * SERVER}. A consumer registers {@code BOTH} when it actually wants the client-side path (see
+ * The config-side half of {@code PlayerJig}, mirroring
+ * {@link com.arryn.satchel.common.jig.level.LevelJigConfig LevelJigConfig}'s four-category-lens
+ * shape exactly. Real consumers: FrontierMode's {@code BorderModule} (per-player border
+ * evaluation) and Satchel's own {@code PlayerHealthCheck}. The source type is the abstract
+ * {@link Player}, not {@code ServerPlayer} -- see {@link PlayerScope}'s own class doc for why.
+ * The config declares no side of its own: the registration supplies it
+ * ({@code Satchel.registerJig(side, factory)}), and a config registered through
+ * {@code registerJigConfig} that leaves it unset reads as {@code SERVER}. A consumer registers
+ * {@code BOTH} when it actually wants the client-side path (see
  * {@code PlayerHealthCheck.register()} for the first real consumer doing exactly that).
  */
+// see RM_SAT_020, SAT_063
 public class PlayerJigConfig extends JigConfig<PlayerScope, Player> {
 
     private final Binding binding = new Binding();
@@ -28,6 +30,7 @@ public class PlayerJigConfig extends JigConfig<PlayerScope, Player> {
     private final Execution execution = new Execution();
     private final Trinkets trinkets = new Trinkets();
 
+    /** A config for the jig {@code key} names. */
     public PlayerJigConfig(JigKey<? extends SatchelJig<PlayerScope>> key) {
         super(key);
     }
@@ -156,8 +159,10 @@ public class PlayerJigConfig extends JigConfig<PlayerScope, Player> {
         }
     }
 
+    /** The lifecycle a player jig has unless its module sets another. */
     public static final class PlayerJigLifecycle {
 
+        /** Ticks on, execution pulse off. A jig that saves or syncs turns the pulse on. */
         public static final JigPolicies.Lifecycle VALUE =
                 JigPolicies.Lifecycle.defaults()
                         .withTick(true)

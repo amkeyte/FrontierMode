@@ -12,6 +12,7 @@ import com.arryn.satchel.common.jig.guts.ScopeInfo;
  */
 public class LevelScopeCoupler extends AScopeCoupler {
 
+    /** Satchel makes the coupler from the jig's config. */
     public LevelScopeCoupler() {
     }
 

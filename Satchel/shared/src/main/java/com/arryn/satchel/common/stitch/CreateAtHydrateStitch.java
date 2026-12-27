@@ -15,14 +15,13 @@ package com.arryn.satchel.common.stitch;
  * itself is never called anywhere in either repo either — so the entire mechanism is doubly inert
  * right now (no implementer to make the flag true, and no caller of the method the flag would affect).
  *
- * <p>Ticket {@code SAT_053} ("Redesign engine-level lifecycle promotion / hydration coupling") flags this
- * interface for removal as a housekeeping item. It is still here; {@code PersistStitch}, flagged with it,
- * was deleted on 2026-11-21.
+ * <p>This interface is due for removal.
  */
+// see SAT_053
 public interface CreateAtHydrateStitch {
 
     /**
-     * @return true if persistence may create missing facets during hydrate
+     * Whether loading this bundle may make a fixture that it has data for and does not hold yet.
      */
     boolean allowCreateAtHydrate();
 }

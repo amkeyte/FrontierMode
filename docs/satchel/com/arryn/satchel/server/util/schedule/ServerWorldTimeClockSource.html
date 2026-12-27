@@ -83,6 +83,8 @@ loadScripts(document, 'script');</script>
 <div class="type-signature"><span class="modifiers">public class </span><span class="element-name type-name-label">ServerWorldTimeClockSource</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>
 implements <a href="../../../common/util/schedule/SchedulerClock.html" title="interface in com.arryn.satchel.common.util.schedule">SchedulerClock</a></span></div>
+<div class="block">Meant as a clock on the server's world time. Unfinished: it is never given a server, so asking it the time
+ throws.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -104,7 +106,9 @@ implements <a href="../../../common/util/schedule/SchedulerClock.html" title="in
 <div class="table-header col-first">Constructor</div>
 <div class="table-header col-last">Description</div>
 <div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E()" class="member-name-link">ServerWorldTimeClockSource</a>()</code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Makes a clock that cannot be read yet.</div>
+</div>
 </div>
 </section>
 </li>
@@ -126,7 +130,9 @@ implements <a href="../../../common/util/schedule/SchedulerClock.html" title="in
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/LongSupplier.html" title="class or interface in java.util.function" class="external-link">LongSupplier</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#elapsedSupplier()" class="member-name-link">elapsedSupplier</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block"><a href="../../../common/util/schedule/SchedulerClock.html#elapsed()"><code>SchedulerClock.elapsed()</code></a> as a supplier.</div>
+</div>
 </div>
 </div>
 </div>
@@ -148,6 +154,7 @@ implements <a href="../../../common/util/schedule/SchedulerClock.html" title="in
 <section class="detail" id="&lt;init&gt;()">
 <h3>ServerWorldTimeClockSource</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">ServerWorldTimeClockSource</span>()</div>
+<div class="block">Makes a clock that cannot be read yet.</div>
 </section>
 </li>
 </ul>
@@ -162,6 +169,8 @@ implements <a href="../../../common/util/schedule/SchedulerClock.html" title="in
 <section class="detail" id="elapsedSupplier()">
 <h3>elapsedSupplier</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/LongSupplier.html" title="class or interface in java.util.function" class="external-link">LongSupplier</a></span>&nbsp;<span class="element-name">elapsedSupplier</span>()</div>
+<div class="block"><span class="descfrm-type-label">Description copied from interface:&nbsp;<code><a href="../../../common/util/schedule/SchedulerClock.html#elapsedSupplier()">SchedulerClock</a></code></span></div>
+<div class="block"><a href="../../../common/util/schedule/SchedulerClock.html#elapsed()"><code>SchedulerClock.elapsed()</code></a> as a supplier.</div>
 <dl class="notes">
 <dt>Specified by:</dt>
 <dd><code><a href="../../../common/util/schedule/SchedulerClock.html#elapsedSupplier()">elapsedSupplier</a></code>&nbsp;in interface&nbsp;<code><a href="../../../common/util/schedule/SchedulerClock.html" title="interface in com.arryn.satchel.common.util.schedule">SchedulerClock</a></code></dd>

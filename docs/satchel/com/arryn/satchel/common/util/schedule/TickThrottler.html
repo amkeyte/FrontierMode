@@ -105,10 +105,14 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(long,com.arryn.satchel.common.util.schedule.SchedulerClock)" class="member-name-link">TickThrottler</a><wbr>(long&nbsp;intervalTicks,
  <a href="SchedulerClock.html" title="interface in com.arryn.satchel.common.util.schedule">SchedulerClock</a>&nbsp;clockSource)</code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">A throttle counted on <code>clockSource</code>.</div>
+</div>
 <div class="col-constructor-name odd-row-color"><code><a href="#%3Cinit%3E(long,java.util.function.LongSupplier)" class="member-name-link">TickThrottler</a><wbr>(long&nbsp;intervalTicks,
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/LongSupplier.html" title="class or interface in java.util.function" class="external-link">LongSupplier</a>&nbsp;timeSource)</code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-last odd-row-color">
+<div class="block">A throttle counted on the time <code>timeSource</code> gives.</div>
+</div>
 </div>
 </section>
 </li>
@@ -130,10 +134,14 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#disAllow()" class="member-name-link">disAllow</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">The opposite of <a href="#allow()"><code>allow()</code></a>.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>long</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#interval()" class="member-name-link">interval</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">The interval it was made with.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#reset()" class="member-name-link">reset</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
@@ -161,6 +169,7 @@ loadScripts(document, 'script');</script>
 <h3>TickThrottler</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">TickThrottler</span><wbr><span class="parameters">(long&nbsp;intervalTicks,
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/LongSupplier.html" title="class or interface in java.util.function" class="external-link">LongSupplier</a>&nbsp;timeSource)</span></div>
+<div class="block">A throttle counted on the time <code>timeSource</code> gives.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>intervalTicks</code> - minimum ticks between allows</dd>
@@ -173,6 +182,7 @@ loadScripts(document, 'script');</script>
 <h3>TickThrottler</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">TickThrottler</span><wbr><span class="parameters">(long&nbsp;intervalTicks,
  <a href="SchedulerClock.html" title="interface in com.arryn.satchel.common.util.schedule">SchedulerClock</a>&nbsp;clockSource)</span></div>
+<div class="block">A throttle counted on <code>clockSource</code>.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>intervalTicks</code> - minimum ticks between allows</dd>
@@ -199,6 +209,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="disAllow()">
 <h3>disAllow</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">disAllow</span>()</div>
+<div class="block">The opposite of <a href="#allow()"><code>allow()</code></a>. It polls too, so call one or the other, not both.</div>
 </section>
 </li>
 <li>
@@ -212,6 +223,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="interval()">
 <h3>interval</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">long</span>&nbsp;<span class="element-name">interval</span>()</div>
+<div class="block">The interval it was made with.</div>
 </section>
 </li>
 </ul>

@@ -18,6 +18,7 @@ public final class SatchelConfig {
 
     private static final ForgeConfigSpec.Builder BUILDER = new ForgeConfigSpec.Builder();
 
+    /** {@code healthEnabled}: whether SatchelHealth registers its checks. True by default. */
     public static final ForgeConfigSpec.BooleanValue HEALTH_ENABLED =
             BUILDER.comment(
                             "Whether SatchelHealth's run-monitoring/self-verification module "
@@ -29,6 +30,10 @@ public final class SatchelConfig {
                     )
                     .define("healthEnabled", true);
 
+    /**
+     * {@code monitorEnabled}: whether the monitor records anything. True by default, and read as each tick
+     * starts.
+     */
     public static final ForgeConfigSpec.BooleanValue MONITOR_ENABLED =
             BUILDER.comment(
                             "Whether the monitor, the always-on record of what uses server time, runs. "
@@ -37,5 +42,6 @@ public final class SatchelConfig {
                     )
                     .define("monitorEnabled", true);
 
+    /** The built config, for the loader to register. */
     public static final ForgeConfigSpec SPEC = BUILDER.build();
 }

@@ -28,6 +28,8 @@ public final class InterestList<L> {
     private final ConcurrentHashMap<UUID, Entry<L>> entries = new ConcurrentHashMap<>();
 
     /**
+     * Lists {@code uuid}. Listing it again changes nothing.
+     *
      * @return true if {@code uuid} was not already listed
      */
     public boolean add(UUID uuid) {
@@ -45,10 +47,12 @@ public final class InterestList<L> {
         return entries.remove(uuid) != null;
     }
 
+    /** Whether {@code uuid} is listed. False for null. */
     public boolean contains(UUID uuid) {
         return uuid != null && entries.containsKey(uuid);
     }
 
+    /** How many mobs are listed. */
     public int size() {
         return entries.size();
     }
@@ -96,6 +100,7 @@ public final class InterestList<L> {
         if (entry != null) entry.lastLevel = level;
     }
 
+    /** Drops every entry. */
     public void clear() {
         entries.clear();
     }

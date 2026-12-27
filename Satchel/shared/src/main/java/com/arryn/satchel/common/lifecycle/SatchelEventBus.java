@@ -45,15 +45,22 @@ public final class SatchelEventBus {
      * When a consumer runs among the consumers of one event: {@code HIGH} first.
      */
     public enum Priority {
-        HIGH, NORMAL, LOW
+        /** Runs before the others. */
+        HIGH,
+        /** The usual place. */
+        NORMAL,
+        /** Runs after the others. */
+        LOW
     }
 
     /**
      * A handle on one subscription, to end it sooner than its owner would.
      */
     public interface Subscription {
+        /** Ends the subscription. Calling it again does nothing. */
         void unsubscribe();
 
+        /** Whether the subscription still hears events. */
         boolean isActive();
     }
 
@@ -332,14 +339,14 @@ public final class SatchelEventBus {
      * ========================================================== */
 
     /**
-     * @return all event types with at least one listener
+     * Every event type with at least one listener.
      */
     public List<Class<?>> subscribedEventTypes() {
         return new ArrayList<>(byType.keySet());
     }
 
     /**
-     * @return number of listeners registered for a given event type, global and scoped
+     * How many listeners an event type has, global and scoped together.
      */
     public int listenerCount(Class<?> eventType) {
         Subs subs = byType.get(eventType);

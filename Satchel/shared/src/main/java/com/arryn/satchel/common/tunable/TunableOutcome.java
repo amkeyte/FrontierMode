@@ -10,6 +10,7 @@ import java.util.Objects;
  */
 public final class TunableOutcome {
 
+    /** How an operation went. */
     public enum Kind {
         /** The operation applied (or, for a lookup, found the row). */
         OK,
@@ -55,10 +56,12 @@ public final class TunableOutcome {
         return new TunableOutcome(Kind.NOT_RUNNING, "No server has started -- no tunables are loaded.");
     }
 
+    /** How the operation went. */
     public Kind kind() {
         return kind;
     }
 
+    /** Whether the operation applied, or the lookup found its row. */
     public boolean isOk() {
         return kind == Kind.OK;
     }

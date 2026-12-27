@@ -48,6 +48,7 @@ public final class LandHealthCheck {
     /** A player nearer than this, in chunks, may be what keeps the land loaded. The largest view distance is 32. */
     private static final int PLAYER_NEAR = 36;
 
+    /** Contributes the check to the server's level host. */
     public static void register() {
         Satchel.contributeLevelTrinket(MODULE, JigPolicies.SideApplicability.SERVER, Order.LATE,
                 Probe.class, () -> new Probe());

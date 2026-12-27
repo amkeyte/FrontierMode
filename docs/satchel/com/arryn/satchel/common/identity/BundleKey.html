@@ -76,6 +76,8 @@ loadScripts(document, 'script');</script>
 <hr>
 <div class="type-signature"><span class="modifiers">public final class </span><span class="element-name type-name-label">BundleKey&lt;T extends <a href="../bundle/SatchelBundle.html" title="class in com.arryn.satchel.common.bundle">SatchelBundle</a>&gt;</span>
 <span class="extends-implements">extends <a href="SatchelKey.html" title="class in com.arryn.satchel.common.identity">SatchelKey</a>&lt;T&gt;</span></div>
+<div class="block">Names a bundle. A module keeps one as a constant, declares its bundle under it and asks for the bundle with
+ it.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -98,11 +100,15 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(java.lang.String,java.lang.Class)" class="member-name-link">BundleKey</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;name,
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Class.html" title="class or interface in java.lang" class="external-link">Class</a>&lt;<a href="BundleKey.html" title="type parameter in BundleKey">T</a>&gt;&nbsp;type)</code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Names a bundle of class <code>type</code>.</div>
+</div>
 <div class="col-constructor-name odd-row-color"><code><a href="#%3Cinit%3E(java.util.UUID,java.lang.String,java.lang.Class)" class="member-name-link">BundleKey</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a>&nbsp;id,
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;name,
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Class.html" title="class or interface in java.lang" class="external-link">Class</a>&lt;<a href="BundleKey.html" title="type parameter in BundleKey">T</a>&gt;&nbsp;type)</code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-last odd-row-color">
+<div class="block">For a key read back from somewhere that also stored its id.</div>
+</div>
 </div>
 </section>
 </li>
@@ -132,6 +138,7 @@ loadScripts(document, 'script');</script>
 <h3>BundleKey</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">BundleKey</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;name,
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Class.html" title="class or interface in java.lang" class="external-link">Class</a>&lt;<a href="BundleKey.html" title="type parameter in BundleKey">T</a>&gt;&nbsp;type)</span></div>
+<div class="block">Names a bundle of class <code>type</code>. The id comes from the name.</div>
 </section>
 </li>
 <li>
@@ -140,6 +147,11 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">BundleKey</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a>&nbsp;id,
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;name,
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Class.html" title="class or interface in java.lang" class="external-link">Class</a>&lt;<a href="BundleKey.html" title="type parameter in BundleKey">T</a>&gt;&nbsp;type)</span></div>
+<div class="block">For a key read back from somewhere that also stored its id.</div>
+<dl class="notes">
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/IllegalStateException.html" title="class or interface in java.lang" class="external-link">IllegalStateException</a></code> - if <code>id</code> is not the one <code>name</code> gives</dd>
+</dl>
 </section>
 </li>
 </ul>

@@ -44,7 +44,7 @@ loadScripts(document, 'script');</script>
 <div>
 <ul class="sub-nav-list">
 <li>Package:&nbsp;</li>
-<li>Description&nbsp;|&nbsp;</li>
+<li><a href="#package-description">Description</a>&nbsp;|&nbsp;</li>
 <li>Related Packages&nbsp;|&nbsp;</li>
 <li><a href="#class-summary">Classes and Interfaces</a></li>
 </ul>
@@ -64,6 +64,11 @@ loadScripts(document, 'script');</script>
 </div>
 <hr>
 <div class="package-signature">package <span class="element-name">com.arryn.satchel.common.tunable</span></div>
+<section class="package-description" id="package-description">
+<div class="block">Balance numbers a developer edits in a file. A <a href="Tunable.html" title="class in com.arryn.satchel.common.tunable"><code>Tunable</code></a> is one
+ number or text, and a <a href="TuningTable.html" title="class in com.arryn.satchel.common.tunable"><code>TuningTable</code></a> is a table of them. Both can be
+ reloaded while a server runs.</div>
+</section>
 <section class="summary">
 <ul class="summary-list">
 <li>
@@ -93,24 +98,28 @@ loadScripts(document, 'script');</script>
  tunables</code> and <code>/satchel tables</code> commands) to switch on.</div>
 </div>
 <div class="col-first even-row-color class-summary class-summary-tab3"><a href="TunableOutcome.Kind.html" title="enum class in com.arryn.satchel.common.tunable">TunableOutcome.Kind</a></div>
-<div class="col-last even-row-color class-summary class-summary-tab3">&nbsp;</div>
+<div class="col-last even-row-color class-summary class-summary-tab3">
+<div class="block">How an operation went.</div>
+</div>
 <div class="col-first odd-row-color class-summary class-summary-tab3"><a href="TunableType.html" title="enum class in com.arryn.satchel.common.tunable">TunableType</a></div>
 <div class="col-last odd-row-color class-summary class-summary-tab3">
 <div class="block">The value shape a <a href="Tunable.html" title="class in com.arryn.satchel.common.tunable"><code>Tunable</code></a> holds -- drives both CSV parsing and range validation.</div>
 </div>
 <div class="col-first even-row-color class-summary class-summary-tab2"><a href="TuningTable.html" title="class in com.arryn.satchel.common.tunable">TuningTable</a></div>
 <div class="col-last even-row-color class-summary class-summary-tab2">
-<div class="block">A hand-edited table of balance values, one row per key (SAT_092) -- the sibling of <a href="Tunable.html" title="class in com.arryn.satchel.common.tunable"><code>Tunable</code></a> for values that are a list per level rather than one number.</div>
+<div class="block">A hand-edited table of balance values, one row per key -- the sibling of <a href="Tunable.html" title="class in com.arryn.satchel.common.tunable"><code>Tunable</code></a> for values that are a list per level rather than one number.</div>
 </div>
 <div class="col-first odd-row-color class-summary class-summary-tab2"><a href="TuningTable.Builder.html" title="class in com.arryn.satchel.common.tunable">TuningTable.Builder</a></div>
-<div class="col-last odd-row-color class-summary class-summary-tab2">&nbsp;</div>
+<div class="col-last odd-row-color class-summary class-summary-tab2">
+<div class="block">Declares a table: its key first, then its columns.</div>
+</div>
 <div class="col-first even-row-color class-summary class-summary-tab2"><a href="TuningTable.Row.html" title="class in com.arryn.satchel.common.tunable">TuningTable.Row</a></div>
 <div class="col-last even-row-color class-summary class-summary-tab2">
 <div class="block">One loaded row: typed reads by column name.</div>
 </div>
 <div class="col-first odd-row-color class-summary class-summary-tab2"><a href="TuningTables.html" title="class in com.arryn.satchel.common.tunable">TuningTables</a></div>
 <div class="col-last odd-row-color class-summary class-summary-tab2">
-<div class="block">Registry, loading, and files for <a href="TuningTable.html" title="class in com.arryn.satchel.common.tunable"><code>TuningTable</code></a> (SAT_092).</div>
+<div class="block">Registry, loading, and files for <a href="TuningTable.html" title="class in com.arryn.satchel.common.tunable"><code>TuningTable</code></a>.</div>
 </div>
 </div>
 </div>

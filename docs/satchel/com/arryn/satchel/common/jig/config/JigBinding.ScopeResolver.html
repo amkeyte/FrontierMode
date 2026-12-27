@@ -83,6 +83,7 @@ loadScripts(document, 'script');</script>
 <hr>
 <div class="type-signature"><span class="annotations"><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/FunctionalInterface.html" title="class or interface in java.lang" class="external-link">@FunctionalInterface</a>
 </span><span class="modifiers">public static interface </span><span class="element-name type-name-label">JigBinding.ScopeResolver&lt;S extends <a href="../guts/SatchelScope.html" title="interface in com.arryn.satchel.common.jig.guts">SatchelScope</a>&gt;</span></div>
+<div class="block">Finds the scope for a game object, such as a level, a player or a mob.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -99,7 +100,9 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="JigBinding.ScopeResolver.html" title="type parameter in JigBinding.ScopeResolver">S</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#resolve(java.lang.Object)" class="member-name-link">resolve</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;source)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">The scope for <code>source</code>, or null if this jig has none for it.</div>
+</div>
 </div>
 </div>
 </div>
@@ -118,6 +121,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="resolve(java.lang.Object)">
 <h3>resolve</h3>
 <div class="member-signature"><span class="return-type"><a href="JigBinding.ScopeResolver.html" title="type parameter in JigBinding.ScopeResolver">S</a></span>&nbsp;<span class="element-name">resolve</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;source)</span></div>
+<div class="block">The scope for <code>source</code>, or null if this jig has none for it.</div>
 </section>
 </li>
 </ul>

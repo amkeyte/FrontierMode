@@ -7,10 +7,14 @@ import com.arryn.satchel.common.jig.guts.ScopeCoupler;
 import java.util.Objects;
 import java.util.UUID;
 
+/**
+ * The level jig kind: one scope per loaded dimension, on either side. Its config is a {@link LevelJigConfig}.
+ */
 public class LevelJig extends ASatchelJig<LevelScope> {
 
     public Class<LevelScope> scopeType(){return LevelScope.class;}
 
+    /** Satchel makes the jig from its config. Module code gets one with {@code Satchel.levelJig}. */
     public LevelJig() {
     }
 

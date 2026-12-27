@@ -80,7 +80,7 @@ loadScripts(document, 'script');</script>
 </span><span class="modifiers">public final class </span><span class="element-name type-name-label">ServerForgeIngress</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
 <div class="block">Forge ingress for server-side scopeInfo discovery: one listener per event, each of which reads the
- values out of the event, applies the event's own guard and calls <a href="ServerLifecycle.html" title="class in com.arryn.satchel.server.lifecycle"><code>ServerLifecycle</code></a> (SAT_180),
+ values out of the event, applies the event's own guard and calls <a href="ServerLifecycle.html" title="class in com.arryn.satchel.server.lifecycle"><code>ServerLifecycle</code></a>,
  where the ordering lives. A listener holds no logic of its own.
 
  <p>
@@ -91,7 +91,7 @@ loadScripts(document, 'script');</script>
    <li>Drive execution pulses</li>
    <li>Unload a mob's scope when the mob leaves its level</li>
    <li>Push a level's networked bundles to a player who arrives (login, dimension change, respawn)</li>
-   <li>Re-read Tunables before each server starts, and save them as it stops (SAT_093)</li>
+   <li>Re-read Tunables before each server starts, and save them as it stops</li>
  </ul>
 
  <p>
@@ -118,45 +118,69 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#onExecutionPulse(net.minecraftforge.event.TickEvent.ServerTickEvent)" class="member-name-link">onExecutionPulse</a><wbr>(net.minecraftforge.event.TickEvent.ServerTickEvent&nbsp;e)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">A server tick: at its end, runs one pulse.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#onFirstLevelLoad(net.minecraftforge.event.level.LevelEvent.Load)" class="member-name-link">onFirstLevelLoad</a><wbr>(net.minecraftforge.event.level.LevelEvent.Load&nbsp;e)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">A server level began to load: the first one boots the server's foundation.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#onLevelDiscover(net.minecraftforge.event.level.LevelEvent.Load)" class="member-name-link">onLevelDiscover</a><wbr>(net.minecraftforge.event.level.LevelEvent.Load&nbsp;e)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">A server level loaded: introduces it to the jigs.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#onLevelUnload(net.minecraftforge.event.level.LevelEvent.Unload)" class="member-name-link">onLevelUnload</a><wbr>(net.minecraftforge.event.level.LevelEvent.Unload&nbsp;e)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">A server level unloaded: unloads its scopes.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#onMobLeaveScopes(net.minecraftforge.event.entity.EntityLeaveLevelEvent)" class="member-name-link">onMobLeaveScopes</a><wbr>(net.minecraftforge.event.entity.EntityLeaveLevelEvent&nbsp;e)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">A mob left its level (SAT_123).</div>
+<div class="block">A mob left its level.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#onPlayerChangedDimension(net.minecraftforge.event.entity.player.PlayerEvent.PlayerChangedDimensionEvent)" class="member-name-link">onPlayerChangedDimension</a><wbr>(net.minecraftforge.event.entity.player.PlayerEvent.PlayerChangedDimensionEvent&nbsp;e)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">A player changed dimension: sends them the token again and the new level's bundles.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#onPlayerLoggedIn(net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent)" class="member-name-link">onPlayerLoggedIn</a><wbr>(net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent&nbsp;e)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">A player logged in: sends them the world-identity token and their level's bundles.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#onPlayerRespawn(net.minecraftforge.event.entity.player.PlayerEvent.PlayerRespawnEvent)" class="member-name-link">onPlayerRespawn</a><wbr>(net.minecraftforge.event.entity.player.PlayerEvent.PlayerRespawnEvent&nbsp;e)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">A player respawned: sends them the bundles of the level they land in.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#onPlayerScopeDiscover(net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent)" class="member-name-link">onPlayerScopeDiscover</a><wbr>(net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent&nbsp;e)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">A player logged in: introduces them to the jigs.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#onPlayerScopeUnload(net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent)" class="member-name-link">onPlayerScopeUnload</a><wbr>(net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent&nbsp;e)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">A player logged out: unloads their scopes.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#onServerAboutToStart(net.minecraftforge.event.server.ServerAboutToStartEvent)" class="member-name-link">onServerAboutToStart</a><wbr>(net.minecraftforge.event.server.ServerAboutToStartEvent&nbsp;e)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">A server is about to start: re-reads the Tunables before it creates any level.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#onServerStopped(net.minecraftforge.event.server.ServerStoppedEvent)" class="member-name-link">onServerStopped</a><wbr>(net.minecraftforge.event.server.ServerStoppedEvent&nbsp;e)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">The last level has unloaded: drops what SatchelHealth held for this server.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#onServerStopping(net.minecraftforge.event.server.ServerStoppingEvent)" class="member-name-link">onServerStopping</a><wbr>(net.minecraftforge.event.server.ServerStoppingEvent&nbsp;e)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">The server is stopping: calls <a href="ServerLifecycle.html#serverStopping()"><code>ServerLifecycle.serverStopping()</code></a>.</div>
+</div>
 </div>
 </div>
 </div>
@@ -178,73 +202,84 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="onFirstLevelLoad(net.minecraftforge.event.level.LevelEvent.Load)">
 <h3>onFirstLevelLoad</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">onFirstLevelLoad</span><wbr><span class="parameters">(net.minecraftforge.event.level.LevelEvent.Load&nbsp;e)</span></div>
+<div class="block">A server level began to load: the first one boots the server's foundation.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="onServerAboutToStart(net.minecraftforge.event.server.ServerAboutToStartEvent)">
 <h3>onServerAboutToStart</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">onServerAboutToStart</span><wbr><span class="parameters">(net.minecraftforge.event.server.ServerAboutToStartEvent&nbsp;e)</span></div>
+<div class="block">A server is about to start: re-reads the Tunables before it creates any level.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="onServerStopped(net.minecraftforge.event.server.ServerStoppedEvent)">
 <h3>onServerStopped</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">onServerStopped</span><wbr><span class="parameters">(net.minecraftforge.event.server.ServerStoppedEvent&nbsp;e)</span></div>
+<div class="block">The last level has unloaded: drops what SatchelHealth held for this server.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="onServerStopping(net.minecraftforge.event.server.ServerStoppingEvent)">
 <h3>onServerStopping</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">onServerStopping</span><wbr><span class="parameters">(net.minecraftforge.event.server.ServerStoppingEvent&nbsp;e)</span></div>
+<div class="block">The server is stopping: calls <a href="ServerLifecycle.html#serverStopping()"><code>ServerLifecycle.serverStopping()</code></a>.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="onLevelDiscover(net.minecraftforge.event.level.LevelEvent.Load)">
 <h3>onLevelDiscover</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">onLevelDiscover</span><wbr><span class="parameters">(net.minecraftforge.event.level.LevelEvent.Load&nbsp;e)</span></div>
+<div class="block">A server level loaded: introduces it to the jigs.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="onLevelUnload(net.minecraftforge.event.level.LevelEvent.Unload)">
 <h3>onLevelUnload</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">onLevelUnload</span><wbr><span class="parameters">(net.minecraftforge.event.level.LevelEvent.Unload&nbsp;e)</span></div>
+<div class="block">A server level unloaded: unloads its scopes.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="onPlayerScopeDiscover(net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent)">
 <h3>onPlayerScopeDiscover</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">onPlayerScopeDiscover</span><wbr><span class="parameters">(net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent&nbsp;e)</span></div>
+<div class="block">A player logged in: introduces them to the jigs.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="onPlayerScopeUnload(net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent)">
 <h3>onPlayerScopeUnload</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">onPlayerScopeUnload</span><wbr><span class="parameters">(net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent&nbsp;e)</span></div>
+<div class="block">A player logged out: unloads their scopes.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="onPlayerLoggedIn(net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent)">
 <h3>onPlayerLoggedIn</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">onPlayerLoggedIn</span><wbr><span class="parameters">(net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent&nbsp;e)</span></div>
+<div class="block">A player logged in: sends them the world-identity token and their level's bundles.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="onPlayerChangedDimension(net.minecraftforge.event.entity.player.PlayerEvent.PlayerChangedDimensionEvent)">
 <h3>onPlayerChangedDimension</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">onPlayerChangedDimension</span><wbr><span class="parameters">(net.minecraftforge.event.entity.player.PlayerEvent.PlayerChangedDimensionEvent&nbsp;e)</span></div>
+<div class="block">A player changed dimension: sends them the token again and the new level's bundles.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="onPlayerRespawn(net.minecraftforge.event.entity.player.PlayerEvent.PlayerRespawnEvent)">
 <h3>onPlayerRespawn</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">onPlayerRespawn</span><wbr><span class="parameters">(net.minecraftforge.event.entity.player.PlayerEvent.PlayerRespawnEvent&nbsp;e)</span></div>
+<div class="block">A player respawned: sends them the bundles of the level they land in.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="onMobLeaveScopes(net.minecraftforge.event.entity.EntityLeaveLevelEvent)">
 <h3>onMobLeaveScopes</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">onMobLeaveScopes</span><wbr><span class="parameters">(net.minecraftforge.event.entity.EntityLeaveLevelEvent&nbsp;e)</span></div>
-<div class="block">A mob left its level (SAT_123). At LOW priority, so another listener of the same event still
+<div class="block">A mob left its level. At LOW priority, so another listener of the same event still
  finds the scope it was tracking.</div>
 </section>
 </li>
@@ -252,6 +287,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="onExecutionPulse(net.minecraftforge.event.TickEvent.ServerTickEvent)">
 <h3>onExecutionPulse</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">onExecutionPulse</span><wbr><span class="parameters">(net.minecraftforge.event.TickEvent.ServerTickEvent&nbsp;e)</span></div>
+<div class="block">A server tick: at its end, runs one pulse.</div>
 </section>
 </li>
 </ul>

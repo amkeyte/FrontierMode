@@ -20,10 +20,9 @@ import java.util.concurrent.CompletableFuture;
 
 /**
  * {@code /satchel tunables} -- tune, reload, and save {@link TunableManager}'s registry without
- * restarting the server (SAT_090). The commands are a thin chat surface; every rule (validation,
+ * restarting the server. The commands are a thin chat surface; every rule (validation,
  * what a reload discards, what a write saves) lives in {@link TunableManager}.
  *
- * <p>
  * <ul>
  *   <li>{@code tune <name>} -- the row's current value, type, range, default, and shipped value.</li>
  *   <li>{@code tune <name> <value>} -- sets the running value.</li>
@@ -40,12 +39,14 @@ import java.util.concurrent.CompletableFuture;
  * first space; the rest of the line is the value, so a string value may contain spaces. Names
  * autocomplete from the registry, which holds every row loaded at start.
  */
+// see SAT_090
 @PlatformBound(reason = "commands")
 public final class TunableCommands {
 
     private TunableCommands() {
     }
 
+    /** Adds {@code /satchel tunables}, for permission level 2. */
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
                 Commands.literal("satchel")
@@ -72,6 +73,7 @@ public final class TunableCommands {
         );
     }
 
+    /** The loader's event for adding commands. */
     public static void onRegisterCommands(RegisterCommandsEvent event) {
         register(event.getDispatcher());
     }

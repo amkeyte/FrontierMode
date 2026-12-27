@@ -105,7 +105,7 @@ loadScripts(document, 'script');</script>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#emitTo(net.minecraft.server.level.ServerPlayer,net.minecraft.nbt.CompoundTag)" class="member-name-link">emitTo</a><wbr>(net.minecraft.server.level.ServerPlayer&nbsp;player,
  net.minecraft.nbt.CompoundTag&nbsp;snapshot)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Emits the snapshot to one player only (SAT_144): the arrival push of a level scope's bundle to a
+<div class="block">Emits the snapshot to one player only: the arrival push of a level scope's bundle to a
  player who has just joined its audience.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="ParcelEgressSink.html" title="class in com.arryn.satchel.server.persistence">ParcelEgressSink</a></code></div>
@@ -143,11 +143,12 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="emit(net.minecraft.nbt.CompoundTag)">
 <h3>emit</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">emit</span><wbr><span class="parameters">(net.minecraft.nbt.CompoundTag&nbsp;snapshot)</span></div>
-<div class="block">Emits a parcel containing the given bundle snapshot. Picks the distributor by scope kind
- (SAT_063) -- <a href="../../common/jig/player/PlayerScope.html" title="class in com.arryn.satchel.common.jig.player"><code>PlayerScope</code></a> goes out per-player via <a href="../net/ServerNetwork.html#sendToPlayer(com.arryn.satchel.common.jig.guts.ScopeInfoImpl,java.lang.Object)"><code>ServerNetwork.sendToPlayer(com.arryn.satchel.common.jig.guts.ScopeInfoImpl, java.lang.Object)</code></a>, everything else still goes out per-dimension via <a href="../net/ServerNetwork.html#send(com.arryn.satchel.common.jig.guts.ScopeInfoImpl,java.lang.Object)"><code>ServerNetwork.send(com.arryn.satchel.common.jig.guts.ScopeInfoImpl, java.lang.Object)</code></a> (<a href="../../common/jig/level/LevelScope.html" title="class in com.arryn.satchel.common.jig.level"><code>LevelScope</code></a>-only, by that
- method's own doc; <code>MobScope</code> networking has no distribution path built at all yet --
- see the wiki's Networking § Known gaps section -- so nothing routes a <code>MobScope</code>
- through here today).</div>
+<div class="block">Emits a parcel containing the given bundle snapshot. Picks the distributor by scope kind --
+ <a href="../../common/jig/player/PlayerScope.html" title="class in com.arryn.satchel.common.jig.player"><code>PlayerScope</code></a> goes out per-player via <a href="../net/ServerNetwork.html#sendToPlayer(com.arryn.satchel.common.jig.guts.ScopeInfoImpl,java.lang.Object)"><code>ServerNetwork.sendToPlayer(com.arryn.satchel.common.jig.guts.ScopeInfoImpl, java.lang.Object)</code></a>, everything
+ else still goes out per-dimension via <a href="../net/ServerNetwork.html#send(com.arryn.satchel.common.jig.guts.ScopeInfoImpl,java.lang.Object)"><code>ServerNetwork.send(com.arryn.satchel.common.jig.guts.ScopeInfoImpl, java.lang.Object)</code></a>
+ (<a href="../../common/jig/level/LevelScope.html" title="class in com.arryn.satchel.common.jig.level"><code>LevelScope</code></a>-only, by that method's own doc;
+ <code>MobScope</code> networking has no distribution path built at all yet, so nothing routes a
+ <code>MobScope</code> through here today).</div>
 </section>
 </li>
 <li>
@@ -155,7 +156,7 @@ loadScripts(document, 'script');</script>
 <h3>emitTo</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">emitTo</span><wbr><span class="parameters">(net.minecraft.server.level.ServerPlayer&nbsp;player,
  net.minecraft.nbt.CompoundTag&nbsp;snapshot)</span></div>
-<div class="block">Emits the snapshot to one player only (SAT_144): the arrival push of a level scope's bundle to a
+<div class="block">Emits the snapshot to one player only: the arrival push of a level scope's bundle to a
  player who has just joined its audience. A player scope's bundle already goes to its one player
  through <a href="#emit(net.minecraft.nbt.CompoundTag)"><code>emit(net.minecraft.nbt.CompoundTag)</code></a>.</div>
 </section>

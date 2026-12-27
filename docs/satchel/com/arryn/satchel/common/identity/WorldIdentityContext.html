@@ -78,10 +78,10 @@ loadScripts(document, 'script');</script>
 <hr>
 <div class="type-signature"><span class="modifiers">public final class </span><span class="element-name type-name-label">WorldIdentityContext</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
-<div class="block">RM_SAT_019 — per-world identity token, side-bound.
+<div class="block">Per-world identity token, side-bound.
 
  <p>
- Defense-in-depth on top of RM_SAT_014's real fix (proper scope teardown on level unload).
+ Defense-in-depth on top of proper scope teardown on level unload.
  <a href="../jig/level/LevelScope.html" title="class in com.arryn.satchel.common.jig.level"><code>LevelScope</code></a>'s scope UUID is deterministic from the
  dimension key alone (<code>LevelResolver.determineUUID</code>/<code>LevelScope</code>'s own internal
  derivation) — correct and necessary for one persistent world reconnecting across server

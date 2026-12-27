@@ -139,16 +139,24 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first even-row-color"><code>static final class&nbsp;</code></div>
 <div class="col-second even-row-color"><code><a href="SatchelException.BadLogicalSide.html" class="type-name-link" title="class in com.arryn.satchel.common.jig.guts">SatchelException.BadLogicalSide</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Thrown when code meant for one side runs on the other.</div>
+</div>
 <div class="col-first odd-row-color"><code>static final class&nbsp;</code></div>
 <div class="col-second odd-row-color"><code><a href="SatchelException.BundleNotFound.html" class="type-name-link" title="class in com.arryn.satchel.common.jig.guts">SatchelException.BundleNotFound</a></code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-last odd-row-color">
+<div class="block">Thrown when a scope has no bundle for a key.</div>
+</div>
 <div class="col-first even-row-color"><code>static final class&nbsp;</code></div>
 <div class="col-second even-row-color"><code><a href="SatchelException.Generic.html" class="type-name-link" title="class in com.arryn.satchel.common.jig.guts">SatchelException.Generic</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Thrown for a failure that none of the other types covers.</div>
+</div>
 <div class="col-first odd-row-color"><code>static final class&nbsp;</code></div>
 <div class="col-second odd-row-color"><code><a href="SatchelException.JigNotFound.html" class="type-name-link" title="class in com.arryn.satchel.common.jig.guts">SatchelException.JigNotFound</a></code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-last odd-row-color">
+<div class="block">Thrown when no jig is installed under a key on this side.</div>
+</div>
 <div class="col-first even-row-color"><code>static final class&nbsp;</code></div>
 <div class="col-second even-row-color"><code><a href="SatchelException.NotReady.html" class="type-name-link" title="class in com.arryn.satchel.common.jig.guts">SatchelException.NotReady</a></code></div>
 <div class="col-last even-row-color">
@@ -157,10 +165,14 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first odd-row-color"><code>static final class&nbsp;</code></div>
 <div class="col-second odd-row-color"><code><a href="SatchelException.ScopeNotFound.html" class="type-name-link" title="class in com.arryn.satchel.common.jig.guts">SatchelException.ScopeNotFound</a></code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-last odd-row-color">
+<div class="block">Thrown when a jig has no record of a scope.</div>
+</div>
 <div class="col-first even-row-color"><code>static final class&nbsp;</code></div>
 <div class="col-second even-row-color"><code><a href="SatchelException.ScopeNotReady.html" class="type-name-link" title="class in com.arryn.satchel.common.jig.guts">SatchelException.ScopeNotReady</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Thrown when a scope is used before it is ready.</div>
+</div>
 </div>
 </section>
 </li>
@@ -175,7 +187,9 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color"><code>protected </code></div>
 <div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(java.lang.String)" class="member-name-link">SatchelException</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;message)</code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Logs <code>message</code> as an error.</div>
+</div>
 <div class="col-first odd-row-color"><code>protected </code></div>
 <div class="col-constructor-name odd-row-color"><code><a href="#%3Cinit%3E(java.lang.String,boolean)" class="member-name-link">SatchelException</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;message,
  boolean&nbsp;logAsError)</code></div>
@@ -186,7 +200,9 @@ loadScripts(document, 'script');</script>
 <div class="col-first even-row-color"><code>protected </code></div>
 <div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(java.lang.String,java.lang.Throwable)" class="member-name-link">SatchelException</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;message,
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Throwable.html" title="class or interface in java.lang" class="external-link">Throwable</a>&nbsp;cause)</code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Logs <code>message</code> and its cause as an error.</div>
+</div>
 <div class="col-first odd-row-color"><code>protected </code></div>
 <div class="col-constructor-name odd-row-color"><code><a href="#%3Cinit%3E(java.lang.String,java.lang.Throwable,boolean)" class="member-name-link">SatchelException</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;message,
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Throwable.html" title="class or interface in java.lang" class="external-link">Throwable</a>&nbsp;cause,
@@ -223,6 +239,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="&lt;init&gt;(java.lang.String)">
 <h3>SatchelException</h3>
 <div class="member-signature"><span class="modifiers">protected</span>&nbsp;<span class="element-name">SatchelException</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;message)</span></div>
+<div class="block">Logs <code>message</code> as an error.</div>
 </section>
 </li>
 <li>
@@ -230,6 +247,7 @@ loadScripts(document, 'script');</script>
 <h3>SatchelException</h3>
 <div class="member-signature"><span class="modifiers">protected</span>&nbsp;<span class="element-name">SatchelException</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;message,
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Throwable.html" title="class or interface in java.lang" class="external-link">Throwable</a>&nbsp;cause)</span></div>
+<div class="block">Logs <code>message</code> and its cause as an error.</div>
 </section>
 </li>
 <li>

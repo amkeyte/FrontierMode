@@ -106,9 +106,13 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-first">Constructor</div>
 <div class="table-header col-last">Description</div>
 <div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(net.minecraft.world.level.Level)" class="member-name-link">LevelScope</a><wbr>(net.minecraft.world.level.Level&nbsp;level)</code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">A scope for <code>level</code>, with the UUID <a href="LevelResolver.html#determineUUID(java.lang.Object)"><code>LevelResolver.determineUUID(java.lang.Object)</code></a> gives it.</div>
+</div>
 <div class="col-constructor-name odd-row-color"><code><a href="#%3Cinit%3E(net.minecraft.world.level.LevelAccessor)" class="member-name-link">LevelScope</a><wbr>(net.minecraft.world.level.LevelAccessor&nbsp;level)</code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-last odd-row-color">
+<div class="block">As <a href="#%3Cinit%3E(net.minecraft.world.level.LevelAccessor)"><code>LevelScope(Level)</code></a>, for a caller that holds the wider type.</div>
+</div>
 </div>
 </section>
 </li>
@@ -135,7 +139,9 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>net.minecraft.world.level.Level</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#level()" class="member-name-link">level</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">The level.</div>
+</div>
 </div>
 </div>
 </div>
@@ -160,12 +166,18 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="&lt;init&gt;(net.minecraft.world.level.Level)">
 <h3>LevelScope</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">LevelScope</span><wbr><span class="parameters">(net.minecraft.world.level.Level&nbsp;level)</span></div>
+<div class="block">A scope for <code>level</code>, with the UUID <a href="LevelResolver.html#determineUUID(java.lang.Object)"><code>LevelResolver.determineUUID(java.lang.Object)</code></a> gives it.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="&lt;init&gt;(net.minecraft.world.level.LevelAccessor)">
 <h3>LevelScope</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">LevelScope</span><wbr><span class="parameters">(net.minecraft.world.level.LevelAccessor&nbsp;level)</span></div>
+<div class="block">As <a href="#%3Cinit%3E(net.minecraft.world.level.LevelAccessor)"><code>LevelScope(Level)</code></a>, for a caller that holds the wider type.</div>
+<dl class="notes">
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/ClassCastException.html" title="class or interface in java.lang" class="external-link">ClassCastException</a></code> - if it is not a <code>Level</code>, such as a region that is still being generated</dd>
+</dl>
 </section>
 </li>
 </ul>
@@ -180,6 +192,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="level()">
 <h3>level</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">net.minecraft.world.level.Level</span>&nbsp;<span class="element-name">level</span>()</div>
+<div class="block">The level.</div>
 </section>
 </li>
 <li>

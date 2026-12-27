@@ -84,6 +84,7 @@ loadScripts(document, 'script');</script>
 <hr>
 <div class="type-signature"><span class="modifiers">public enum </span><span class="element-name type-name-label">LifecycleState</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Enum.html" title="class or interface in java.lang" class="external-link">Enum</a>&lt;<a href="LifecycleState.html" title="enum class in com.arryn.satchel.common.bundle">LifecycleState</a>&gt;</span></div>
+<div class="block">Where a <a href="SatchelBundle.html" title="class in com.arryn.satchel.common.bundle"><code>SatchelBundle</code></a> is in its life, in the order the states come.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -105,17 +106,29 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-first">Enum Constant</div>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color"><code><a href="#ACTIVE" class="member-name-link">ACTIVE</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">In use: it ticks, saves and syncs.</div>
+</div>
 <div class="col-first odd-row-color"><code><a href="#CONSTRUCTED" class="member-name-link">CONSTRUCTED</a></code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-last odd-row-color">
+<div class="block">Built, and still taking the fixtures it is declared with.</div>
+</div>
 <div class="col-first even-row-color"><code><a href="#CREATED" class="member-name-link">CREATED</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Its fixtures are attached.</div>
+</div>
 <div class="col-first odd-row-color"><code><a href="#DESTROYED" class="member-name-link">DESTROYED</a></code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-last odd-row-color">
+<div class="block">Finished.</div>
+</div>
 <div class="col-first even-row-color"><code><a href="#DESTROYING" class="member-name-link">DESTROYING</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Its scope is unloading and its fixtures are being told.</div>
+</div>
 <div class="col-first odd-row-color"><code><a href="#LOADED" class="member-name-link">LOADED</a></code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-last odd-row-color">
+<div class="block">What it requires is met and its fixtures have been told.</div>
+</div>
 </div>
 </section>
 </li>
@@ -165,36 +178,43 @@ the order they are declared.</div>
 <section class="detail" id="CONSTRUCTED">
 <h3>CONSTRUCTED</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="LifecycleState.html" title="enum class in com.arryn.satchel.common.bundle">LifecycleState</a></span>&nbsp;<span class="element-name">CONSTRUCTED</span></div>
+<div class="block">Built, and still taking the fixtures it is declared with.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="CREATED">
 <h3>CREATED</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="LifecycleState.html" title="enum class in com.arryn.satchel.common.bundle">LifecycleState</a></span>&nbsp;<span class="element-name">CREATED</span></div>
+<div class="block">Its fixtures are attached. It waits here until what it <a href="SatchelBundle.html#required()">requires</a>
+ is met.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="LOADED">
 <h3>LOADED</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="LifecycleState.html" title="enum class in com.arryn.satchel.common.bundle">LifecycleState</a></span>&nbsp;<span class="element-name">LOADED</span></div>
+<div class="block">What it requires is met and its fixtures have been told. A short step on the way to <a href="#ACTIVE"><code>ACTIVE</code></a>.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="ACTIVE">
 <h3>ACTIVE</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="LifecycleState.html" title="enum class in com.arryn.satchel.common.bundle">LifecycleState</a></span>&nbsp;<span class="element-name">ACTIVE</span></div>
+<div class="block">In use: it ticks, saves and syncs.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="DESTROYING">
 <h3>DESTROYING</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="LifecycleState.html" title="enum class in com.arryn.satchel.common.bundle">LifecycleState</a></span>&nbsp;<span class="element-name">DESTROYING</span></div>
+<div class="block">Its scope is unloading and its fixtures are being told.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="DESTROYED">
 <h3>DESTROYED</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="LifecycleState.html" title="enum class in com.arryn.satchel.common.bundle">LifecycleState</a></span>&nbsp;<span class="element-name">DESTROYED</span></div>
+<div class="block">Finished. It never leaves this state.</div>
 </section>
 </li>
 </ul>

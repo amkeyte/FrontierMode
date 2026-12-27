@@ -78,7 +78,7 @@ loadScripts(document, 'script');</script>
 <hr>
 <div class="type-signature"><span class="modifiers">public final class </span><span class="element-name type-name-label">CanaryData</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
-<div class="block">The mark SatchelHealth puts on its canary (SAT_113): one <code>MobData</code> namespace, saved with the
+<div class="block">The mark SatchelHealth puts on its canary: one <code>MobData</code> namespace, saved with the
  mob. It survives a restart, which is what lets the next boot find and discard the previous run's
  canary instead of leaving one more persistent bat at spawn, and it is what the unscoped canary
  event tests (<code>CanaryEventHealthCheck</code>). Server only: a client mob has no container, so it is

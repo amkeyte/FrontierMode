@@ -88,6 +88,7 @@ loadScripts(document, 'script');</script>
 <hr>
 <div class="type-signature"><span class="modifiers">public static enum </span><span class="element-name type-name-label">JigPolicies.FlushPolicy</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Enum.html" title="class or interface in java.lang" class="external-link">Enum</a>&lt;<a href="JigPolicies.FlushPolicy.html" title="enum class in com.arryn.satchel.common.jig.config">JigPolicies.FlushPolicy</a>&gt;</span></div>
+<div class="block">When a changed bundle is saved. <code>forceWriteToDisk()</code> saves it at once, whatever this says.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -109,11 +110,17 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-first">Enum Constant</div>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color"><code><a href="#EXECUTION_PULSE" class="member-name-link">EXECUTION_PULSE</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">On the jig's next execution pulse, and when its scope unloads.</div>
+</div>
 <div class="col-first odd-row-color"><code><a href="#NONE" class="member-name-link">NONE</a></code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-last odd-row-color">
+<div class="block">Never by itself.</div>
+</div>
 <div class="col-first even-row-color"><code><a href="#UNLOAD" class="member-name-link">UNLOAD</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Only when its scope unloads.</div>
+</div>
 </div>
 </section>
 </li>
@@ -163,18 +170,21 @@ the order they are declared.</div>
 <section class="detail" id="NONE">
 <h3>NONE</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="JigPolicies.FlushPolicy.html" title="enum class in com.arryn.satchel.common.jig.config">JigPolicies.FlushPolicy</a></span>&nbsp;<span class="element-name">NONE</span></div>
+<div class="block">Never by itself.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="EXECUTION_PULSE">
 <h3>EXECUTION_PULSE</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="JigPolicies.FlushPolicy.html" title="enum class in com.arryn.satchel.common.jig.config">JigPolicies.FlushPolicy</a></span>&nbsp;<span class="element-name">EXECUTION_PULSE</span></div>
+<div class="block">On the jig's next execution pulse, and when its scope unloads.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="UNLOAD">
 <h3>UNLOAD</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="JigPolicies.FlushPolicy.html" title="enum class in com.arryn.satchel.common.jig.config">JigPolicies.FlushPolicy</a></span>&nbsp;<span class="element-name">UNLOAD</span></div>
+<div class="block">Only when its scope unloads.</div>
 </section>
 </li>
 </ul>

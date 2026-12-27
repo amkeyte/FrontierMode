@@ -12,12 +12,14 @@ import com.arryn.satchel.common.jig.config.JigConfigCompiler;
 
 import java.util.List;
 
+/** Builds the client's foundation, and binds the client's thread to it. */
 public final class ClientFoundationBooter extends ASatchelFoundationBooter {
 
     private static ClientFoundationBooter instance;
 
     private ClientFoundationBooter() {}
 
+    /** The one client booter, made on first use. */
     public static ClientFoundationBooter INSTANCE() {
         if (instance == null) {
             instance = new ClientFoundationBooter();

@@ -26,7 +26,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * The canary's wiring (SAT_125) -- see {@link MobHealthCheck} for the canary itself.
+ * The canary's wiring -- see {@link MobHealthCheck} for the canary itself.
  *
  * <p>
  * A client cannot learn which mob to care about by itself: interest is pushed per side by the
@@ -38,6 +38,7 @@ import java.util.UUID;
  * it registered. Both sides resolving the mob through {@code ForgeEgress} is what proves the BOTH
  * path of the mob jig.
  */
+// see SAT_125
 final class CanaryHealthCheck {
 
     private CanaryHealthCheck() {}
@@ -155,13 +156,13 @@ final class CanaryHealthCheck {
         private int scopedTicks;
 
         /**
-         * SAT_135: once per side per world, a little after the canary has a scope, releases it. The
-         * canary's own {@code Leaving} and detach then check that no second scope is built from inside
-         * the unload ({@link MobHealthCheck.CanaryMobTrinket}), and here, once the release has returned,
-         * that the scope is built again exactly once, since the mob is still in the level and still of
-         * interest. A client whose canary has left tracking range has no scope to release and is left
-         * alone.
+         * Once per side per world, a little after the canary has a scope, releases it. The canary's own
+         * {@code Leaving} and detach then check that no second scope is built from inside the unload
+         * ({@link MobHealthCheck.CanaryMobTrinket}), and here, once the release has returned, that the
+         * scope is built again exactly once, since the mob is still in the level and still of interest.
+         * A client whose canary has left tracking range has no scope to release and is left alone.
          */
+        // see SAT_135
         private void driveUnload(ScopeInfoImpl info) {
             UUID canary = mirrored;
             if (canary == null) {

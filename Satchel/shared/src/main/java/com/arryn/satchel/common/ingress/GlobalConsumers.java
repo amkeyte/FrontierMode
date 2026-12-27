@@ -63,11 +63,13 @@ public final class GlobalConsumers {
         private Listening() {
         }
 
+        /** Sets its place among the event's consumers. {@code NORMAL} if this is not called. */
         public Listening priority(SatchelEventBus.Priority priority) {
             this.priority = Objects.requireNonNull(priority, "priority");
             return this;
         }
 
+        /** Also hears an event that a consumer before it cancelled. */
         public Listening receiveCancelled() {
             this.receiveCancelled = true;
             return this;

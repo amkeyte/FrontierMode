@@ -16,9 +16,6 @@ import com.arryn.satchel.common.jig.guts.ScopeInfo;
  * <p>
  * Anything beyond this base is an opt-in <i>ability</i> interface ({@link Ticking}), added only when
  * a consumer needs it.
- *
- * <p>
- * <b>Unstable:</b> this API may change until a FrontierMode consumer has exercised it.
  */
 public interface Trinket {
 

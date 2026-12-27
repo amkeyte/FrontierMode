@@ -44,7 +44,7 @@ loadScripts(document, 'script');</script>
 <div>
 <ul class="sub-nav-list">
 <li>Package:&nbsp;</li>
-<li>Description&nbsp;|&nbsp;</li>
+<li><a href="#package-description">Description</a>&nbsp;|&nbsp;</li>
 <li>Related Packages&nbsp;|&nbsp;</li>
 <li><a href="#class-summary">Classes and Interfaces</a></li>
 </ul>
@@ -64,6 +64,10 @@ loadScripts(document, 'script');</script>
 </div>
 <hr>
 <div class="package-signature">package <span class="element-name">com.arryn.satchel.common.jig.config</span></div>
+<section class="package-description" id="package-description">
+<div class="block">What a module writes to declare a jig: how it binds to what it tracks, what runs, its policies, its bundles
+ and its Trinkets. The config is checked and compiled once, before the jig is installed.</div>
+</section>
 <section class="summary">
 <ul class="summary-list">
 <li>
@@ -74,56 +78,87 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-first">Class</div>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color class-summary class-summary-tab2"><a href="CompiledJigConfig.html" title="class in com.arryn.satchel.common.jig.config">CompiledJigConfig</a></div>
-<div class="col-last even-row-color class-summary class-summary-tab2">&nbsp;</div>
+<div class="col-last even-row-color class-summary class-summary-tab2">
+<div class="block">One jig's finished configuration for one side: its key and its five parts.</div>
+</div>
 <div class="col-first odd-row-color class-summary class-summary-tab2"><a href="JigBinding.html" title="class in com.arryn.satchel.common.jig.config">JigBinding</a></div>
-<div class="col-last odd-row-color class-summary class-summary-tab2">&nbsp;</div>
+<div class="col-last odd-row-color class-summary class-summary-tab2">
+<div class="block">The function types a <a href="JigBindingConfig.html" title="class in com.arryn.satchel.common.jig.config"><code>JigBindingConfig</code></a> takes.</div>
+</div>
 <div class="col-first even-row-color class-summary class-summary-tab1"><a href="JigBinding.ScopeResolver.html" title="interface in com.arryn.satchel.common.jig.config">JigBinding.ScopeResolver</a>&lt;S extends <a href="../guts/SatchelScope.html" title="interface in com.arryn.satchel.common.jig.guts">SatchelScope</a>&gt;</div>
-<div class="col-last even-row-color class-summary class-summary-tab1">&nbsp;</div>
+<div class="col-last even-row-color class-summary class-summary-tab1">
+<div class="block">Finds the scope for a game object, such as a level, a player or a mob.</div>
+</div>
 <div class="col-first odd-row-color class-summary class-summary-tab1"><a href="JigBinding.UuidDerterminer.html" title="interface in com.arryn.satchel.common.jig.config">JigBinding.UuidDerterminer</a>&lt;SRC&gt;</div>
-<div class="col-last odd-row-color class-summary class-summary-tab1">&nbsp;</div>
+<div class="col-last odd-row-color class-summary class-summary-tab1">
+<div class="block">Derives a scope's id from the game object the scope is for.</div>
+</div>
 <div class="col-first even-row-color class-summary class-summary-tab2"><a href="JigBindingConfig.html" title="class in com.arryn.satchel.common.jig.config">JigBindingConfig</a>&lt;S extends <a href="../guts/SatchelScope.html" title="interface in com.arryn.satchel.common.jig.guts">SatchelScope</a>,<wbr>SRC&gt;</div>
 <div class="col-last even-row-color class-summary class-summary-tab2">
 <div class="block">Identity and scope binding configuration for a Jig.</div>
 </div>
 <div class="col-first odd-row-color class-summary class-summary-tab2"><a href="JigBindingConfig.Presets.html" title="class in com.arryn.satchel.common.jig.config">JigBindingConfig.Presets</a>&lt;S extends <a href="../guts/SatchelScope.html" title="interface in com.arryn.satchel.common.jig.guts">SatchelScope</a>,<wbr>SRC&gt;</div>
-<div class="col-last odd-row-color class-summary class-summary-tab2">&nbsp;</div>
+<div class="col-last odd-row-color class-summary class-summary-tab2">
+<div class="block">The stored values behind a <a href="JigBindingConfig.html" title="class in com.arryn.satchel.common.jig.config"><code>JigBindingConfig</code></a>.</div>
+</div>
 <div class="col-first even-row-color class-summary class-summary-tab2"><a href="JigBundles.html" title="class in com.arryn.satchel.common.jig.config">JigBundles</a></div>
-<div class="col-last even-row-color class-summary class-summary-tab2">&nbsp;</div>
+<div class="col-last even-row-color class-summary class-summary-tab2">
+<div class="block">The types that declare which bundles a jig holds, and which fixtures each bundle holds.</div>
+</div>
 <div class="col-first odd-row-color class-summary class-summary-tab4"><a href="JigBundles.BundleDecl.html" title="class in com.arryn.satchel.common.jig.config">JigBundles.BundleDecl</a>&lt;S extends <a href="../guts/SatchelScope.html" title="interface in com.arryn.satchel.common.jig.guts">SatchelScope</a>,<wbr>B extends <a href="../../bundle/SatchelBundle.html" title="class in com.arryn.satchel.common.bundle">SatchelBundle</a>&gt;</div>
-<div class="col-last odd-row-color class-summary class-summary-tab4">&nbsp;</div>
+<div class="col-last odd-row-color class-summary class-summary-tab4">
+<div class="block">One bundle a jig declares.</div>
+</div>
 <div class="col-first even-row-color class-summary class-summary-tab1"><a href="JigBundles.Factory.html" title="interface in com.arryn.satchel.common.jig.config">JigBundles.Factory</a>&lt;S extends <a href="../guts/SatchelScope.html" title="interface in com.arryn.satchel.common.jig.guts">SatchelScope</a>,<wbr>B extends <a href="../../bundle/SatchelBundle.html" title="class in com.arryn.satchel.common.bundle">SatchelBundle</a>&gt;</div>
-<div class="col-last even-row-color class-summary class-summary-tab1">&nbsp;</div>
+<div class="col-last even-row-color class-summary class-summary-tab1">
+<div class="block">Makes a bundle for a scope.</div>
+</div>
 <div class="col-first odd-row-color class-summary class-summary-tab4"><a href="JigBundles.FixtureDecl.html" title="class in com.arryn.satchel.common.jig.config">JigBundles.FixtureDecl</a>&lt;F extends <a href="../../fixture/SatchelFixture.html" title="class in com.arryn.satchel.common.fixture">SatchelFixture</a>&gt;</div>
-<div class="col-last odd-row-color class-summary class-summary-tab4">&nbsp;</div>
+<div class="col-last odd-row-color class-summary class-summary-tab4">
+<div class="block">One fixture a bundle declares.</div>
+</div>
 <div class="col-first even-row-color class-summary class-summary-tab1"><a href="JigBundles.FixtureFactory.html" title="interface in com.arryn.satchel.common.jig.config">JigBundles.FixtureFactory</a>&lt;F extends <a href="../../fixture/SatchelFixture.html" title="class in com.arryn.satchel.common.fixture">SatchelFixture</a>&gt;</div>
-<div class="col-last even-row-color class-summary class-summary-tab1">&nbsp;</div>
+<div class="col-last even-row-color class-summary class-summary-tab1">
+<div class="block">Makes a fixture.</div>
+</div>
 <div class="col-first odd-row-color class-summary class-summary-tab4"><a href="JigBundles.Schema.html" title="class in com.arryn.satchel.common.jig.config">JigBundles.Schema</a>&lt;S extends <a href="../guts/SatchelScope.html" title="interface in com.arryn.satchel.common.jig.guts">SatchelScope</a>&gt;</div>
-<div class="col-last odd-row-color class-summary class-summary-tab4">&nbsp;</div>
+<div class="col-last odd-row-color class-summary class-summary-tab4">
+<div class="block">Every bundle a jig declares.</div>
+</div>
 <div class="col-first even-row-color class-summary class-summary-tab2"><a href="JigBundlesConfig.html" title="class in com.arryn.satchel.common.jig.config">JigBundlesConfig</a>&lt;S extends <a href="../guts/SatchelScope.html" title="interface in com.arryn.satchel.common.jig.guts">SatchelScope</a>&gt;</div>
 <div class="col-last even-row-color class-summary class-summary-tab2">
 <div class="block">Bundle schema configuration for a Jig.</div>
 </div>
 <div class="col-first odd-row-color class-summary class-summary-tab2"><a href="JigBundlesConfig.Presets.html" title="class in com.arryn.satchel.common.jig.config">JigBundlesConfig.Presets</a>&lt;S extends <a href="../guts/SatchelScope.html" title="interface in com.arryn.satchel.common.jig.guts">SatchelScope</a>&gt;</div>
-<div class="col-last odd-row-color class-summary class-summary-tab2">&nbsp;</div>
+<div class="col-last odd-row-color class-summary class-summary-tab2">
+<div class="block">The stored values behind a <a href="JigBundlesConfig.html" title="class in com.arryn.satchel.common.jig.config"><code>JigBundlesConfig</code></a>.</div>
+</div>
 <div class="col-first even-row-color class-summary class-summary-tab2"><a href="JigConfig.html" title="class in com.arryn.satchel.common.jig.config">JigConfig</a>&lt;S extends <a href="../guts/SatchelScope.html" title="interface in com.arryn.satchel.common.jig.guts">SatchelScope</a>,<wbr>SRC&gt;</div>
 <div class="col-last even-row-color class-summary class-summary-tab2">
 <div class="block">Declarative configuration describing how a Jig operates.</div>
 </div>
 <div class="col-first odd-row-color class-summary class-summary-tab2"><a href="JigConfig.Presets.html" title="class in com.arryn.satchel.common.jig.config">JigConfig.Presets</a>&lt;S extends <a href="../guts/SatchelScope.html" title="interface in com.arryn.satchel.common.jig.guts">SatchelScope</a>,<wbr>SRC&gt;</div>
-<div class="col-last odd-row-color class-summary class-summary-tab2">&nbsp;</div>
+<div class="col-last odd-row-color class-summary class-summary-tab2">
+<div class="block">The stored values behind a <a href="JigConfig.html" title="class in com.arryn.satchel.common.jig.config"><code>JigConfig</code></a>, in one group for each part.</div>
+</div>
 <div class="col-first even-row-color class-summary class-summary-tab2"><a href="JigConfigCompiler.html" title="class in com.arryn.satchel.common.jig.config">JigConfigCompiler</a></div>
 <div class="col-last even-row-color class-summary class-summary-tab2">
 <div class="block">Collects jig registrations during mod initialization and compiles them into fully materialized
  <a href="CompiledJigConfig.html" title="class in com.arryn.satchel.common.jig.config"><code>CompiledJigConfig</code></a> instances for a specific logical side.</div>
 </div>
 <div class="col-first odd-row-color class-summary class-summary-tab2"><a href="JigConfigValidator.html" title="class in com.arryn.satchel.common.jig.config">JigConfigValidator</a></div>
-<div class="col-last odd-row-color class-summary class-summary-tab2">&nbsp;</div>
+<div class="col-last odd-row-color class-summary class-summary-tab2">
+<div class="block">Checks a jig's config before it is compiled, so that a mistake stops the boot with a message naming the
+ jig.</div>
+</div>
 <div class="col-first even-row-color class-summary class-summary-tab2"><a href="JigExecutionConfig.html" title="class in com.arryn.satchel.common.jig.config">JigExecutionConfig</a></div>
 <div class="col-last even-row-color class-summary class-summary-tab2">
 <div class="block">Execution and lifecycle participation configuration for a Jig.</div>
 </div>
 <div class="col-first odd-row-color class-summary class-summary-tab2"><a href="JigExecutionConfig.Presets.html" title="class in com.arryn.satchel.common.jig.config">JigExecutionConfig.Presets</a></div>
-<div class="col-last odd-row-color class-summary class-summary-tab2">&nbsp;</div>
+<div class="col-last odd-row-color class-summary class-summary-tab2">
+<div class="block">The stored values behind a <a href="JigExecutionConfig.html" title="class in com.arryn.satchel.common.jig.config"><code>JigExecutionConfig</code></a>.</div>
+</div>
 <div class="col-first even-row-color class-summary class-summary-tab2"><a href="JigPolicies.html" title="class in com.arryn.satchel.common.jig.config">JigPolicies</a></div>
 <div class="col-last even-row-color class-summary class-summary-tab2">
 <div class="block">Container for the declarative policy records a <a href="JigPoliciesConfig.html" title="class in com.arryn.satchel.common.jig.config"><code>JigPoliciesConfig</code></a> exposes per
@@ -133,31 +168,35 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first odd-row-color class-summary class-summary-tab4"><a href="JigPolicies.Capabilities.html" title="class in com.arryn.satchel.common.jig.config">JigPolicies.Capabilities</a></div>
 <div class="col-last odd-row-color class-summary class-summary-tab4">
-<div class="block">SAT_053 (revised 2026-09-10): what THIS JIG declares supported/allowed, not what any
- particular bundle needs -- that's <a href="../../bundle/SatchelBundle.html" title="class in com.arryn.satchel.common.bundle"><code>#required()</code></a>, a separate, bundle-author-owned declaration.</div>
+<div class="block">What THIS JIG declares supported/allowed, not what any particular bundle needs -- that's
+ <a href="../../bundle/SatchelBundle.html#required()"><code>SatchelBundle.required()</code></a>, a separate,
+ bundle-author-owned declaration.</div>
 </div>
 <div class="col-first even-row-color class-summary class-summary-tab3"><a href="JigPolicies.CreatePolicy.html" title="enum class in com.arryn.satchel.common.jig.config">JigPolicies.CreatePolicy</a></div>
-<div class="col-last even-row-color class-summary class-summary-tab3">&nbsp;</div>
+<div class="col-last even-row-color class-summary class-summary-tab3">
+<div class="block">When a declared fixture is made.</div>
+</div>
 <div class="col-first odd-row-color class-summary class-summary-tab4"><a href="JigPolicies.Diagnostics.html" title="class in com.arryn.satchel.common.jig.config">JigPolicies.Diagnostics</a></div>
 <div class="col-last odd-row-color class-summary class-summary-tab4">
 <div class="block">Declares tracing/metrics/lifecycle-event verbosity for a jig.</div>
 </div>
 <div class="col-first even-row-color class-summary class-summary-tab4"><a href="JigPolicies.Errors.html" title="class in com.arryn.satchel.common.jig.config">JigPolicies.Errors</a></div>
 <div class="col-last even-row-color class-summary class-summary-tab4">
-<div class="block">Declares how each failure mode (access violation, missing bundle, hydration
- failure, sync failure) should be handled -- throw, warn, or ignore.</div>
+<div class="block">Declares how each failure mode (access violation, missing bundle, hydration failure, sync
+ failure) should be handled -- throw, warn, or ignore.</div>
 </div>
 <div class="col-first odd-row-color class-summary class-summary-tab3"><a href="JigPolicies.FlushPolicy.html" title="enum class in com.arryn.satchel.common.jig.config">JigPolicies.FlushPolicy</a></div>
-<div class="col-last odd-row-color class-summary class-summary-tab3">&nbsp;</div>
+<div class="col-last odd-row-color class-summary class-summary-tab3">
+<div class="block">When a changed bundle is saved.</div>
+</div>
 <div class="col-first even-row-color class-summary class-summary-tab4"><a href="JigPolicies.Lifecycle.html" title="class in com.arryn.satchel.common.jig.config">JigPolicies.Lifecycle</a></div>
 <div class="col-last even-row-color class-summary class-summary-tab4">
-<div class="block">When this jig's execution engine calls in -- the one policy record in this class
- that's fully load-bearing (SAT_054): all four fields are read by the jig/engine
- machinery to decide whether to fire load, unload, per-tick, and execution-pulse
- callbacks.</div>
+<div class="block">When this jig's execution engine calls in.</div>
 </div>
 <div class="col-first odd-row-color class-summary class-summary-tab3"><a href="JigPolicies.MissingDataPolicy.html" title="enum class in com.arryn.satchel.common.jig.config">JigPolicies.MissingDataPolicy</a></div>
-<div class="col-last odd-row-color class-summary class-summary-tab3">&nbsp;</div>
+<div class="col-last odd-row-color class-summary class-summary-tab3">
+<div class="block">What to do when a bundle that is saved has no saved data, as when it is first made in a world.</div>
+</div>
 <div class="col-first even-row-color class-summary class-summary-tab4"><a href="JigPolicies.Persistence.html" title="class in com.arryn.satchel.common.jig.config">JigPolicies.Persistence</a></div>
 <div class="col-last even-row-color class-summary class-summary-tab4">
 <div class="block">Declares whether a bundle persists and how.</div>
@@ -168,24 +207,34 @@ loadScripts(document, 'script');</script>
  is.</div>
 </div>
 <div class="col-first even-row-color class-summary class-summary-tab3"><a href="JigPolicies.ReadinessMode.html" title="enum class in com.arryn.satchel.common.jig.config">JigPolicies.ReadinessMode</a></div>
-<div class="col-last even-row-color class-summary class-summary-tab3">&nbsp;</div>
+<div class="col-last even-row-color class-summary class-summary-tab3">
+<div class="block">When a scope may be used.</div>
+</div>
 <div class="col-first odd-row-color class-summary class-summary-tab3"><a href="JigPolicies.SideApplicability.html" title="enum class in com.arryn.satchel.common.jig.config">JigPolicies.SideApplicability</a></div>
-<div class="col-last odd-row-color class-summary class-summary-tab3">&nbsp;</div>
+<div class="col-last odd-row-color class-summary class-summary-tab3">
+<div class="block">Which side or sides something applies to.</div>
+</div>
 <div class="col-first even-row-color class-summary class-summary-tab4"><a href="JigPolicies.Sync.html" title="class in com.arryn.satchel.common.jig.config">JigPolicies.Sync</a></div>
 <div class="col-last even-row-color class-summary class-summary-tab4">
-<div class="block">Declares how a bundle's data is expected to synchronize to clients -- mode,
- interval, dirty/tick-triggered sync, tolerance for unknown or out-of-order data.</div>
+<div class="block">Declares how a bundle's data is expected to synchronize to clients -- mode, interval,
+ dirty/tick-triggered sync, tolerance for unknown or out-of-order data.</div>
 </div>
 <div class="col-first odd-row-color class-summary class-summary-tab3"><a href="JigPolicies.SyncMode.html" title="enum class in com.arryn.satchel.common.jig.config">JigPolicies.SyncMode</a></div>
-<div class="col-last odd-row-color class-summary class-summary-tab3">&nbsp;</div>
+<div class="col-last odd-row-color class-summary class-summary-tab3">
+<div class="block">Which way a bundle's data syncs.</div>
+</div>
 <div class="col-first even-row-color class-summary class-summary-tab3"><a href="JigPolicies.ViolationPolicy.html" title="enum class in com.arryn.satchel.common.jig.config">JigPolicies.ViolationPolicy</a></div>
-<div class="col-last even-row-color class-summary class-summary-tab3">&nbsp;</div>
+<div class="col-last even-row-color class-summary class-summary-tab3">
+<div class="block">How a failure is answered, for <a href="JigPolicies.Errors.html" title="class in com.arryn.satchel.common.jig.config"><code>JigPolicies.Errors</code></a>.</div>
+</div>
 <div class="col-first odd-row-color class-summary class-summary-tab2"><a href="JigPoliciesConfig.html" title="class in com.arryn.satchel.common.jig.config">JigPoliciesConfig</a></div>
 <div class="col-last odd-row-color class-summary class-summary-tab2">
 <div class="block">Policy configuration for a Jig.</div>
 </div>
 <div class="col-first even-row-color class-summary class-summary-tab2"><a href="JigPoliciesConfig.Presets.html" title="class in com.arryn.satchel.common.jig.config">JigPoliciesConfig.Presets</a></div>
-<div class="col-last even-row-color class-summary class-summary-tab2">&nbsp;</div>
+<div class="col-last even-row-color class-summary class-summary-tab2">
+<div class="block">The stored values behind a <a href="JigPoliciesConfig.html" title="class in com.arryn.satchel.common.jig.config"><code>JigPoliciesConfig</code></a>.</div>
+</div>
 <div class="col-first odd-row-color class-summary class-summary-tab2"><a href="JigTrinketsConfig.html" title="class in com.arryn.satchel.common.jig.config">JigTrinketsConfig</a></div>
 <div class="col-last odd-row-color class-summary class-summary-tab2">
 <div class="block">The Trinkets a jig's scopes hold: for each, its type, its <code>order</code> and a factory.</div>
@@ -196,7 +245,9 @@ loadScripts(document, 'script');</script>
  factory.</div>
 </div>
 <div class="col-first odd-row-color class-summary class-summary-tab2"><a href="JigTrinketsConfig.Presets.html" title="class in com.arryn.satchel.common.jig.config">JigTrinketsConfig.Presets</a></div>
-<div class="col-last odd-row-color class-summary class-summary-tab2">&nbsp;</div>
+<div class="col-last odd-row-color class-summary class-summary-tab2">
+<div class="block">The stored values behind a <a href="JigTrinketsConfig.html" title="class in com.arryn.satchel.common.jig.config"><code>JigTrinketsConfig</code></a>.</div>
+</div>
 </div>
 </div>
 </div>

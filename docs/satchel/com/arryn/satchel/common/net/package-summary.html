@@ -40,7 +40,7 @@ loadScripts(document, 'script');</script>
 <div>
 <ul class="sub-nav-list">
 <li>Package:&nbsp;</li>
-<li>Description&nbsp;|&nbsp;</li>
+<li><a href="#package-description">Description</a>&nbsp;|&nbsp;</li>
 <li>Related Packages&nbsp;|&nbsp;</li>
 <li><a href="#class-summary">Classes and Interfaces</a></li>
 </ul>
@@ -60,6 +60,10 @@ loadScripts(document, 'script');</script>
 </div>
 <hr>
 <div class="package-signature">package <span class="element-name">com.arryn.satchel.common.net</span></div>
+<section class="package-description" id="package-description">
+<div class="block">The two messages Satchel sends to clients, a bundle's state and the world's identity, with the channel they
+ travel on and the client's inbox for bundle state.</div>
+</section>
 <section class="summary">
 <ul class="summary-list">
 <li>
@@ -69,12 +73,16 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-first">Class</div>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color class-summary class-summary-tab2"><a href="ParcelInbox.html" title="class in com.arryn.satchel.common.net">ParcelInbox</a></div>
-<div class="col-last even-row-color class-summary class-summary-tab2">&nbsp;</div>
+<div class="col-last even-row-color class-summary class-summary-tab2">
+<div class="block">The parcels a client has received and its engine has not read yet.</div>
+</div>
 <div class="col-first odd-row-color class-summary class-summary-tab2"><a href="S2cBundleParcel.html" title="class in com.arryn.satchel.common.net">S2cBundleParcel</a></div>
-<div class="col-last odd-row-color class-summary class-summary-tab2">&nbsp;</div>
+<div class="col-last odd-row-color class-summary class-summary-tab2">
+<div class="block">One bundle's whole state, sent from the server to a client.</div>
+</div>
 <div class="col-first even-row-color class-summary class-summary-tab2"><a href="S2cWorldIdentityToken.html" title="class in com.arryn.satchel.common.net">S2cWorldIdentityToken</a></div>
 <div class="col-last even-row-color class-summary class-summary-tab2">
-<div class="block">RM_SAT_019 — S2C packet carrying the server's world-identity token.</div>
+<div class="block">S2C packet carrying the server's world-identity token.</div>
 </div>
 <div class="col-first odd-row-color class-summary class-summary-tab2"><a href="SatchelNetwork.html" title="class in com.arryn.satchel.common.net">SatchelNetwork</a></div>
 <div class="col-last odd-row-color class-summary class-summary-tab2">

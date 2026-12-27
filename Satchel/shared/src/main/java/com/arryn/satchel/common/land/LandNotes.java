@@ -15,11 +15,21 @@ public final class LandNotes {
 
     private final Long2ObjectOpenHashMap<long[]> pages = new Long2ObjectOpenHashMap<>();
 
+    /**
+     * Whether {@code chunk} has been noted as built.
+     *
+     * @param chunk its position, packed as {@code ChunkPos.asLong} does
+     */
     public boolean has(long chunk) {
         long[] page = pages.get(pageOf(chunk));
         return page != null && (page[bitOf(chunk) / Long.SIZE] & 1L << bitOf(chunk)) != 0;
     }
 
+    /**
+     * Notes {@code chunk} as built.
+     *
+     * @param chunk its position, packed as {@code ChunkPos.asLong} does
+     */
     public void add(long chunk) {
         long key = pageOf(chunk);
         long[] page = pages.get(key);

@@ -9,7 +9,7 @@ import java.util.Objects;
  * read back or compared against anything.
  *
  * <p>
- * {@code shipped} (SAT_082) is the seed's value for this row as of the last merge, or {@code null}
+ * {@code shipped} is the seed's value for this row as of the last merge, or {@code null}
  * if there's no record of one (a row registered by code this session, or read from a pre-{@code
  * shipped} file). A live row is "never hand-edited" exactly when {@code shipped != null &&
  * value.equals(shipped)} -- the only case a newer seed value is allowed to overwrite it.
@@ -20,6 +20,7 @@ import java.util.Objects;
  * CSV-formatted strings, so shape comparison ({@link TunableManager#register}) is exact {@code
  * equals()} on the parsed value, not fragile text-formatting comparison on a float's string form.
  */
+// see SAT_082
 record TunableRecord(TunableType type, Object min, Object max, Object def, Object value, Object shipped) {
 
     TunableRecord withShipped(Object newShipped) {

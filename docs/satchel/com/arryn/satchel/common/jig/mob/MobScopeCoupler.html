@@ -112,7 +112,9 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-first">Constructor</div>
 <div class="table-header col-last">Description</div>
 <div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E()" class="member-name-link">MobScopeCoupler</a>()</code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Satchel makes the coupler from the jig's config.</div>
+</div>
 </div>
 </section>
 </li>
@@ -178,9 +180,9 @@ loadScripts(document, 'script');</script>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#markReady(com.arryn.satchel.common.jig.guts.ScopeInfo)" class="member-name-link">markReady</a><wbr>(<a href="../guts/ScopeInfo.html" title="interface in com.arryn.satchel.common.jig.guts">ScopeInfo</a>&nbsp;info)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Coupler-level readiness check/latch -- meant to inspect external state (a player's
- network sync state, a chunk's load state, a boss mob's materialization) and flip
- this scope ready if that state now allows it.</div>
+<div class="block">Coupler-level readiness check/latch -- meant to inspect external state (a player's network
+ sync state, a chunk's load state, a boss mob's materialization) and flip this scope ready if
+ that state now allows it.</div>
 </div>
 </div>
 </div>
@@ -206,6 +208,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="&lt;init&gt;()">
 <h3>MobScopeCoupler</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">MobScopeCoupler</span>()</div>
+<div class="block">Satchel makes the coupler from the jig's config.</div>
 </section>
 </li>
 </ul>
@@ -221,13 +224,13 @@ loadScripts(document, 'script');</script>
 <h3>markReady</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">markReady</span><wbr><span class="parameters">(<a href="../guts/ScopeInfo.html" title="interface in com.arryn.satchel.common.jig.guts">ScopeInfo</a>&nbsp;info)</span></div>
 <div class="block"><span class="descfrm-type-label">Description copied from interface:&nbsp;<code><a href="../guts/ScopeCoupler.html#markReady(com.arryn.satchel.common.jig.guts.ScopeInfo)">ScopeCoupler</a></code></span></div>
-<div class="block">Coupler-level readiness check/latch -- meant to inspect external state (a player's
- network sync state, a chunk's load state, a boss mob's materialization) and flip
- this scope ready if that state now allows it. Distinct from <a href="../config/JigPolicies.Readiness.html#mode()"><code>JigPolicies.Readiness.mode()</code></a>, which only selects IMMEDIATE vs. DEFERRED; this is
- the hook a DEFERRED coupler would actually implement. <a href="../guts/AScopeCoupler.html" title="class in com.arryn.satchel.common.jig.guts"><code>AScopeCoupler</code></a> has no
- default body for this one (every concrete coupler must supply it), but as of
- SAT_053's audit (2026-09-10) every real coupler runs IMMEDIATE mode, so none of them
- currently give it real logic.</div>
+<div class="block">Coupler-level readiness check/latch -- meant to inspect external state (a player's network
+ sync state, a chunk's load state, a boss mob's materialization) and flip this scope ready if
+ that state now allows it. Distinct from <a href="../config/JigPolicies.Readiness.html#mode()"><code>JigPolicies.Readiness.mode()</code></a>, which only
+ selects IMMEDIATE vs. DEFERRED; this is the hook a DEFERRED coupler would actually
+ implement. <a href="../guts/AScopeCoupler.html" title="class in com.arryn.satchel.common.jig.guts"><code>AScopeCoupler</code></a> has no default body for this one (every concrete coupler
+ must supply it), but every coupler Satchel supplies runs IMMEDIATE mode, so none of them
+ gives it real logic.</div>
 </section>
 </li>
 <li>

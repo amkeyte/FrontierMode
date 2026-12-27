@@ -12,12 +12,15 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import java.util.UUID;
 
+/** One bundle's whole state, sent from the server to a client. */
 @PlatformBound(reason = "network")
 public final class S2cBundleParcel implements CustomPacketPayload {
 
+    /** The id the packet travels under. */
     public static final CustomPacketPayload.Type<S2cBundleParcel> TYPE =
             new CustomPacketPayload.Type<>(Ids.id(SatchelMod.MODID, "bundle_parcel"));
 
+    /** {@link S2cBundleParcel#encode} and {@link S2cBundleParcel#decode}, in the form the loader takes them. */
     public static final StreamCodec<FriendlyByteBuf, S2cBundleParcel> STREAM_CODEC =
             StreamCodec.of((buf, pkt) -> encode(pkt, buf), S2cBundleParcel::decode);
 
@@ -26,6 +29,14 @@ public final class S2cBundleParcel implements CustomPacketPayload {
     private final String bundleName;
     private final CompoundTag data;
 
+    /**
+     * A parcel for one bundle.
+     *
+     * @param ownerScopeId the scope the bundle belongs to
+     * @param bundleId the bundle key's id
+     * @param bundleName the bundle key's name
+     * @param data the bundle's saved form
+     */
     public S2cBundleParcel(
             UUID ownerScopeId,
             UUID bundleId,
@@ -38,21 +49,26 @@ public final class S2cBundleParcel implements CustomPacketPayload {
         this.data = data;
     }
 
+    /** The scope the bundle belongs to. */
     public UUID scopeId() {
         return ownerScopeId;
     }
 
+    /** The bundle key's id. */
     public UUID bundleId() {
         return bundleId;
     }
 
+    /** The bundle key's name. */
     public String bundleName() {
         return bundleName;
     }
 
+    /** The bundle's saved form. */
     public CompoundTag data() {
         return data;
     }
+    /** Writes {@code pkt} to the network buffer. */
     public static void encode(S2cBundleParcel pkt, FriendlyByteBuf buf) {
         buf.writeUUID(pkt.ownerScopeId);
         buf.writeUUID(pkt.bundleId);
@@ -60,6 +76,7 @@ public final class S2cBundleParcel implements CustomPacketPayload {
         buf.writeNbt(pkt.data);
     }
 
+    /** Reads back what {@link S2cBundleParcel#encode} wrote. */
     public static S2cBundleParcel decode(FriendlyByteBuf buf) {
         return new S2cBundleParcel(
                 buf.readUUID(),
@@ -84,6 +101,7 @@ public final class S2cBundleParcel implements CustomPacketPayload {
     }
 
 
+    /** The parcel's contents as readable text, for logs. */
     public String dump() {
         StringBuilder sb = new StringBuilder();
 

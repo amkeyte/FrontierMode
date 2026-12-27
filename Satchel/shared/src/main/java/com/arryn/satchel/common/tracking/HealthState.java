@@ -53,7 +53,8 @@ final class HealthState {
      */
     final Set<String> logged = ConcurrentHashMap.newKeySet();
 
-    /** {@code LivingHurtEvent} firings whose resolver answered empty for everything (SAT_134 probe 4). */
+    /** {@code LivingHurtEvent} firings whose resolver answered empty for everything. */
+    // see SAT_134 probe 4
     final AtomicLong hurtResolved = new AtomicLong();
 
     /** Events built by the resolver that always answers empty: must stay 0. */
@@ -63,24 +64,28 @@ final class HealthState {
     final AtomicLong hurtTaggedBuilt = new AtomicLong();
     final AtomicLong hurtTaggedDelivered = new AtomicLong();
 
-    /** {@code LivingHurtEvent} firings seen by the canary-event resolver (SAT_113). */
+    /** {@code LivingHurtEvent} firings seen by the canary-event resolver. */
+    // see SAT_113
     final AtomicLong canaryHurtFired = new AtomicLong();
 
     /**
      * {@code CanaryHurt} events built, and delivered to the canary's own scope: exactly 1 each per hurt
-     * the probe makes (SAT_113).
+     * the probe makes.
      */
+    // see SAT_113
     final AtomicLong canaryHurtBuilt = new AtomicLong();
     final AtomicLong canaryHurtDelivered = new AtomicLong();
 
     /**
      * The canary hurt's amount before the probe's first consumer changed it, put back by its last, and the last hurt
-     * the canary's own consumer heard, read after dispatch to show the read throws (SAT_189). Server-thread only.
+     * the canary's own consumer heard, read after dispatch to show the read throws. Server-thread only.
      */
+    // see SAT_189
     volatile float canaryHurtAmountBefore;
     volatile CanaryEventHealthCheck.CanaryHurt canaryHurtKept;
 
-    /** The spawn-gate probe's window for the call it is making (SAT_115). */
+    /** The spawn-gate probe's window for the call it is making. */
+    // see SAT_115
     final SpawnGateHealthCheck.Window spawnGate = new SpawnGateHealthCheck.Window();
 
     /**
@@ -93,16 +98,18 @@ final class HealthState {
 
     /**
      * Module events delivered for a probe mob's own {@code EntityJoinLevelEvent}: must stay 0, since a
-     * mob that has not joined gets no scope to resolve the event to (SAT_135).
+     * mob that has not joined gets no scope to resolve the event to.
      */
+    // see SAT_135
     final AtomicLong joinDelivered = new AtomicLong();
 
     /**
-     * The module-event probe's tallies (SAT_113), one entry per side because an integrated server's two
+     * The module-event probe's tallies, one entry per side because an integrated server's two
      * sides share this state: the last unscoped event seen, the firings seen, the firings a resolver that
      * always answers empty bounced, and the events built for the two nobody subscribes to, one registered
      * with no interface and one posted as its interface.
      */
+    // see SAT_113
     final Map<LogicalSide, ModuleEventHealthCheck.JoinAny> previousJoin = new ConcurrentHashMap<>();
     final Map<LogicalSide, Integer> joinFirings = new ConcurrentHashMap<>();
     final Map<LogicalSide, Integer> joinBounced = new ConcurrentHashMap<>();
@@ -112,10 +119,11 @@ final class HealthState {
     /**
      * The UUIDs of the canary scopes attached on each side right now, so a second scope for the same
      * mob, built from inside the first one's unload, is caught as it attaches before the first has
-     * detached (SAT_135). Per side, because an integrated server's two sides share this state. A
+     * detached. Per side, because an integrated server's two sides share this state. A
      * detach removes its UUID whatever the canary is by then, so a canary that was replaced leaves
      * nothing behind.
      */
+    // see SAT_135
     private final Map<LogicalSide, Set<UUID>> canaryScopes = new ConcurrentHashMap<>();
 
     Set<UUID> canaryScopes(LogicalSide side) {

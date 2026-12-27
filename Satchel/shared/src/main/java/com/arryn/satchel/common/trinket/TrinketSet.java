@@ -57,10 +57,12 @@ public final class TrinketSet {
         return set;
     }
 
+    /** Calls every Trinket's {@code onAttach}, in declaration order. */
     public void attachAll(ScopeInfoImpl info) {
         for (Slot s : slots.values()) s.trinket().onAttach(info);
     }
 
+    /** Calls every Trinket's {@code onDetach}, in declaration order. */
     public void detachAll(ScopeInfoImpl info) {
         for (Slot s : slots.values()) s.trinket().onDetach(info);
     }
@@ -100,16 +102,19 @@ public final class TrinketSet {
         }
     }
 
+    /** The Trinket declared as {@code type}, or empty if there is none. */
     public <T extends Trinket> Optional<T> get(Class<T> type) {
         return Optional.ofNullable(slots.get(type)).map(s -> type.cast(s.trinket()));
     }
 
+    /** Every Trinket held, in declaration order. */
     public List<Trinket> all() {
         List<Trinket> out = new ArrayList<>(slots.size());
         for (Slot s : slots.values()) out.add(s.trinket());
         return Collections.unmodifiableList(out);
     }
 
+    /** Every Trinket held with what its declaration gave it, in declaration order. */
     public List<Slot> slots() {
         return List.copyOf(slots.values());
     }

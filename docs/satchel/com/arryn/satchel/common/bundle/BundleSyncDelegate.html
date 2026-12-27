@@ -79,6 +79,9 @@ loadScripts(document, 'script');</script>
 <hr>
 <div class="type-signature"><span class="annotations"><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/FunctionalInterface.html" title="class or interface in java.lang" class="external-link">@FunctionalInterface</a>
 </span><span class="modifiers">public interface </span><span class="element-name type-name-label">BundleSyncDelegate</span></div>
+<div class="block">Engine-installed callback behind <a href="SatchelBundle.html#pulseSync(com.arryn.satchel.common.jig.guts.ScopeInfoImpl)"><code>SatchelBundle.pulseSync(com.arryn.satchel.common.jig.guts.ScopeInfoImpl)</code></a>: sends a bundle's current state each time
+ its sync interval has passed. The server's engine installs one that sends; the client's installs one that
+ does nothing.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -97,7 +100,9 @@ loadScripts(document, 'script');</script>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#sync(com.arryn.satchel.common.jig.guts.ScopeInfoImpl,com.arryn.satchel.common.identity.BundleKey,com.arryn.satchel.common.bundle.SatchelBundle)" class="member-name-link">sync</a><wbr>(<a href="../jig/guts/ScopeInfoImpl.html" title="class in com.arryn.satchel.common.jig.guts">ScopeInfoImpl</a>&nbsp;info,
  <a href="../identity/BundleKey.html" title="class in com.arryn.satchel.common.identity">BundleKey</a>&lt;?&gt;&nbsp;key,
  <a href="SatchelBundle.html" title="class in com.arryn.satchel.common.bundle">SatchelBundle</a>&nbsp;bundle)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">Sends <code>bundle</code>'s current state to the clients that should have it.</div>
+</div>
 </div>
 </div>
 </div>
@@ -118,6 +123,12 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="return-type">void</span>&nbsp;<span class="element-name">sync</span><wbr><span class="parameters">(<a href="../jig/guts/ScopeInfoImpl.html" title="class in com.arryn.satchel.common.jig.guts">ScopeInfoImpl</a>&nbsp;info,
  <a href="../identity/BundleKey.html" title="class in com.arryn.satchel.common.identity">BundleKey</a>&lt;?&gt;&nbsp;key,
  <a href="SatchelBundle.html" title="class in com.arryn.satchel.common.bundle">SatchelBundle</a>&nbsp;bundle)</span></div>
+<div class="block">Sends <code>bundle</code>'s current state to the clients that should have it.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>info</code> - the scope the bundle belongs to</dd>
+<dd><code>key</code> - the bundle's key</dd>
+</dl>
 </section>
 </li>
 </ul>

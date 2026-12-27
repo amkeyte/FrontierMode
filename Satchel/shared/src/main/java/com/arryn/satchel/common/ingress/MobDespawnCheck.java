@@ -7,7 +7,7 @@ import net.minecraft.world.entity.Mob;
 import java.util.Objects;
 
 /**
- * Satchel's event for vanilla deciding whether a mob despawns, posted before vanilla's own logic, on the server (SAT_207).
+ * Satchel's event for vanilla deciding whether a mob despawns, posted before vanilla's own logic, on the server.
  * A consumer calls {@link #keep()} to keep the mob, or does nothing and vanilla decides.
  *
  * <p>
@@ -25,6 +25,7 @@ import java.util.Objects;
  * A mob that overrides vanilla's check without calling it is not asked about. Vanilla's Wither is one, and is hooked
  * as well; the Ender Dragon never despawns, so there is nothing to keep it from.
  */
+// see SAT_207
 public final class MobDespawnCheck {
 
     private final Mob mob;

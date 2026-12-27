@@ -25,6 +25,7 @@ public final class ModuleEventIngress {
 
     private static final IngressKey INGRESS = new IngressKey("satchelhealth:module_events");
 
+    /** Registers this ingress, for both sides. */
     public static void register() {
         Satchel.registerIngress(JigPolicies.SideApplicability.BOTH, () -> build());
     }

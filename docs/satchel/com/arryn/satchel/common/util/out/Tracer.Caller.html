@@ -82,6 +82,7 @@ loadScripts(document, 'script');</script>
 <hr>
 <div class="type-signature"><span class="modifiers">public static class </span><span class="element-name type-name-label">Tracer.Caller</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
+<div class="block">One source of messages, with its own limit.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -96,19 +97,29 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color"><code>final <a href="../schedule/SchedulerClock.html" title="interface in com.arryn.satchel.common.util.schedule">SchedulerClock</a></code></div>
 <div class="col-second even-row-color"><code><a href="#clock" class="member-name-link">clock</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">What its interval is counted on.</div>
+</div>
 <div class="col-first odd-row-color"><code>final <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Long.html" title="class or interface in java.lang" class="external-link">Long</a></code></div>
 <div class="col-second odd-row-color"><code><a href="#interval" class="member-name-link">interval</a></code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-last odd-row-color">
+<div class="block">The interval, or null for no limit.</div>
+</div>
 <div class="col-first even-row-color"><code>final <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></code></div>
 <div class="col-second even-row-color"><code><a href="#source" class="member-name-link">source</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">What it was made for.</div>
+</div>
 <div class="col-first odd-row-color"><code>final <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second odd-row-color"><code><a href="#sourceId" class="member-name-link">sourceId</a></code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-last odd-row-color">
+<div class="block">The id it is filed under.</div>
+</div>
 <div class="col-first even-row-color"><code>final <a href="../schedule/TickThrottler.html" title="class in com.arryn.satchel.common.util.schedule">TickThrottler</a></code></div>
 <div class="col-second even-row-color"><code><a href="#throttler" class="member-name-link">throttler</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">The limit itself, or null if there is none.</div>
+</div>
 </div>
 </section>
 </li>
@@ -123,7 +134,9 @@ loadScripts(document, 'script');</script>
 <div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(java.lang.Object,com.arryn.satchel.common.util.schedule.SchedulerClock,java.lang.Long)" class="member-name-link">Caller</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;source,
  <a href="../schedule/SchedulerClock.html" title="interface in com.arryn.satchel.common.util.schedule">SchedulerClock</a>&nbsp;clock,
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Long.html" title="class or interface in java.lang" class="external-link">Long</a>&nbsp;interval)</code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">A caller for <code>source</code>: a string is its own id, and anything else goes by its identity hash.</div>
+</div>
 </div>
 </section>
 </li>
@@ -140,26 +153,41 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#determineSourceId(java.lang.Object)" class="member-name-link">determineSourceId</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;source)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block"><a href="#determineSourceId(java.lang.Object,java.lang.String)"><code>determineSourceId(Object, String)</code></a> with no tag.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#determineSourceId(java.lang.Object,java.lang.String)" class="member-name-link">determineSourceId</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;source,
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;tag)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">The id for a source: a string as it is, anything else by its identity hash, with <code>::tag</code>
+ after it if there is a tag.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="Tracer.Caller.html" title="class in com.arryn.satchel.common.util.out">Tracer.Caller</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#disable()" class="member-name-link">disable</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Turns it off.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="Tracer.Caller.html" title="class in com.arryn.satchel.common.util.out">Tracer.Caller</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#enable()" class="member-name-link">enable</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Turns it on.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>long</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#gatedCalls()" class="member-name-link">gatedCalls</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">How many messages the limit has held back since the last reset.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isEnabled()" class="member-name-link">isEnabled</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Whether its messages are logged.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>long</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#resetGatedCalls()" class="member-name-link">resetGatedCalls</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Sets the count back to zero.</div>
+</div>
 </div>
 </div>
 </div>
@@ -181,30 +209,35 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="source">
 <h3>source</h3>
 <div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span>&nbsp;<span class="element-name">source</span></div>
+<div class="block">What it was made for.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="sourceId">
 <h3>sourceId</h3>
 <div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">sourceId</span></div>
+<div class="block">The id it is filed under.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="clock">
 <h3>clock</h3>
 <div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type"><a href="../schedule/SchedulerClock.html" title="interface in com.arryn.satchel.common.util.schedule">SchedulerClock</a></span>&nbsp;<span class="element-name">clock</span></div>
+<div class="block">What its interval is counted on.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="interval">
 <h3>interval</h3>
 <div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Long.html" title="class or interface in java.lang" class="external-link">Long</a></span>&nbsp;<span class="element-name">interval</span></div>
+<div class="block">The interval, or null for no limit.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="throttler">
 <h3>throttler</h3>
 <div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type"><a href="../schedule/TickThrottler.html" title="class in com.arryn.satchel.common.util.schedule">TickThrottler</a></span>&nbsp;<span class="element-name">throttler</span></div>
+<div class="block">The limit itself, or null if there is none.</div>
 </section>
 </li>
 </ul>
@@ -221,6 +254,12 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">Caller</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;source,
  <a href="../schedule/SchedulerClock.html" title="interface in com.arryn.satchel.common.util.schedule">SchedulerClock</a>&nbsp;clock,
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Long.html" title="class or interface in java.lang" class="external-link">Long</a>&nbsp;interval)</span></div>
+<div class="block">A caller for <code>source</code>: a string is its own id, and anything else goes by its identity hash.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>clock</code> - what the interval is counted on</dd>
+<dd><code>interval</code> - how far the clock must advance between two messages; null or below 1 for no limit</dd>
+</dl>
 </section>
 </li>
 </ul>
@@ -236,42 +275,54 @@ loadScripts(document, 'script');</script>
 <h3>determineSourceId</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">determineSourceId</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;source,
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;tag)</span></div>
+<div class="block">The id for a source: a string as it is, anything else by its identity hash, with <code>::tag</code>
+ after it if there is a tag.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="determineSourceId(java.lang.Object)">
 <h3>determineSourceId</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">determineSourceId</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;source)</span></div>
+<div class="block"><a href="#determineSourceId(java.lang.Object,java.lang.String)"><code>determineSourceId(Object, String)</code></a> with no tag.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="isEnabled()">
 <h3>isEnabled</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isEnabled</span>()</div>
+<div class="block">Whether its messages are logged. On by default.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="enable()">
 <h3>enable</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="Tracer.Caller.html" title="class in com.arryn.satchel.common.util.out">Tracer.Caller</a></span>&nbsp;<span class="element-name">enable</span>()</div>
+<div class="block">Turns it on.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="disable()">
 <h3>disable</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="Tracer.Caller.html" title="class in com.arryn.satchel.common.util.out">Tracer.Caller</a></span>&nbsp;<span class="element-name">disable</span>()</div>
+<div class="block">Turns it off.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="gatedCalls()">
 <h3>gatedCalls</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">long</span>&nbsp;<span class="element-name">gatedCalls</span>()</div>
+<div class="block">How many messages the limit has held back since the last reset.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="resetGatedCalls()">
 <h3>resetGatedCalls</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">long</span>&nbsp;<span class="element-name">resetGatedCalls</span>()</div>
+<div class="block">Sets the count back to zero.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the count before</dd>
+</dl>
 </section>
 </li>
 </ul>

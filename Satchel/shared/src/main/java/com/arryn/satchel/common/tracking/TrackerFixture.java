@@ -7,6 +7,7 @@ import com.arryn.satchel.common.fixture.SatchelFixture;
 import java.util.function.LongConsumer;
 import java.util.function.LongSupplier;
 
+/** Counts what SatchelHealth sees happen to one scope: loads, unloads and ticks. Saved between runs. */
 public final class TrackerFixture extends SatchelFixture {
 
     private long loads;
@@ -15,6 +16,7 @@ public final class TrackerFixture extends SatchelFixture {
     private long internalTicks;
 
 
+    /** Registers the four counts as saved fields. */
     public TrackerFixture() {
         registerLong("loads", () -> loads, val -> loads = val);
         registerLong("unloads", () -> unloads, val -> unloads = val);
@@ -22,11 +24,13 @@ public final class TrackerFixture extends SatchelFixture {
         registerLong("internalTicks", () -> internalTicks, val -> internalTicks = val);
     }
 
+    /** Counts a load, and marks the bundle dirty on the server. */
     public void countLoaded() {
         loads++;
         markDirtyOnServer();
     }
 
+    /** Counts an unload, and marks the bundle dirty on the server. */
     public void countUnloaded() {
         unloads++;
         markDirtyOnServer();
@@ -40,6 +44,10 @@ public final class TrackerFixture extends SatchelFixture {
         if (Satchel.isServer()) markDirty();
     }
 
+    /**
+     * Counts a tick seen from outside the bundle. It does not mark the bundle dirty: the count is saved with
+     * the next change that does.
+     */
     public void countExternalTick() {
         externalTicks++;
         //does not mark dirty. catch it at unload.

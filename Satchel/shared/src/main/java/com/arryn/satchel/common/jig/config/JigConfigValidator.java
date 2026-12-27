@@ -12,10 +12,21 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
+/**
+ * Checks a jig's config before it is compiled, so that a mistake stops the boot with a message naming the
+ * jig.
+ */
 public final class JigConfigValidator {
 
     private JigConfigValidator() {}
 
+    /**
+     * Checks every part of a config.
+     *
+     * @param key the jig, for the message
+     * @param p the config's stored values
+     * @throws IllegalStateException if a required value is missing, or two values contradict each other
+     */
     public static void validate(
             JigKey<?> key,
             JigConfig.Presets<?, ?> p

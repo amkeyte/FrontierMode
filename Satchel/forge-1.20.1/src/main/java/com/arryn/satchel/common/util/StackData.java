@@ -23,7 +23,7 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
- * The only place mod code reads or writes data on an {@link ItemStack} (SAT_088). Stack NBT is
+ * The only place mod code reads or writes data on an {@link ItemStack}. Stack NBT is
  * replaced by data components in 1.20.5, so every raw {@code getTag}/{@code getOrCreateTag}/
  * {@code setTag} call is a rewrite at the port; routing them all through here makes the port one
  * class.
@@ -65,6 +65,7 @@ import java.util.Optional;
  * Side-agnostic: client code reads stacks too. Pure static utility -- no fixture, no bundle, no
  * {@code JigConfig}.
  */
+// see SAT_088
 @PlatformBound(reason = "stack data namespace")
 public final class StackData {
 

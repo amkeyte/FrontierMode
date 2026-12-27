@@ -84,15 +84,12 @@ loadScripts(document, 'script');</script>
 <hr>
 <div class="type-signature"><span class="modifiers">public static record </span><span class="element-name type-name-label">JigPolicies.Lifecycle</span>(boolean&nbsp;participatesInLoad, boolean&nbsp;participatesInUnload, boolean&nbsp;participatesInTick, boolean&nbsp;participatesInExecutionPulse)
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Record.html" title="class or interface in java.lang" class="external-link">Record</a></span></div>
-<div class="block">When this jig's execution engine calls in -- the one policy record in this class
- that's fully load-bearing (SAT_054): all four fields are read by the jig/engine
- machinery to decide whether to fire load, unload, per-tick, and execution-pulse
- callbacks. <code>participatesInTick</code> and <code>participatesInExecutionPulse</code> are
- independent flags on two different clocks, not synonyms -- a jig set to tick-only
- stays invisible to anything gated on execution-pulse participation (see
- SatchelHealth's own jig configs, which set <code>withTick(true)</code> but never
- <code>withExecutionPulse(true)</code>, and the RM_SAT_013 health-check gap that came from
- it).</div>
+<div class="block">When this jig's execution engine calls in. <code>participatesInTick</code> and
+ <code>participatesInExecutionPulse</code> are read by the jig/engine machinery to decide whether
+ to fire the per-tick and execution-pulse callbacks; <code>participatesInLoad</code> and
+ <code>participatesInUnload</code> are declared but read by nothing. The two that are read are
+ independent flags on two different clocks, not synonyms -- a jig set to tick-only stays
+ invisible to anything gated on execution-pulse participation.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -127,7 +124,9 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="JigPolicies.Lifecycle.html" title="class in com.arryn.satchel.common.jig.config">JigPolicies.Lifecycle</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#defaults()" class="member-name-link">defaults</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Load and unload on, ticks and the execution pulse off.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final boolean</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#equals(java.lang.Object)" class="member-name-link">equals</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;o)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
@@ -165,16 +164,24 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="JigPolicies.Lifecycle.html" title="class in com.arryn.satchel.common.jig.config">JigPolicies.Lifecycle</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#withExecutionPulse(boolean)" class="member-name-link">withExecutionPulse</a><wbr>(boolean&nbsp;v)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">A copy with <code>participatesInExecutionPulse</code> set to <code>v</code>.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="JigPolicies.Lifecycle.html" title="class in com.arryn.satchel.common.jig.config">JigPolicies.Lifecycle</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#withLoad(boolean)" class="member-name-link">withLoad</a><wbr>(boolean&nbsp;v)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">A copy with <code>participatesInLoad</code> set to <code>v</code>.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="JigPolicies.Lifecycle.html" title="class in com.arryn.satchel.common.jig.config">JigPolicies.Lifecycle</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#withTick(boolean)" class="member-name-link">withTick</a><wbr>(boolean&nbsp;v)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">A copy with <code>participatesInTick</code> set to <code>v</code>.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="JigPolicies.Lifecycle.html" title="class in com.arryn.satchel.common.jig.config">JigPolicies.Lifecycle</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#withUnload(boolean)" class="member-name-link">withUnload</a><wbr>(boolean&nbsp;v)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">A copy with <code>participatesInUnload</code> set to <code>v</code>.</div>
+</div>
 </div>
 </div>
 </div>
@@ -221,30 +228,35 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="defaults()">
 <h3>defaults</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="JigPolicies.Lifecycle.html" title="class in com.arryn.satchel.common.jig.config">JigPolicies.Lifecycle</a></span>&nbsp;<span class="element-name">defaults</span>()</div>
+<div class="block">Load and unload on, ticks and the execution pulse off.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="withLoad(boolean)">
 <h3>withLoad</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="JigPolicies.Lifecycle.html" title="class in com.arryn.satchel.common.jig.config">JigPolicies.Lifecycle</a></span>&nbsp;<span class="element-name">withLoad</span><wbr><span class="parameters">(boolean&nbsp;v)</span></div>
+<div class="block">A copy with <code>participatesInLoad</code> set to <code>v</code>.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="withUnload(boolean)">
 <h3>withUnload</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="JigPolicies.Lifecycle.html" title="class in com.arryn.satchel.common.jig.config">JigPolicies.Lifecycle</a></span>&nbsp;<span class="element-name">withUnload</span><wbr><span class="parameters">(boolean&nbsp;v)</span></div>
+<div class="block">A copy with <code>participatesInUnload</code> set to <code>v</code>.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="withTick(boolean)">
 <h3>withTick</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="JigPolicies.Lifecycle.html" title="class in com.arryn.satchel.common.jig.config">JigPolicies.Lifecycle</a></span>&nbsp;<span class="element-name">withTick</span><wbr><span class="parameters">(boolean&nbsp;v)</span></div>
+<div class="block">A copy with <code>participatesInTick</code> set to <code>v</code>.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="withExecutionPulse(boolean)">
 <h3>withExecutionPulse</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="JigPolicies.Lifecycle.html" title="class in com.arryn.satchel.common.jig.config">JigPolicies.Lifecycle</a></span>&nbsp;<span class="element-name">withExecutionPulse</span><wbr><span class="parameters">(boolean&nbsp;v)</span></div>
+<div class="block">A copy with <code>participatesInExecutionPulse</code> set to <code>v</code>.</div>
 </section>
 </li>
 <li>

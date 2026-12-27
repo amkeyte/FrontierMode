@@ -28,6 +28,7 @@ public final class BundleLifecycleDispatcher {
 
     private final LogicalFoundation foundation;
 
+    /** Posts on {@code foundation}'s bus. */
     public BundleLifecycleDispatcher(LogicalFoundation foundation) {
         this.foundation = Objects.requireNonNull(foundation, "foundation");
     }

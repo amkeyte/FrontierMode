@@ -7,13 +7,11 @@ import java.util.Objects;
 import java.util.UUID;
 
 /**
- * RM_SAT_020 rebuild. Not a resurrection of the old {@code PlayerResolver} sketch -- that
- * version predates the current {@code SatchelScope}/{@code ScopeCoupler} shape and is kept
- * only as a sketch of intent (see that node's log), not a real prior implementation this one
- * continues. Mirrors {@link com.arryn.satchel.common.jig.level.LevelResolver}'s shape. Widened
- * from {@code ServerPlayer} to the abstract {@link Player} by SAT_063 -- see {@link
- * PlayerScope}'s own class doc for why.
+ * Turns a player into its {@link PlayerScope} and that scope's UUID. Mirrors
+ * {@link com.arryn.satchel.common.jig.level.LevelResolver}'s shape. Typed on the abstract
+ * {@link Player}, not {@code ServerPlayer} -- see {@link PlayerScope}'s own class doc for why.
  */
+// see RM_SAT_020, SAT_063
 public final class PlayerResolver {
 
     private PlayerResolver() {}
@@ -36,6 +34,7 @@ public final class PlayerResolver {
         return new PlayerScope(player);
     }
 
+    /** The kind of source this resolver takes: {@code Player}. */
     public static Class<Player> sourceType() {
         return Player.class;
     }

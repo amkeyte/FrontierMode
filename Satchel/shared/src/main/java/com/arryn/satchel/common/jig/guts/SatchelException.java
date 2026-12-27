@@ -27,11 +27,13 @@ import com.arryn.satchel.common.util.out.OUT;
  */
 public abstract class SatchelException extends RuntimeException {
 
+    /** Logs {@code message} as an error. */
     protected SatchelException(String message) {
         super(message);
         OUT.error(message);
     }
 
+    /** Logs {@code message} and its cause as an error. */
     protected SatchelException(String message, Throwable cause) {
         super(message, cause);
         OUT.error(message, cause);
@@ -88,10 +90,12 @@ public abstract class SatchelException extends RuntimeException {
         private static final String PREAMBLE =
                 "A jig has been denied: ";
 
+        /** Puts this type's opening words in front of {@code message}. */
         public AccessDenied(String message) {
             super(PREAMBLE + message);
         }
 
+        /** The same, with the failure that led to it. */
         public AccessDenied(String message, Throwable cause) {
             super(PREAMBLE + message, cause);
         }
@@ -111,23 +115,31 @@ public abstract class SatchelException extends RuntimeException {
         private static final String PREAMBLE =
                 "A jig request has failed: ";
 
+        /** Puts this type's opening words in front of {@code message}. */
         public AccessFailed(String message) {
             super(PREAMBLE + message);
         }
 
+        /** The same, with the failure that led to it. */
         public AccessFailed(String message, Throwable cause) {
             super(PREAMBLE + message, cause);
         }
     }
 
+    /**
+     * Thrown when a scope has no bundle for a key. It is not logged, because {@code getOrCreate} meets it
+     * every time it makes a scope's first bundle.
+     */
     public static final class BundleNotFound extends SatchelException {
         private static final String PREAMBLE =
                 "A requested bundle was not found: ";
 
+        /** Puts this type's opening words in front of {@code message}. */
         public BundleNotFound(String message) {
             super(PREAMBLE + message, false);
         }
 
+        /** The same, with the failure that led to it. */
         public BundleNotFound(String message, Throwable cause) {
             // Unused today (every real throw site passes no cause), but kept consistent with
             // the no-arg constructor above -- same exception type, same expected-control-flow
@@ -136,53 +148,65 @@ public abstract class SatchelException extends RuntimeException {
         }
     }
 
+    /** Thrown when a scope is used before it is ready. */
     public static final class ScopeNotReady extends SatchelException {
         private static final String PREAMBLE =
                 "A Jig scopeInfo was not ready: ";
 
+        /** Puts this type's opening words in front of {@code message}. */
         public ScopeNotReady(String message) {
             super(PREAMBLE + message);
         }
 
+        /** The same, with the failure that led to it. */
         public ScopeNotReady(String message, Throwable cause) {
             super(PREAMBLE + message, cause);
         }
     }
 
+    /** Thrown when a jig has no record of a scope. */
     public static final class ScopeNotFound extends SatchelException {
         private static final String PREAMBLE =
                 "No Jig scopeInfo was found: ";
 
+        /** Puts this type's opening words in front of {@code message}. */
         public ScopeNotFound(String message) {
             super(PREAMBLE + message);
         }
 
+        /** The same, with the failure that led to it. */
         public ScopeNotFound(String message, Throwable cause) {
             super(PREAMBLE + message, cause);
         }
     }
 
+    /** Thrown for a failure that none of the other types covers. */
     public static final class Generic extends SatchelException {
         private static final String PREAMBLE =
                 "An unknown exception has occurred in Satchel: ";
 
+        /** Puts this type's opening words in front of {@code message}. */
         public Generic(String message) {
             super(PREAMBLE + message);
         }
 
+        /** The same, with the failure that led to it. */
         public Generic(String message, Throwable cause) {
             super(PREAMBLE + message, cause);
         }
     }
 
+    /** Thrown when no jig is installed under a key on this side. */
     public static final class JigNotFound extends SatchelException {
         private static final String PREAMBLE =
                 "No jig was found: ";
 
+        /** Puts this type's opening words in front of {@code message}. */
         public JigNotFound(String message) {
             super(PREAMBLE + message);
         }
 
+        /** The same, with the failure that led to it. */
         public JigNotFound(String message, Throwable cause) {
             super(PREAMBLE + message, cause);
         }
@@ -190,35 +214,41 @@ public abstract class SatchelException extends RuntimeException {
 
     /**
      * Thrown when code touches Satchel-dependent state before {@code Satchel.isReady()} for the
-     * calling side. On the client this specifically means: before the world-identity token
-     * (RM_SAT_019) has been received and bound. Deliberately distinct from {@link ScopeNotReady}
-     * (a specific, already-known scope hasn't converged to LOADED yet) -- this is "there is no
-     * valid scope identity to even ask about yet," a precondition failure, not a lifecycle-phase
-     * one. Callers that can run before readiness (rendering, commands, anything outside
-     * Satchel's own ingress) are expected to check {@code Satchel.isReady()} proactively and skip
-     * gracefully; this exception is the safety net for the ones that don't.
+     * calling side. On the client this specifically means: before the world-identity token has
+     * been received and bound. Deliberately distinct from {@link ScopeNotReady} (a specific,
+     * already-known scope hasn't converged to LOADED yet) -- this is "there is no valid scope
+     * identity to even ask about yet," a precondition failure, not a lifecycle-phase one. Callers
+     * that can run before readiness (rendering, commands, anything outside Satchel's own ingress)
+     * are expected to check {@code Satchel.isReady()} proactively and skip gracefully; this
+     * exception is the safety net for the ones that don't.
      */
+    // see RM_SAT_019
     public static final class NotReady extends SatchelException {
         private static final String PREAMBLE =
                 "Satchel is not ready yet: ";
 
+        /** Puts this type's opening words in front of {@code message}. */
         public NotReady(String message) {
             super(PREAMBLE + message);
         }
 
+        /** The same, with the failure that led to it. */
         public NotReady(String message, Throwable cause) {
             super(PREAMBLE + message, cause);
         }
     }
 
+    /** Thrown when code meant for one side runs on the other. */
     public static final class BadLogicalSide extends SatchelException {
         private static final String PREAMBLE =
                 "Unexpected logical side.";
 
+        /** Puts this type's opening words in front of {@code message}. */
         public BadLogicalSide(String message) {
             super(PREAMBLE + message);
         }
 
+        /** The same, with the failure that led to it. */
         public BadLogicalSide(String message, Throwable cause) {
             super(PREAMBLE + message, cause);
         }

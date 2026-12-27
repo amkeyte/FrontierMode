@@ -79,12 +79,12 @@ loadScripts(document, 'script');</script>
 <div class="type-signature"><span class="annotations"><a href="../../common/platform/PlatformBound.html" title="annotation interface in com.arryn.satchel.common.platform">@PlatformBound</a>(<a href="../../common/platform/PlatformBound.html#reason()">reason</a>="commands")
 </span><span class="modifiers">public final class </span><span class="element-name type-name-label">MobTrackCommands</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
-<div class="block">The in-game surface for the health mob jig's interest API (RM_SAT_021, then SAT_125), so the
- verification checklist can be exercised from chat without code access or a debugger attached to
- the running server: <code>watch</code> is <code>interest(uuid)</code>, <code>unwatch</code> is <code>
- lostInterest(uuid)</code>, <code>getfor</code> is <code>scopeFor(uuid)</code>, and <code>list</code> prints the jig's
- entries with the count against the cap. Mirrors <code>BorderCommands</code>/<code>
- BorderCommandHandler</code>'s Brigadier registration idiom.
+<div class="block">The in-game surface for the health mob jig's interest API, so the verification checklist can be
+ exercised from chat without code access or a debugger attached to the running server:
+ <code>watch</code> is <code>interest(uuid)</code>, <code>unwatch</code> is <code>lostInterest(uuid)</code>,
+ <code>getfor</code> is <code>scopeFor(uuid)</code>, and <code>list</code> prints the jig's entries with the
+ count against the cap. Mirrors <code>BorderCommands</code>/<code>BorderCommandHandler</code>'s Brigadier
+ registration idiom.
 
  <p>
  <code>watch</code>/<code>getfor</code> target "the nearest <code>Mob</code> to the command source" rather than
@@ -107,10 +107,14 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#onRegisterCommands(net.minecraftforge.event.RegisterCommandsEvent)" class="member-name-link">onRegisterCommands</a><wbr>(net.minecraftforge.event.RegisterCommandsEvent&nbsp;event)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">The loader's event for adding commands.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#register(com.mojang.brigadier.CommandDispatcher)" class="member-name-link">register</a><wbr>(com.mojang.brigadier.CommandDispatcher&lt;net.minecraft.commands.CommandSourceStack&gt;&nbsp;dispatcher)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Adds <code>/satchel mobtrack</code>, for permission level 2.</div>
+</div>
 </div>
 </div>
 </div>
@@ -132,12 +136,14 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="register(com.mojang.brigadier.CommandDispatcher)">
 <h3>register</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">register</span><wbr><span class="parameters">(com.mojang.brigadier.CommandDispatcher&lt;net.minecraft.commands.CommandSourceStack&gt;&nbsp;dispatcher)</span></div>
+<div class="block">Adds <code>/satchel mobtrack</code>, for permission level 2.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="onRegisterCommands(net.minecraftforge.event.RegisterCommandsEvent)">
 <h3>onRegisterCommands</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">onRegisterCommands</span><wbr><span class="parameters">(net.minecraftforge.event.RegisterCommandsEvent&nbsp;event)</span></div>
+<div class="block">The loader's event for adding commands.</div>
 </section>
 </li>
 </ul>

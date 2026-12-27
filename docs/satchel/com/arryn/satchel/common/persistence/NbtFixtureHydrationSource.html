@@ -102,7 +102,9 @@ implements <a href="FixtureHydrationSource.html" title="interface in com.arryn.s
 <div class="table-header col-first">Constructor</div>
 <div class="table-header col-last">Description</div>
 <div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(net.minecraft.nbt.CompoundTag)" class="member-name-link">NbtFixtureHydrationSource</a><wbr>(net.minecraft.nbt.CompoundTag&nbsp;root)</code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Reads from <code>root</code>, a compound that <a href="../bundle/SatchelBundle.html#saveAll()"><code>SatchelBundle.saveAll()</code></a> made.</div>
+</div>
 </div>
 </section>
 </li>
@@ -154,6 +156,7 @@ implements <a href="FixtureHydrationSource.html" title="interface in com.arryn.s
 <section class="detail" id="&lt;init&gt;(net.minecraft.nbt.CompoundTag)">
 <h3>NbtFixtureHydrationSource</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">NbtFixtureHydrationSource</span><wbr><span class="parameters">(net.minecraft.nbt.CompoundTag&nbsp;root)</span></div>
+<div class="block">Reads from <code>root</code>, a compound that <a href="../bundle/SatchelBundle.html#saveAll()"><code>SatchelBundle.saveAll()</code></a> made.</div>
 </section>
 </li>
 </ul>
@@ -197,6 +200,8 @@ implements <a href="FixtureHydrationSource.html" title="interface in com.arryn.s
 <dl class="notes">
 <dt>Specified by:</dt>
 <dd><code><a href="FixtureHydrationSource.html#hydrate(com.arryn.satchel.common.identity.FixtureKey,java.util.function.Supplier)">hydrate</a></code>&nbsp;in interface&nbsp;<code><a href="FixtureHydrationSource.html" title="interface in com.arryn.satchel.common.persistence">FixtureHydrationSource</a></code></dd>
+<dt>Returns:</dt>
+<dd>the new fixture, whether or not there was data</dd>
 </dl>
 </section>
 </li>

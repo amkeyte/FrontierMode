@@ -78,6 +78,8 @@ loadScripts(document, 'script');</script>
 <hr>
 <div class="type-signature"><span class="modifiers">public final class </span><span class="element-name type-name-label">LifecycleGuard</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
+<div class="block">Holds a bundle's <a href="LifecycleState.html" title="enum class in com.arryn.satchel.common.bundle"><code>LifecycleState</code></a> and refuses work that does not belong to it. A refused check throws
+ an <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/IllegalStateException.html" title="class or interface in java.lang" class="external-link"><code>IllegalStateException</code></a> that names the state it found and the one it wanted.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -90,7 +92,9 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-first">Constructor</div>
 <div class="table-header col-last">Description</div>
 <div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(com.arryn.satchel.common.bundle.LifecycleState)" class="member-name-link">LifecycleGuard</a><wbr>(<a href="LifecycleState.html" title="enum class in com.arryn.satchel.common.bundle">LifecycleState</a>&nbsp;initial)</code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Starts in <code>initial</code>.</div>
+</div>
 </div>
 </section>
 </li>
@@ -127,7 +131,9 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="LifecycleState.html" title="enum class in com.arryn.satchel.common.bundle">LifecycleState</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#state()" class="member-name-link">state</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">The state it is in now.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#transition(com.arryn.satchel.common.bundle.LifecycleState,com.arryn.satchel.common.bundle.LifecycleState)" class="member-name-link">transition</a><wbr>(<a href="LifecycleState.html" title="enum class in com.arryn.satchel.common.bundle">LifecycleState</a>&nbsp;expected,
  <a href="LifecycleState.html" title="enum class in com.arryn.satchel.common.bundle">LifecycleState</a>&nbsp;next)</code></div>
@@ -155,6 +161,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="&lt;init&gt;(com.arryn.satchel.common.bundle.LifecycleState)">
 <h3>LifecycleGuard</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">LifecycleGuard</span><wbr><span class="parameters">(<a href="LifecycleState.html" title="enum class in com.arryn.satchel.common.bundle">LifecycleState</a>&nbsp;initial)</span></div>
+<div class="block">Starts in <code>initial</code>.</div>
 </section>
 </li>
 </ul>
@@ -169,6 +176,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="state()">
 <h3>state</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="LifecycleState.html" title="enum class in com.arryn.satchel.common.bundle">LifecycleState</a></span>&nbsp;<span class="element-name">state</span>()</div>
+<div class="block">The state it is in now.</div>
 </section>
 </li>
 <li>

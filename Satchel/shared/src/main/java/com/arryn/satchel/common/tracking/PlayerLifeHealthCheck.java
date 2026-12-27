@@ -15,7 +15,7 @@ import net.minecraft.world.entity.player.Player;
 import java.util.Optional;
 
 /**
- * A player scope across death, respawn and a dimension change (SAT_131 probes 3 and 4) -- see {@link SatchelHealth}.
+ * A player scope across death, respawn and a dimension change -- see {@link SatchelHealth}.
  * {@code PlayerList.respawn} replaces the {@code ServerPlayer} instance for a connection, and a player scope outlives
  * that: it is made at login and unloaded at logout. A server-only player-host Trinket attached before the death
  * confirms, on a real death and respawn (passive, or {@code /kill}):
@@ -26,8 +26,8 @@ import java.util.Optional;
  *   {@code Scopes.of(HostJigs.PLAYER_HOST, respawnedPlayer)} reaches the consumer the Trinket holds through
  *   {@code info.listenFor};</li>
  *   <li><b>a scoped event for a dying player</b> -- a module event on the death-drops event, resolved to the player's
- *   scope, reaches the Trinket's consumer during the death, while the player is dead and not yet respawned. FRO_256's
- *   soulbound stash depends on the scope still being ready then;</li>
+ *   scope, reaches the Trinket's consumer during the death, while the player is dead and not yet respawned. A module
+ *   that stashes a player's items at death depends on the scope still being ready then;</li>
  *   <li><b>a dimension change</b> -- the same Trinket survives it and keeps ticking.</li>
  * </ul>
  * One line per kind of event, per world.
@@ -37,6 +37,7 @@ import java.util.Optional;
  * respawn, dimension-change and death-drops events, with {@link PlayerLifeHealthCheck#resolvePlayer(Entity)} as the
  * resolver of each.
  */
+// see SAT_131 probes 3 and 4, FRO_256
 final class PlayerLifeHealthCheck {
 
     private PlayerLifeHealthCheck() {}

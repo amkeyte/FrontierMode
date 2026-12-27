@@ -14,7 +14,7 @@ import java.util.Optional;
 import java.util.function.Consumer;
 
 /**
- * Tick order across the two hosts (SAT_134 probe 2) -- see {@link SatchelHealth}. Four server-only
+ * Tick order across the two hosts -- see {@link SatchelHealth}. Four server-only
  * host Trinkets, two in each direction, because the foundation's one global list sorts by {@code
  * order} and only then by jig registration index, and the level host registers before the player host:
  * <ul>
@@ -28,6 +28,7 @@ import java.util.function.Consumer;
  * Each writer stamps the foundation's tick number in each phase; each reader compares it with the
  * current tick in the same phase. All four are {@link HostProbe}s, so they also confirm their own life.
  */
+// see SAT_134 probe 2
 final class HostOrderHealthCheck {
 
     private HostOrderHealthCheck() {}

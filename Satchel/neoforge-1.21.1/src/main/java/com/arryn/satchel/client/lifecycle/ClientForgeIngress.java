@@ -15,16 +15,17 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 
 /**
- * Forge ingress for client-side scopeInfo discovery -- {@code Level} sources (every jig kind
- * whose config opts into {@code BOTH}) and, since SAT_063, {@code Player} sources for {@code
- * PlayerJig} consumers that do the same: one listener per event, each of which reads the values out
- * of the event, applies the event's own guard and calls {@link ClientLifecycle} (SAT_180), where the
- * ordering lives. A listener holds no logic of its own.
+ * Forge ingress for client-side scopeInfo discovery -- {@code Level} sources (every jig kind whose
+ * config opts into {@code BOTH}) and {@code Player} sources for {@code PlayerJig} consumers that do
+ * the same: one listener per event, each of which reads the values out of the event, applies the
+ * event's own guard and calls {@link ClientLifecycle}, where the ordering lives. A listener holds no
+ * logic of its own.
  * <p>
  * Mirrors server ingress but:
  * - tolerant of "no jigs installed / no jigs recognize this source"
  * - drives client-side foundation lifecycle pulses
  */
+// see SAT_063, SAT_180
 @EventBusSubscriber(
         modid = SatchelMod.MODID,
         bus = EventBusSubscriber.Bus.GAME,
@@ -41,6 +42,7 @@ public final class ClientForgeIngress {
      * Bootstrap
      * ========================================================== */
 
+    /** A client level began to load: the first one boots the client's foundation. */
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onFirstLevelLoad(LevelEvent.Load e) {
         if (!(e.getLevel() instanceof ClientLevel)) return;
@@ -51,6 +53,7 @@ public final class ClientForgeIngress {
     /* =============================================================
      * Scope discovery — LEVEL (client)
      * ========================================================== */
+    /** A client level loaded: introduces it to the jigs. */
     @SubscribeEvent
     public static void onLevelDiscover(LevelEvent.Load e) {
         if (!(e.getLevel() instanceof ClientLevel level)) return;
@@ -58,6 +61,7 @@ public final class ClientForgeIngress {
         ClientLifecycle.levelLoaded(level);
     }
 
+    /** A client level unloaded: unloads its scopes. */
     @SubscribeEvent
     public static void onLevelUnload(LevelEvent.Unload e) {
         if (!(e.getLevel() instanceof ClientLevel level)) return;
@@ -69,6 +73,7 @@ public final class ClientForgeIngress {
      * World-identity token sync (RM_SAT_019)
      * ========================================================== */
 
+    /** The client is leaving its world: clears what the world left behind. */
     @SubscribeEvent
     public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut e) {
         ClientLifecycle.loggingOut();
@@ -83,6 +88,7 @@ public final class ClientForgeIngress {
     // world-identity token clearing) -- mirrors ServerForgeIngress's own "one clearly-named
     // place per concern" split between onPlayerScopeDiscover and onPlayerLoggedIn.
 
+    /** The local player logged in: introduces them to the jigs. */
     @SubscribeEvent
     public static void onPlayerScopeDiscover(ClientPlayerNetworkEvent.LoggingIn e) {
         LocalPlayer player = e.getPlayer();
@@ -91,6 +97,7 @@ public final class ClientForgeIngress {
         ClientLifecycle.introducePlayer(player);
     }
 
+    /** The local player logged out: unloads their scopes. */
     @SubscribeEvent
     public static void onPlayerScopeUnload(ClientPlayerNetworkEvent.LoggingOut e) {
         // @Nullable on this specific event -- may be null when creating a new integrated server
@@ -121,6 +128,7 @@ public final class ClientForgeIngress {
      * Execution pulse
      * ========================================================== */
 
+    /** A client tick: at its end, runs one pulse. */
     @SubscribeEvent
     public static void onExecutionPulse(ClientTickEvent.Post e) {
         ClientLifecycle.tick();

@@ -77,9 +77,15 @@ loadScripts(document, 'script');</script>
 </div>
 </div>
 <section class="class-description" id="class-description">
+<dl class="notes">
+<dt>Record Components:</dt>
+<dd><code><span id="param-key">key</span></code> - the fixture's key</dd>
+<dd><code><span id="param-factory">factory</span></code> - makes the fixture</dd>
+</dl>
 <hr>
 <div class="type-signature"><span class="modifiers">public record </span><span class="element-name type-name-label">FixtureRegistration&lt;T extends <a href="../../fixture/SatchelFixture.html" title="class in com.arryn.satchel.common.fixture">SatchelFixture</a>&gt;</span>(<a href="../../identity/FixtureKey.html" title="class in com.arryn.satchel.common.identity">FixtureKey</a>&lt;<a href="FixtureRegistration.html" title="type parameter in FixtureRegistration">T</a> extends <a href="../../fixture/SatchelFixture.html" title="class in com.arryn.satchel.common.fixture">SatchelFixture</a>&gt;&nbsp;key, <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/Supplier.html" title="class or interface in java.util.function" class="external-link">Supplier</a>&lt;? extends <a href="FixtureRegistration.html" title="type parameter in FixtureRegistration">T</a> extends <a href="../../fixture/SatchelFixture.html" title="class in com.arryn.satchel.common.fixture">SatchelFixture</a>&gt;&nbsp;factory)
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Record.html" title="class or interface in java.lang" class="external-link">Record</a></span></div>
+<div class="block">One fixture of a bundle registered through <a href="BundleFactories.html" title="class in com.arryn.satchel.common.bundle.builder"><code>BundleFactories</code></a>.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -118,7 +124,7 @@ loadScripts(document, 'script');</script>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/Supplier.html" title="class or interface in java.util.function" class="external-link">Supplier</a>&lt;? extends <a href="FixtureRegistration.html" title="type parameter in FixtureRegistration">T</a>&gt;</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#factory()" class="member-name-link">factory</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Returns the value of the <code>factory</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-factory"><code>factory</code></a> record component.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final int</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#hashCode()" class="member-name-link">hashCode</a>()</code></div>
@@ -128,7 +134,7 @@ loadScripts(document, 'script');</script>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../../identity/FixtureKey.html" title="class in com.arryn.satchel.common.identity">FixtureKey</a>&lt;<a href="FixtureRegistration.html" title="type parameter in FixtureRegistration">T</a>&gt;</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#key()" class="member-name-link">key</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Returns the value of the <code>key</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-key"><code>key</code></a> record component.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#toString()" class="member-name-link">toString</a>()</code></div>
@@ -160,8 +166,8 @@ loadScripts(document, 'script');</script>
 <div class="block">Creates an instance of a <code>FixtureRegistration</code> record class.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>key</code> - the value for the <code>key</code> record component</dd>
-<dd><code>factory</code> - the value for the <code>factory</code> record component</dd>
+<dd><code>key</code> - the value for the <a href="#param-key"><code>key</code></a> record component</dd>
+<dd><code>factory</code> - the value for the <a href="#param-factory"><code>factory</code></a> record component</dd>
 </dl>
 </section>
 </li>
@@ -218,10 +224,10 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="key()">
 <h3>key</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="../../identity/FixtureKey.html" title="class in com.arryn.satchel.common.identity">FixtureKey</a>&lt;<a href="FixtureRegistration.html" title="type parameter in FixtureRegistration">T</a>&gt;</span>&nbsp;<span class="element-name">key</span>()</div>
-<div class="block">Returns the value of the <code>key</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-key"><code>key</code></a> record component.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>the value of the <code>key</code> record component</dd>
+<dd>the value of the <a href="#param-key"><code>key</code></a> record component</dd>
 </dl>
 </section>
 </li>
@@ -229,10 +235,10 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="factory()">
 <h3>factory</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/Supplier.html" title="class or interface in java.util.function" class="external-link">Supplier</a>&lt;? extends <a href="FixtureRegistration.html" title="type parameter in FixtureRegistration">T</a>&gt;</span>&nbsp;<span class="element-name">factory</span>()</div>
-<div class="block">Returns the value of the <code>factory</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-factory"><code>factory</code></a> record component.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>the value of the <code>factory</code> record component</dd>
+<dd>the value of the <a href="#param-factory"><code>factory</code></a> record component</dd>
 </dl>
 </section>
 </li>

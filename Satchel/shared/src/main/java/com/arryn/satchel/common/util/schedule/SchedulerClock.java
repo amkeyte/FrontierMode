@@ -4,12 +4,11 @@ import java.util.function.LongSupplier;
 
 /**
  * A monotonic "elapsed" counter, queried on demand -- what {@link TickThrottler} and
- * {@link TickDelay} both gate against. Implementations decide what a unit is: real game
- * ticks, wall time, number of times this clock has been polled ({@link AutoClock}), anything
- * monotonic. Moved out from under {@code TickThrottler}'s own namespace (SAT_070) once
- * {@link TickDelay}, an unrelated consumer, needed the same clock abstraction -- named for the
- * role, not for either specific gate built on top of it.
+ * {@link TickDelay} both gate against. Implementations decide what a unit is: real game ticks,
+ * wall time, number of times this clock has been polled ({@link AutoClock}), anything
+ * monotonic. Named for the role, not for either specific gate built on top of it.
  */
+// see SAT_070
 public interface SchedulerClock {
     /**
      * The elapsed number of whatever unit the implementation counts.
@@ -17,6 +16,7 @@ public interface SchedulerClock {
      */
     long elapsed();
 
+    /** {@link #elapsed()} as a supplier. */
     LongSupplier elapsedSupplier();
 
     /**
@@ -42,6 +42,7 @@ public interface SchedulerClock {
      * A {@link SchedulerClock} that can be manually advanced by whatever drives it.
      */
     interface TickableClockSource extends SchedulerClock {
+        /** Advances the clock. */
         void tick();
     }
 

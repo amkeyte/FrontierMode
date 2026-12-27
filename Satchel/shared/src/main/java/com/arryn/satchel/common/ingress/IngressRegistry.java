@@ -42,6 +42,8 @@ public final class IngressRegistry {
     }
 
     /**
+     * Registers a module's ingress for one side or both. The factory runs once for each side, as that side boots.
+     *
      * @throws IllegalStateException if a side this applies to has already booted
      */
     public static synchronized void register(

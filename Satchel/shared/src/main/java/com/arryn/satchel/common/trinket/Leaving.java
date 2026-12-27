@@ -19,9 +19,6 @@ import com.arryn.satchel.common.jig.guts.ScopeInfo;
  * </ul>
  *
  * A dynamic Trinket forwards {@code onLeave} to its subscribers that implement this.
- *
- * <p>
- * <b>Unstable:</b> see {@link Trinket}.
  */
 public interface Leaving extends Trinket {
 

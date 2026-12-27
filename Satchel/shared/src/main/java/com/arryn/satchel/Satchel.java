@@ -222,7 +222,7 @@ public final class Satchel {
     /**
      * Collapses the three-step "safe to touch yet" check a caller otherwise hand-writes before
      * every scope-info read -- {@link #isReady()}, then {@link LogicalFoundation#tryScopeInfo},
-     * then {@link ScopeInfo#isReady()} -- into one call, one empty-vs-present result (SAT_077).
+     * then {@link ScopeInfo#isReady()} -- into one call, one empty-vs-present result.
      * Every check here degrades to an empty {@code Optional}, never a throw -- the same "standby,
      * don't crash" contract each of the three steps already carries on its own.
      *
@@ -241,6 +241,7 @@ public final class Satchel {
      * hand; this is the layer underneath that, for a caller that doesn't have one yet and needs to
      * find out whether it safely can.
      */
+    // see SAT_077
     public static Optional<ScopeInfo> tryReadyScopeInfo(JigKey<?> jigKey, SatchelScope scope) {
         if (!isReady()) return Optional.empty();
         return require().tryScopeInfo(jigKey, scope).filter(ScopeInfo::isReady);
@@ -250,6 +251,11 @@ public final class Satchel {
      * Installation / activation
      * ========================================================== */
 
+    /**
+     * Installs the runtime for one side. Called by that side's booter.
+     *
+     * @throws IllegalStateException if the side has one already
+     */
     public static void installFoundation(LogicalFoundation foundation) {
         Objects.requireNonNull(foundation, "foundation");
 
@@ -453,6 +459,12 @@ public final class Satchel {
         return f.requireJigInfo(jigKey).jig.getOrCreate(scope, bundleKey);
     }
 
+    /**
+     * Fails unless the calling thread is the server's.
+     *
+     * @throws SatchelException.BadLogicalSide on the client's thread
+     * @throws IllegalStateException on a thread bound to neither side
+     */
     public static void requireServer() {
         var side = require().side();
         if (side != LogicalSide.SERVER) {
@@ -461,6 +473,13 @@ public final class Satchel {
             ) ;
         }
     }
+
+    /**
+     * Fails unless the calling thread is the client's.
+     *
+     * @throws SatchelException.BadLogicalSide on the server's thread
+     * @throws IllegalStateException on a thread bound to neither side
+     */
     public static void requireClient() {
         var side = require().side();
         if (side != LogicalSide.CLIENT) {

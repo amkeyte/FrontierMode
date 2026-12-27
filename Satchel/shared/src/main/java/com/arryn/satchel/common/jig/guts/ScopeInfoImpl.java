@@ -45,6 +45,12 @@ public final class ScopeInfoImpl implements IJigConfigurable, ContextKeyed, Scop
     private long lastExecutionPulse = -1;
     private long lastJigTick = -1;
 
+    /**
+     * The record of a new scope, not loaded yet.
+     *
+     * @param source the game object the scope was made from
+     * @param creationSequence see {@link #creationSequence()}
+     */
     public ScopeInfoImpl(
             SatchelScope scope,
             Object source,
@@ -84,10 +90,12 @@ public final class ScopeInfoImpl implements IJigConfigurable, ContextKeyed, Scop
         return scope;
     }
 
+    /** The game object the scope was made from. */
     public Object source() {
         return source;
     }
 
+    /** The scope's id. */
     public UUID scopeId() {
         return scope.uuid();
     }
@@ -124,10 +132,16 @@ public final class ScopeInfoImpl implements IJigConfigurable, ContextKeyed, Scop
     // Lifecycle
     // ---------------------------------------------------------------------
 
+    /** Where the scope is in its life. */
     public Phase phase() {
         return phase;
     }
 
+    /**
+     * Moves the scope to {@code next}, and notes the time when it loads or has unloaded.
+     *
+     * @throws IllegalStateException if it is already loaded and {@code next} is {@link Phase#LOADED}
+     */
     public void setPhase(Phase next) {
         Objects.requireNonNull(next, "phase");
         requireConfig();
@@ -199,10 +213,12 @@ public final class ScopeInfoImpl implements IJigConfigurable, ContextKeyed, Scop
         lastJigTick = tick;
     }
 
+    /** The tick of the scope's last execution pulse. Always -1, because nothing records it. */
     public long lastExecutionPulse() {
         return lastExecutionPulse;
     }
 
+    /** The tick of the scope's last jig tick. Always -1, because nothing records it. */
     public long lastJigTick() {
         return lastJigTick;
     }
@@ -211,10 +227,18 @@ public final class ScopeInfoImpl implements IJigConfigurable, ContextKeyed, Scop
     // Phase Enum
     // ---------------------------------------------------------------------
 
+    /** Where a scope is in its life. */
     public enum Phase {
+        /** Created, and not loaded yet. */
         NEW,
+        /** In use. */
         LOADED,
+        /**
+         * Being torn down. {@code ScopeEvent.Unloaded} is posted in this phase, while its bundles can still
+         * be read.
+         */
         UNLOADING,
+        /** Torn down. */
         UNLOADED
     }
 
@@ -254,6 +278,8 @@ public final class ScopeInfoImpl implements IJigConfigurable, ContextKeyed, Scop
                 ", phase=" + phase +
                 "]";
     }
+
+    /** The level the scope is in, or null if the jig gives no way to find it. */
     public Level referenceLevel() {
         requireConfig();
 
@@ -359,6 +385,7 @@ public final class ScopeInfoImpl implements IJigConfigurable, ContextKeyed, Scop
         this.jigInfo = Objects.requireNonNull(jigInfo, "jigInfo");
     }
 
+    /** The record of the jig this scope belongs to. */
     public JigInfo jigInfo() {
         return jigInfo;
     }

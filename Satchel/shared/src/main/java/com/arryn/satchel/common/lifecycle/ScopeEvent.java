@@ -27,6 +27,7 @@ public abstract sealed class ScopeEvent
 
     private final ScopeInfo info;
 
+    /** An event about the scope {@code info} describes. */
     protected ScopeEvent(ScopeInfo info) {
         this.info = Objects.requireNonNull(info, "info");
     }
@@ -67,6 +68,7 @@ public abstract sealed class ScopeEvent
      * activation — only that the scopeInfo is now known and trackable.
      */
     public static final class Loaded extends ScopeEvent {
+        /** Posted by Satchel only. */
         public Loaded(ScopeInfo info) {
             super(info);
         }
@@ -80,6 +82,7 @@ public abstract sealed class ScopeEvent
      * and any data associated with it.
      */
     public static final class Unloaded extends ScopeEvent {
+        /** Posted by Satchel only. */
         public Unloaded(ScopeInfo info) {
             super(info);
         }

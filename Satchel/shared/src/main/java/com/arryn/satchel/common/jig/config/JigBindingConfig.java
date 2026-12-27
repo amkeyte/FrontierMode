@@ -27,40 +27,52 @@ import java.util.function.Function;
  */
 public abstract class JigBindingConfig<S extends SatchelScope, SRC> {
 
+    /** For a jig kind's config to extend. */
     protected JigBindingConfig() {}
 
     /* =============================================================
      * Accessors
      * ========================================================== */
 
+    /** The class of the jig to create. */
     public Class<? extends SatchelJig<S>> jigType() {
         return presets().jigType;
     }
 
+    /** The class of the jig's coupler. */
     public Class<? extends ScopeCoupler> couplerType() {
         return presets().couplerClass;
     }
 
+    /** The class of the jig's scopes. */
     public Class<S> scopeType() {
         return presets().scopeType;
     }
 
+    /**
+     * The class of game object a scope is made from. An object of any other class never reaches the {@link
+     * #scopeResolver()}.
+     */
     public Class<SRC> sourceType() {
         return presets().sourceType;
     }
 
+    /** The side or sides the jig applies to. The compiler sets it from the registration. */
     public JigPolicies.SideApplicability sideApplicability() {
         return presets().sideApplicability;
     }
 
+    /** What finds the scope for a game object. */
     public JigBinding.ScopeResolver<S> scopeResolver() {
         return presets().scopeResolver;
     }
 
+    /** What derives a scope's id from its game object. */
     public JigBinding.UuidDerterminer<SRC> uuidDeriver() {
         return presets().uuidDeterminer;
     }
 
+    /** What finds the level a scope is in, or null if none was set. */
     public Function<S, Level> referenceLevelResolver(){return presets().referenceLevel;}
 
 
@@ -68,6 +80,7 @@ public abstract class JigBindingConfig<S extends SatchelScope, SRC> {
      * Mutators (fluent)
      * ========================================================== */
 
+    /** Sets the class of the jig to create. It needs a public constructor with no arguments. */
     public JigBindingConfig<S, SRC> jigType(
             Class<? extends SatchelJig<S>> type
     ) {
@@ -75,6 +88,7 @@ public abstract class JigBindingConfig<S extends SatchelScope, SRC> {
         return this;
     }
 
+    /** Sets the class of the jig's coupler. It needs a public constructor with no arguments. */
     public JigBindingConfig<S, SRC> couplerType(
             Class<? extends ScopeCoupler> type
     ) {
@@ -82,6 +96,7 @@ public abstract class JigBindingConfig<S extends SatchelScope, SRC> {
         return this;
     }
 
+    /** Sets the class of the jig's scopes. */
     public JigBindingConfig<S, SRC> scopeType(
             Class<S> type
     ) {
@@ -89,6 +104,7 @@ public abstract class JigBindingConfig<S extends SatchelScope, SRC> {
         return this;
     }
 
+    /** Sets the class of game object a scope is made from. */
     public JigBindingConfig<S, SRC> sourceType(
             Class<SRC> type
     ) {
@@ -112,6 +128,7 @@ public abstract class JigBindingConfig<S extends SatchelScope, SRC> {
         return this;
     }
 
+    /** Sets what finds the scope for a game object. */
     public JigBindingConfig<S, SRC> scopeResolver(
             JigBinding.ScopeResolver<S> resolver
     ) {
@@ -119,6 +136,7 @@ public abstract class JigBindingConfig<S extends SatchelScope, SRC> {
         return this;
     }
 
+    /** Sets what derives a scope's id from its game object. */
     public JigBindingConfig<S, SRC> UUIDDeterminer(
             JigBinding.UuidDerterminer<SRC> deriver
     ) {
@@ -127,15 +145,13 @@ public abstract class JigBindingConfig<S extends SatchelScope, SRC> {
     }
 
     /**
-     * Sets the resolver {@code ScopeEngine_Server.resolveServerLevel} uses to find the {@code
-     * ServerLevel} a persistence/networking/clock capability needs (see {@code
-     * ScopeInfo#referenceLevel()}). Only ever consulted server-side. Was previously settable only
-     * from inside a {@code JigConfig} subclass's own {@code createPresets()} (see {@code
-     * LevelJigConfig}'s {@code LevelScope::level} default) -- no fluent setter existed for an
-     * external caller (a consumer whose jig config, like {@code PlayerJigConfig}, has no single
-     * correct default) to supply its own. Added alongside {@code referenceLevel}'s other fluent
-     * mutators once a real consumer needed exactly that (SAT_063).
+     * Sets the resolver {@code ScopeEngine_Server.resolveServerLevel} uses to find the
+     * {@code ServerLevel} a persistence/networking/clock capability needs (see
+     * {@code ScopeInfo#referenceLevel()}). Only ever consulted server-side. {@code LevelJigConfig}
+     * defaults it to {@code LevelScope::level}; a consumer whose jig config, like
+     * {@code PlayerJigConfig}, has no single correct default supplies its own here.
      */
+    // see SAT_063
     public JigBindingConfig<S, SRC> referenceLevel(
             Function<S, Level> resolver
     ) {
@@ -147,12 +163,14 @@ public abstract class JigBindingConfig<S extends SatchelScope, SRC> {
      * Preset access
      * ========================================================== */
 
+    /** The stored values these methods read and write. */
     protected abstract Presets<S, SRC> presets();
 
     /* =============================================================
      * Preset node (owned by JigConfig)
      * ========================================================== */
 
+    /** The stored values behind a {@link JigBindingConfig}. */
     public static class Presets<S extends SatchelScope, SRC> {
 
         /**
@@ -196,6 +214,8 @@ public abstract class JigBindingConfig<S extends SatchelScope, SRC> {
          * Required unless scopes are ephemeral.
          */
         public JigBinding.UuidDerterminer<SRC> uuidDeterminer;
+
+        /** Finds the level a scope is in. Optional, null if not set. */
         public Function<S, Level> referenceLevel;
     }
 }

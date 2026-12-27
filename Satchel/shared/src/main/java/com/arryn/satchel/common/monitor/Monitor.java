@@ -95,6 +95,8 @@ public final class Monitor {
     }
 
     /**
+     * A monitor with nothing recorded yet.
+     *
      * @param clock   nanoseconds, from a clock that only goes forward
      * @param gcNanos how long the Java runtime has paused the program so far, in nanoseconds
      * @param log     where the slow tick and minute lines go, one call for each line
@@ -408,6 +410,7 @@ public final class Monitor {
         return lastTick;
     }
 
+    /** The numbers kept for the recent ticks. */
     public MonitorWindow window() {
         return window;
     }

@@ -34,6 +34,7 @@ public final class FoundationLifecycleDispatcher {
 
     private Phase phase = Phase.NEW;
 
+    /** Drives {@code foundation}, which starts out new. */
     public FoundationLifecycleDispatcher(LogicalFoundation foundation) {
         this.foundation = Objects.requireNonNull(foundation, "foundation");
     }
@@ -141,14 +142,17 @@ public final class FoundationLifecycleDispatcher {
      * State queries
      * ========================================================== */
 
+    /** Whether the foundation has started and not stopped. */
     public boolean isStarted() {
         return phase == Phase.STARTED;
     }
 
+    /** Whether the foundation has stopped. Nothing stops one, so this is always false. */
     public boolean isStopped() {
         return phase == Phase.STOPPED;
     }
 
+    /** Whether the foundation has yet to start. */
     public boolean isNew() {
         return phase == Phase.NEW;
     }

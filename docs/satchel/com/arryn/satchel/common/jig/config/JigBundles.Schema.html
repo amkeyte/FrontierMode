@@ -78,12 +78,17 @@ loadScripts(document, 'script');</script>
 </div>
 <section class="class-description" id="class-description">
 <dl class="notes">
+<dt>Record Components:</dt>
+<dd><code><span id="param-bundles">bundles</span></code> - the declarations, empty for a jig that holds no data</dd>
+</dl>
+<dl class="notes">
 <dt>Enclosing class:</dt>
 <dd><a href="JigBundles.html" title="class in com.arryn.satchel.common.jig.config">JigBundles</a></dd>
 </dl>
 <hr>
 <div class="type-signature"><span class="modifiers">public static record </span><span class="element-name type-name-label">JigBundles.Schema&lt;S extends <a href="../guts/SatchelScope.html" title="interface in com.arryn.satchel.common.jig.guts">SatchelScope</a>&gt;</span>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="JigBundles.BundleDecl.html" title="class in com.arryn.satchel.common.jig.config">JigBundles.BundleDecl</a>&lt;<a href="JigBundles.Schema.html" title="type parameter in JigBundles.Schema">S</a> extends <a href="../guts/SatchelScope.html" title="interface in com.arryn.satchel.common.jig.guts">SatchelScope</a>,<wbr>?&gt;&gt;&nbsp;bundles)
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Record.html" title="class or interface in java.lang" class="external-link">Record</a></span></div>
+<div class="block">Every bundle a jig declares.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -97,7 +102,7 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(java.util.List)" class="member-name-link">Schema</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="JigBundles.BundleDecl.html" title="class in com.arryn.satchel.common.jig.config">JigBundles.BundleDecl</a>&lt;<a href="JigBundles.Schema.html" title="type parameter in JigBundles.Schema">S</a>,<wbr>?&gt;&gt;&nbsp;bundles)</code></div>
 <div class="col-last even-row-color">
-<div class="block">Creates an instance of a <code>Schema</code> record class.</div>
+<div class="block">Refuses a null list.</div>
 </div>
 </div>
 </section>
@@ -116,7 +121,7 @@ loadScripts(document, 'script');</script>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="JigBundles.BundleDecl.html" title="class in com.arryn.satchel.common.jig.config">JigBundles.BundleDecl</a>&lt;<a href="JigBundles.Schema.html" title="type parameter in JigBundles.Schema">S</a>,<wbr>?&gt;&gt;</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#bundles()" class="member-name-link">bundles</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Returns the value of the <code>bundles</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-bundles"><code>bundles</code></a> record component.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final boolean</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#equals(java.lang.Object)" class="member-name-link">equals</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;o)</code></div>
@@ -154,11 +159,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="&lt;init&gt;(java.util.List)">
 <h3>Schema</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">Schema</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="JigBundles.BundleDecl.html" title="class in com.arryn.satchel.common.jig.config">JigBundles.BundleDecl</a>&lt;<a href="JigBundles.Schema.html" title="type parameter in JigBundles.Schema">S</a>,<wbr>?&gt;&gt;&nbsp;bundles)</span></div>
-<div class="block">Creates an instance of a <code>Schema</code> record class.</div>
-<dl class="notes">
-<dt>Parameters:</dt>
-<dd><code>bundles</code> - the value for the <code>bundles</code> record component</dd>
-</dl>
+<div class="block">Refuses a null list.</div>
 </section>
 </li>
 </ul>
@@ -214,10 +215,10 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="bundles()">
 <h3>bundles</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="JigBundles.BundleDecl.html" title="class in com.arryn.satchel.common.jig.config">JigBundles.BundleDecl</a>&lt;<a href="JigBundles.Schema.html" title="type parameter in JigBundles.Schema">S</a>,<wbr>?&gt;&gt;</span>&nbsp;<span class="element-name">bundles</span>()</div>
-<div class="block">Returns the value of the <code>bundles</code> record component.</div>
+<div class="block">Returns the value of the <a href="#param-bundles"><code>bundles</code></a> record component.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>the value of the <code>bundles</code> record component</dd>
+<dd>the value of the <a href="#param-bundles"><code>bundles</code></a> record component</dd>
 </dl>
 </section>
 </li>

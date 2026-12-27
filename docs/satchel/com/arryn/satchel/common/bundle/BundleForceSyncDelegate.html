@@ -79,10 +79,11 @@ loadScripts(document, 'script');</script>
 <hr>
 <div class="type-signature"><span class="annotations"><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/FunctionalInterface.html" title="class or interface in java.lang" class="external-link">@FunctionalInterface</a>
 </span><span class="modifiers">public interface </span><span class="element-name type-name-label">BundleForceSyncDelegate</span></div>
-<div class="block">SAT_081: engine-installed callback behind <a href="SatchelBundle.html#forceSync()"><code>SatchelBundle.forceSync()</code></a> -- a
- caller-directed immediate network push, distinct from the fixed-interval timer <a href="BundleSyncDelegate.html" title="interface in com.arryn.satchel.common.bundle"><code>BundleSyncDelegate</code></a> rides. Zero-arg by design, same as <a href="BundleFlushDelegate.html" title="interface in com.arryn.satchel.common.bundle"><code>BundleFlushDelegate</code></a>: the engine
- binds <code>ScopeInfo</code>/<code>BundleKey</code> in at attach time, so the bundle-facing call needs
- nothing from the caller.</div>
+<div class="block">Engine-installed callback behind <a href="SatchelBundle.html#forceSync()"><code>SatchelBundle.forceSync()</code></a> -- a caller-directed
+ immediate network push, distinct from the fixed-interval timer <a href="BundleSyncDelegate.html" title="interface in com.arryn.satchel.common.bundle"><code>BundleSyncDelegate</code></a>
+ rides. Zero-arg by design, same as <a href="BundleFlushDelegate.html" title="interface in com.arryn.satchel.common.bundle"><code>BundleFlushDelegate</code></a>: the engine binds
+ <code>ScopeInfo</code>/<code>BundleKey</code> in at attach time, so the bundle-facing call needs nothing
+ from the caller.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -99,7 +100,9 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#push()" class="member-name-link">push</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">Sends the bundle this delegate was made for to clients now.</div>
+</div>
 </div>
 </div>
 </div>
@@ -118,6 +121,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="push()">
 <h3>push</h3>
 <div class="member-signature"><span class="return-type">void</span>&nbsp;<span class="element-name">push</span>()</div>
+<div class="block">Sends the bundle this delegate was made for to clients now.</div>
 </section>
 </li>
 </ul>

@@ -49,6 +49,7 @@ public abstract class SatchelEventHandler<N> {
     private LogicalFoundation foundation;
     private MonitorItem item;
 
+    /** A handler for {@code nativeType}. */
     protected SatchelEventHandler(Class<N> nativeType) {
         this.nativeType = Objects.requireNonNull(nativeType, "nativeType");
     }

@@ -79,7 +79,7 @@ loadScripts(document, 'script');</script>
 <hr>
 <div class="type-signature"><span class="annotations"><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/FunctionalInterface.html" title="class or interface in java.lang" class="external-link">@FunctionalInterface</a>
 </span><span class="modifiers">public interface </span><span class="element-name type-name-label">BundleFlushDelegate</span></div>
-<div class="block">SAT_068: engine-installed callback behind <a href="SatchelBundle.html#forceWriteToDisk()"><code>SatchelBundle.forceWriteToDisk()</code></a> -- a
+<div class="block">Engine-installed callback behind <a href="SatchelBundle.html#forceWriteToDisk()"><code>SatchelBundle.forceWriteToDisk()</code></a> -- a
  caller-directed immediate disk write, distinct from the automatic dirty-driven cadence
  <code>FlushPolicy</code> controls. Zero-arg by design: unlike <a href="BundleSyncDelegate.html" title="interface in com.arryn.satchel.common.bundle"><code>BundleSyncDelegate</code></a>, the
  engine binds <code>ScopeInfo</code>/<code>BundleKey</code> into the delegate at attach time (they don't
@@ -100,7 +100,9 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#flush()" class="member-name-link">flush</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">Writes the bundle this delegate was made for to disk now.</div>
+</div>
 </div>
 </div>
 </div>
@@ -119,6 +121,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="flush()">
 <h3>flush</h3>
 <div class="member-signature"><span class="return-type">void</span>&nbsp;<span class="element-name">flush</span>()</div>
+<div class="block">Writes the bundle this delegate was made for to disk now.</div>
 </section>
 </li>
 </ul>

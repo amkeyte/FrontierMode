@@ -7,9 +7,9 @@ import java.util.Objects;
 import java.util.UUID;
 
 /**
- * SatchelScope representing a tagged {@link Mob} -- the fourth jig kind (RM_SAT_021, "Frank").
- * Mirrors {@link com.arryn.satchel.common.jig.player.PlayerScope}'s shape for the scope/config
- * plumbing, with two deliberate departures documented on Jig & Scope Runtime's MobJig section:
+ * SatchelScope representing a tagged {@link Mob}. Mirrors
+ * {@link com.arryn.satchel.common.jig.player.PlayerScope}'s shape for the scope/config plumbing,
+ * with two deliberate departures:
  * <ul>
  *   <li>Holds a {@link Mob} directly, not the broader {@code LivingEntity} -- {@code LivingEntity}
  *   includes {@code Player}/{@code ServerPlayer}, which {@code PlayerJig} already owns, and typing
@@ -19,10 +19,12 @@ import java.util.UUID;
  *   live directly on this class instead.</li>
  * </ul>
  */
+// see RM_SAT_021, wiki satchel/architecture/jig-kinds
 public class MobScope extends ASatchelScope {
 
     private final Mob mob;
 
+    /** A scope for {@code mob}, with the UUID {@link MobScope#resolveUUID} gives it. */
     public MobScope(Mob mob) {
         // resolveUUID(Object) is the one real UUID-derivation implementation -- MobScope keeps
         // no copy of its own, same discipline PlayerScope follows for PlayerResolver.determineUUID.
@@ -33,6 +35,7 @@ public class MobScope extends ASatchelScope {
         this.mob = Objects.requireNonNull(mob, "mob");
     }
 
+    /** The mob. It stays the same object for the life of the scope. */
     public Mob mob() {
         return mob;
     }

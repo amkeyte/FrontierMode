@@ -40,7 +40,7 @@ loadScripts(document, 'script');</script>
 <div>
 <ul class="sub-nav-list">
 <li>Package:&nbsp;</li>
-<li>Description&nbsp;|&nbsp;</li>
+<li><a href="#package-description">Description</a>&nbsp;|&nbsp;</li>
 <li>Related Packages&nbsp;|&nbsp;</li>
 <li><a href="#class-summary">Classes and Interfaces</a></li>
 </ul>
@@ -60,6 +60,10 @@ loadScripts(document, 'script');</script>
 </div>
 <hr>
 <div class="package-signature">package <span class="element-name">com.arryn.satchel.server.commands</span></div>
+<section class="package-description" id="package-description">
+<div class="block">The <code>/satchel</code> commands, for permission level 2: mob tracking, the monitor, Trinkets, Tunables and
+ tuning tables.</div>
+</section>
 <section class="summary">
 <ul class="summary-list">
 <li>
@@ -70,11 +74,11 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color class-summary class-summary-tab2"><a href="MobTrackCommands.html" title="class in com.arryn.satchel.server.commands">MobTrackCommands</a></div>
 <div class="col-last even-row-color class-summary class-summary-tab2">
-<div class="block">The in-game surface for the health mob jig's interest API (RM_SAT_021, then SAT_125), so the
- verification checklist can be exercised from chat without code access or a debugger attached to
- the running server: <code>watch</code> is <code>interest(uuid)</code>, <code>unwatch</code> is <code>
- lostInterest(uuid)</code>, <code>getfor</code> is <code>scopeFor(uuid)</code>, and <code>list</code> prints the jig's
- entries with the count against the cap.</div>
+<div class="block">The in-game surface for the health mob jig's interest API, so the verification checklist can be
+ exercised from chat without code access or a debugger attached to the running server:
+ <code>watch</code> is <code>interest(uuid)</code>, <code>unwatch</code> is <code>lostInterest(uuid)</code>,
+ <code>getfor</code> is <code>scopeFor(uuid)</code>, and <code>list</code> prints the jig's entries with the
+ count against the cap.</div>
 </div>
 <div class="col-first odd-row-color class-summary class-summary-tab2"><a href="MonitorCommands.html" title="class in com.arryn.satchel.server.commands">MonitorCommands</a></div>
 <div class="col-last odd-row-color class-summary class-summary-tab2">
@@ -84,17 +88,17 @@ loadScripts(document, 'script');</script>
 <div class="col-first even-row-color class-summary class-summary-tab2"><a href="TrinketCommands.html" title="class in com.arryn.satchel.server.commands">TrinketCommands</a></div>
 <div class="col-last even-row-color class-summary class-summary-tab2">
 <div class="block"><code>/satchel trinkets</code> -- lists, per jig and scope, every <a href="../../common/trinket/Trinket.html" title="interface in com.arryn.satchel.common.trinket"><code>Trinket</code></a> the scope's coupler
- holds, its abilities, and its <a href="../../common/trinket/Trinket.html#describe()"><code>Trinket.describe()</code></a> line (SAT_097).</div>
+ holds, its abilities, and its <a href="../../common/trinket/Trinket.html#describe()"><code>Trinket.describe()</code></a> line.</div>
 </div>
 <div class="col-first odd-row-color class-summary class-summary-tab2"><a href="TunableCommands.html" title="class in com.arryn.satchel.server.commands">TunableCommands</a></div>
 <div class="col-last odd-row-color class-summary class-summary-tab2">
 <div class="block"><code>/satchel tunables</code> -- tune, reload, and save <a href="../../common/tunable/TunableManager.html" title="class in com.arryn.satchel.common.tunable"><code>TunableManager</code></a>'s registry without
- restarting the server (SAT_090).</div>
+ restarting the server.</div>
 </div>
 <div class="col-first even-row-color class-summary class-summary-tab2"><a href="TuningTableCommands.html" title="class in com.arryn.satchel.server.commands">TuningTableCommands</a></div>
 <div class="col-last even-row-color class-summary class-summary-tab2">
 <div class="block"><code>/satchel tables</code> -- list and reload <a href="../../common/tunable/TuningTable.html" title="class in com.arryn.satchel.common.tunable"><code>TuningTable</code></a>s
- without restarting the server (SAT_092).</div>
+ without restarting the server.</div>
 </div>
 </div>
 </div>

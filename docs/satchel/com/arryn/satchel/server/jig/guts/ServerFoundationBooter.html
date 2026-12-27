@@ -80,6 +80,7 @@ loadScripts(document, 'script');</script>
 <hr>
 <div class="type-signature"><span class="modifiers">public class </span><span class="element-name type-name-label">ServerFoundationBooter</span>
 <span class="extends-implements">extends <a href="../../../common/jig/guts/ASatchelFoundationBooter.html" title="class in com.arryn.satchel.common.jig.guts">ASatchelFoundationBooter</a></span></div>
+<div class="block">Builds the server's foundation, and binds the server's thread to it.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -96,16 +97,25 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#bindFoundation()" class="member-name-link">bindFoundation</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Binds the calling thread to this side, so that every call to Satchel from it answers for this side.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../../../common/jig/guts/ScopeEngine.html" title="interface in com.arryn.satchel.common.jig.guts">ScopeEngine</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#engine()" class="member-name-link">engine</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">A new engine of this side's kind.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#installFoundation()" class="member-name-link">installFoundation</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Creates this side's foundation, installs its parts, then creates the jigs and ingress registered for
+ the side.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="ServerFoundationBooter.html" title="class in com.arryn.satchel.server.jig.guts">ServerFoundationBooter</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#INSTANCE()" class="member-name-link">INSTANCE</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">The one server booter, made on first use.</div>
+</div>
 </div>
 </div>
 </div>
@@ -127,6 +137,8 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="bindFoundation()">
 <h3>bindFoundation</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">bindFoundation</span>()</div>
+<div class="block"><span class="descfrm-type-label">Description copied from class:&nbsp;<code><a href="../../../common/jig/guts/ASatchelFoundationBooter.html#bindFoundation()">ASatchelFoundationBooter</a></code></span></div>
+<div class="block">Binds the calling thread to this side, so that every call to Satchel from it answers for this side.</div>
 <dl class="notes">
 <dt>Specified by:</dt>
 <dd><code><a href="../../../common/jig/guts/ASatchelFoundationBooter.html#bindFoundation()">bindFoundation</a></code>&nbsp;in class&nbsp;<code><a href="../../../common/jig/guts/ASatchelFoundationBooter.html" title="class in com.arryn.satchel.common.jig.guts">ASatchelFoundationBooter</a></code></dd>
@@ -137,12 +149,16 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="INSTANCE()">
 <h3>INSTANCE</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="ServerFoundationBooter.html" title="class in com.arryn.satchel.server.jig.guts">ServerFoundationBooter</a></span>&nbsp;<span class="element-name">INSTANCE</span>()</div>
+<div class="block">The one server booter, made on first use.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="installFoundation()">
 <h3>installFoundation</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">installFoundation</span>()</div>
+<div class="block"><span class="descfrm-type-label">Description copied from class:&nbsp;<code><a href="../../../common/jig/guts/ASatchelFoundationBooter.html#installFoundation()">ASatchelFoundationBooter</a></code></span></div>
+<div class="block">Creates this side's foundation, installs its parts, then creates the jigs and ingress registered for
+ the side.</div>
 <dl class="notes">
 <dt>Specified by:</dt>
 <dd><code><a href="../../../common/jig/guts/ASatchelFoundationBooter.html#installFoundation()">installFoundation</a></code>&nbsp;in class&nbsp;<code><a href="../../../common/jig/guts/ASatchelFoundationBooter.html" title="class in com.arryn.satchel.common.jig.guts">ASatchelFoundationBooter</a></code></dd>
@@ -153,6 +169,8 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="engine()">
 <h3>engine</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="../../../common/jig/guts/ScopeEngine.html" title="interface in com.arryn.satchel.common.jig.guts">ScopeEngine</a></span>&nbsp;<span class="element-name">engine</span>()</div>
+<div class="block"><span class="descfrm-type-label">Description copied from class:&nbsp;<code><a href="../../../common/jig/guts/ASatchelFoundationBooter.html#engine()">ASatchelFoundationBooter</a></code></span></div>
+<div class="block">A new engine of this side's kind. Each jig gets its own.</div>
 <dl class="notes">
 <dt>Specified by:</dt>
 <dd><code><a href="../../../common/jig/guts/ASatchelFoundationBooter.html#engine()">engine</a></code>&nbsp;in class&nbsp;<code><a href="../../../common/jig/guts/ASatchelFoundationBooter.html" title="class in com.arryn.satchel.common.jig.guts">ASatchelFoundationBooter</a></code></dd>

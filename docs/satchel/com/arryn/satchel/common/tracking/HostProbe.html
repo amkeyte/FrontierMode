@@ -87,7 +87,7 @@ loadScripts(document, 'script');</script>
 <div class="type-signature"><span class="modifiers">public abstract class </span><span class="element-name type-name-label">HostProbe</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>
 implements <a href="../trinket/Ticking.html" title="interface in com.arryn.satchel.common.trinket">Ticking</a></span></div>
-<div class="block">What every SatchelHealth host probe checks about its own life (SAT_121, SAT_131, SAT_134): a Trinket
+<div class="block">What every SatchelHealth host probe checks about its own life: a Trinket
  contributed to a host jig, as any module would, that confirms, loudly (a failure is logged as a
  violation and the run goes on):
  <ul>
@@ -116,7 +116,9 @@ implements <a href="../trinket/Ticking.html" title="interface in com.arryn.satch
 <div class="col-first even-row-color"><code>protected </code></div>
 <div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(java.lang.String,com.arryn.satchel.common.jig.config.JigPolicies.SideApplicability)" class="member-name-link">HostProbe</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;name,
  <a href="../jig/config/JigPolicies.SideApplicability.html" title="enum class in com.arryn.satchel.common.jig.config">JigPolicies.SideApplicability</a>&nbsp;declared)</code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">A probe that checks it is only ever made and run where it was contributed.</div>
+</div>
 </div>
 </section>
 </li>
@@ -138,7 +140,9 @@ implements <a href="../trinket/Ticking.html" title="interface in com.arryn.satch
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final int</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#attaches()" class="member-name-link">attaches</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">How many times it has been attached.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#describe()" class="member-name-link">describe</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
@@ -146,7 +150,9 @@ implements <a href="../trinket/Ticking.html" title="interface in com.arryn.satch
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final int</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#detaches()" class="member-name-link">detaches</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">How many times it has been detached.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#onAttach(com.arryn.satchel.common.jig.guts.ScopeInfo)" class="member-name-link">onAttach</a><wbr>(<a href="../jig/guts/ScopeInfo.html" title="interface in com.arryn.satchel.common.jig.guts">ScopeInfo</a>&nbsp;info)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
@@ -170,7 +176,9 @@ implements <a href="../trinket/Ticking.html" title="interface in com.arryn.satch
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#probeName()" class="member-name-link">probeName</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">What this probe is called in a violation message.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final <a href="../jig/guts/LogicalSide.html" title="enum class in com.arryn.satchel.common.jig.guts">LogicalSide</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#side()" class="member-name-link">side</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
@@ -211,6 +219,7 @@ implements <a href="../trinket/Ticking.html" title="interface in com.arryn.satch
 <h3>HostProbe</h3>
 <div class="member-signature"><span class="modifiers">protected</span>&nbsp;<span class="element-name">HostProbe</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;name,
  <a href="../jig/config/JigPolicies.SideApplicability.html" title="enum class in com.arryn.satchel.common.jig.config">JigPolicies.SideApplicability</a>&nbsp;declared)</span></div>
+<div class="block">A probe that checks it is only ever made and run where it was contributed.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>name</code> - what the probe is called in a violation message</dd>
@@ -237,18 +246,21 @@ implements <a href="../trinket/Ticking.html" title="interface in com.arryn.satch
 <section class="detail" id="probeName()">
 <h3>probeName</h3>
 <div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">probeName</span>()</div>
+<div class="block">What this probe is called in a violation message.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="attaches()">
 <h3>attaches</h3>
 <div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">attaches</span>()</div>
+<div class="block">How many times it has been attached.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="detaches()">
 <h3>detaches</h3>
 <div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">detaches</span>()</div>
+<div class="block">How many times it has been detached.</div>
 </section>
 </li>
 <li>

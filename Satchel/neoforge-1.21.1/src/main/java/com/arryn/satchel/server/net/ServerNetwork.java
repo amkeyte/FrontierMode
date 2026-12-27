@@ -25,6 +25,13 @@ public final class ServerNetwork {
 // Currently routes scope packets to all clients in the scope's dimension.
 // Future scope types may require different PacketDistributors.
 
+    /**
+     * Sends a packet to every client in the dimension of a level scope. Does nothing if the scope's jig
+     * doesn't allow networking.
+     *
+     * @param info the scope, which has to be a level's
+     * @param packet a {@link CustomPacketPayload} that {@link com.arryn.satchel.common.net.SatchelNetwork} registers
+     */
     public static void send(
             ScopeInfoImpl info,
             Object packet
@@ -57,10 +64,11 @@ public final class ServerNetwork {
      * {@link PlayerScope} counterpart to {@link ServerNetwork#send(ScopeInfoImpl, Object)} above -- that
      * method is {@link LevelScope}-only by its own doc comment; this is the "future scope type needs
      * different distribution logic entirely" case it already anticipated. Modeled directly on
-     * {@link ServerNetwork#sendToken(ServerPlayer, UUID)}'s own per-player send
-     * (SAT_063) -- per-player, not per-dimension, since a {@link PlayerScope}'s audience is
-     * exactly one connection, not everyone in some dimension.
+     * {@link ServerNetwork#sendToken(ServerPlayer, UUID)}'s own per-player send -- per-player, not
+     * per-dimension, since a {@link PlayerScope}'s audience is exactly one connection, not everyone in
+     * some dimension.
      */
+    // see SAT_063
     public static void sendToPlayer(
             ScopeInfoImpl info,
             Object packet
@@ -84,7 +92,7 @@ public final class ServerNetwork {
     }
 
     /**
-     * RM_SAT_019 — push the world-identity token to one player.
+     * Push the world-identity token to one player.
      *
      * <p>
      * Per-player, not per-scope/dimension like {@link ServerNetwork#send(ScopeInfoImpl, Object)} above —
@@ -93,6 +101,7 @@ public final class ServerNetwork {
      * {@code ServerLifecycle} at login and again on each dimension change (see class docs on
      * {@link S2cWorldIdentityToken}).
      */
+    // see RM_SAT_019
     public static void sendToken(ServerPlayer player, UUID token) {
         Satchel.requireServer();
 
@@ -100,11 +109,12 @@ public final class ServerNetwork {
     }
 
     /**
-     * A level scope's bundle to one player who has just joined its audience (SAT_144): at login, on a
+     * A level scope's bundle to one player who has just joined its audience: at login, on a
      * dimension change, on a respawn. {@link ServerNetwork#send(ScopeInfoImpl, Object)} reaches everyone in
      * the dimension; this reaches only {@code player}, so a second player joining does not resend to the
      * first. The same silent no-op as the others for a jig that does not allow networking.
      */
+    // see SAT_144
     public static void sendToPlayer(
             ServerPlayer player,
             ScopeInfoImpl info,

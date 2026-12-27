@@ -11,16 +11,19 @@ import com.arryn.satchel.common.lifecycle.EventHandlers;
  */
 public abstract class JigExecutionConfig {
 
+    /** For a jig kind's config to extend. */
     protected JigExecutionConfig() {}
 
     /* =============================================================
      * Accessors
      * ========================================================== */
 
+    /** Which parts of the tick the jig takes part in. */
     public JigPolicies.Lifecycle lifecycle() {
         return presets().lifecycle;
     }
 
+    /** The jig's handlers on Satchel's event bus, or null if it has none. */
     public EventHandlers eventHandlers() {
         return presets().eventHandlers;
     }
@@ -29,6 +32,7 @@ public abstract class JigExecutionConfig {
      * Mutators (fluent)
      * ========================================================== */
 
+    /** Sets which parts of the tick the jig takes part in. */
     public JigExecutionConfig lifecycle(JigPolicies.Lifecycle lifecycle) {
         presets().lifecycle = lifecycle;
         return this;
@@ -64,12 +68,14 @@ public abstract class JigExecutionConfig {
      * Preset access
      * ========================================================== */
 
+    /** The stored values these methods read and write. */
     protected abstract Presets presets();
 
     /* =============================================================
      * Preset node (owned by JigConfig)
      * ========================================================== */
 
+    /** The stored values behind a {@link JigExecutionConfig}. */
     public static class Presets {
 
         /**

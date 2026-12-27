@@ -9,6 +9,7 @@ import java.util.Objects;
  */
 public record LandProgress(LandRequest request) {
 
+    /** Refuses a null request. */
     public LandProgress {
         Objects.requireNonNull(request, "request");
     }

@@ -11,7 +11,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.UUID;
 
 /**
- * RM_SAT_019 — persisted per-world identity token.
+ * Persisted per-world identity token.
  *
  * <p>
  * One record per world, always anchored on the overworld's {@code DataStorage} (see
@@ -29,6 +29,7 @@ import java.util.UUID;
  * This class is Forge / server-only by design — see {@code WorldIdentityContext} for the
  * side-bound in-memory holder both sides actually read from at runtime.
  */
+// see RM_SAT_019
 @PlatformBound(reason = "saved data")
 public final class WorldIdentitySavedData extends SavedData {
 
@@ -57,6 +58,7 @@ public final class WorldIdentitySavedData extends SavedData {
         return new WorldIdentitySavedData(stored);
     }
 
+    /** This world's identity token. */
     public UUID token() {
         return token;
     }

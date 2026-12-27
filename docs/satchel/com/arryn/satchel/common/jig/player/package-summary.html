@@ -40,7 +40,7 @@ loadScripts(document, 'script');</script>
 <div>
 <ul class="sub-nav-list">
 <li>Package:&nbsp;</li>
-<li>Description&nbsp;|&nbsp;</li>
+<li><a href="#package-description">Description</a>&nbsp;|&nbsp;</li>
 <li>Related Packages&nbsp;|&nbsp;</li>
 <li><a href="#class-summary">Classes and Interfaces</a></li>
 </ul>
@@ -60,6 +60,10 @@ loadScripts(document, 'script');</script>
 </div>
 <hr>
 <div class="package-signature">package <span class="element-name">com.arryn.satchel.common.jig.player</span></div>
+<section class="package-description" id="package-description">
+<div class="block">The player jig kind: one scope per player, from login to logout. A respawn or a dimension change keeps the
+ scope.</div>
+</section>
 <section class="summary">
 <ul class="summary-list">
 <li>
@@ -70,20 +74,21 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color class-summary class-summary-tab2"><a href="PlayerJig.html" title="class in com.arryn.satchel.common.jig.player">PlayerJig</a></div>
 <div class="col-last even-row-color class-summary class-summary-tab2">
-<div class="block">RM_SAT_020 rebuild -- the third real jig kind, alongside <code>LevelJig</code> (the only other one
- exercised by anything real; <code>ModelJig</code> was deleted, see the Jig &amp; Scope Runtime wiki
- page).</div>
+<div class="block">The player jig kind: one scope per logged-in player, on either side.</div>
 </div>
 <div class="col-first odd-row-color class-summary class-summary-tab2"><a href="PlayerJigConfig.html" title="class in com.arryn.satchel.common.jig.player">PlayerJigConfig</a></div>
 <div class="col-last odd-row-color class-summary class-summary-tab2">
-<div class="block">RM_SAT_020: the config-side half of the <code>PlayerJig</code> rebuild, mirroring
- <code>LevelJigConfig</code>'s four-category-lens shape exactly.</div>
+<div class="block">The config-side half of <code>PlayerJig</code>, mirroring
+ <a href="../level/LevelJigConfig.html" title="class in com.arryn.satchel.common.jig.level"><code>LevelJigConfig</code></a>'s four-category-lens
+ shape exactly.</div>
 </div>
 <div class="col-first even-row-color class-summary class-summary-tab2"><a href="PlayerJigConfig.PlayerJigLifecycle.html" title="class in com.arryn.satchel.common.jig.player">PlayerJigConfig.PlayerJigLifecycle</a></div>
-<div class="col-last even-row-color class-summary class-summary-tab2">&nbsp;</div>
+<div class="col-last even-row-color class-summary class-summary-tab2">
+<div class="block">The lifecycle a player jig has unless its module sets another.</div>
+</div>
 <div class="col-first odd-row-color class-summary class-summary-tab2"><a href="PlayerResolver.html" title="class in com.arryn.satchel.common.jig.player">PlayerResolver</a></div>
 <div class="col-last odd-row-color class-summary class-summary-tab2">
-<div class="block">RM_SAT_020 rebuild.</div>
+<div class="block">Turns a player into its <a href="PlayerScope.html" title="class in com.arryn.satchel.common.jig.player"><code>PlayerScope</code></a> and that scope's UUID.</div>
 </div>
 <div class="col-first even-row-color class-summary class-summary-tab2"><a href="PlayerScope.html" title="class in com.arryn.satchel.common.jig.player">PlayerScope</a></div>
 <div class="col-last even-row-color class-summary class-summary-tab2">

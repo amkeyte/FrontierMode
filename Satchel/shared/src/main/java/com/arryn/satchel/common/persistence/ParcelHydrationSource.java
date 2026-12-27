@@ -6,10 +6,20 @@ import net.minecraft.nbt.CompoundTag;
 
 import java.util.Map;
 
+/**
+ * A source over data already split up by fixture, for the client. Nothing in Satchel uses it: a parcel is
+ * read with {@link NbtFixtureHydrationSource}.
+ */
 public final class ParcelHydrationSource implements FixtureHydrationSource {
 
     private final FixtureHydrationSource delegate;
 
+    /**
+     * Reads from {@code entriesByKey}, each value being one fixture's entry as {@code saveAll()} writes it. A
+     * null value counts as no data.
+     *
+     * @throws com.arryn.satchel.common.jig.guts.SatchelException.BadLogicalSide on the server
+     */
     public ParcelHydrationSource(Map<FixtureKey<?>, CompoundTag> entriesByKey) {
         Satchel.requireClient(); // server may support later
 

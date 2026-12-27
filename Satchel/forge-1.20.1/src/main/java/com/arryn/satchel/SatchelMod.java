@@ -34,11 +34,17 @@ import net.minecraftforge.fml.config.ModConfig;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 
+/** Satchel's entry point, which the loader constructs. */
 @PlatformBound(reason = "registration")
 @Mod(SatchelMod.MODID)
 public class SatchelMod {
+    /** Satchel's mod id. */
     public static final String MODID = "satchel_ecosystem";
 
+    /**
+     * Gives Satchel the loader's answers, then registers its config, its packets and its commands. The host
+     * jigs and the health checks wait for common setup, when the config can be read.
+     */
     public SatchelMod() {
         OUT.info("HELLO SATCHEL");
 
@@ -64,7 +70,7 @@ public class SatchelMod {
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
         modBus.addListener(this::commonSetup);
 
-        // SAT_094: MobData's container, the satchel:mob_data capability. Registration phase only;
+        // SAT_094: MobData's container, the satchel_ecosystem:mob_data capability. Registration phase only;
         // ServerMobDataIngress attaches it.
         modBus.addListener(SatchelMod::registerCapabilities);
 

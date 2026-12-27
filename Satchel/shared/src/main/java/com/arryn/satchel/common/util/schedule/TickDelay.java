@@ -4,10 +4,9 @@ import java.util.Objects;
 import java.util.function.LongSupplier;
 
 /**
- * SAT_070: {@link TickThrottler}'s one-shot sibling -- same construction and polling shape
- * (inject a clock, poll a boolean each tick), except {@link #allow()} fires at most once. Once
- * it has returned {@code true}, every later call returns {@code false} until {@link #reset()}
- * re-arms it.
+ * {@link TickThrottler}'s one-shot sibling -- same construction and polling shape (inject a clock,
+ * poll a boolean each tick), except {@link #allow()} fires at most once. Once it has returned
+ * {@code true}, every later call returns {@code false} until {@link #reset()} re-arms it.
  *
  * <p>
  * Motivating case: a caller wants "run this once, N ticks from now" rather than a recurring
@@ -25,6 +24,7 @@ import java.util.function.LongSupplier;
  * a {@code TickThrottler} needing {@code interval + 1} polls to re-arm after its own free first
  * pass, just anchored differently (throttler's poll 1 is a pass; delay's poll 1 is baseline-only).
  */
+// see SAT_070
 public final class TickDelay {
 
     private final long ticks;
@@ -35,6 +35,8 @@ public final class TickDelay {
     private boolean fired;
 
     /**
+     * A delay counted on the time {@code timeSource} gives.
+     *
      * @param delayTicks how many ticks must elapse before {@link #allow()} first returns true
      * @param timeSource supplier of current game time
      */
@@ -50,6 +52,8 @@ public final class TickDelay {
     }
 
     /**
+     * A delay counted on {@code clockSource}.
+     *
      * @param delayTicks how many ticks must elapse before {@link #allow()} first returns true
      */
     public TickDelay(long delayTicks, SchedulerClock clockSource) {
@@ -94,6 +98,7 @@ public final class TickDelay {
         return true;
     }
 
+    /** The opposite of {@link #allow()}. It polls too, so call one or the other, not both. */
     public boolean disAllow() {
         return !allow();
     }
@@ -109,6 +114,7 @@ public final class TickDelay {
         lastTick = Long.MIN_VALUE;
     }
 
+    /** The delay it was made with. */
     public long ticks() {
         return ticks;
     }

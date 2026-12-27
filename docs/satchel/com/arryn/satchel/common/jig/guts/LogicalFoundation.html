@@ -79,6 +79,9 @@ loadScripts(document, 'script');</script>
 <div class="type-signature"><span class="annotations"><a href="../../monitor/MonitorHook.html" title="annotation interface in com.arryn.satchel.common.monitor">@MonitorHook</a>(<a href="../../monitor/MonitorHook.html#why()">why</a>="holds the side\'s monitor and hands out items for Satchel\'s own work")
 </span><span class="modifiers">public final class </span><span class="element-name type-name-label">LogicalFoundation</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
+<div class="block">Satchel's running state for one side: its jigs, its event bus, its lifecycle dispatchers and its monitor.
+ An integrated server has two at once, one per side. The side's booter builds it, and <code>
+ Satchel.require()</code> finds the calling thread's.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -91,7 +94,9 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-first">Constructor</div>
 <div class="table-header col-last">Description</div>
 <div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(com.arryn.satchel.common.jig.guts.LogicalSide)" class="member-name-link">LogicalFoundation</a><wbr>(<a href="LogicalSide.html" title="enum class in com.arryn.satchel.common.jig.guts">LogicalSide</a>&nbsp;side)</code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">A foundation for <code>side</code>, with nothing installed yet.</div>
+</div>
 </div>
 </section>
 </li>
@@ -108,28 +113,44 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Optional.html" title="class or interface in java.util" class="external-link">Optional</a>&lt;<a href="JigInfo.html" title="class in com.arryn.satchel.common.jig.guts">JigInfo</a>&gt;</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#askJigInfo(com.arryn.satchel.common.identity.JigKey)" class="member-name-link">askJigInfo</a><wbr>(<a href="../../identity/JigKey.html" title="class in com.arryn.satchel.common.identity">JigKey</a>&lt;?&gt;&nbsp;key)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">The record of the jig with this key, or empty if it is not installed here.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../../lifecycle/BundleLifecycleDispatcher.html" title="class in com.arryn.satchel.common.lifecycle">BundleLifecycleDispatcher</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#bundleLifecycle()" class="member-name-link">bundleLifecycle</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">What posts this side's bundle events.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="ForgeEgress.html" title="interface in com.arryn.satchel.common.jig.guts">ForgeEgress</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#egress()" class="member-name-link">egress</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">What answers questions about this side's world: an entity, a player, the levels.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../../lifecycle/SatchelEventBus.html" title="class in com.arryn.satchel.common.lifecycle">SatchelEventBus</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#eventBus()" class="member-name-link">eventBus</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">This side's event bus.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../../lifecycle/FoundationLifecycleDispatcher.html" title="class in com.arryn.satchel.common.lifecycle">FoundationLifecycleDispatcher</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#foundationLifecycle()" class="member-name-link">foundationLifecycle</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">What runs this side's pulse.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#installBooter(com.arryn.satchel.common.jig.guts.ASatchelFoundationBooter)" class="member-name-link">installBooter</a><wbr>(<a href="ASatchelFoundationBooter.html" title="class in com.arryn.satchel.common.jig.guts">ASatchelFoundationBooter</a>&nbsp;booter)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Sets the booter that builds this foundation.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#installBundleLifecycle()" class="member-name-link">installBundleLifecycle</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Creates what posts bundle events, if there is none yet.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#installConfigs(java.util.List)" class="member-name-link">installConfigs</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="../config/CompiledJigConfig.html" title="class in com.arryn.satchel.common.jig.config">CompiledJigConfig</a>&gt;&nbsp;configs)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Creates a jig for each config, in the order given, and subscribes its event handlers.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#installEgress(com.arryn.satchel.common.jig.guts.ForgeEgress)" class="member-name-link">installEgress</a><wbr>(<a href="ForgeEgress.html" title="interface in com.arryn.satchel.common.jig.guts">ForgeEgress</a>&nbsp;egress)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
@@ -139,10 +160,14 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#installEventBus()" class="member-name-link">installEventBus</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Creates this side's event bus, if there is none yet.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#installFoundationLifecycle()" class="member-name-link">installFoundationLifecycle</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Creates what runs the pulse, if there is none yet.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#installIngress()" class="member-name-link">installIngress</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
@@ -151,13 +176,19 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#installLandBuilder(com.arryn.satchel.common.land.LandBuilder)" class="member-name-link">installLandBuilder</a><wbr>(<a href="../../land/LandBuilder.html" title="interface in com.arryn.satchel.common.land">LandBuilder</a>&nbsp;landBuilder)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Sets the land builder.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#installScopeLifecycle()" class="member-name-link">installScopeLifecycle</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Creates what posts scope events, if there is none yet.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#introduceSource(java.lang.Object)" class="member-name-link">introduceSource</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;source)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Offers a game object to every jig, in registration order.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isReady()" class="member-name-link">isReady</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
@@ -177,7 +208,9 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../../land/LandBuilder.html" title="interface in com.arryn.satchel.common.land">LandBuilder</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#landBuilder()" class="member-name-link">landBuilder</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">The server's land builder.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#mobLeft(net.minecraft.world.entity.Mob)" class="member-name-link">mobLeft</a><wbr>(net.minecraft.world.entity.Mob&nbsp;mob)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
@@ -193,19 +226,25 @@ loadScripts(document, 'script');</script>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#pushLevelBundlesTo(net.minecraft.world.entity.player.Player)" class="member-name-link">pushLevelBundlesTo</a><wbr>(net.minecraft.world.entity.player.Player&nbsp;player)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">SAT_144, the arrival push: sends <code>player</code> the networked bundles of every ready level scope
- in the level they are now in, and no one else.</div>
+<div class="block">The arrival push: sends <code>player</code> the networked bundles of every ready level scope in the
+ level they are now in, and no one else.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Collection.html" title="class or interface in java.util" class="external-link">Collection</a>&lt;<a href="../../identity/JigKey.html" title="class in com.arryn.satchel.common.identity">JigKey</a>&lt;?&gt;&gt;</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#registeredJigs()" class="member-name-link">registeredJigs</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">The key of every installed jig, in registration order.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="JigInfo.html" title="class in com.arryn.satchel.common.jig.guts">JigInfo</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#requireJigInfo(com.arryn.satchel.common.identity.JigKey)" class="member-name-link">requireJigInfo</a><wbr>(<a href="../../identity/JigKey.html" title="class in com.arryn.satchel.common.identity">JigKey</a>&lt;?&gt;&nbsp;key)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">The record of the jig with this key.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="ScopeInfoImpl.html" title="class in com.arryn.satchel.common.jig.guts">ScopeInfoImpl</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#requireScopeInfo(com.arryn.satchel.common.identity.JigKey,com.arryn.satchel.common.jig.guts.SatchelScope)" class="member-name-link">requireScopeInfo</a><wbr>(<a href="../../identity/JigKey.html" title="class in com.arryn.satchel.common.identity">JigKey</a>&lt;?&gt;&nbsp;jigKey,
  <a href="SatchelScope.html" title="interface in com.arryn.satchel.common.jig.guts">SatchelScope</a>&nbsp;scope)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">The record of <code>scope</code> in the jig with this key.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#reset()" class="member-name-link">reset</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
@@ -214,7 +253,9 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../../lifecycle/ScopeLifecycleDispatcher.html" title="class in com.arryn.satchel.common.lifecycle">ScopeLifecycleDispatcher</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#scopeLifecycle()" class="member-name-link">scopeLifecycle</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">What posts this side's scope events.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4 method-summary-table-tab6"><code><a href="LogicalSide.html" title="enum class in com.arryn.satchel.common.jig.guts">LogicalSide</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4 method-summary-table-tab6"><code><a href="#side()" class="member-name-link">side</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4 method-summary-table-tab6">
@@ -228,10 +269,14 @@ loadScripts(document, 'script');</script>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../../trinket/TrinketTick.html" title="class in com.arryn.satchel.common.trinket">TrinketTick</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#trinketTick()" class="member-name-link">trinketTick</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">The list of every ready scope's ticking Trinkets.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#tryRemoveSource(java.lang.Object)" class="member-name-link">tryRemoveSource</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;source)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Unloads the scope each jig has for a game object.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Optional.html" title="class or interface in java.util" class="external-link">Optional</a>&lt;<a href="ScopeInfo.html" title="interface in com.arryn.satchel.common.jig.guts">ScopeInfo</a>&gt;</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#tryScopeInfo(com.arryn.satchel.common.identity.JigKey,com.arryn.satchel.common.jig.guts.SatchelScope)" class="member-name-link">tryScopeInfo</a><wbr>(<a href="../../identity/JigKey.html" title="class in com.arryn.satchel.common.identity">JigKey</a>&lt;?&gt;&nbsp;jigKey,
  <a href="SatchelScope.html" title="interface in com.arryn.satchel.common.jig.guts">SatchelScope</a>&nbsp;scope)</code></div>
@@ -259,6 +304,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="&lt;init&gt;(com.arryn.satchel.common.jig.guts.LogicalSide)">
 <h3>LogicalFoundation</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">LogicalFoundation</span><wbr><span class="parameters">(<a href="LogicalSide.html" title="enum class in com.arryn.satchel.common.jig.guts">LogicalSide</a>&nbsp;side)</span></div>
+<div class="block">A foundation for <code>side</code>, with nothing installed yet.</div>
 </section>
 </li>
 </ul>
@@ -297,17 +343,18 @@ loadScripts(document, 'script');</script>
  where a server foundation exists but isn't fully ready.
 
  <p>
- Client: additionally requires the world-identity token (RM_SAT_019) to have been received
- and bound. Before that, a client-side <code>LevelScope</code>'s identity isn't stable yet --
- see <code>LevelScope.determineUUID</code>, which throws <code>SatchelException.NotReady</code> rather
- than compute a value once this is the enforced precondition, instead of the earlier design's
- silent dimension-only fallback.</div>
+ Client: additionally requires the world-identity token to have been received and bound.
+ Before that, a client-side <code>LevelScope</code>'s identity isn't stable yet -- see
+ <code>LevelScope.determineUUID</code>, which throws <code>SatchelException.NotReady</code> rather than
+ compute a value.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="installConfigs(java.util.List)">
 <h3>installConfigs</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">installConfigs</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="../config/CompiledJigConfig.html" title="class in com.arryn.satchel.common.jig.config">CompiledJigConfig</a>&gt;&nbsp;configs)</span></div>
+<div class="block">Creates a jig for each config, in the order given, and subscribes its event handlers. The booter calls
+ this once.</div>
 </section>
 </li>
 <li>
@@ -340,12 +387,14 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="trinketTick()">
 <h3>trinketTick</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="../../trinket/TrinketTick.html" title="class in com.arryn.satchel.common.trinket">TrinketTick</a></span>&nbsp;<span class="element-name">trinketTick</span>()</div>
+<div class="block">The list of every ready scope's ticking Trinkets.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="registeredJigs()">
 <h3>registeredJigs</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Collection.html" title="class or interface in java.util" class="external-link">Collection</a>&lt;<a href="../../identity/JigKey.html" title="class in com.arryn.satchel.common.identity">JigKey</a>&lt;?&gt;&gt;</span>&nbsp;<span class="element-name">registeredJigs</span>()</div>
+<div class="block">The key of every installed jig, in registration order.</div>
 </section>
 </li>
 <li>
@@ -359,34 +408,43 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="askJigInfo(com.arryn.satchel.common.identity.JigKey)">
 <h3>askJigInfo</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Optional.html" title="class or interface in java.util" class="external-link">Optional</a>&lt;<a href="JigInfo.html" title="class in com.arryn.satchel.common.jig.guts">JigInfo</a>&gt;</span>&nbsp;<span class="element-name">askJigInfo</span><wbr><span class="parameters">(<a href="../../identity/JigKey.html" title="class in com.arryn.satchel.common.identity">JigKey</a>&lt;?&gt;&nbsp;key)</span></div>
+<div class="block">The record of the jig with this key, or empty if it is not installed here.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="pushLevelBundlesTo(net.minecraft.world.entity.player.Player)">
 <h3>pushLevelBundlesTo</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">pushLevelBundlesTo</span><wbr><span class="parameters">(net.minecraft.world.entity.player.Player&nbsp;player)</span></div>
-<div class="block">SAT_144, the arrival push: sends <code>player</code> the networked bundles of every ready level scope
- in the level they are now in, and no one else. Called when the player joins that audience: at
- login, on a dimension change and on a respawn. A duplicate of an earlier send is harmless, since
- every parcel is the bundle's whole state.</div>
+<div class="block">The arrival push: sends <code>player</code> the networked bundles of every ready level scope in the
+ level they are now in, and no one else. Called when the player joins that audience: at login, on
+ a dimension change and on a respawn. A duplicate of an earlier send is harmless, since every
+ parcel is the bundle's whole state.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="requireJigInfo(com.arryn.satchel.common.identity.JigKey)">
 <h3>requireJigInfo</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="JigInfo.html" title="class in com.arryn.satchel.common.jig.guts">JigInfo</a></span>&nbsp;<span class="element-name">requireJigInfo</span><wbr><span class="parameters">(<a href="../../identity/JigKey.html" title="class in com.arryn.satchel.common.identity">JigKey</a>&lt;?&gt;&nbsp;key)</span></div>
+<div class="block">The record of the jig with this key.</div>
+<dl class="notes">
+<dt>Throws:</dt>
+<dd><code><a href="SatchelException.JigNotFound.html" title="class in com.arryn.satchel.common.jig.guts">SatchelException.JigNotFound</a></code> - if it is not installed here</dd>
+</dl>
 </section>
 </li>
 <li>
 <section class="detail" id="introduceSource(java.lang.Object)">
 <h3>introduceSource</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">introduceSource</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;source)</span></div>
+<div class="block">Offers a game object to every jig, in registration order. Each jig that recognises it, and has no scope
+ for it yet, adds one.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="tryRemoveSource(java.lang.Object)">
 <h3>tryRemoveSource</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">tryRemoveSource</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;source)</span></div>
+<div class="block">Unloads the scope each jig has for a game object. A jig that has none is left alone.</div>
 </section>
 </li>
 <li>
@@ -394,6 +452,12 @@ loadScripts(document, 'script');</script>
 <h3>requireScopeInfo</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="ScopeInfoImpl.html" title="class in com.arryn.satchel.common.jig.guts">ScopeInfoImpl</a></span>&nbsp;<span class="element-name">requireScopeInfo</span><wbr><span class="parameters">(<a href="../../identity/JigKey.html" title="class in com.arryn.satchel.common.identity">JigKey</a>&lt;?&gt;&nbsp;jigKey,
  <a href="SatchelScope.html" title="interface in com.arryn.satchel.common.jig.guts">SatchelScope</a>&nbsp;scope)</span></div>
+<div class="block">The record of <code>scope</code> in the jig with this key.</div>
+<dl class="notes">
+<dt>Throws:</dt>
+<dd><code><a href="SatchelException.JigNotFound.html" title="class in com.arryn.satchel.common.jig.guts">SatchelException.JigNotFound</a></code> - if the jig is not installed here</dd>
+<dd><code><a href="SatchelException.ScopeNotFound.html" title="class in com.arryn.satchel.common.jig.guts">SatchelException.ScopeNotFound</a></code> - if the jig does not have the scope</dd>
+</dl>
 </section>
 </li>
 <li>
@@ -402,66 +466,91 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Optional.html" title="class or interface in java.util" class="external-link">Optional</a>&lt;<a href="ScopeInfo.html" title="interface in com.arryn.satchel.common.jig.guts">ScopeInfo</a>&gt;</span>&nbsp;<span class="element-name">tryScopeInfo</span><wbr><span class="parameters">(<a href="../../identity/JigKey.html" title="class in com.arryn.satchel.common.identity">JigKey</a>&lt;?&gt;&nbsp;jigKey,
  <a href="SatchelScope.html" title="interface in com.arryn.satchel.common.jig.guts">SatchelScope</a>&nbsp;scope)</span></div>
 <div class="block">Non-throwing sibling of <a href="#requireScopeInfo(com.arryn.satchel.common.identity.JigKey,com.arryn.satchel.common.jig.guts.SatchelScope)"><code>requireScopeInfo(JigKey, SatchelScope)</code></a>. "This jig doesn't
- know this scope yet" is a legitimate, expected state now that client-side scope recognition
- can be deferred (see <code>LevelResolver.resolveScope</code>'s RM_SAT_019 block/defer behavior) —
- a caller reached during that window (e.g. render code running before the world-identity
- token round-trip completes) should treat it the same as any other "not ready yet" state
- rather than crash. Type mismatches (wrong jig for this scope type) still throw via
- <code>JigKey.validateTypes</code> -- that's a real programming error, not a timing window.</div>
+ know this scope yet" is a legitimate, expected state, since client-side scope recognition
+ can be deferred (see <code>LevelResolver.resolveScope</code>) — a caller reached during that
+ window (e.g. render code running before the world-identity token round-trip completes)
+ should treat it the same as any other "not ready yet" state rather than crash. Type
+ mismatches (wrong jig for this scope type) still throw via <code>JigKey.validateTypes</code> --
+ that's a real programming error, not a timing window.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="installEventBus()">
 <h3>installEventBus</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">installEventBus</span>()</div>
+<div class="block">Creates this side's event bus, if there is none yet.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="eventBus()">
 <h3>eventBus</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="../../lifecycle/SatchelEventBus.html" title="class in com.arryn.satchel.common.lifecycle">SatchelEventBus</a></span>&nbsp;<span class="element-name">eventBus</span>()</div>
+<div class="block">This side's event bus.</div>
+<dl class="notes">
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/IllegalStateException.html" title="class or interface in java.lang" class="external-link">IllegalStateException</a></code> - if it is not installed yet</dd>
+</dl>
 </section>
 </li>
 <li>
 <section class="detail" id="installScopeLifecycle()">
 <h3>installScopeLifecycle</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">installScopeLifecycle</span>()</div>
+<div class="block">Creates what posts scope events, if there is none yet.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="scopeLifecycle()">
 <h3>scopeLifecycle</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="../../lifecycle/ScopeLifecycleDispatcher.html" title="class in com.arryn.satchel.common.lifecycle">ScopeLifecycleDispatcher</a></span>&nbsp;<span class="element-name">scopeLifecycle</span>()</div>
+<div class="block">What posts this side's scope events.</div>
+<dl class="notes">
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/IllegalStateException.html" title="class or interface in java.lang" class="external-link">IllegalStateException</a></code> - if it is not installed yet</dd>
+</dl>
 </section>
 </li>
 <li>
 <section class="detail" id="installFoundationLifecycle()">
 <h3>installFoundationLifecycle</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">installFoundationLifecycle</span>()</div>
+<div class="block">Creates what runs the pulse, if there is none yet.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="foundationLifecycle()">
 <h3>foundationLifecycle</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="../../lifecycle/FoundationLifecycleDispatcher.html" title="class in com.arryn.satchel.common.lifecycle">FoundationLifecycleDispatcher</a></span>&nbsp;<span class="element-name">foundationLifecycle</span>()</div>
+<div class="block">What runs this side's pulse.</div>
+<dl class="notes">
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/IllegalStateException.html" title="class or interface in java.lang" class="external-link">IllegalStateException</a></code> - if it is not installed yet</dd>
+</dl>
 </section>
 </li>
 <li>
 <section class="detail" id="installBundleLifecycle()">
 <h3>installBundleLifecycle</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">installBundleLifecycle</span>()</div>
+<div class="block">Creates what posts bundle events, if there is none yet.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="bundleLifecycle()">
 <h3>bundleLifecycle</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="../../lifecycle/BundleLifecycleDispatcher.html" title="class in com.arryn.satchel.common.lifecycle">BundleLifecycleDispatcher</a></span>&nbsp;<span class="element-name">bundleLifecycle</span>()</div>
+<div class="block">What posts this side's bundle events.</div>
+<dl class="notes">
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/IllegalStateException.html" title="class or interface in java.lang" class="external-link">IllegalStateException</a></code> - if it is not installed yet</dd>
+</dl>
 </section>
 </li>
 <li>
 <section class="detail" id="installBooter(com.arryn.satchel.common.jig.guts.ASatchelFoundationBooter)">
 <h3>installBooter</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">installBooter</span><wbr><span class="parameters">(<a href="ASatchelFoundationBooter.html" title="class in com.arryn.satchel.common.jig.guts">ASatchelFoundationBooter</a>&nbsp;booter)</span></div>
+<div class="block">Sets the booter that builds this foundation. It supplies each jig's engine, so it comes before <a href="#installConfigs(java.util.List)"><code>installConfigs(java.util.List&lt;com.arryn.satchel.common.jig.config.CompiledJigConfig&gt;)</code></a>.</div>
 </section>
 </li>
 <li>
@@ -471,7 +560,7 @@ loadScripts(document, 'script');</script>
 <div class="block">Installed once per foundation from inside each concrete booter's own
  <code>installFoundation()</code> -- <code>ServerFoundationBooter</code> installs <code>
  ServerForgeEgress</code>, <code>ClientFoundationBooter</code> installs <code>ClientForgeEgress</code>.
- Deliberately not routed through <code>booter()</code> -- <code>booter()</code> is private (SAT_038),
+ Deliberately not routed through <code>booter()</code> -- <code>booter()</code> is private,
  and a side-agnostic caller like <code>MobJig</code> should never need it just to resolve a UUID.</div>
 </section>
 </li>
@@ -479,18 +568,29 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="egress()">
 <h3>egress</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="ForgeEgress.html" title="interface in com.arryn.satchel.common.jig.guts">ForgeEgress</a></span>&nbsp;<span class="element-name">egress</span>()</div>
+<div class="block">What answers questions about this side's world: an entity, a player, the levels.</div>
+<dl class="notes">
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/IllegalStateException.html" title="class or interface in java.lang" class="external-link">IllegalStateException</a></code> - if it is not installed yet</dd>
+</dl>
 </section>
 </li>
 <li>
 <section class="detail" id="installLandBuilder(com.arryn.satchel.common.land.LandBuilder)">
 <h3>installLandBuilder</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">installLandBuilder</span><wbr><span class="parameters">(<a href="../../land/LandBuilder.html" title="interface in com.arryn.satchel.common.land">LandBuilder</a>&nbsp;landBuilder)</span></div>
+<div class="block">Sets the land builder. Only the server's booter calls this.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="landBuilder()">
 <h3>landBuilder</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="../../land/LandBuilder.html" title="interface in com.arryn.satchel.common.land">LandBuilder</a></span>&nbsp;<span class="element-name">landBuilder</span>()</div>
+<div class="block">The server's land builder.</div>
+<dl class="notes">
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/IllegalStateException.html" title="class or interface in java.lang" class="external-link">IllegalStateException</a></code> - on the client's foundation, which has none</dd>
+</dl>
 </section>
 </li>
 <li>

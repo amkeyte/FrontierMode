@@ -78,6 +78,7 @@ loadScripts(document, 'script');</script>
 <hr>
 <div class="type-signature"><span class="modifiers">public final class </span><span class="element-name type-name-label">BundleFactoryBuilder&lt;T extends <a href="../SatchelBundle.html" title="class in com.arryn.satchel.common.bundle">SatchelBundle</a>&gt;</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
+<div class="block">Adds fixtures to a bundle registered through <a href="BundleFactories.html" title="class in com.arryn.satchel.common.bundle.builder"><code>BundleFactories</code></a>.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -90,7 +91,9 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-first">Constructor</div>
 <div class="table-header col-last">Description</div>
 <div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(com.arryn.satchel.common.bundle.builder.BundleFactoryEntry)" class="member-name-link">BundleFactoryBuilder</a><wbr>(<a href="BundleFactoryEntry.html" title="class in com.arryn.satchel.common.bundle.builder">BundleFactoryEntry</a>&lt;<a href="BundleFactoryBuilder.html" title="type parameter in BundleFactoryBuilder">T</a>&gt;&nbsp;entry)</code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Adds to <code>entry</code>.</div>
+</div>
 </div>
 </section>
 </li>
@@ -108,7 +111,9 @@ loadScripts(document, 'script');</script>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>&lt;F extends <a href="../../fixture/SatchelFixture.html" title="class in com.arryn.satchel.common.fixture">SatchelFixture</a>&gt;<br><a href="BundleFactoryBuilder.html" title="class in com.arryn.satchel.common.bundle.builder">BundleFactoryBuilder</a>&lt;<a href="BundleFactoryBuilder.html" title="type parameter in BundleFactoryBuilder">T</a>&gt;</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#registerFixture(com.arryn.satchel.common.identity.FixtureKey,java.util.function.Supplier)" class="member-name-link">registerFixture</a><wbr>(<a href="../../identity/FixtureKey.html" title="class in com.arryn.satchel.common.identity">FixtureKey</a>&lt;F&gt;&nbsp;key,
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/Supplier.html" title="class or interface in java.util.function" class="external-link">Supplier</a>&lt;? extends F&gt;&nbsp;factory)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Adds a fixture to the bundle.</div>
+</div>
 </div>
 </div>
 </div>
@@ -130,6 +135,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="&lt;init&gt;(com.arryn.satchel.common.bundle.builder.BundleFactoryEntry)">
 <h3>BundleFactoryBuilder</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">BundleFactoryBuilder</span><wbr><span class="parameters">(<a href="BundleFactoryEntry.html" title="class in com.arryn.satchel.common.bundle.builder">BundleFactoryEntry</a>&lt;<a href="BundleFactoryBuilder.html" title="type parameter in BundleFactoryBuilder">T</a>&gt;&nbsp;entry)</span></div>
+<div class="block">Adds to <code>entry</code>.</div>
 </section>
 </li>
 </ul>
@@ -146,6 +152,12 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="type-parameters">&lt;F extends <a href="../../fixture/SatchelFixture.html" title="class in com.arryn.satchel.common.fixture">SatchelFixture</a>&gt;</span>
 <span class="return-type"><a href="BundleFactoryBuilder.html" title="class in com.arryn.satchel.common.bundle.builder">BundleFactoryBuilder</a>&lt;<a href="BundleFactoryBuilder.html" title="type parameter in BundleFactoryBuilder">T</a>&gt;</span>&nbsp;<span class="element-name">registerFixture</span><wbr><span class="parameters">(<a href="../../identity/FixtureKey.html" title="class in com.arryn.satchel.common.identity">FixtureKey</a>&lt;F&gt;&nbsp;key,
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/Supplier.html" title="class or interface in java.util.function" class="external-link">Supplier</a>&lt;? extends F&gt;&nbsp;factory)</span></div>
+<div class="block">Adds a fixture to the bundle.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>key</code> - the fixture's key</dd>
+<dd><code>factory</code> - makes the fixture</dd>
+</dl>
 </section>
 </li>
 </ul>

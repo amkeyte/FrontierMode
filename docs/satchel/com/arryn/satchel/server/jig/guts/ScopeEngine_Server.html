@@ -108,7 +108,9 @@ implements <a href="../../../common/jig/guts/ScopeEngine.html" title="interface 
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color"><code>static enum&nbsp;</code></div>
 <div class="col-second even-row-color"><code><a href="ScopeEngine_Server.CapableOf.html" class="type-name-link" title="enum class in com.arryn.satchel.server.jig.guts">ScopeEngine_Server.CapableOf</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">What a bundle wants its scope's level for.</div>
+</div>
 </div>
 </section>
 </li>
@@ -139,7 +141,9 @@ implements <a href="../../../common/jig/guts/ScopeEngine.html" title="interface 
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>&lt;B extends <a href="../../../common/bundle/SatchelBundle.html" title="class in com.arryn.satchel.common.bundle">SatchelBundle</a>&gt;<br><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Optional.html" title="class or interface in java.util" class="external-link">Optional</a>&lt;B&gt;</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#ask(com.arryn.satchel.common.jig.guts.ScopeInfoImpl,com.arryn.satchel.common.identity.BundleKey)" class="member-name-link">ask</a><wbr>(<a href="../../../common/jig/guts/ScopeInfoImpl.html" title="class in com.arryn.satchel.common.jig.guts">ScopeInfoImpl</a>&nbsp;info,
  <a href="../../../common/identity/BundleKey.html" title="class in com.arryn.satchel.common.identity">BundleKey</a>&lt;B&gt;&nbsp;key)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">The scope's bundle for <code>key</code>, or empty if it has none.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../../../common/jig/config/JigBindingConfig.html" title="class in com.arryn.satchel.common.jig.config">JigBindingConfig</a>&lt;?,<wbr>?&gt;</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#binding()" class="member-name-link">binding</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
@@ -158,7 +162,9 @@ implements <a href="../../../common/jig/guts/ScopeEngine.html" title="interface 
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#debugName()" class="member-name-link">debugName</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">This engine's name, for log lines.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../../../common/jig/config/JigExecutionConfig.html" title="class in com.arryn.satchel.common.jig.config">JigExecutionConfig</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#execution()" class="member-name-link">execution</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
@@ -166,11 +172,15 @@ implements <a href="../../../common/jig/guts/ScopeEngine.html" title="interface 
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#freezeBundleSchema()" class="member-name-link">freezeBundleSchema</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Refuses any further declarations.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>&lt;B extends <a href="../../../common/bundle/SatchelBundle.html" title="class in com.arryn.satchel.common.bundle">SatchelBundle</a>&gt;<br>B</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#get(com.arryn.satchel.common.jig.guts.ScopeInfoImpl,com.arryn.satchel.common.identity.BundleKey)" class="member-name-link">get</a><wbr>(<a href="../../../common/jig/guts/ScopeInfoImpl.html" title="class in com.arryn.satchel.common.jig.guts">ScopeInfoImpl</a>&nbsp;info,
  <a href="../../../common/identity/BundleKey.html" title="class in com.arryn.satchel.common.identity">BundleKey</a>&lt;B&gt;&nbsp;key)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">The scope's bundle for <code>key</code>.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#installJigConfig(com.arryn.satchel.common.jig.config.CompiledJigConfig)" class="member-name-link">installJigConfig</a><wbr>(<a href="../../../common/jig/config/CompiledJigConfig.html" title="class in com.arryn.satchel.common.jig.config">CompiledJigConfig</a>&nbsp;config)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
@@ -183,7 +193,9 @@ implements <a href="../../../common/jig/guts/ScopeEngine.html" title="interface 
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#onJigTick(com.arryn.satchel.common.jig.guts.ScopeInfoImpl)" class="member-name-link">onJigTick</a><wbr>(<a href="../../../common/jig/guts/ScopeInfoImpl.html" title="class in com.arryn.satchel.common.jig.guts">ScopeInfoImpl</a>&nbsp;info)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Ticks each of the scope's bundles that is active.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../../../common/jig/config/JigPoliciesConfig.html" title="class in com.arryn.satchel.common.jig.config">JigPoliciesConfig</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#policies()" class="member-name-link">policies</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
@@ -193,12 +205,14 @@ implements <a href="../../../common/jig/guts/ScopeEngine.html" title="interface 
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#pushTo(com.arryn.satchel.common.jig.guts.ScopeInfoImpl,net.minecraft.world.entity.player.Player)" class="member-name-link">pushTo</a><wbr>(<a href="../../../common/jig/guts/ScopeInfoImpl.html" title="class in com.arryn.satchel.common.jig.guts">ScopeInfoImpl</a>&nbsp;info,
  net.minecraft.world.entity.player.Player&nbsp;player)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">SAT_144, the arrival push: sends this scope's networked bundles to <code>player</code> alone, who has
- just joined its audience (a login, a dimension change, a respawn).</div>
+<div class="block">The arrival push: sends this scope's networked bundles to <code>player</code> alone, who has just
+ joined its audience (a login, a dimension change, a respawn).</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#registerBundleSchema(com.arryn.satchel.common.jig.config.JigBundles.Schema)" class="member-name-link">registerBundleSchema</a><wbr>(<a href="../../../common/jig/config/JigBundles.Schema.html" title="class in com.arryn.satchel.common.jig.config">JigBundles.Schema</a>&lt;?&gt;&nbsp;schema)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Adds the bundles a jig declares.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#unload(com.arryn.satchel.common.jig.guts.ScopeInfoImpl)" class="member-name-link">unload</a><wbr>(<a href="../../../common/jig/guts/ScopeInfoImpl.html" title="class in com.arryn.satchel.common.jig.guts">ScopeInfoImpl</a>&nbsp;info)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
@@ -300,6 +314,8 @@ implements <a href="../../../common/jig/guts/ScopeEngine.html" title="interface 
 <section class="detail" id="registerBundleSchema(com.arryn.satchel.common.jig.config.JigBundles.Schema)">
 <h3>registerBundleSchema</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">registerBundleSchema</span><wbr><span class="parameters">(<a href="../../../common/jig/config/JigBundles.Schema.html" title="class in com.arryn.satchel.common.jig.config">JigBundles.Schema</a>&lt;?&gt;&nbsp;schema)</span></div>
+<div class="block"><span class="descfrm-type-label">Description copied from interface:&nbsp;<code><a href="../../../common/jig/guts/ScopeEngine.html#registerBundleSchema(com.arryn.satchel.common.jig.config.JigBundles.Schema)">ScopeEngine</a></code></span></div>
+<div class="block">Adds the bundles a jig declares.</div>
 <dl class="notes">
 <dt>Specified by:</dt>
 <dd><code><a href="../../../common/jig/guts/ScopeEngine.html#registerBundleSchema(com.arryn.satchel.common.jig.config.JigBundles.Schema)">registerBundleSchema</a></code>&nbsp;in interface&nbsp;<code><a href="../../../common/jig/guts/ScopeEngine.html" title="interface in com.arryn.satchel.common.jig.guts">ScopeEngine</a></code></dd>
@@ -310,6 +326,8 @@ implements <a href="../../../common/jig/guts/ScopeEngine.html" title="interface 
 <section class="detail" id="freezeBundleSchema()">
 <h3>freezeBundleSchema</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">freezeBundleSchema</span>()</div>
+<div class="block"><span class="descfrm-type-label">Description copied from interface:&nbsp;<code><a href="../../../common/jig/guts/ScopeEngine.html#freezeBundleSchema()">ScopeEngine</a></code></span></div>
+<div class="block">Refuses any further declarations.</div>
 <dl class="notes">
 <dt>Specified by:</dt>
 <dd><code><a href="../../../common/jig/guts/ScopeEngine.html#freezeBundleSchema()">freezeBundleSchema</a></code>&nbsp;in interface&nbsp;<code><a href="../../../common/jig/guts/ScopeEngine.html" title="interface in com.arryn.satchel.common.jig.guts">ScopeEngine</a></code></dd>
@@ -321,6 +339,8 @@ implements <a href="../../../common/jig/guts/ScopeEngine.html" title="interface 
 <h3>ask</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="type-parameters">&lt;B extends <a href="../../../common/bundle/SatchelBundle.html" title="class in com.arryn.satchel.common.bundle">SatchelBundle</a>&gt;</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Optional.html" title="class or interface in java.util" class="external-link">Optional</a>&lt;B&gt;</span>&nbsp;<span class="element-name">ask</span><wbr><span class="parameters">(<a href="../../../common/jig/guts/ScopeInfoImpl.html" title="class in com.arryn.satchel.common.jig.guts">ScopeInfoImpl</a>&nbsp;info,
  <a href="../../../common/identity/BundleKey.html" title="class in com.arryn.satchel.common.identity">BundleKey</a>&lt;B&gt;&nbsp;key)</span></div>
+<div class="block"><span class="descfrm-type-label">Description copied from interface:&nbsp;<code><a href="../../../common/jig/guts/ScopeEngine.html#ask(com.arryn.satchel.common.jig.guts.ScopeInfoImpl,com.arryn.satchel.common.identity.BundleKey)">ScopeEngine</a></code></span></div>
+<div class="block">The scope's bundle for <code>key</code>, or empty if it has none.</div>
 <dl class="notes">
 <dt>Specified by:</dt>
 <dd><code><a href="../../../common/jig/guts/ScopeEngine.html#ask(com.arryn.satchel.common.jig.guts.ScopeInfoImpl,com.arryn.satchel.common.identity.BundleKey)">ask</a></code>&nbsp;in interface&nbsp;<code><a href="../../../common/jig/guts/ScopeEngine.html" title="interface in com.arryn.satchel.common.jig.guts">ScopeEngine</a></code></dd>
@@ -332,6 +352,8 @@ implements <a href="../../../common/jig/guts/ScopeEngine.html" title="interface 
 <h3>get</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="type-parameters">&lt;B extends <a href="../../../common/bundle/SatchelBundle.html" title="class in com.arryn.satchel.common.bundle">SatchelBundle</a>&gt;</span>&nbsp;<span class="return-type">B</span>&nbsp;<span class="element-name">get</span><wbr><span class="parameters">(<a href="../../../common/jig/guts/ScopeInfoImpl.html" title="class in com.arryn.satchel.common.jig.guts">ScopeInfoImpl</a>&nbsp;info,
  <a href="../../../common/identity/BundleKey.html" title="class in com.arryn.satchel.common.identity">BundleKey</a>&lt;B&gt;&nbsp;key)</span></div>
+<div class="block"><span class="descfrm-type-label">Description copied from interface:&nbsp;<code><a href="../../../common/jig/guts/ScopeEngine.html#get(com.arryn.satchel.common.jig.guts.ScopeInfoImpl,com.arryn.satchel.common.identity.BundleKey)">ScopeEngine</a></code></span></div>
+<div class="block">The scope's bundle for <code>key</code>.</div>
 <dl class="notes">
 <dt>Specified by:</dt>
 <dd><code><a href="../../../common/jig/guts/ScopeEngine.html#get(com.arryn.satchel.common.jig.guts.ScopeInfoImpl,com.arryn.satchel.common.identity.BundleKey)">get</a></code>&nbsp;in interface&nbsp;<code><a href="../../../common/jig/guts/ScopeEngine.html" title="interface in com.arryn.satchel.common.jig.guts">ScopeEngine</a></code></dd>
@@ -377,6 +399,8 @@ implements <a href="../../../common/jig/guts/ScopeEngine.html" title="interface 
 <section class="detail" id="onJigTick(com.arryn.satchel.common.jig.guts.ScopeInfoImpl)">
 <h3>onJigTick</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">onJigTick</span><wbr><span class="parameters">(<a href="../../../common/jig/guts/ScopeInfoImpl.html" title="class in com.arryn.satchel.common.jig.guts">ScopeInfoImpl</a>&nbsp;info)</span></div>
+<div class="block"><span class="descfrm-type-label">Description copied from interface:&nbsp;<code><a href="../../../common/jig/guts/ScopeEngine.html#onJigTick(com.arryn.satchel.common.jig.guts.ScopeInfoImpl)">ScopeEngine</a></code></span></div>
+<div class="block">Ticks each of the scope's bundles that is active.</div>
 <dl class="notes">
 <dt>Specified by:</dt>
 <dd><code><a href="../../../common/jig/guts/ScopeEngine.html#onJigTick(com.arryn.satchel.common.jig.guts.ScopeInfoImpl)">onJigTick</a></code>&nbsp;in interface&nbsp;<code><a href="../../../common/jig/guts/ScopeEngine.html" title="interface in com.arryn.satchel.common.jig.guts">ScopeEngine</a></code></dd>
@@ -403,9 +427,9 @@ implements <a href="../../../common/jig/guts/ScopeEngine.html" title="interface 
 <h3>pushTo</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">pushTo</span><wbr><span class="parameters">(<a href="../../../common/jig/guts/ScopeInfoImpl.html" title="class in com.arryn.satchel.common.jig.guts">ScopeInfoImpl</a>&nbsp;info,
  net.minecraft.world.entity.player.Player&nbsp;player)</span></div>
-<div class="block">SAT_144, the arrival push: sends this scope's networked bundles to <code>player</code> alone, who has
- just joined its audience (a login, a dimension change, a respawn). The "nobody would receive
- this" skip does not apply, since the player is the audience. A bundle that does not declare
+<div class="block">The arrival push: sends this scope's networked bundles to <code>player</code> alone, who has just
+ joined its audience (a login, a dimension change, a respawn). The "nobody would receive this"
+ skip does not apply, since the player is the audience. A bundle that does not declare
  NETWORKING, or is not yet LOADED or ACTIVE, is left to the timer, and a jig that does not allow
  networking never sends.</div>
 <dl class="notes">
@@ -418,6 +442,7 @@ implements <a href="../../../common/jig/guts/ScopeEngine.html" title="interface 
 <section class="detail" id="debugName()">
 <h3>debugName</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">debugName</span>()</div>
+<div class="block">This engine's name, for log lines.</div>
 </section>
 </li>
 </ul>

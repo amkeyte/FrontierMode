@@ -18,7 +18,7 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * {@link MobDespawnCheck} in a real game (SAT_207) -- see {@link SatchelHealth}. A line's hook is what a unit test
+ * {@link MobDespawnCheck} in a real game -- see {@link SatchelHealth}. A line's hook is what a unit test
  * cannot reach, and one that did not attach fails silently, so the probe calls vanilla's own despawn check on mobs of
  * its own and reads what is left:
  * <ul>
@@ -35,6 +35,7 @@ import java.util.Set;
  * The check is shared. A line installs {@link #consumers()} on a server ingress; the consumer keeps no state, and tells
  * the probe's mobs from the rest by their entity tags.
  */
+// see SAT_207
 final class MobDespawnHealthCheck {
 
     private MobDespawnHealthCheck() {}

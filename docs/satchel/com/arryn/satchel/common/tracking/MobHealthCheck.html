@@ -79,9 +79,7 @@ loadScripts(document, 'script');</script>
 <div class="type-signature"><span class="modifiers">public final class </span><span class="element-name type-name-label">MobHealthCheck</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
 <div class="block">MobJig's slice of SatchelHealth -- see <a href="SatchelHealth.html" title="class in com.arryn.satchel.common.tracking"><code>SatchelHealth</code></a> for the shared
- init/watch/pending-check machinery this registers into. Relocated from the single
- SatchelHealth.java (SAT_060) once that file grew too large to keep editing as one piece --
- same IDs, same behavior as before the split, not a rewrite.</div>
+ init/watch/pending-check machinery this registers into.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -119,13 +117,19 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color"><code>static final <a href="../identity/BundleKey.html" title="class in com.arryn.satchel.common.identity">BundleKey</a>&lt;<a href="MobTrackerBundle.html" title="class in com.arryn.satchel.common.tracking">MobTrackerBundle</a>&gt;</code></div>
 <div class="col-second even-row-color"><code><a href="#MOB_BUNDLE" class="member-name-link">MOB_BUNDLE</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">The health mob jig's bundle.</div>
+</div>
 <div class="col-first odd-row-color"><code>static final <a href="../identity/JigKey.html" title="class in com.arryn.satchel.common.identity">JigKey</a>&lt;<a href="../jig/mob/MobJig.html" title="class in com.arryn.satchel.common.jig.mob">MobJig</a>&gt;</code></div>
 <div class="col-second odd-row-color"><code><a href="#MOB_JIG" class="member-name-link">MOB_JIG</a></code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-last odd-row-color">
+<div class="block">The health mob jig, on both sides.</div>
+</div>
 <div class="col-first even-row-color"><code>static final <a href="../identity/FixtureKey.html" title="class in com.arryn.satchel.common.identity">FixtureKey</a>&lt;<a href="TrackerFixture.html" title="class in com.arryn.satchel.common.tracking">TrackerFixture</a>&gt;</code></div>
 <div class="col-second even-row-color"><code><a href="#MOB_TRACKER" class="member-name-link">MOB_TRACKER</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">The fixture that bundle counts in.</div>
+</div>
 </div>
 </section>
 </li>
@@ -167,18 +171,21 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="MOB_BUNDLE">
 <h3>MOB_BUNDLE</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="../identity/BundleKey.html" title="class in com.arryn.satchel.common.identity">BundleKey</a>&lt;<a href="MobTrackerBundle.html" title="class in com.arryn.satchel.common.tracking">MobTrackerBundle</a>&gt;</span>&nbsp;<span class="element-name">MOB_BUNDLE</span></div>
+<div class="block">The health mob jig's bundle.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="MOB_TRACKER">
 <h3>MOB_TRACKER</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="../identity/FixtureKey.html" title="class in com.arryn.satchel.common.identity">FixtureKey</a>&lt;<a href="TrackerFixture.html" title="class in com.arryn.satchel.common.tracking">TrackerFixture</a>&gt;</span>&nbsp;<span class="element-name">MOB_TRACKER</span></div>
+<div class="block">The fixture that bundle counts in.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="MOB_JIG">
 <h3>MOB_JIG</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="../identity/JigKey.html" title="class in com.arryn.satchel.common.identity">JigKey</a>&lt;<a href="../jig/mob/MobJig.html" title="class in com.arryn.satchel.common.jig.mob">MobJig</a>&gt;</span>&nbsp;<span class="element-name">MOB_JIG</span></div>
+<div class="block">The health mob jig, on both sides.</div>
 </section>
 </li>
 </ul>

@@ -15,14 +15,14 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * Server-side {@link ForgeEgress}: today's exact {@code MobJig} lookup logic
- * ({@code ServerLevel#getEntity(UUID)}, backed by the server's own entity index), relocated here
- * rather than rewritten. Paired with {@link ServerForgeIngress}, same package, same "one file
- * touches this Forge/engine capability" convention -- see RM_SAT_022 ("Roger").
+ * Server-side {@link ForgeEgress}: {@code ServerLevel#getEntity(UUID)}, backed by the server's
+ * own entity index. Paired with {@link ServerForgeIngress}, same package, same "one file touches
+ * this Forge/engine capability" convention.
  *
  * <p>
  * Installed once per server foundation, from {@code ServerFoundationBooter#installFoundation()}.
  */
+// see RM_SAT_022
 @PlatformBound(reason = "egress")
 public final class ServerForgeEgress implements ForgeEgress {
 
@@ -35,11 +35,11 @@ public final class ServerForgeEgress implements ForgeEgress {
     }
 
     /**
-     * SAT_071: reaches the online-player list directly via {@link ServerLifecycleHooks} --
-     * verified real against the mapped MC jar, not assumed -- rather than through any specific
-     * {@link ServerLevel}, since a player's current dimension is exactly the thing a caller
-     * resolving fresh every call doesn't have cached anywhere to ask.
+     * Reaches the online-player list directly via {@link ServerLifecycleHooks} rather than through
+     * any specific {@link ServerLevel}, since a player's current dimension is exactly the thing a
+     * caller resolving fresh every call doesn't have cached anywhere to ask.
      */
+    // see SAT_071
     @Override
     public Optional<Player> getPlayer(UUID uuid) {
         MinecraftServer server = ServerLifecycleHooks.getCurrentServer();

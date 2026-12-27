@@ -8,6 +8,7 @@ import com.arryn.satchel.common.identity.SatchelKey;
  */
 public final class IngressKey extends SatchelKey<IngressConfig> {
 
+    /** A key for the ingress {@code name}. */
     public IngressKey(String name) {
         super(name, IngressConfig.class);
     }

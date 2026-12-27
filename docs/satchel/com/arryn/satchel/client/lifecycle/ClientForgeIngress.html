@@ -79,11 +79,11 @@ loadScripts(document, 'script');</script>
 <div class="type-signature"><span class="annotations"><a href="../../common/platform/PlatformBound.html" title="annotation interface in com.arryn.satchel.common.platform">@PlatformBound</a>(<a href="../../common/platform/PlatformBound.html#reason()">reason</a>="ingress")
 </span><span class="modifiers">public final class </span><span class="element-name type-name-label">ClientForgeIngress</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
-<div class="block">Forge ingress for client-side scopeInfo discovery -- <code>Level</code> sources (every jig kind
- whose config opts into <code>BOTH</code>) and, since SAT_063, <code>Player</code> sources for <code>
- PlayerJig</code> consumers that do the same: one listener per event, each of which reads the values out
- of the event, applies the event's own guard and calls <a href="ClientLifecycle.html" title="class in com.arryn.satchel.client.lifecycle"><code>ClientLifecycle</code></a> (SAT_180), where the
- ordering lives. A listener holds no logic of its own.
+<div class="block">Forge ingress for client-side scopeInfo discovery -- <code>Level</code> sources (every jig kind whose
+ config opts into <code>BOTH</code>) and <code>Player</code> sources for <code>PlayerJig</code> consumers that do
+ the same: one listener per event, each of which reads the values out of the event, applies the
+ event's own guard and calls <a href="ClientLifecycle.html" title="class in com.arryn.satchel.client.lifecycle"><code>ClientLifecycle</code></a>, where the ordering lives. A listener holds no
+ logic of its own.
  <p>
  Mirrors server ingress but:
  - tolerant of "no jigs installed / no jigs recognize this source"
@@ -104,19 +104,29 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#onExecutionPulse(net.minecraftforge.event.TickEvent.ClientTickEvent)" class="member-name-link">onExecutionPulse</a><wbr>(net.minecraftforge.event.TickEvent.ClientTickEvent&nbsp;e)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">A client tick: at its end, runs one pulse.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#onFirstLevelLoad(net.minecraftforge.event.level.LevelEvent.Load)" class="member-name-link">onFirstLevelLoad</a><wbr>(net.minecraftforge.event.level.LevelEvent.Load&nbsp;e)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">A client level began to load: the first one boots the client's foundation.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#onLevelDiscover(net.minecraftforge.event.level.LevelEvent.Load)" class="member-name-link">onLevelDiscover</a><wbr>(net.minecraftforge.event.level.LevelEvent.Load&nbsp;e)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">A client level loaded: introduces it to the jigs.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#onLevelUnload(net.minecraftforge.event.level.LevelEvent.Unload)" class="member-name-link">onLevelUnload</a><wbr>(net.minecraftforge.event.level.LevelEvent.Unload&nbsp;e)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">A client level unloaded: unloads its scopes.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#onLoggingOut(net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingOut)" class="member-name-link">onLoggingOut</a><wbr>(net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingOut&nbsp;e)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">The client is leaving its world: clears what the world left behind.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#onMobLeaveScopes(net.minecraftforge.event.entity.EntityLeaveLevelEvent)" class="member-name-link">onMobLeaveScopes</a><wbr>(net.minecraftforge.event.entity.EntityLeaveLevelEvent&nbsp;e)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
@@ -125,10 +135,14 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#onPlayerScopeDiscover(net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingIn)" class="member-name-link">onPlayerScopeDiscover</a><wbr>(net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingIn&nbsp;e)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">The local player logged in: introduces them to the jigs.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#onPlayerScopeUnload(net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingOut)" class="member-name-link">onPlayerScopeUnload</a><wbr>(net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingOut&nbsp;e)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">The local player logged out: unloads their scopes.</div>
+</div>
 </div>
 </div>
 </div>
@@ -150,36 +164,42 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="onFirstLevelLoad(net.minecraftforge.event.level.LevelEvent.Load)">
 <h3>onFirstLevelLoad</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">onFirstLevelLoad</span><wbr><span class="parameters">(net.minecraftforge.event.level.LevelEvent.Load&nbsp;e)</span></div>
+<div class="block">A client level began to load: the first one boots the client's foundation.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="onLevelDiscover(net.minecraftforge.event.level.LevelEvent.Load)">
 <h3>onLevelDiscover</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">onLevelDiscover</span><wbr><span class="parameters">(net.minecraftforge.event.level.LevelEvent.Load&nbsp;e)</span></div>
+<div class="block">A client level loaded: introduces it to the jigs.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="onLevelUnload(net.minecraftforge.event.level.LevelEvent.Unload)">
 <h3>onLevelUnload</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">onLevelUnload</span><wbr><span class="parameters">(net.minecraftforge.event.level.LevelEvent.Unload&nbsp;e)</span></div>
+<div class="block">A client level unloaded: unloads its scopes.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="onLoggingOut(net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingOut)">
 <h3>onLoggingOut</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">onLoggingOut</span><wbr><span class="parameters">(net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingOut&nbsp;e)</span></div>
+<div class="block">The client is leaving its world: clears what the world left behind.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="onPlayerScopeDiscover(net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingIn)">
 <h3>onPlayerScopeDiscover</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">onPlayerScopeDiscover</span><wbr><span class="parameters">(net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingIn&nbsp;e)</span></div>
+<div class="block">The local player logged in: introduces them to the jigs.</div>
 </section>
 </li>
 <li>
 <section class="detail" id="onPlayerScopeUnload(net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingOut)">
 <h3>onPlayerScopeUnload</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">onPlayerScopeUnload</span><wbr><span class="parameters">(net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingOut&nbsp;e)</span></div>
+<div class="block">The local player logged out: unloads their scopes.</div>
 </section>
 </li>
 <li>
@@ -194,6 +214,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="onExecutionPulse(net.minecraftforge.event.TickEvent.ClientTickEvent)">
 <h3>onExecutionPulse</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">onExecutionPulse</span><wbr><span class="parameters">(net.minecraftforge.event.TickEvent.ClientTickEvent&nbsp;e)</span></div>
+<div class="block">A client tick: at its end, runs one pulse.</div>
 </section>
 </li>
 </ul>

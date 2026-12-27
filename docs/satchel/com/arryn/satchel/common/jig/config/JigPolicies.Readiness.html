@@ -85,7 +85,7 @@ loadScripts(document, 'script');</script>
 <div class="type-signature"><span class="modifiers">public static record </span><span class="element-name type-name-label">JigPolicies.Readiness</span>(<a href="JigPolicies.ReadinessMode.html" title="enum class in com.arryn.satchel.common.jig.config">JigPolicies.ReadinessMode</a>&nbsp;mode, boolean&nbsp;requiresReadyForAccess, boolean&nbsp;requiresReadyForCreate, boolean&nbsp;requiresReadyForTick, boolean&nbsp;requiresReadyForSync, boolean&nbsp;allowPreReadyBundles, boolean&nbsp;allowPreReadyAccess)
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Record.html" title="class or interface in java.lang" class="external-link">Record</a></span></div>
 <div class="block">Declares when a scope is considered "ready" and what's allowed to happen before it
- is. Real, but mostly unwired today (SAT_054): only <a href="#mode()"><code>mode()</code></a> is actually read
+ is. Real, but mostly unwired today: only <a href="#mode()"><code>mode()</code></a> is actually read
  (<code>AScopeCoupler</code>, <code>ScopeInfo</code>). The other five fields --
  <code>requiresReadyForAccess/Create/Tick/Sync</code>, <code>allowPreReadyBundles</code>,
  <code>allowPreReadyAccess</code> -- are declared here and carried through config, but
@@ -142,7 +142,9 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="JigPolicies.Readiness.html" title="class in com.arryn.satchel.common.jig.config">JigPolicies.Readiness</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#defaults()" class="member-name-link">defaults</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Ready at once (<code>IMMEDIATE</code>), with nothing held back before it.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final boolean</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#equals(java.lang.Object)" class="member-name-link">equals</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;o)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
@@ -235,6 +237,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="defaults()">
 <h3>defaults</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="JigPolicies.Readiness.html" title="class in com.arryn.satchel.common.jig.config">JigPolicies.Readiness</a></span>&nbsp;<span class="element-name">defaults</span>()</div>
+<div class="block">Ready at once (<code>IMMEDIATE</code>), with nothing held back before it.</div>
 </section>
 </li>
 <li>

@@ -44,7 +44,7 @@ loadScripts(document, 'script');</script>
 <div>
 <ul class="sub-nav-list">
 <li>Package:&nbsp;</li>
-<li>Description&nbsp;|&nbsp;</li>
+<li><a href="#package-description">Description</a>&nbsp;|&nbsp;</li>
 <li><a href="#related-package-summary">Related Packages</a>&nbsp;|&nbsp;</li>
 <li><a href="#class-summary">Classes and Interfaces</a></li>
 </ul>
@@ -64,6 +64,11 @@ loadScripts(document, 'script');</script>
 </div>
 <hr>
 <div class="package-signature">package <span class="element-name">com.arryn.satchel.common.bundle</span></div>
+<section class="package-description" id="package-description">
+<div class="block">Bundles. A bundle is a named container of fixtures on one scope, and its fixtures are saved and synced
+ together. <a href="SatchelBundle.html" title="class in com.arryn.satchel.common.bundle"><code>SatchelBundle</code></a> is the class a module extends; the rest is
+ its lifecycle, the capabilities it can ask for, and the callbacks the engine installs in it.</div>
+</section>
 <section class="summary">
 <ul class="summary-list">
 <li>
@@ -73,7 +78,9 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-first">Package</div>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color"><a href="builder/package-summary.html">com.arryn.satchel.common.bundle.builder</a></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">A way to register bundle and fixture factories by key.</div>
+</div>
 </div>
 </div>
 </li>
@@ -86,30 +93,37 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color class-summary class-summary-tab1"><a href="BundleFlushDelegate.html" title="interface in com.arryn.satchel.common.bundle">BundleFlushDelegate</a></div>
 <div class="col-last even-row-color class-summary class-summary-tab1">
-<div class="block">SAT_068: engine-installed callback behind <a href="SatchelBundle.html#forceWriteToDisk()"><code>SatchelBundle.forceWriteToDisk()</code></a> -- a
+<div class="block">Engine-installed callback behind <a href="SatchelBundle.html#forceWriteToDisk()"><code>SatchelBundle.forceWriteToDisk()</code></a> -- a
  caller-directed immediate disk write, distinct from the automatic dirty-driven cadence
  <code>FlushPolicy</code> controls.</div>
 </div>
 <div class="col-first odd-row-color class-summary class-summary-tab1"><a href="BundleForceSyncDelegate.html" title="interface in com.arryn.satchel.common.bundle">BundleForceSyncDelegate</a></div>
 <div class="col-last odd-row-color class-summary class-summary-tab1">
-<div class="block">SAT_081: engine-installed callback behind <a href="SatchelBundle.html#forceSync()"><code>SatchelBundle.forceSync()</code></a> -- a
- caller-directed immediate network push, distinct from the fixed-interval timer <a href="BundleSyncDelegate.html" title="interface in com.arryn.satchel.common.bundle"><code>BundleSyncDelegate</code></a> rides.</div>
+<div class="block">Engine-installed callback behind <a href="SatchelBundle.html#forceSync()"><code>SatchelBundle.forceSync()</code></a> -- a caller-directed
+ immediate network push, distinct from the fixed-interval timer <a href="BundleSyncDelegate.html" title="interface in com.arryn.satchel.common.bundle"><code>BundleSyncDelegate</code></a>
+ rides.</div>
 </div>
 <div class="col-first even-row-color class-summary class-summary-tab1"><a href="BundleSyncDelegate.html" title="interface in com.arryn.satchel.common.bundle">BundleSyncDelegate</a></div>
-<div class="col-last even-row-color class-summary class-summary-tab1">&nbsp;</div>
+<div class="col-last even-row-color class-summary class-summary-tab1">
+<div class="block">Engine-installed callback behind <a href="SatchelBundle.html#pulseSync(com.arryn.satchel.common.jig.guts.ScopeInfoImpl)"><code>SatchelBundle.pulseSync(com.arryn.satchel.common.jig.guts.ScopeInfoImpl)</code></a>: sends a bundle's current state each time
+ its sync interval has passed.</div>
+</div>
 <div class="col-first odd-row-color class-summary class-summary-tab3"><a href="Capability.html" title="enum class in com.arryn.satchel.common.bundle">Capability</a></div>
 <div class="col-last odd-row-color class-summary class-summary-tab3">
 <div class="block">Bitflag declaration of the capability axes a <a href="SatchelBundle.html" title="class in com.arryn.satchel.common.bundle"><code>SatchelBundle</code></a> subclass actually needs
  satisfied before it can be promoted out of <code>CREATED</code>.</div>
 </div>
 <div class="col-first even-row-color class-summary class-summary-tab2"><a href="LifecycleGuard.html" title="class in com.arryn.satchel.common.bundle">LifecycleGuard</a></div>
-<div class="col-last even-row-color class-summary class-summary-tab2">&nbsp;</div>
+<div class="col-last even-row-color class-summary class-summary-tab2">
+<div class="block">Holds a bundle's <a href="LifecycleState.html" title="enum class in com.arryn.satchel.common.bundle"><code>LifecycleState</code></a> and refuses work that does not belong to it.</div>
+</div>
 <div class="col-first odd-row-color class-summary class-summary-tab3"><a href="LifecycleState.html" title="enum class in com.arryn.satchel.common.bundle">LifecycleState</a></div>
-<div class="col-last odd-row-color class-summary class-summary-tab3">&nbsp;</div>
+<div class="col-last odd-row-color class-summary class-summary-tab3">
+<div class="block">Where a <a href="SatchelBundle.html" title="class in com.arryn.satchel.common.bundle"><code>SatchelBundle</code></a> is in its life, in the order the states come.</div>
+</div>
 <div class="col-first even-row-color class-summary class-summary-tab2"><a href="SatchelBundle.html" title="class in com.arryn.satchel.common.bundle">SatchelBundle</a></div>
 <div class="col-last even-row-color class-summary class-summary-tab2">
-<div class="block">Per-scope, per-key persisted state container -- the "Bundle" touch point named in
- SAT_053's ownership split.</div>
+<div class="block">Per-scope, per-key persisted state container.</div>
 </div>
 </div>
 </div>

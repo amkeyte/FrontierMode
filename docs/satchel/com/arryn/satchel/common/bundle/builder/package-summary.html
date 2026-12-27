@@ -44,7 +44,7 @@ loadScripts(document, 'script');</script>
 <div>
 <ul class="sub-nav-list">
 <li>Package:&nbsp;</li>
-<li>Description&nbsp;|&nbsp;</li>
+<li><a href="#package-description">Description</a>&nbsp;|&nbsp;</li>
 <li><a href="#related-package-summary">Related Packages</a>&nbsp;|&nbsp;</li>
 <li><a href="#class-summary">Classes and Interfaces</a></li>
 </ul>
@@ -64,6 +64,10 @@ loadScripts(document, 'script');</script>
 </div>
 <hr>
 <div class="package-signature">package <span class="element-name">com.arryn.satchel.common.bundle.builder</span></div>
+<section class="package-description" id="package-description">
+<div class="block">A way to register bundle and fixture factories by key. Nothing in Satchel reads these registrations: a jig
+ declares its bundles in its config, in <a href="../../jig/config/package-summary.html"><code>com.arryn.satchel.common.jig.config</code></a>.</div>
+</section>
 <section class="summary">
 <ul class="summary-list">
 <li>
@@ -73,7 +77,9 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-first">Package</div>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color"><a href="../package-summary.html">com.arryn.satchel.common.bundle</a></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Bundles.</div>
+</div>
 </div>
 </div>
 </li>
@@ -89,13 +95,21 @@ loadScripts(document, 'script');</script>
 <div class="block">Registry of bundle construction functions.</div>
 </div>
 <div class="col-first odd-row-color class-summary class-summary-tab2"><a href="BundleFactoryBuilder.html" title="class in com.arryn.satchel.common.bundle.builder">BundleFactoryBuilder</a>&lt;T extends <a href="../SatchelBundle.html" title="class in com.arryn.satchel.common.bundle">SatchelBundle</a>&gt;</div>
-<div class="col-last odd-row-color class-summary class-summary-tab2">&nbsp;</div>
+<div class="col-last odd-row-color class-summary class-summary-tab2">
+<div class="block">Adds fixtures to a bundle registered through <a href="BundleFactories.html" title="class in com.arryn.satchel.common.bundle.builder"><code>BundleFactories</code></a>.</div>
+</div>
 <div class="col-first even-row-color class-summary class-summary-tab2"><a href="BundleFactoryEntries.html" title="class in com.arryn.satchel.common.bundle.builder">BundleFactoryEntries</a></div>
-<div class="col-last even-row-color class-summary class-summary-tab2">&nbsp;</div>
+<div class="col-last even-row-color class-summary class-summary-tab2">
+<div class="block">The table behind <a href="BundleFactories.html" title="class in com.arryn.satchel.common.bundle.builder"><code>BundleFactories</code></a>, one entry per bundle key.</div>
+</div>
 <div class="col-first odd-row-color class-summary class-summary-tab2"><a href="BundleFactoryEntry.html" title="class in com.arryn.satchel.common.bundle.builder">BundleFactoryEntry</a>&lt;T extends <a href="../SatchelBundle.html" title="class in com.arryn.satchel.common.bundle">SatchelBundle</a>&gt;</div>
-<div class="col-last odd-row-color class-summary class-summary-tab2">&nbsp;</div>
+<div class="col-last odd-row-color class-summary class-summary-tab2">
+<div class="block">One bundle registered through <a href="BundleFactories.html" title="class in com.arryn.satchel.common.bundle.builder"><code>BundleFactories</code></a>: its key, how to make it, and its fixtures.</div>
+</div>
 <div class="col-first even-row-color class-summary class-summary-tab4"><a href="FixtureRegistration.html" title="class in com.arryn.satchel.common.bundle.builder">FixtureRegistration</a>&lt;T extends <a href="../../fixture/SatchelFixture.html" title="class in com.arryn.satchel.common.fixture">SatchelFixture</a>&gt;</div>
-<div class="col-last even-row-color class-summary class-summary-tab4">&nbsp;</div>
+<div class="col-last even-row-color class-summary class-summary-tab4">
+<div class="block">One fixture of a bundle registered through <a href="BundleFactories.html" title="class in com.arryn.satchel.common.bundle.builder"><code>BundleFactories</code></a>.</div>
+</div>
 </div>
 </div>
 </div>

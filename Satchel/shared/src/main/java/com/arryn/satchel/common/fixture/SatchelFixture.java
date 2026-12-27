@@ -14,12 +14,11 @@ import java.util.UUID;
 import java.util.function.*;
 
 /**
- * Base class for a per-instance, deterministic unit of a {@link SatchelBundle}'s state --
- * the "Fixture" touch point named in SAT_053's ownership split. Unlike the coupler, this
- * is an established, actively-used pattern: {@link #isReady()} is the live,
- * consumer-facing "is this data trustworthy yet" signal, read directly by modules, and it
- * is correct precisely because every real {@link #onLoaded()} override in the tree calls
- * {@code super.onLoaded()} first -- see that method's javadoc below for why that matters.
+ * Base class for a per-instance, deterministic unit of a {@link SatchelBundle}'s state.
+ * {@link #isReady()} is the live, consumer-facing "is this data trustworthy yet" signal, read
+ * directly by modules, and it is correct precisely because every real {@link #onLoaded()}
+ * override in the tree calls {@code super.onLoaded()} first -- see that method's javadoc below
+ * for why that matters.
  *
  * <p>
  * A fixture is deterministic and state-only: no engine coupling, no lifecycle-transition
@@ -30,9 +29,15 @@ import java.util.function.*;
  * the constructor rather than overriding {@link #save}/{@link #hydrate} directly, unless
  * custom encoding is genuinely needed.
  */
+// see SAT_053
 public abstract class SatchelFixture {
 
     private long revision = 0;
+
+    /**
+     * How many times this fixture has been changed. {@code markDirty()} counts it up, and it is saved with
+     * the fixture's fields.
+     */
     public final long revision() {return revision;}
     // ---------------------------------------------------------------------
     // Bundle wiring
@@ -40,6 +45,7 @@ public abstract class SatchelFixture {
 
     private SatchelBundle bundle;
 
+    /** Registers the revision as a saved field. A subclass registers its own fields in its constructor. */
     protected SatchelFixture(){
         initTrace();
 
@@ -76,16 +82,21 @@ public abstract class SatchelFixture {
         this.bundle = bundle;
     }
 
+    /** The key this fixture is held under in its bundle. */
     public final FixtureKey<?> key(){
         return bundle.getKeyFor(this);
     }
 
     //WALKS UP scopeInfo TREE
+    /**
+     * The bundle this fixture belongs to. The caller names the bundle's type, and nothing checks it here.
+     */
     @SuppressWarnings("unchecked")
     public final <T extends SatchelBundle> T getBundle() {
         return (T) bundle;
     }
 
+    /** The scope this fixture's bundle belongs to. */
     public final SatchelScope scope() {
         return bundle.scope();
     }
@@ -189,12 +200,14 @@ public abstract class SatchelFixture {
     // Canonical SatchelBundle API (FINAL)
     // ---------------------------------------------------------------------
 
+    /** This fixture's saved fields, in a new compound. */
     public final CompoundTag saveToNBT() {
         CompoundTag tag = new CompoundTag();
         save(tag);
         return tag;
     }
 
+    /** Sets this fixture's fields from a compound that {@link #saveToNBT()} made. Does nothing for null. */
     public final void hydrateFromNBT(CompoundTag tag) {
         if (tag != null) {
             hydrate(tag);
@@ -212,6 +225,15 @@ public abstract class SatchelFixture {
 
     private final Map<String, INBTField> fields = new LinkedHashMap<>();
 
+    /**
+     * Makes an {@code int} part of what this fixture saves and syncs. A compound without the name leaves the
+     * field as it is.
+     *
+     * @param name the name it is saved under, once per fixture
+     * @param getter reads the field when the fixture is saved
+     * @param setter sets the field when the fixture is loaded
+     * @throws IllegalStateException if the name is taken
+     */
     protected final void registerInt(
             String name,
             IntSupplier getter,
@@ -234,6 +256,8 @@ public abstract class SatchelFixture {
             }
         });
     }
+
+    /** As {@link #registerInt}, for a {@code long}. */
     protected final void registerLong(
             String name,
             LongSupplier getter,
@@ -257,6 +281,10 @@ public abstract class SatchelFixture {
         });
     }
 
+    /**
+     * As {@link #registerInt}, for a {@link UUID}. A null value is not written, so a load does not clear the
+     * field.
+     */
     protected final void registerUUID(
             String name,
             Supplier<UUID> getter,
@@ -286,6 +314,16 @@ public abstract class SatchelFixture {
     // In SatchelFixture
 
 
+    /**
+     * Makes something the other calls don't cover part of what this fixture saves and syncs, such as a list
+     * of records. Both callbacks get the fixture's whole compound, not one of their own, so they pick their
+     * keys with the other fields in mind.
+     *
+     * @param name identifies the registration, once per fixture; nothing is saved under it
+     * @param saver writes the value into the compound
+     * @param loader reads it back; it is called on every load, whether or not its keys are there
+     * @throws IllegalStateException if the name is taken
+     */
     protected final void registerCustom(
             String name,
             Consumer<CompoundTag> saver,
@@ -311,6 +349,8 @@ public abstract class SatchelFixture {
             }
         });
     }
+
+    /** The fixture's class, its bundle and its identity hash, for a log line. */
     public String debugName() {
         return this.getClass().getSimpleName()
                 + "[" + bundle.debugName() + "]"

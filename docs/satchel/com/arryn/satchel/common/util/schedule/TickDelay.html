@@ -78,10 +78,9 @@ loadScripts(document, 'script');</script>
 <hr>
 <div class="type-signature"><span class="modifiers">public final class </span><span class="element-name type-name-label">TickDelay</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
-<div class="block">SAT_070: <a href="TickThrottler.html" title="class in com.arryn.satchel.common.util.schedule"><code>TickThrottler</code></a>'s one-shot sibling -- same construction and polling shape
- (inject a clock, poll a boolean each tick), except <a href="#allow()"><code>allow()</code></a> fires at most once. Once
- it has returned <code>true</code>, every later call returns <code>false</code> until <a href="#reset()"><code>reset()</code></a>
- re-arms it.
+<div class="block"><a href="TickThrottler.html" title="class in com.arryn.satchel.common.util.schedule"><code>TickThrottler</code></a>'s one-shot sibling -- same construction and polling shape (inject a clock,
+ poll a boolean each tick), except <a href="#allow()"><code>allow()</code></a> fires at most once. Once it has returned
+ <code>true</code>, every later call returns <code>false</code> until <a href="#reset()"><code>reset()</code></a> re-arms it.
 
  <p>
  Motivating case: a caller wants "run this once, N ticks from now" rather than a recurring
@@ -111,10 +110,14 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(long,com.arryn.satchel.common.util.schedule.SchedulerClock)" class="member-name-link">TickDelay</a><wbr>(long&nbsp;delayTicks,
  <a href="SchedulerClock.html" title="interface in com.arryn.satchel.common.util.schedule">SchedulerClock</a>&nbsp;clockSource)</code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">A delay counted on <code>clockSource</code>.</div>
+</div>
 <div class="col-constructor-name odd-row-color"><code><a href="#%3Cinit%3E(long,java.util.function.LongSupplier)" class="member-name-link">TickDelay</a><wbr>(long&nbsp;delayTicks,
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/LongSupplier.html" title="class or interface in java.util.function" class="external-link">LongSupplier</a>&nbsp;timeSource)</code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-last odd-row-color">
+<div class="block">A delay counted on the time <code>timeSource</code> gives.</div>
+</div>
 </div>
 </section>
 </li>
@@ -138,7 +141,9 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#disAllow()" class="member-name-link">disAllow</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">The opposite of <a href="#allow()"><code>allow()</code></a>.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#reset()" class="member-name-link">reset</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
@@ -148,7 +153,9 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>long</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#ticks()" class="member-name-link">ticks</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">The delay it was made with.</div>
+</div>
 </div>
 </div>
 </div>
@@ -171,6 +178,7 @@ loadScripts(document, 'script');</script>
 <h3>TickDelay</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">TickDelay</span><wbr><span class="parameters">(long&nbsp;delayTicks,
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/LongSupplier.html" title="class or interface in java.util.function" class="external-link">LongSupplier</a>&nbsp;timeSource)</span></div>
+<div class="block">A delay counted on the time <code>timeSource</code> gives.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>delayTicks</code> - how many ticks must elapse before <a href="#allow()"><code>allow()</code></a> first returns true</dd>
@@ -183,6 +191,7 @@ loadScripts(document, 'script');</script>
 <h3>TickDelay</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">TickDelay</span><wbr><span class="parameters">(long&nbsp;delayTicks,
  <a href="SchedulerClock.html" title="interface in com.arryn.satchel.common.util.schedule">SchedulerClock</a>&nbsp;clockSource)</span></div>
+<div class="block">A delay counted on <code>clockSource</code>.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>delayTicks</code> - how many ticks must elapse before <a href="#allow()"><code>allow()</code></a> first returns true</dd>
@@ -210,6 +219,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="disAllow()">
 <h3>disAllow</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">disAllow</span>()</div>
+<div class="block">The opposite of <a href="#allow()"><code>allow()</code></a>. It polls too, so call one or the other, not both.</div>
 </section>
 </li>
 <li>
@@ -226,6 +236,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="ticks()">
 <h3>ticks</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">long</span>&nbsp;<span class="element-name">ticks</span>()</div>
+<div class="block">The delay it was made with.</div>
 </section>
 </li>
 </ul>

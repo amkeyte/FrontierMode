@@ -24,20 +24,24 @@ public record TrinketDecl<T extends Trinket>(
         String owner
 ) {
 
+    /** Refuses a null type, factory or side. */
     public TrinketDecl {
         Objects.requireNonNull(type, "type");
         Objects.requireNonNull(factory, "factory");
         Objects.requireNonNull(side, "side");
     }
 
+    /** A Trinket on both sides, at {@link Order#NORMAL}. */
     public TrinketDecl(Class<T> type, Supplier<? extends T> factory) {
         this(type, factory, Order.NORMAL);
     }
 
+    /** A Trinket on both sides, at {@code order}. */
     public TrinketDecl(Class<T> type, Supplier<? extends T> factory, int order) {
         this(type, factory, order, JigPolicies.SideApplicability.BOTH, null);
     }
 
+    /** A copy at {@code order}. */
     public TrinketDecl<T> withOrder(int order) {
         return new TrinketDecl<>(type, factory, order, side, owner);
     }
