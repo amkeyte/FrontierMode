@@ -1,0 +1,61 @@
+// ------------------------------------------------------------
+// The mod's javadoc, as a GitHub Pages site.
+//   ./gradlew publishDocs     writes docs/<mod name>/ at the root of the git repo
+// Commit what it writes: pushing that commit is what puts it online. Nothing here runs in `build` or `release`,
+// so a documentation problem never holds up a jar.
+//
+// Applied by forge-1.20.1 alone: one set of pages covers both lines, and two would write over each other.
+// Everything is found from .git and gradle.properties, so this file moves with the mod's folder without edits.
+// Applied from build.gradle via `apply from:`, so tasks and properties resolve against that project.
+// ------------------------------------------------------------
+tasks.named('javadoc', Javadoc).configure {
+    title = "${mod_name} ${project.version} API"
+    options.encoding = 'UTF-8'      // not inherited from JavaCompile; the pages are written in it too
+    options.links 'https://docs.oracle.com/en/java/javase/17/docs/api/'
+    // With doclint off, a slip in a comment (a bare &, a dead @link) is still printed, as a warning. A real failure
+    // still stops the task.
+    options.addBooleanOption('Xdoclint:none', true)
+}
+
+// GitHub Pages serves docs/ only at the root of a repo. That root is above the mod's folder while mods share a repo,
+// and is the mod's folder once it has its own, so walk up to .git instead of counting folders.
+def repoRoot = projectDir
+while (repoRoot != null && !new File(repoRoot, '.git').exists()) {
+    repoRoot = repoRoot.parentFile
+}
+
+tasks.register('publishDocs', Sync) {
+    group = 'satchel'
+    description = "Writes the javadoc to docs/${mod_name.toLowerCase()}/ at the repo root, for GitHub Pages."
+
+    def siteDir = new File(repoRoot ?: projectDir, 'docs')
+
+    // Sync deletes whatever else is in its target, so it is pointed at the generated folder and never at docs/.
+    from tasks.named('javadoc')
+    into new File(siteDir, mod_name.toLowerCase())
+
+    doFirst {
+        if (repoRoot == null) {
+            throw new GradleException("No .git found above ${projectDir}: publishDocs writes to the root of the git repo.")
+        }
+    }
+    doLast {
+        // Made once, then left alone, so either can be edited or replaced by hand.
+        new File(siteDir, '.nojekyll').createNewFile()      // GitHub then serves the pages exactly as they are
+        def home = new File(siteDir, 'index.html')
+        if (!home.exists()) {
+            def target = "${mod_name.toLowerCase()}/index.html"
+            home.setText("""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>${mod_name} API</title>
+<meta http-equiv="refresh" content="0; url=${target}">
+</head>
+<body><a href="${target}">${mod_name} API</a></body>
+</html>
+""", 'UTF-8')
+        }
+        logger.lifecycle("Wrote ${destinationDir}")
+    }
+}

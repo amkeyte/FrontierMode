@@ -304,3 +304,6 @@ tasks.matching { it.name == 'runServer' }.configureEach {
 
 // World control for the dedicated server (reset / switch world) -- see gradle/server-world.gradle
 apply from: '../gradle/server-world.gradle'
+
+// Javadoc for the GitHub Pages site (publishDocs) -- see ../gradle/publish-docs.gradle
+apply from: '../gradle/publish-docs.gradle'
