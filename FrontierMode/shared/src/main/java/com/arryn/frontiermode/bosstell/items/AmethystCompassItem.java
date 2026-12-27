@@ -5,8 +5,10 @@ import com.arryn.frontiermode.border.common.fixture.Border;
 import com.arryn.frontiermode.boss.BossAPI;
 import com.arryn.frontiermode.boss.common.fixture.BossRecord;
 import com.arryn.frontiermode.bosstell.BossTellRegisters;
+import com.arryn.frontiermode.bosstell.common.BossTellRules;
 import com.arryn.frontiermode.bosstell.common.CompassAttunement;
 import com.arryn.frontiermode.bosstell.common.CompassAttunement.Lock;
+import com.arryn.frontiermode.bosstell.common.CompassEnchants;
 import com.arryn.frontiermode.bosstell.common.CompassLogic;
 import com.arryn.frontiermode.bosstell.server.EndGateways;
 import com.arryn.frontiermode.keeper.KeeperAPI;
@@ -43,8 +45,9 @@ import java.util.UUID;
  * stack carries nothing of vanilla's own compass; each line's {@code AmethystCompassClient} hands the needle
  * {@link #needleTarget}.
  *
- * <p>{@code CompassRefresh} calls {@link #refreshOrRelock} for every compass a player holds. It writes the target of a
- * followed lock again, and it is what notices an enchant that has come or gone, since the game says nothing of either.
+ * <p>{@code CompassRefresh} calls {@link #countEnchants} and {@link #refreshOrRelock} for every compass a player holds. The
+ * refresh writes the target of a followed lock again, and it is what notices an enchant that has come or gone, since the game
+ * says nothing of either.
  */
 public class AmethystCompassItem extends Item {
 
@@ -105,6 +108,16 @@ public class AmethystCompassItem extends Item {
     // ── the refresh ──────────────────────────────────────────────────────────
 
     /**
+     * Counts an enchant of Intuition that the compass has had since it was last looked at, every tick (special-compass.md §
+     * The enchants a compass has had). An Admin Compass has no count.
+     */
+    public static void countEnchants(ItemStack stack) {
+        if (!CompassAttunement.isAdmin(stack)) {
+            CompassEnchants.count(stack, enchantOf(stack));
+        }
+    }
+
+    /**
      * One refresh of a compass {@code holder} has, once a second (special-compass.md § The refresh notices an enchant). An
      * enchant that its lock was not made under sets a new lock on the living Keeper at the path tip, or keeps the lock and
      * brings its point closer when it is a level-up. An enchant that is gone takes the lock with it, and a followed lock
@@ -122,6 +135,8 @@ public class AmethystCompassItem extends Item {
 
         enforceSingleEnchant(stack, level);
         int enchant = enchantOf(stack);
+        // Once more, since a stack edited to carry several enchants may have another one now.
+        CompassEnchants.count(stack, enchant);
         Optional<Lock> lock = CompassAttunement.lockOf(stack);
         CompassLogic.Refresh refresh = CompassLogic.refresh(enchant, lockedEnchant(lock),
                 lock.map(l -> l.ownerId().equals(holder.getUUID())).orElse(false),
@@ -167,13 +182,15 @@ public class AmethystCompassItem extends Item {
             return;
         }
         KeeperRecord keeper = keeperOpt.get();
-        Optional<GlobalPos> target = enchant == CompassLogic.RESONANCE
-                ? wayOut(holder).or(() -> livePosition(overworld, keeper.bossId()))
-                : Optional.of(intuitionPoint(overworld, keeper, pad.get(), 0));
-        CompassAttunement.lock(stack, new Lock(keeper.bossId(), target, holder.getUUID(),
-                KeeperAPI.pathPositionOf(keeper), enchant, 0, false));
-        OUT.debug("[Compass] search(): enchant " + enchant + " locked onto bossId=" + Ids.shortId(keeper.bossId())
-                + ", pointing at " + target.map(GlobalPos::pos).orElse(null));
+        if (enchant == CompassLogic.RESONANCE) {
+            Optional<GlobalPos> target = wayOut(holder).or(() -> livePosition(overworld, keeper.bossId()));
+            CompassAttunement.lock(stack, new Lock(keeper.bossId(), target, holder.getUUID(),
+                    KeeperAPI.pathPositionOf(keeper), enchant, false));
+            OUT.debug("[Compass] search(): Resonance locked onto bossId=" + Ids.shortId(keeper.bossId())
+                    + ", pointing at " + target.map(GlobalPos::pos).orElse(null));
+            return;
+        }
+        lockOnRing(stack, overworld, keeper, pad.get(), holder.getUUID(), enchant, "search");
     }
 
     // A higher Intuition on a lock whose Keeper lives. The search that found it had its record and its position, and a
@@ -182,23 +199,27 @@ public class AmethystCompassItem extends Item {
         KeeperRecord keeper = KeeperAPI.keepers(overworld).flatMap(keepers -> keepers.get(lock.bossId())).orElseThrow();
         BlockPos pad = BossAPI.bosses(overworld).flatMap(bosses -> bosses.get(lock.bossId()))
                 .map(BossRecord::position).orElseThrow();
-        int gained = CompassLogic.levelsGained(lock.levelsGained(), lock.lockedEnchantLevel(), enchant);
-        GlobalPos target = intuitionPoint(overworld, keeper, pad, gained);
-        CompassAttunement.lock(stack, new Lock(lock.bossId(), Optional.of(target), lock.ownerId(), lock.bossLevel(),
-                enchant, gained, false));
-        OUT.debug("[Compass] levelUp(): Intuition " + enchant + ", " + gained + " gained on bossId="
-                + Ids.shortId(lock.bossId()) + ", pointing at " + target.pos());
+        lockOnRing(stack, overworld, keeper, pad, lock.ownerId(), enchant, "levelUp");
     }
 
-    // Around the pad and not the body: a Keeper may have walked out of a small Border, and a ring around it there could miss
-    // the Border altogether.
-    private static GlobalPos intuitionPoint(Level overworld, KeeperRecord keeper, BlockPos pad, int levelsGained) {
+    // Locks the compass to a point on the ring for the enchants it has had. Around the pad and not the body: a Keeper may have
+    // walked out of a small Border, and a ring around it there could miss the Border altogether.
+    private static void lockOnRing(ItemStack stack, Level overworld, KeeperRecord keeper, BlockPos pad, UUID ownerId,
+                                   int enchant, String caller) {
         // The tip Keeper is found by its Border, so it has one.
         Border border = keeper.borderId().flatMap(id -> BorderAPI.border(overworld, id)).orElseThrow(() ->
-                new IllegalStateException("[Compass] intuitionPoint(): the Keeper bossId=" + keeper.bossId()
+                new IllegalStateException("[Compass] lockOnRing(): the Keeper bossId=" + keeper.bossId()
                         + " has no Border."));
-        return GlobalPos.of(overworld.dimension(),
-                CompassLogic.ringPoint(RNG, pad, levelsGained, border.center(), border.radius()));
+        // Counted at the top of this same refresh, so a compass with Intuition has one.
+        int enchants = CompassEnchants.countOf(stack).orElseThrow().enchants();
+        int level = KeeperAPI.pathPositionOf(keeper);
+        int ring = CompassLogic.ringRadius(enchants, level, border.radius(), BossTellRules.ringNumbers());
+        BlockPos point = CompassLogic.ringPoint(RNG, pad, ring, border.center(), border.radius());
+        CompassAttunement.lock(stack, new Lock(keeper.bossId(), Optional.of(GlobalPos.of(overworld.dimension(), point)),
+                ownerId, level, enchant, false));
+        OUT.debug("[Compass] " + caller + "(): Intuition " + enchant + " locked onto bossId="
+                + Ids.shortId(keeper.bossId()) + ", level " + level + ", enchants counted " + enchants + ", ring " + ring
+                + " in a Border of " + border.radius() + ", pointing at " + point);
     }
 
     // Where a holder in the End gets out of it, or off its outer islands, and empty for one anywhere else. Asked only as a
@@ -315,7 +336,7 @@ public class AmethystCompassItem extends Item {
         KeeperRecord keeper = keeperOpt.get();
         StackData.setEnchantmentsById(stack, level, Map.of());
         CompassAttunement.lock(stack, new Lock(keeper.bossId(), livePosition(level, keeper.bossId()), player.getUUID(),
-                KeeperAPI.pathPositionOf(keeper), CompassLogic.NO_ENCHANT, 0, false));
+                KeeperAPI.pathPositionOf(keeper), CompassLogic.NO_ENCHANT, false));
         OUT.debug("[Compass] useOn(): a tap at " + clicked + " locked onto bossId=" + Ids.shortId(keeper.bossId()));
         return InteractionResult.CONSUME;
     }

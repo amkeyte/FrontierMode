@@ -1,13 +1,16 @@
 package test.arryn.frontiermode.bosstell.common;
 
 import com.arryn.frontiermode.bosstell.common.CompassLogic;
+import com.arryn.frontiermode.bosstell.common.CompassLogic.EnchantCount;
 import com.arryn.frontiermode.bosstell.common.CompassLogic.Refresh;
+import com.arryn.frontiermode.bosstell.common.CompassLogic.RingNumbers;
 import com.arryn.frontiermode.bosstell.common.CompassLogic.Sight;
 import com.arryn.frontiermode.bosstell.common.CompassLogic.Tap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.UUID;
@@ -18,8 +21,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * special-compass.md: what a tap and a refresh do with a lock, who sees it, where Intuition points, and how long a way out
- * of the End holds.
+ * special-compass.md: what a tap and a refresh do with a lock, who sees it, how many enchants a compass has had, where
+ * Intuition points, and how long a way out of the End holds.
  */
 class CompassLogicTest {
 
@@ -160,45 +163,180 @@ class CompassLogicTest {
         assertEquals(Sight.NOTHING, CompassLogic.sight(Optional.empty(), owner));
     }
 
-    // ── Intuition's ring ─────────────────────────────────────────────────────
+    // ── the enchants a compass has had ───────────────────────────────────────
+
+    private static Optional<EnchantCount> countAfter(int... enchants) {
+        Optional<EnchantCount> count = Optional.empty();
+        for (int enchant : enchants) {
+            count = CompassLogic.counted(count, enchant);
+        }
+        return count;
+    }
+
+    private static Optional<EnchantCount> count(int enchants, int level) {
+        return Optional.of(new EnchantCount(enchants, level));
+    }
 
     @Test
-    void the_ring_is_half_the_borders_radius_and_halves_with_each_level_gained_down_to_two_blocks() {
-        int[] small = {4, 2, 2, 2, 2};
-        int[] large = {31, 15, 7, 3, 2};
-        for (int gained = 0; gained <= 4; gained++) {
-            assertEquals(small[gained], CompassLogic.ringRadius(gained, 8), "gained " + gained);
-            assertEquals(large[gained], CompassLogic.ringRadius(gained, 62), "gained " + gained);
+    void without_intuition_there_is_no_count() {
+        for (int enchant : new int[]{NONE, RESONANCE}) {
+            assertEquals(Optional.empty(), CompassLogic.counted(Optional.empty(), enchant));
+            assertEquals(Optional.empty(), CompassLogic.counted(count(3, 4), enchant));
         }
     }
 
     @Test
-    void levels_gained_at_once_count_as_the_same_levels_gained_one_by_one() {
-        int oneByOne = CompassLogic.levelsGained(CompassLogic.levelsGained(0, 1, 2), 2, 3);
-        assertEquals(2, oneByOne);
-        assertEquals(oneByOne, CompassLogic.levelsGained(0, 1, 3));
-        assertEquals(4, CompassLogic.levelsGained(1, 2, 5));
-        assertEquals(1, CompassLogic.levelsGained(0, 4, 5));
+    void the_level_last_counted_leaves_the_count_as_it_was() {
+        for (int level = 1; level <= 5; level++) {
+            for (int enchants = 1; enchants <= level; enchants++) {
+                assertEquals(count(enchants, level), CompassLogic.counted(count(enchants, level), level));
+            }
+        }
     }
 
     @Test
-    void the_point_is_inside_the_border_and_on_the_ring_with_the_pad_as_far_out_as_a_keepers_ring_goes() {
+    void a_first_enchant_is_one_and_a_higher_level_is_one_more_however_far_it_jumps() {
+        for (int level = 1; level <= 5; level++) {
+            assertEquals(count(1, level), countAfter(level));
+            for (int higher = level + 1; higher <= 5; higher++) {
+                assertEquals(count(2, higher), countAfter(level, higher));
+            }
+        }
+        assertEquals(count(5, 5), countAfter(1, 2, 3, 4, 5));
+        assertEquals(count(2, 4), countAfter(1, 4));
+        assertEquals(count(3, 5), countAfter(1, 1, 4, 4, 4, 5));
+    }
+
+    @Test
+    void a_lower_level_and_an_enchant_after_the_last_was_taken_off_start_over() {
+        assertEquals(count(1, 2), countAfter(1, 2, 3, 2));
+        assertEquals(count(1, 4), countAfter(1, 2, 3, NONE, 4));
+        assertEquals(count(1, 4), countAfter(1, 2, 3, RESONANCE, 4));
+    }
+
+    @Test
+    void a_count_is_never_outside_one_to_five() {
+        assertEquals(1, new EnchantCount(0, 3).enchants());
+        assertEquals(1, new EnchantCount(-7, 3).enchants());
+        assertEquals(5, new EnchantCount(99, 3).enchants());
+        assertEquals(count(5, 4), CompassLogic.counted(count(99, 3), 4));
+    }
+
+    // ── Intuition's ring ─────────────────────────────────────────────────────
+
+    // The defaults of BossTellRules, whose Tunables read as floats and widen to doubles.
+    private static final RingNumbers DEFAULTS = numbers(10, 0.4f, 0.3f, 0.2f, 0.1f);
+
+    private static RingNumbers numbers(int blocksPerLevel, float second, float third, float fourth, float fifth) {
+        return new RingNumbers(blocksPerLevel, List.of((double) second, (double) third, (double) fourth, (double) fifth));
+    }
+
+    @Test
+    void the_rings_are_the_designs_table_to_within_a_block() {
+        // The Keeper's level, its Border's radius, and the ring at each enchant.
+        int[][] table = {
+                {10, 41, 41, 33, 27, 23, 20},
+                {15, 118, 118, 94, 77, 65, 59},
+                {16, 178, 178, 142, 116, 98, 89},
+                {20, 340, 340, 272, 221, 187, 170},
+                {21, 510, 510, 390, 300, 240, 210},
+                {25, 975, 975, 685, 468, 322, 250},
+                {26, 1463, 1463, 982, 621, 380, 260},
+        };
+        for (int[] row : table) {
+            for (int enchants = 1; enchants <= 5; enchants++) {
+                int ring = CompassLogic.ringRadius(enchants, row[0], row[1], DEFAULTS);
+                assertTrue(Math.abs(ring - row[enchants + 1]) <= 1,
+                        "level " + row[0] + ", enchants " + enchants + ": " + ring + ", not " + row[enchants + 1]);
+            }
+        }
+    }
+
+    @Test
+    void the_ring_is_never_under_two_blocks() {
+        for (int radius = 1; radius <= 5; radius++) {
+            for (int enchants = 1; enchants <= 5; enchants++) {
+                int ring = CompassLogic.ringRadius(enchants, 1, radius, DEFAULTS);
+                assertTrue(ring >= 2 && ring <= Math.max(2, radius), "radius " + radius + ", ring " + ring);
+            }
+        }
+    }
+
+    @Test
+    void the_ring_goes_by_the_enchants_and_not_by_the_level_they_reached() {
+        // Two enchants each, and so one ring, though the compass is at II, at III, at IV and at V.
+        int ring = CompassLogic.ringRadius(2, 16, 178, DEFAULTS);
+        for (int level = 2; level <= 5; level++) {
+            int enchants = countAfter(1, level).orElseThrow().enchants();
+            assertEquals(ring, CompassLogic.ringRadius(enchants, 16, 178, DEFAULTS));
+        }
+        assertTrue(CompassLogic.ringRadius(countAfter(1, 2, 3, 4).orElseThrow().enchants(), 16, 178, DEFAULTS) < ring);
+    }
+
+    @Test
+    void every_number_at_either_end_of_its_range_keeps_the_ring_between_the_closest_and_the_full_radius() {
+        for (int blocks : new int[]{1, 10, 100}) {
+            // Each step at 0 and at 1, in every combination, so all four at 1 too.
+            for (int ends = 0; ends < 16; ends++) {
+                RingNumbers numbers = numbers(blocks, ends & 1, ends >> 1 & 1, ends >> 2 & 1, ends >> 3 & 1);
+                for (int[] keeper : new int[][]{{1, 5}, {5, 14}, {16, 178}, {26, 1463}}) {
+                    int radius = keeper[1];
+                    double closest = Math.min(radius / 2.0, blocks * keeper[0]);
+                    int before = radius;
+                    for (int enchants = 1; enchants <= 5; enchants++) {
+                        int ring = CompassLogic.ringRadius(enchants, keeper[0], radius, numbers);
+                        String where = "radius " + radius + ", enchants " + enchants + ", " + numbers + ": " + ring;
+                        assertTrue(ring <= before, where);
+                        assertTrue(ring >= Math.max(2, closest - 0.5), where);
+                        before = ring;
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
+    void a_step_is_wanted_for_each_enchant_after_the_first() {
+        assertThrows(IllegalArgumentException.class, () -> new RingNumbers(10, List.of(0.4, 0.3, 0.2)));
+    }
+
+    @Test
+    void the_point_is_inside_the_border_and_on_the_ring_with_the_pad_anywhere_in_it() {
         RandomSource random = RandomSource.create(5L);
         BlockPos center = new BlockPos(-300, 64, 120);
-        for (int radius : new int[]{8, 14, 62, 200}) {
-            // The whole radius out, which is as far as keeperRangeMax can be set.
-            for (int degree = 0; degree < 360; degree += 15) {
-                double angle = Math.toRadians(degree);
-                BlockPos pad = center.offset((int) (Math.cos(angle) * radius), 0, (int) (Math.sin(angle) * radius));
-                for (int gained = 0; gained <= 4; gained++) {
-                    BlockPos point = CompassLogic.ringPoint(random, pad, gained, center, radius);
-                    String where = "radius " + radius + ", gained " + gained + ", pad " + pad + ", point " + point;
-                    assertTrue(distance(point, center) <= radius, where);
-                    int ring = CompassLogic.ringRadius(gained, radius);
-                    assertTrue(distance(point, pad) <= ring, where);
-                    // A block short of seven eighths of the way out, since a point is cut toward the pad to a whole block.
-                    assertTrue(distance(point, pad) >= ring * 7 / 8 - 1.5, where);
+        // A Keeper's level and its Border's radius.
+        for (int[] keeper : new int[][]{{1, 1}, {1, 2}, {1, 5}, {5, 14}, {10, 41}, {16, 178}, {26, 1463}}) {
+            int radius = keeper[1];
+            // In the middle, as far out as a Keeper stands, and on the very edge.
+            for (double out : new double[]{0.0, 0.9, 1.0}) {
+                for (int degree = 0; degree < 360; degree += 15) {
+                    double angle = Math.toRadians(degree);
+                    BlockPos pad = center.offset((int) (Math.cos(angle) * out * radius), 0,
+                            (int) (Math.sin(angle) * out * radius));
+                    for (int enchants = 1; enchants <= 5; enchants++) {
+                        int ring = CompassLogic.ringRadius(enchants, keeper[0], radius, DEFAULTS);
+                        for (int draw = 0; draw < 20; draw++) {
+                            BlockPos point = CompassLogic.ringPoint(random, pad, ring, center, radius);
+                            String where = "radius " + radius + ", ring " + ring + ", pad " + pad + ", point " + point;
+                            assertTrue(distance(point, center) <= radius, where);
+                            assertTrue(distance(point, pad) <= ring, where);
+                            // Up to a block and a half short of the band, since a point is cut toward the pad to a whole block.
+                            assertTrue(distance(point, pad) >= Math.max(1, ring * 15 / 16 - 1.5), where);
+                        }
+                    }
                 }
+            }
+        }
+    }
+
+    @Test
+    void a_level_up_never_points_farther_off_than_the_ring_before_it_give_or_take_a_block() {
+        for (int[] keeper : new int[][]{{10, 41}, {15, 118}, {16, 178}, {20, 340}, {21, 510}, {25, 975}, {26, 1463}}) {
+            for (int enchants = 1; enchants <= 4; enchants++) {
+                int innerEdge = CompassLogic.ringRadius(enchants, keeper[0], keeper[1], DEFAULTS) * 15 / 16;
+                int next = CompassLogic.ringRadius(enchants + 1, keeper[0], keeper[1], DEFAULTS);
+                assertTrue(next <= innerEdge + 1, "level " + keeper[0] + ", enchants " + enchants + ": " + next
+                        + " against " + innerEdge);
             }
         }
     }
@@ -208,17 +346,17 @@ class CompassLogicTest {
         RandomSource random = RandomSource.create(6L);
         BlockPos pad = new BlockPos(3, 64, -2);
         for (int draw = 0; draw < 2000; draw++) {
-            assertTrue(distance(CompassLogic.ringPoint(random, pad, 4, BlockPos.ZERO, 8), pad) >= 1);
+            assertTrue(distance(CompassLogic.ringPoint(random, pad, 2, BlockPos.ZERO, 8), pad) >= 1);
         }
     }
 
     @Test
     void a_pad_outside_its_border_throws() {
         BlockPos center = new BlockPos(0, 64, 0);
-        for (int gained = 0; gained <= 4; gained++) {
-            int each = gained;
+        for (int enchants = 1; enchants <= 5; enchants++) {
+            int ring = CompassLogic.ringRadius(enchants, 12, 62, DEFAULTS);
             assertThrows(IllegalStateException.class, () ->
-                    CompassLogic.ringPoint(RandomSource.create(1L), new BlockPos(200, 64, 0), each, center, 62));
+                    CompassLogic.ringPoint(RandomSource.create(1L), new BlockPos(200, 64, 0), ring, center, 62));
         }
     }
 

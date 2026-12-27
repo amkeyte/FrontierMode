@@ -103,7 +103,7 @@ public final class BossTellCommands {
         Optional<GlobalPos> target = BossAPI.resolveLivePosition(sp.level(), record.bossId())
                 .map(pos -> GlobalPos.of(sp.level().dimension(), pos));
         CompassAttunement.lock(stack, new CompassAttunement.Lock(record.bossId(), target, sp.getUUID(),
-                KeeperAPI.pathPositionOf(keeperOpt.get()), CompassLogic.NO_ENCHANT, 0, true));
+                KeeperAPI.pathPositionOf(keeperOpt.get()), CompassLogic.NO_ENCHANT, true));
 
         if (!sp.getInventory().add(stack)) {
             sp.drop(stack, false);

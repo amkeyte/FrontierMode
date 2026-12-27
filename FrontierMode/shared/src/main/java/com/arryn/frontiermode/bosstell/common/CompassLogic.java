@@ -4,14 +4,15 @@ import com.arryn.frontiermode.border.BorderAPI;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.UUID;
 
 /**
  * What an Amethyst Compass does with its lock, as plain rules over a few facts with no stack and no level
- * (special-compass.md): what a refresh does about the enchant it finds, what a tap on a pad does, who is shown the lock,
- * where Intuition points, and how long a way out of the End holds.
+ * (special-compass.md): what a refresh does about the enchant it finds, how many enchants a compass has had, what a tap on a
+ * pad does, who is shown the lock, where Intuition points, and how long a way out of the End holds.
  *
  * <p>An enchant is one number here and on the stack: {@link #NO_ENCHANT}, Intuition's level from 1 to
  * {@link #MAX_INTUITION}, or {@link #RESONANCE}, which is no level of anything.
@@ -29,11 +30,41 @@ public final class CompassLogic {
     // 96 blocks out, and one on the outer islands is never nearer than 768.
     private static final int MAIN_ISLAND_REACH = 512;
 
-    // Part of the ring always lies inside the Border, about a third of it at least, so this many misses in a row mean that
-    // the pad itself does not.
+    // At least about one draw in four lands inside the Border, since the pad is inside it and no ring is wider than its radius.
+    // So this many misses in a row mean that the pad itself is not.
     private static final int MAX_DRAWS = 100;
 
     private CompassLogic() {
+    }
+
+    /**
+     * How many enchants of Intuition a compass has had. A number outside 1 to {@link #MAX_INTUITION}, which only an admin's
+     * edit can give, is the nearest of them.
+     *
+     * @param enchants the enchants, the first one included
+     * @param level    the level of Intuition it was last counted at
+     */
+    public record EnchantCount(int enchants, int level) {
+
+        public EnchantCount {
+            enchants = Math.max(1, Math.min(MAX_INTUITION, enchants));
+        }
+    }
+
+    /**
+     * What {@link #ringRadius} goes by beside the compass and its Keeper.
+     *
+     * @param blocksPerLevel how far off the pad the closest ring may be, in blocks for each of the Keeper's levels
+     * @param steps          the share of the distance to the closest ring that each enchant after the first takes off, the
+     *                       second enchant's first
+     */
+    public record RingNumbers(int blocksPerLevel, List<Double> steps) {
+
+        public RingNumbers {
+            if (steps.size() != MAX_INTUITION - 1) {
+                throw new IllegalArgumentException("Every enchant after the first has a step, not " + steps);
+            }
+        }
     }
 
     /** What a refresh does with a compass's lock. */
@@ -42,7 +73,7 @@ public final class CompassLogic {
         KEEP,
         /** Sets a new lock on the living Keeper at the path tip, for whoever holds the compass. */
         SEARCH,
-        /** Keeps the lock on its Keeper, and draws a new point on a smaller ring. */
+        /** Keeps the lock on its Keeper, and draws a new point, on the ring for the enchants the compass has had. */
         LEVEL_UP,
         /** Removes it, since the enchant it was made under is gone. */
         GO_BLANK
@@ -106,11 +137,22 @@ public final class CompassLogic {
     }
 
     /**
-     * The levels a lock has gained on its Keeper after a level-up from {@code lockedEnchant} to {@code enchant}. They are
-     * read off the enchant: a higher book, or two turns at the anvil between refreshes, gains more than one.
+     * The count for a compass that has {@code enchant} now. An enchant counts when it raises the level, and once however far
+     * it jumps, so I and then a IV book is two. A lower level can only be a fresh start, and without Intuition there is no
+     * count.
+     *
+     * @param before the count so far, or empty for a compass that has none
      */
-    public static int levelsGained(int before, int lockedEnchant, int enchant) {
-        return before + enchant - lockedEnchant;
+    public static Optional<EnchantCount> counted(Optional<EnchantCount> before, int enchant) {
+        if (!isIntuition(enchant)) {
+            return Optional.empty();
+        }
+        int level = before.map(EnchantCount::level).orElse(NO_ENCHANT);
+        if (enchant == level) {
+            return before;
+        }
+        int had = enchant > level ? before.map(EnchantCount::enchants).orElse(0) : 0;
+        return Optional.of(new EnchantCount(had + 1, enchant));
     }
 
     /**
@@ -139,11 +181,18 @@ public final class CompassLogic {
     }
 
     /**
-     * How far from the pad Intuition points in a Border of {@code borderRadius}: half its radius at the search, halved again
-     * by each level gained since on the same Keeper. The level of the enchant itself does not count.
+     * How far from the pad Intuition points: the Border's full radius at the first enchant, and closer by a step with each one
+     * after it. The closest ring is half that radius, or so many blocks for each of the Keeper's levels, whichever is smaller.
+     * Steps that add up to more than the whole distance stop there. The level of the enchant itself does not count.
+     *
+     * @param enchants    the enchants the compass has had, 1 to {@link #MAX_INTUITION}
+     * @param keeperLevel the Keeper's path position
      */
-    public static int ringRadius(int levelsGained, int borderRadius) {
-        return Math.max(SMALLEST_RING, borderRadius >> (levelsGained + 1));
+    public static int ringRadius(int enchants, int keeperLevel, int borderRadius, RingNumbers numbers) {
+        double closest = Math.min(borderRadius / 2.0, (double) numbers.blocksPerLevel() * keeperLevel);
+        double taken = numbers.steps().stream().limit(enchants - 1).mapToDouble(Double::doubleValue).sum();
+        double left = Math.max(0.0, 1.0 - taken);
+        return Math.max(SMALLEST_RING, (int) Math.round(closest + left * (borderRadius - closest)));
     }
 
     /**
@@ -151,20 +200,20 @@ public final class CompassLogic {
      * outside it is drawn again, which keeps every point the same distance off, where pulling one in to the line would not.
      * So is one that the cut to a whole block put on the pad itself, as it can on the smallest ring.
      *
+     * @param ring the ring's radius, from {@link #ringRadius}
      * @throws IllegalStateException if no point of the ring is inside, which means that the pad is not
      */
-    public static BlockPos ringPoint(RandomSource random, BlockPos pad, int levelsGained, BlockPos borderCenter,
-                                     int borderRadius) {
-        int outer = ringRadius(levelsGained, borderRadius);
-        int inner = outer * 7 / 8;
+    public static BlockPos ringPoint(RandomSource random, BlockPos pad, int ring, BlockPos borderCenter, int borderRadius) {
+        // Narrow enough to read as the ring's edge, and for a level-up never to land farther out than the ring before it.
+        int inner = ring * 15 / 16;
         for (int draw = 0; draw < MAX_DRAWS; draw++) {
-            BlockPos point = BorderAPI.MATH.randomPointInAnnulus(random, pad, inner, outer);
+            BlockPos point = BorderAPI.MATH.randomPointInAnnulus(random, pad, inner, ring);
             boolean onPad = point.getX() == pad.getX() && point.getZ() == pad.getZ();
             if (!onPad && BorderAPI.MATH.isInside(borderRadius, point, borderCenter)) {
                 return point;
             }
         }
-        throw new IllegalStateException("[Compass] ringPoint(): no point " + outer + " blocks from the pad at " + pad
+        throw new IllegalStateException("[Compass] ringPoint(): no point " + ring + " blocks from the pad at " + pad
                 + " is inside its Border, centered at " + borderCenter + " with radius " + borderRadius);
     }
 
