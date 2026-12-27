@@ -115,7 +115,7 @@ public final class WildsLoopTick implements Ticking {
     private void play(Level level, EnumSet<WildsLoopKind> wanted) {
         for (WildsLoopKind kind : wanted) {
             if (!loops.containsKey(kind)) {
-                soundFor(kind).ifPresent(sound -> loops.put(kind, new Loop(new WildsLoopSound(sound))));
+                loops.put(kind, new Loop(new WildsLoopSound(soundFor(kind))));
             }
         }
         SoundManager sounds = Minecraft.getInstance().getSoundManager();
@@ -187,17 +187,17 @@ public final class WildsLoopTick implements Ticking {
         return WildsLoopKind.OTHER;
     }
 
-    // Empty for a kind whose file is not made yet.
-    private static Optional<SoundEvent> soundFor(WildsLoopKind kind) {
+    private static SoundEvent soundFor(WildsLoopKind kind) {
         return switch (kind) {
-            case SCOURGE -> Optional.of(FrontierRegisters.WILDS_LOOP_SCOURGE.get());
-            case FOREST -> Optional.of(FrontierRegisters.WILDS_LOOP_FOREST.get());
-            case SWAMP -> Optional.of(FrontierRegisters.WILDS_LOOP_SWAMP.get());
-            case DESERT -> Optional.of(FrontierRegisters.WILDS_LOOP_DESERT.get());
-            case SNOW -> Optional.of(FrontierRegisters.WILDS_LOOP_SNOW.get());
-            case CAVES -> Optional.of(FrontierRegisters.WILDS_LOOP_CAVES.get());
-            case OTHER -> Optional.of(FrontierRegisters.WILDS_LOOP_OTHER.get());
-            case OCEAN, UNDERWATER -> Optional.empty();
+            case SCOURGE -> FrontierRegisters.WILDS_LOOP_SCOURGE.get();
+            case FOREST -> FrontierRegisters.WILDS_LOOP_FOREST.get();
+            case SWAMP -> FrontierRegisters.WILDS_LOOP_SWAMP.get();
+            case DESERT -> FrontierRegisters.WILDS_LOOP_DESERT.get();
+            case SNOW -> FrontierRegisters.WILDS_LOOP_SNOW.get();
+            case CAVES -> FrontierRegisters.WILDS_LOOP_CAVES.get();
+            case OCEAN -> FrontierRegisters.WILDS_LOOP_OCEAN.get();
+            case UNDERWATER -> FrontierRegisters.WILDS_LOOP_UNDERWATER.get();
+            case OTHER -> FrontierRegisters.WILDS_LOOP_OTHER.get();
         };
     }
 }

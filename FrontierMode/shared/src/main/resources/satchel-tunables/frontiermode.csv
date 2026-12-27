@@ -96,14 +96,16 @@ DioriteRules:treeSapChance,FLOAT,0.0,1.0,0.1,0.1,0.1
 FeralRules:feralArmorCounter,FLOAT,1.0,20.0,2.0,2.0,2.0
 FeralRules:ambientFeralCap,INT,0,70,10,10,10
 DioriteRules:frontierLanternReach,INT,1,64,10,10,10
-BorderRules:entryCueGain,FLOAT,0.0,4.0,0.5,0.5,0.5
+BorderRules:entryCueGain,FLOAT,0.0,4.0,1.4,1.4,1.4
 BorderRules:loopCavesGain,FLOAT,0.0,4.0,0.61,0.61,0.61
 BorderRules:loopDesertGain,FLOAT,0.0,4.0,1.0,1.0,1.0
 BorderRules:loopForestGain,FLOAT,0.0,4.0,0.41,0.41,0.41
+BorderRules:loopOceanGain,FLOAT,0.0,4.0,1.0,1.0,1.0
 BorderRules:loopOtherGain,FLOAT,0.0,4.0,0.64,0.64,0.64
 BorderRules:loopScourgeGain,FLOAT,0.0,4.0,0.65,0.65,0.65
 BorderRules:loopSnowGain,FLOAT,0.0,4.0,1.0,1.0,1.0
 BorderRules:loopSwampGain,FLOAT,0.0,4.0,1.54,1.54,1.54
+BorderRules:loopUnderwaterGain,FLOAT,0.0,4.0,1.0,1.0,1.0
 BorderRules:uneaseGain,FLOAT,0.0,4.0,3.48,3.48,3.48
 BossTellFixture:tellSoundGain,FLOAT,0.0,4.0,1.0,1.0,1.0
 KeeperBodies:keeperCapabilityStepPast20,FLOAT,0.0,0.1,0.02,0.02,0.02
@@ -116,3 +118,4 @@ CairnRules:launchTiltMax,FLOAT,0.0,90.0,69.0,69.0,69.0
 KeeperRules:padReuseRange,INT,0,128,10,10,10
 SitingRules:keeperRangeMax,FLOAT,0.0,1.0,0.9,0.9,0.9
 SitingRules:keeperRangeMin,FLOAT,0.0,1.0,0.6,0.6,0.6
+FeralRules:packSpawnMaxHeight,INT,0,64,16,16,

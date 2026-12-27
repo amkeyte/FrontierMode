@@ -123,6 +123,24 @@
       }
     ]
   },
+  "wilds_loop_ocean": {
+    "sounds": [
+      {
+        "name": "frontiermode:wilds_loop_ocean",
+        "volume": 0.45,
+        "stream": false
+      }
+    ]
+  },
+  "wilds_loop_underwater": {
+    "sounds": [
+      {
+        "name": "frontiermode:wilds_loop_underwater",
+        "volume": 0.5,
+        "stream": false
+      }
+    ]
+  },
   "wilds_loop_other": {
     "sounds": [
       {
