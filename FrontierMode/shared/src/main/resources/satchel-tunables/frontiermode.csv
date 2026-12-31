@@ -107,7 +107,7 @@ BorderRules:loopScourgeGain,FLOAT,0.0,4.0,0.65,0.65,0.65
 BorderRules:loopSnowGain,FLOAT,0.0,4.0,1.0,1.0,1.0
 BorderRules:loopSwampGain,FLOAT,0.0,4.0,1.54,1.54,1.54
 BorderRules:uneaseGain,FLOAT,0.0,4.0,2.0,2.0,2.0
-BossTellFixture:tellSoundGain,FLOAT,0.0,4.0,1.0,1.0,1.0
+BossTellFixture:tellSoundGain,FLOAT,0.0,4.0,2.0,2.0,2.0
 KeeperBodies:keeperCapabilityStepPast20,FLOAT,0.0,0.1,0.02,0.02,0.02
 SentinelRules:trailParticleCount,INT,1,8,3,3,3
 DefeatMoment:fallChimeGain,FLOAT,0.0,4.0,1.0,1.0,1.0

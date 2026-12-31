@@ -183,7 +183,7 @@ public final class BossTellFixture extends SatchelFixture {
     /** Gain of the tell sound. */
     // see wiki frontiermode/architecture/effects § Sound gain
     private static float tellSoundGain() {
-        return new Tunable("tellSoundGain", 0f, 4f, 1.0f).floatValue();
+        return new Tunable("tellSoundGain", 0f, 4f, 2.0f).floatValue();
     }
 
     private void tick(Level level, BossFixture bossFixture, BorderCurveFixture curveFixture) {
