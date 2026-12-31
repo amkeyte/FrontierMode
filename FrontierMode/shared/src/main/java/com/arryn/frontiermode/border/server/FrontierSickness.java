@@ -10,6 +10,7 @@ import com.arryn.frontiermode.effects.server.EffectsAPI;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
@@ -38,7 +39,7 @@ public final class FrontierSickness {
     }
 
     /**
-     * Entry Cue (an edge-triggered bass-drop tone, sent to {@code player} only) and the climbing debuff (tiered
+     * Entry Cue (an edge-triggered bass drop, two sounds sent to {@code player} only) and the climbing debuff (tiered
      * vanilla {@link MobEffectInstance}s, refreshed on a short cadence and otherwise left to run out once no longer
      * refreshed, so each clears on its own; see {@link BorderConstants}). The top tier also hurts the player at
      * each refresh.
@@ -46,18 +47,24 @@ public final class FrontierSickness {
     public static void onTick(ServerPlayer player, BorderPlayerStatus previous, BorderPlayerStatus next) {
         boolean crossed = crossedOut(previous, next);
         if (crossed) {
-            // FrontierRegisters.ENTRY_CUE: assets/frontiermode/sounds/entry_cue.ogg, already tuned, so full speed.
-            EffectsAPI.sendSoundToPlayer(
-                    player, FrontierRegisters.ENTRY_CUE.get(), SoundSource.AMBIENT,
-                    player.getX(), player.getY(), player.getZ(), 0.4f * BorderRules.entryCueGain(), 1.0f);
+            playEntryCue(player, FrontierRegisters.ENTRY_CUE.get(), BorderRules.entryCueGain());
+            playEntryCue(player, FrontierRegisters.ENTRY_CUE_HEAD.get(), BorderRules.entryCueHeadGain());
         }
 
-        // The cue marks the crossing, and the unease follows it: never both on one tick.
+        // The cue marks the crossing, and the unease follows it: they never share a tick.
         if (!crossed) {
             playUnease(player, next);
         }
 
         applySicknessEffects(player, next.sicknessSeverity());
+    }
+
+    // One of the Entry Cue's two sounds, already tuned, so full speed. Both are sent at the spot where the player
+    // stands: entry_cue is mono and stays there, while entry_cue_head is stereo, which the game does not place in the
+    // world, so it stays with the player.
+    private static void playEntryCue(ServerPlayer player, SoundEvent sound, float gain) {
+        EffectsAPI.sendSoundToPlayer(player, sound, SoundSource.AMBIENT,
+                player.getX(), player.getY(), player.getZ(), 0.4f * gain, 1.0f);
     }
 
     // One roll every interval for a player past the Frontier; the clip comes from a little way off, at the player's

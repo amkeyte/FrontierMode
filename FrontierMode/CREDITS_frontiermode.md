@@ -11,7 +11,8 @@ for this project.
 
 | Shipped file | Original | Author | Source | License | Changes |
 |---|---|---|---|---|---|
-| entry_cue.ogg | "Impact 2" | CAT-FOX_ALEX | https://freesound.org/s/864049/ | CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/) | Trimmed and faded; converted to mono OGG. |
+| entry_cue.ogg, entry_cue_head.ogg | "Impact 2" | CAT-FOX_ALEX | https://freesound.org/s/864049/ | CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/) | Trimmed and shaped; converted to OGG. |
+| entry_cue.ogg | "Stones in a Gong" | LloydEvans09 | https://freesound.org/s/185825/ | CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/) | Trimmed, pitched down and faded; converted to mono OGG. |
 | boss_tell_1.ogg to boss_tell_5.ogg | "Little dark house soundscape" | szegvari | https://freesound.org/s/557191/ | CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/) | Cut into five variants and processed; converted to OGG. |
 | cairn_ping1.ogg to cairn_ping4.ogg | "chimes_bells.wav" | Alex_Vatr | https://freesound.org/s/578832/ | CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/) | Cut into four variants and edited; converted to mono OGG. |
 | wilds_unease1.ogg | "monster_scream.wav" | juanto9889 | https://freesound.org/s/696331/ | CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/) | Mixed and edited (about 12 s); converted to OGG. |

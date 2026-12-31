@@ -13,7 +13,8 @@ this project; the originals are not distributed in this repository.
 
 | Shipped file | Original | Author | Source | License | Changes |
 |---|---|---|---|---|---|
-| `frontiermode/sounds/entry_cue.ogg` | "Impact 2" | CAT-FOX_ALEX | [Freesound #864049](https://freesound.org/s/864049/) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Trimmed and faded; converted to mono OGG. |
+| `frontiermode/sounds/entry_cue.ogg`, `entry_cue_head.ogg` | "Impact 2" | CAT-FOX_ALEX | [Freesound #864049](https://freesound.org/s/864049/) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Trimmed and shaped; converted to OGG. |
+| `frontiermode/sounds/entry_cue.ogg` | "Stones in a Gong" | LloydEvans09 | [Freesound #185825](https://freesound.org/s/185825/) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Trimmed, pitched down and faded; converted to mono OGG. |
 | `frontiermode/sounds/boss_tell_1.ogg` to `boss_tell_5.ogg` | "Little dark house soundscape" | szegvari | [Freesound #557191](https://freesound.org/s/557191/) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Cut into five variants and processed in Audacity; converted to OGG. |
 | `frontiermode/sounds/cairn_ping1.ogg` to `cairn_ping4.ogg` | "chimes_bells.wav" | Alex_Vatr | [Freesound #578832](https://freesound.org/s/578832/) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Cut into four variants and edited in Audacity; converted to mono OGG. |
 | `frontiermode/sounds/wilds_unease1.ogg` | "monster_scream.wav" | juanto9889 | [Freesound #696331](https://freesound.org/s/696331/) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Mixed and edited (about 12 s); converted to OGG. |

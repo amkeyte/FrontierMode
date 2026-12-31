@@ -104,9 +104,14 @@ public final class BorderRules {
     // Sound gains (effects.md § Sound gain): each multiplies the volume its sound is played at.
     // ------------------------------------------------------------------
 
-    /** Gain of the Entry Cue. */
+    /** Gain of the Entry Cue's placed sound, {@code entry_cue}. */
     public static float entryCueGain() {
         return new Tunable("entryCueGain", 0f, 4f, 1.4f).floatValue();
+    }
+
+    /** Gain of the Entry Cue's head sound, {@code entry_cue_head}. */
+    public static float entryCueHeadGain() {
+        return new Tunable("entryCueHeadGain", 0f, 4f, 0.5f).floatValue();
     }
 
     /** Gain of the Wilds' ambient unease. */

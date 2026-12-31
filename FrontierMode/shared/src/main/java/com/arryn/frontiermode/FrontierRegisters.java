@@ -34,8 +34,10 @@ public final class FrontierRegisters {
     // see wiki frontiermode/architecture/effects § A shared amethyst particle
     public static final Supplier<SimpleParticleType> AMETHYST_PARTICLE = FrontierRegistrar.particle("amethyst");
 
-    // The sound a player hears on crossing out of the Frontier.
+    // The two sounds a player hears on crossing out of the Frontier, both on one tick: a mono cue that stays where
+    // they crossed, and a stereo hit that stays with them.
     public static final Supplier<SoundEvent> ENTRY_CUE = FrontierRegistrar.sound("entry_cue");
+    public static final Supplier<SoundEvent> ENTRY_CUE_HEAD = FrontierRegistrar.sound("entry_cue_head");
 
     // The five clips of a boss's ambient tell, played in turn (BossTellFixture).
     public static final Supplier<SoundEvent> BOSS_TELL_1 = FrontierRegistrar.sound("boss_tell_1");

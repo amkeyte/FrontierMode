@@ -5,6 +5,11 @@
       "frontiermode:entry_cue"
     ]
   },
+  "entry_cue_head": {
+    "sounds": [
+      "frontiermode:entry_cue_head"
+    ]
+  },
   "boss_tell_1": {
     "subtitle": "subtitles.frontiermode.boss_tell_1",
     "sounds": [
