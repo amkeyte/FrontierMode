@@ -98,6 +98,7 @@ FeralRules:ambientFeralCap,INT,0,70,10,10,10
 DioriteRules:frontierLanternReach,INT,1,64,10,10,10
 BorderRules:entryCueGain,FLOAT,0.0,4.0,1.4,1.4,1.4
 BorderRules:entryCueHeadGain,FLOAT,0.0,4.0,0.5,0.5,0.5
+BorderRules:wildsAmbientGain,FLOAT,0.0,4.0,1.0,1.0,1.0
 BorderRules:loopCavesGain,FLOAT,0.0,4.0,0.61,0.61,0.61
 BorderRules:loopDesertGain,FLOAT,0.0,4.0,1.0,1.0,1.0
 BorderRules:loopForestGain,FLOAT,0.0,4.0,0.41,0.41,0.41

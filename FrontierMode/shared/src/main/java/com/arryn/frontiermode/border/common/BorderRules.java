@@ -114,14 +114,19 @@ public final class BorderRules {
         return new Tunable("entryCueHeadGain", 0f, 4f, 0.5f).floatValue();
     }
 
-    /** Gain of the Wilds' ambient unease. */
-    public static float uneaseGain() {
-        return new Tunable("uneaseGain", 0f, 4f, 3.48f).floatValue();
+    // The master over the Wilds' ambient sounds: the unease and every low loop, on top of each one's own gain.
+    private static float wildsAmbientGain() {
+        return new Tunable("wildsAmbientGain", 0f, 4f, 1.0f).floatValue();
     }
 
-    /** Gain of the low loop's file for {@code kind}. */
+    /** Gain of the Wilds' ambient unease, with the Wilds' master gain in it. */
+    public static float uneaseGain() {
+        return wildsAmbientGain() * new Tunable("uneaseGain", 0f, 4f, 3.48f).floatValue();
+    }
+
+    /** Gain of the low loop's file for {@code kind}, with the Wilds' master gain in it. */
     public static float loopGain(WildsLoopKind kind) {
-        return switch (kind) {
+        return wildsAmbientGain() * switch (kind) {
             case SCOURGE -> new Tunable("loopScourgeGain", 0f, 4f, 0.65f).floatValue();
             case FOREST -> new Tunable("loopForestGain", 0f, 4f, 0.41f).floatValue();
             case SWAMP -> new Tunable("loopSwampGain", 0f, 4f, 1.54f).floatValue();
