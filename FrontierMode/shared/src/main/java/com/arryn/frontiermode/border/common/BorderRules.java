@@ -106,34 +106,34 @@ public final class BorderRules {
 
     /** Gain of the Entry Cue's placed sound, {@code entry_cue}. */
     public static float entryCueGain() {
-        return new Tunable("entryCueGain", 0f, 4f, 1.4f).floatValue();
+        return new Tunable("entryCueGain", 0f, 4f, 2.34f).floatValue();
     }
 
     /** Gain of the Entry Cue's head sound, {@code entry_cue_head}. */
     public static float entryCueHeadGain() {
-        return new Tunable("entryCueHeadGain", 0f, 4f, 0.5f).floatValue();
+        return new Tunable("entryCueHeadGain", 0f, 4f, 2.0f).floatValue();
     }
 
     // The master over the Wilds' ambient sounds: the unease and every low loop, on top of each one's own gain.
     private static float wildsAmbientGain() {
-        return new Tunable("wildsAmbientGain", 0f, 4f, 1.0f).floatValue();
+        return new Tunable("wildsAmbientGain", 0f, 4f, 0.71f).floatValue();
     }
 
     /** Gain of the Wilds' ambient unease, with the Wilds' master gain in it. */
     public static float uneaseGain() {
-        return wildsAmbientGain() * new Tunable("uneaseGain", 0f, 4f, 3.48f).floatValue();
+        return wildsAmbientGain() * new Tunable("uneaseGain", 0f, 4f, 2.0f).floatValue();
     }
 
     /** Gain of the low loop's file for {@code kind}, with the Wilds' master gain in it. */
     public static float loopGain(WildsLoopKind kind) {
         return wildsAmbientGain() * switch (kind) {
             case SCOURGE -> new Tunable("loopScourgeGain", 0f, 4f, 0.65f).floatValue();
-            case FOREST -> new Tunable("loopForestGain", 0f, 4f, 0.41f).floatValue();
+            case FOREST -> new Tunable("loopForestGain", 0f, 4f, 0.25f).floatValue();
             case SWAMP -> new Tunable("loopSwampGain", 0f, 4f, 1.54f).floatValue();
             case DESERT -> new Tunable("loopDesertGain", 0f, 4f, 1.0f).floatValue();
             case SNOW -> new Tunable("loopSnowGain", 0f, 4f, 1.0f).floatValue();
             case CAVES -> new Tunable("loopCavesGain", 0f, 4f, 0.61f).floatValue();
-            case OCEAN -> new Tunable("loopOceanGain", 0f, 4f, 1.0f).floatValue();
+            case OCEAN -> new Tunable("loopOceanGain", 0f, 4f, 0.74f).floatValue();
             case UNDERWATER -> new Tunable("loopUnderwaterGain", 0f, 4f, 1.0f).floatValue();
             case OTHER -> new Tunable("loopOtherGain", 0f, 4f, 0.64f).floatValue();
         };
