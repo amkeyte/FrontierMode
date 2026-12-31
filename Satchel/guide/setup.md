@@ -1,3 +1,5 @@
+[Satchel guide](README.md) › **Setting up**
+
 # Setting up
 
 Start with a mod project that already runs. If you don't have one, make one from your loader's starter template:

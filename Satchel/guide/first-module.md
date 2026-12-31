@@ -1,6 +1,8 @@
+[Satchel guide](README.md) › **Your first module**
+
 # Your first module
 
-You'll build **Night Bell**, a mod that tells everyone when night falls and counts the nights. It takes two small classes.
+You'll build **Night Bell**, a mod that tells everyone when night falls and counts the nights. It takes two small classes, and both files go in `src/main/java/com/example/nightbell/`.
 
 Set up your project first: [Setting up](setup.md).
 
@@ -8,7 +10,9 @@ Set up your project first: [Setting up](setup.md).
 
 A **Trinket** is a piece of running code that Satchel creates for you. This one runs every tick, so it implements `Ticking`.
 
-```java title="NightBell.java"
+**`NightBell.java`**
+
+```java
 package com.example.nightbell;
 
 import com.arryn.satchel.common.jig.guts.ScopeInfo;
@@ -63,9 +67,9 @@ public final class NightBell implements Ticking {
 
 Tell Satchel about it in your mod's constructor. This is the same on both loaders, apart from one import.
 
-**Forge 1.20.1**
+**`NightBellMod.java`, on Forge 1.20.1**
 
-```java title="NightBellMod.java (Forge)"
+```java
 package com.example.nightbell;
 
 import com.arryn.satchel.Satchel;
@@ -85,7 +89,7 @@ public final class NightBellMod {
 }
 ```
 
-**NeoForge 1.21.1:** use this import in place of the Forge one.
+**On NeoForge 1.21.1,** the file is the same, with this import in place of the Forge one:
 
 ```java
 import net.neoforged.fml.common.Mod;
@@ -136,9 +140,9 @@ The Nether and the End count the same nights, because they follow the Overworld'
 
 ## Reaching it from other code
 
-Say a command of yours wants the count. Add these to `NightBell`:
+Say a command of yours wants the count. Add these to `NightBell.java`, inside the class:
 
-```java title="NightBell.java (additions)"
+```java
     /** The bell of {@code level}, or empty if there isn't one yet. */
     public static Optional<NightBell> of(Level level) {
         return Optional.ofNullable(LevelResolver.resolveScope(level))
@@ -150,9 +154,9 @@ Say a command of yours wants the count. Add these to `NightBell`:
     }
 ```
 
-They need four more imports:
+They need four more imports at the top of the same file:
 
-```java title="NightBell.java (more imports)"
+```java
 import com.arryn.satchel.Satchel;
 import com.arryn.satchel.common.jig.host.HostJigs;
 import com.arryn.satchel.common.jig.level.LevelResolver;

@@ -11,6 +11,37 @@ Worlds are not guaranteed to carry over between versions. If an update misbehave
 ---
 
 ## FrontierMode
+### 0.4.0 Keeper Ruins
+**Satchel 0.4.0**
+- Requires Satchel 0.4.0. Update both.
+- Start a new world.
+
+**New**
+- Keepers stand on old ruins.
+- A Keeper's arrival has a moment of its own.
+- The Wilds have more to hear.
+
+**Gameplay**
+- The tools of the hunt have been reworked.
+- A new Keeper takes its place much sooner on a large Frontier.
+- Balance adjustments.
+
+**Fixes**
+- The server no longer freezes when a new Keeper is placed on a large Frontier.
+- Feral mobs no longer flash in and out by the dozen.
+- Fixes for Keepers that went missing, doubled up or healed too fast.
+- A Keeper's health bar goes away when it kills you.
+- Forge: the enchanting table no longer lists an enchantment more than once.
+
+**Server admins**
+- The tunables file moved to `config/satchel-tunables/frontiermode.csv`. Edits in the old file aren't carried over.
+- Land inside a new Border is no longer generated ahead of time, so worlds take less disk.
+- Admin command fixes.
+
+**Known issues**
+- A Keeper that keeps dying to something other than you can stop coming back. Operators can bring it back with `/boss mob spawn`.
+- Now and then a new world starts in a poor spot. If yours does, start another.
+
 ### 0.3.2 Smoother Borders
 **Satchel 0.3.2**
 - Requires Satchel 0.3.2. Update both.

@@ -1,3 +1,5 @@
+[Satchel guide](README.md) › **How it fits together**
+
 # How it fits together
 
 Satchel has a handful of pieces. In [Your first module](first-module.md) you used one, the Trinket. This page shows where it sits among the others.
