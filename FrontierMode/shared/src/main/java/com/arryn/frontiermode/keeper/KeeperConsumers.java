@@ -91,8 +91,6 @@ public final class KeeperConsumers {
      */
     // see wiki frontiermode/architecture/keeper/code-map § Info lines
     private static void onInfo(InfoRequest request) {
-        OUT.debug("[Keeper] InfoRequest reached its consumer");
-
         Level level = request.level();
         for (Object subject : request.subjects()) {
             if (subject instanceof Entity entity) {

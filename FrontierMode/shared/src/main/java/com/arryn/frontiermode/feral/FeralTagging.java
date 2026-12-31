@@ -2,7 +2,6 @@ package com.arryn.frontiermode.feral;
 
 import com.arryn.frontiermode.border.BorderAPI;
 import com.arryn.frontiermode.core.Adoption;
-import com.arryn.frontiermode.core.WriteOutcome;
 import com.arryn.frontiermode.difficulty.server.DifficultyAPI;
 import com.arryn.frontiermode.feral.server.FeralPresence;
 import com.arryn.satchel.common.util.out.OUT;
@@ -75,23 +74,15 @@ public final class FeralTagging {
      *         otherwise
      */
     private static Adoption tag(Mob mob, Level level) {
-        boolean wrote = false;
         if (!FeralData.has(mob)) {
             int frontierDistance = BorderAPI.frontierDistanceAt(level, mob.blockPosition());
             if (frontierDistance <= 0) {
                 return Adoption.LEAVE_OUT;
             }
             // The layer is the path tip's position, the same n the feral rung reads below.
-            wrote = FeralData.writeIfAbsent(mob, frontierDistance, false,
-                    DifficultyAPI.pathTipPosition(level.getServer())) == WriteOutcome.WRITTEN;
+            FeralData.writeIfAbsent(mob, frontierDistance, false, DifficultyAPI.pathTipPosition(level.getServer()));
         }
-        String rung = switch (DifficultyAPI.applyFeralRung(mob)) {
-            case APPLIED -> "applied";
-            case ALREADY_RUNG -> "not applied, another rung holds the mob";
-            case NO_PATH_TIP -> "not applied, no path tip";
-        };
-        OUT.debug("[Feral] tagged " + EntityType.getKey(mob.getType()) + " at " + mob.blockPosition().toShortString()
-                + (wrote ? ", record written" : ", record kept") + ", feral rung " + rung);
+        DifficultyAPI.applyFeralRung(mob);
         return Adoption.ADOPT;
     }
 }

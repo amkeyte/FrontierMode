@@ -4,7 +4,6 @@ import com.arryn.frontiermode.core.InfoRequest;
 import com.arryn.frontiermode.difficulty.server.DifficultyAPI;
 import com.arryn.frontiermode.difficulty.server.DifficultyHandlers;
 import com.arryn.satchel.common.ingress.GlobalConsumers;
-import com.arryn.satchel.common.util.out.OUT;
 import net.minecraft.world.entity.Mob;
 
 /**
@@ -30,8 +29,6 @@ public final class DifficultyConsumers {
 
     /** Registers the ladder answer; the work happens in the supplier, once per report. */
     private static void onInfo(InfoRequest request) {
-        OUT.debug("[Difficulty] InfoRequest reached its consumer");
-
         for (Object subject : request.subjects()) {
             if (subject instanceof Mob mob) {
                 request.add(subject, "difficulty", () -> ladderLine(mob));

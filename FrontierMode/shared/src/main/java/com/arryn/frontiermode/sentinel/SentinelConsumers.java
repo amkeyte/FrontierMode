@@ -117,8 +117,6 @@ public final class SentinelConsumers {
 
     /** Registers the Sentinel answer; the work happens in the supplier, once per report. */
     private static void onInfo(InfoRequest request) {
-        OUT.debug("[Sentinel] InfoRequest reached its consumer");
-
         for (Object subject : request.subjects()) {
             if (subject instanceof Mob mob) {
                 request.add(subject, "sentinel", () -> sentinelLine(request.level(), mob, request.asker()));

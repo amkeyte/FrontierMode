@@ -5,7 +5,6 @@ import com.arryn.frontiermode.core.InfoRequest;
 import com.arryn.satchel.common.ingress.GlobalConsumers;
 import com.arryn.satchel.common.ingress.MobDespawnCheck;
 import com.arryn.satchel.common.util.Ids;
-import com.arryn.satchel.common.util.out.OUT;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
@@ -59,8 +58,6 @@ public final class BossConsumers {
      * a boss's mob (found through the roster) or a {@code BossRecord}, and {@code -} for an entity that is not a boss.
      */
     private static void onInfo(InfoRequest request) {
-        OUT.debug("[Boss] InfoRequest reached its consumer");
-
         Level level = request.level();
         for (Object subject : request.subjects()) {
             if (subject instanceof Entity entity) {

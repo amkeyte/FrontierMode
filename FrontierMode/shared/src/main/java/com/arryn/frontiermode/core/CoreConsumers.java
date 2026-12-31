@@ -11,8 +11,6 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 
-import java.util.concurrent.atomic.AtomicBoolean;
-
 /**
  * {@code core}'s global consumers, written once for both lines:
  * <ul>
@@ -38,8 +36,7 @@ public final class CoreConsumers {
     /** A fresh set of consumers: build one in the ingress's side-keyed factory. */
     public static GlobalConsumers declare() {
         GlobalConsumers declared = new GlobalConsumers();
-        AtomicBoolean logged = new AtomicBoolean();
-        declared.listenForAll(HitboxResize.class, event -> onResize(event, logged));
+        declared.listenForAll(HitboxResize.class, CoreConsumers::onResize);
         declared.listenForAll(PlayerDying.class, event -> lendDeathNames(event.source(), event.player()));
         declared.listenForAll(PetDying.class, event -> lendDeathNames(event.source(), event.pet()));
         declared.listenForAll(ProjectileJoining.class, event -> event.arrow().refreshDimensions());
@@ -75,13 +72,9 @@ public final class CoreConsumers {
      * Scales the new size with the eye height, and applies the step-up rule. The scale comes from
      * {@link EntityScales}, which each source answers from a lookup that server and client agree on.
      */
-    private static void onResize(HitboxResize event, AtomicBoolean logged) {
+    private static void onResize(HitboxResize event) {
         Entity entity = event.entity();
         float scale = EntityScales.scaleOf(entity);
-        if (logged.compareAndSet(false, true)) {
-            OUT.debug("[Core] onResize(): the hitbox-scale consumer fired for the first time, for "
-                    + EntityType.getKey(entity.getType()) + " at scale " + scale);
-        }
         if (scale != 1.0F) {
             event.resize(event.newSize().scale(scale));
         }

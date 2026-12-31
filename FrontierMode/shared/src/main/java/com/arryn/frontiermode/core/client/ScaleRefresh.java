@@ -4,8 +4,6 @@ import com.arryn.frontiermode.core.EntityScales;
 import com.arryn.satchel.common.jig.guts.ScopeInfo;
 import com.arryn.satchel.common.jig.player.PlayerScope;
 import com.arryn.satchel.common.trinket.Ticking;
-import com.arryn.satchel.common.util.Ids;
-import com.arryn.satchel.common.util.out.OUT;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.entity.Entity;
@@ -59,14 +57,7 @@ public final class ScaleRefresh implements Ticking {
                 continue;
             }
             answers.put(entity, scale);
-            float widthBefore = entity.getBbWidth();
-            float heightBefore = entity.getBbHeight();
             entity.refreshDimensions();
-            if (scale != 1.0F) {
-                OUT.debug("[Core] ScaleRefresh: client side, " + Ids.shortId(entity.getUUID()) + " scale " + scale
-                        + ", hitbox " + widthBefore + " x " + heightBefore + " -> " + entity.getBbWidth() + " x "
-                        + entity.getBbHeight());
-            }
         }
     }
 }

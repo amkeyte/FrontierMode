@@ -5,7 +5,6 @@ import com.arryn.frontiermode.core.InfoRequest;
 import com.arryn.frontiermode.difficulty.server.DifficultyAPI;
 import com.arryn.frontiermode.sentinel.SentinelMarkers;
 import com.arryn.satchel.common.ingress.GlobalConsumers;
-import com.arryn.satchel.common.util.out.OUT;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
@@ -53,8 +52,6 @@ public final class FeralConsumers {
 
     /** Registers the Feral answer; the work happens in the supplier, once per report. */
     private static void onInfo(InfoRequest request) {
-        OUT.debug("[Feral] InfoRequest reached its consumer");
-
         for (Object subject : request.subjects()) {
             if (subject instanceof Mob mob) {
                 request.add(subject, "feral", () -> feralLine(request.level(), mob, request.asker()));

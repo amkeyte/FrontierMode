@@ -33,8 +33,8 @@ import java.util.UUID;
 /**
  * The Feral mobs in the level now, a Trinket contributed to the level host on the server. It is the
  * shared {@link Presence} helper with Feral's two hooks, plus the level-side tick work that reads it: the
- * re-entry sweep, both despawn rules and the pack diagnostic log, whose bodies are
- * {@link FeralCleanup}'s. Feral keeps no jig, so nothing here is declared on one and nothing is saved.
+ * re-entry sweep and both despawn rules, whose bodies are {@link FeralCleanup}'s. Feral keeps no jig, so
+ * nothing here is declared on one and nothing is saved.
  *
  * <ul>
  *   <li>A join queues ({@link #join}, from {@link FeralTagging#onHostileJoining}); the tick adopts it, or
@@ -59,7 +59,6 @@ public final class FeralPresence implements Ticking {
     private final Map<UUID, TickDelay> despawnTimers = new HashMap<>();
 
     private TickThrottler reentrySweep;
-    private TickThrottler diagnostics;
     private TickThrottler liveCount;
     private boolean swept;
 
@@ -144,13 +143,6 @@ public final class FeralPresence implements Ticking {
         return despawnTimers;
     }
 
-    TickThrottler diagnosticsThrottler(Level level) {
-        if (diagnostics == null) {
-            diagnostics = new TickThrottler(20, level::getGameTime);
-        }
-        return diagnostics;
-    }
-
     @Override
     public void onAttach(ScopeInfo info) {
         OUT.debug("[Feral] FeralPresence attached to " + info.debugName());
@@ -167,7 +159,6 @@ public final class FeralPresence implements Ticking {
         }
         present.tick(level, hooks);
 
-        FeralCleanup.logPackDiagnostics(level, this);
         logLiveCount(level);
 
         if (reentrySweep == null) {
@@ -181,7 +172,8 @@ public final class FeralPresence implements Ticking {
     /**
      * Once a minute per level: the ambient and pack counts in presence, the level's hostile count against
      * vanilla's cap, and the minute's two denial tallies, which then reset. The hostile part is skipped while
-     * vanilla has not yet run a spawn pass.
+     * vanilla has not yet run a spawn pass. A level with nothing to count that minute (no Feral present, no
+     * hostile in vanilla's count and no spawn denied) logs nothing.
      */
     // see wiki frontiermode/architecture/feral/spawning § Ambient Feral are capped
     private void logLiveCount(ServerLevel level) {
@@ -191,11 +183,15 @@ public final class FeralPresence implements Ticking {
         if (!liveCount.allow()) {
             return;
         }
-        String hostiles = "";
         NaturalSpawner.SpawnState state = level.getChunkSource().getLastSpawnState();
+        int hostileCount = state == null ? 0 : state.getMobCategoryCounts().getInt(MobCategory.MONSTER);
+        if (present.count() == 0 && hostileCount == 0 && deniedFar == 0 && atCap == 0) {
+            return;
+        }
+        String hostiles = "";
         if (state != null) {
             int cap = MobCategory.MONSTER.getMaxInstancesPerChunk() * state.getSpawnableChunkCount() / 289;
-            hostiles = ", hostiles " + state.getMobCategoryCounts().getInt(MobCategory.MONSTER) + "/" + cap;
+            hostiles = ", hostiles " + hostileCount + "/" + cap;
         }
         OUT.debug("[Feral] live: ambient " + (present.count() - packIds.size()) + ", pack " + packIds.size()
                 + hostiles + ", denied far " + deniedFar + ", at cap " + atCap);

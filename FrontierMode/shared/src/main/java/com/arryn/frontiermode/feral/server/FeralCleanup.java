@@ -6,8 +6,6 @@ import com.arryn.frontiermode.feral.common.FeralRules;
 import com.arryn.satchel.common.util.out.OUT;
 import com.arryn.satchel.common.util.schedule.TickDelay;
 import net.minecraft.core.BlockPos;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.Slime;
 import net.minecraft.world.entity.player.Player;
@@ -23,17 +21,14 @@ import java.util.UUID;
 
 /**
  * What {@link FeralPresence} does to the Feral mobs it holds each sweep: the re-entry kill, the despawn
- * rules, the linger rule that is built and switched off, the split-child cleanup, and the pack
- * diagnostic log. A helper keeps no field; it takes the level and presence as arguments.
+ * rules, the linger rule that is built and switched off, and the split-child cleanup. A helper keeps no
+ * field; it takes the level and presence as arguments.
  */
 // see wiki frontiermode/architecture/feral/spawning § Re-entry kill, § The pack
 final class FeralCleanup {
 
     // Built and switched off: the lingering despawn timer, kept to flip back on and compare.
     private static final boolean LEGACY_DISTANCE_DESPAWN_ENABLED = false;
-
-    // Built and switched off: the once-a-second pack diagnostic log.
-    private static final boolean DIAGNOSTIC_LOGGING_ENABLED = false;
 
     private FeralCleanup() {
     }
@@ -177,61 +172,5 @@ final class FeralCleanup {
             OUT.debug("[Feral] a Feral the sweep killed left tree sap at " + monster.blockPosition());
             monster.spawnAtLocation(new ItemStack(DioriteRegisters.TREE_SAP.get()));
         }
-    }
-
-    /**
-     * At most once a second per level, and only when a Feral mob exists: the counts of pack members, all
-     * Feral and all mobs, and per player in the Wilds whether they sprint, their frontier distance, and
-     * the distance to their nearest pack member. Switched off ({@link #DIAGNOSTIC_LOGGING_ENABLED}). Takes a
-     * {@code ServerLevel} because {@code getAllEntities()} is the server's.
-     */
-    static void logPackDiagnostics(ServerLevel level, FeralPresence presence) {
-        if (!DIAGNOSTIC_LOGGING_ENABLED) {
-            return;
-        }
-        if (!presence.diagnosticsThrottler(level).allow() || presence.count() == 0) {
-            return;
-        }
-
-        int totalEntities = 0;
-        int totalMobs = 0;
-        for (Entity entity : level.getAllEntities()) {
-            totalEntities++;
-            if (entity instanceof Mob) {
-                totalMobs++;
-            }
-        }
-
-        List<Mob> packMembers = new ArrayList<>();
-        int packMembersTargetingPlayer = 0;
-        for (Mob mob : presence.mobs()) {
-            if (presence.isPack(mob.getUUID())) {
-                packMembers.add(mob);
-                if (mob.getTarget() instanceof Player) {
-                    packMembersTargetingPlayer++;
-                }
-            }
-        }
-
-        StringBuilder perPlayer = new StringBuilder();
-        for (Player player : level.players()) {
-            double nearestPackDist = Double.NaN;
-            for (Mob mob : packMembers) {
-                double d = mob.distanceTo(player);
-                if (Double.isNaN(nearestPackDist) || d < nearestPackDist) {
-                    nearestPackDist = d;
-                }
-            }
-            perPlayer.append(player.getGameProfile().getName())
-                    .append("[frontierDist=").append(BorderAPI.frontierDistanceAt(level, player.blockPosition()))
-                    .append(",sprinting=").append(player.isSprinting())
-                    .append(",nearestPack=")
-                    .append(Double.isNaN(nearestPackDist) ? "none" : String.format("%.1f", nearestPackDist))
-                    .append("] ");
-        }
-
-        OUT.info("[Feral][Diag] totalEntities=" + totalEntities + " totalMobs=" + totalMobs
-                + " allFeral=" + presence.count() + " packMembers=" + packMembers.size()
-                + " packTargetingPlayer=" + packMembersTargetingPlayer + " | " + perPlayer);
     }
 }
