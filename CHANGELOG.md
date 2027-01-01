@@ -181,6 +181,17 @@ Worlds from earlier versions will crash when loaded; start a new world.
 
 ## Satchel
 
+### 0.4.0
+Nothing was removed, but mods built for 0.3.x need updating for 0.4.0.
+
+*Changed*
+- Each mod has its own tunables now. A mod with a `Tunable` registers from its constructor with `TunableManager.registerMod(MOD_ID, MyMod.class)`, using a class in its root package. Without this, it fails.
+- The live file moved to `config/satchel-tunables/<modid>.csv`. The old one isn't read.
+
+*Added*
+- A mod can ship tuned values as `satchel-tunables/<modid>.csv` in its resources.
+- API documentation: https://amkeyte.github.io/FrontierMode/
+
 ### 0.3.2
 Nothing was removed. Mods built for 0.3.1 still load.
 

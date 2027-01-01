@@ -1,7 +1,7 @@
 modLoader="javafml"
 loaderVersion="${loader_version_range}"
 license="${mod_license}"
-issueTrackerURL="https://www.curseforge.com/minecraft/mc-mods/frontier-mode/issues"
+issueTrackerURL="https://github.com/amkeyte/FrontierMode/issues"
 
 [[mods]]
 modId="${mod_id}"
@@ -11,7 +11,7 @@ authors="${mod_authors}"
 credits="Sound and art credits: see CREDITS_frontiermode.md"
 displayURL="https://www.curseforge.com/minecraft/mc-mods/frontier-mode"
 description='''
-Frontier Mode: Gameplay and world-tuning modifications for Minecraft.
+Amethyst Keepers have invaded the overworld. Defeat them to expand the Frontier and push back the Wilds.
 '''
 
 # -------------------------------------------------

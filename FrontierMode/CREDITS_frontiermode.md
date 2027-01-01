@@ -63,4 +63,5 @@ the Minecraft EULA (https://www.minecraft.net/eula) and Mojang's usage guideline
 
 ## Built on
 
-Minecraft (Mojang Studios) and Minecraft Forge (LGPL 2.1). Neither is bundled in this jar.
+Minecraft (Mojang Studios) and Minecraft Forge or NeoForge (LGPL 2.1). Neither is bundled in this
+jar.

@@ -1,7 +1,7 @@
 modLoader="javafml"
 loaderVersion="[47,)"
 license="${mod_license}"
-issueTrackerURL="https://www.curseforge.com/minecraft/mc-mods/frontier-mode/issues"
+issueTrackerURL="https://github.com/amkeyte/FrontierMode/issues"
 
 [[mods]]
 modId="${mod_id}"

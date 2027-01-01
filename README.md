@@ -1,103 +1,95 @@
-# FrontierMode & Satchel
+# Frontier Mode
 
-**@ Your Own Risk.**
+**@ the Edge.**
 
-Two Minecraft mods, developed together, for Forge 1.20.1 and NeoForge 1.21.1:
+Amethyst Keepers have invaded the overworld. Defeat them to expand the Frontier and push back the Wilds.
 
-- **FrontierMode** -- the game: a safe, known area that only grows when you defeat the Amethyst Keeper
-  hiding in it, and a deadly Wild beyond.
-- **Satchel** -- the core data and utility framework FrontierMode is built on (scoped state,
-  networking, persistence, and module events over the mod loader's events).
+*Writing a mod? [Satchel](#satchel), the library behind Frontier Mode, is further down.*
 
-<!-- TODO: screenshots / a short GIF of a Keeper fight would go here (needs captures). -->
+You spawn into what looks like any Minecraft world. Nearby stands an old ruin, and in it a creature you've seen a hundred times. This one runs from you. A few steps into the chase, a thundering sound pounds your head, and a horde of zombies is coming, faster than you've ever seen. Turn to run, and a second horde appears behind you. Game over, you think.
 
-## The Wild
+But they never reach you. They vanish with a growl and a puff of smoke, all along the same invisible line, and another line behind you. A new advancement pops: Rule #3. Everybody knows Rule #1, never dig straight down, and Rule #2, never dig straight up. Rule #3 can only mean one thing: never cross into the Wilds.
 
-There is no surviving beyond the Frontier. In the Wild, there is only death and disease.
+A zombie did tag you for a couple of hearts, and healing has made you hungry. The creature drops food. There's only one thing to do.
 
-## The Amethyst Keepers
+## What it is
 
-Powerful enemies that must be defeated to expand the "safe" known areas and push back the Wild -- if
-you can find them.
+Frontier Mode is one mod with many connected features that add up to a single, coherent game loop.
 
-## The Unknown
+- **Hunt Amethyst Keepers.** They are a progression of bosses. Each one you defeat expands your Frontier, and a new Keeper appears somewhere else. Where? Only the RNG knows.
+- **Learn the world.** There is no tutorial. You learn where it's safe and where it isn't by paying attention, and sometimes by respawning. A few advancements offer occasional guidance, but nothing is given for free.
+- **Find the tools.** Special materials, items and enchants help you hunt. Sorry, no spoilers! Discovery is half the fun.
+- **Vanilla stays vanilla.** Nothing is removed. Every vanilla mechanic works the same, so what you already know still applies.
 
-Discover new materials and tools to aid your mission and navigate dangerous territory. Explore the
-ever-growing safe areas to find the next Amethyst Keeper. Learn to build or find structures to guide
-your journey.
+## How a run goes
 
-## Expansive
+- **Early game:** a fast-paced series of challenges that teach the basics.
+- **Mid game:** tougher Keepers, and an introduction to hunting them and the tools it takes.
+- **Late game:** all about expansion. Hunts get harder, and enemies grow stronger the farther you stray from world spawn. Failing to prepare is a guaranteed death run. The Frontier doesn't grow in concentric shapes. It expands at random, so reaching a stronghold on the way to The End may mean pushing your Borders out, or maybe not. The only way to know is to keep finding Keepers. Discovering or building magical and mechanical structures may guide your way.
 
-The Wild is as big as the Overworld itself -- and the Keeper is always ready, waiting to do battle!
+## Good to know
 
-## Progress
-
-Structures are currently partially implemented, and game balancing is in progress. At release this is
-a hard, fast start, and there are no difficulty levels yet. Expect to die working out how to stay
-alive. Multiplayer is supported, but the system is currently geared to single player. Worlds are not
-guaranteed to be portable between versions; expect to start a new one after updating.
+- **Difficulty and modes:** every Minecraft difficulty is supported, and Peaceful is fully playable as a hunt-and-expand game. Frontier Mode is designed for Survival, Creative and Hardcore. Adventure mode is not playable.
+- **Scaling:** bosses and mobs scale in health and damage as levels increase, based on the armor a player should have by then and on the distance from world spawn. After level 20, Keepers are randomized.
+- **Multiplayer:** multiplayer worlds are supported, and help is probably recommended after a certain number of bosses.
+- **Updating:** worlds don't always carry over between versions, so expect to start a new one.
 
 ## Requirements
 
-One of these two setups:
+- Minecraft 1.20.1 with Minecraft Forge 47.4.10 or newer 47.x
+- Minecraft 1.21.1 with NeoForge 21.1.267 or newer 21.1.x
+- Satchel (required), at the same version as Frontier Mode. Use the file that matches your Minecraft version and mod loader.
 
-| Minecraft | Mod loader |
-|---|---|
-| **1.20.1** | Minecraft Forge **47.4.10** or newer 47.x |
-| **1.21.1** | NeoForge **21.1.267** or newer 21.1.x |
+## Install
 
-Install both mods together: FrontierMode depends on Satchel.
+Download the zip for your loader from [Releases](https://github.com/amkeyte/FrontierMode/releases). Both jars are inside: put them in your `mods` folder and start a new world.
 
-## Installation
+The mods are also on CurseForge: [Frontier Mode](https://www.curseforge.com/minecraft/mc-mods/frontier-mode) and [Satchel](https://www.curseforge.com/minecraft/mc-mods/satchel). What changed in each version is in the [release notes](CHANGELOG.md).
 
-1. Install Forge for Minecraft 1.20.1, or NeoForge for Minecraft 1.21.1.
-2. From [Releases](https://github.com/amkeyte/FrontierMode/releases), download both mods for your
-   loader, at the same version. The file names end with the loader and Minecraft version:
-   - `Satchel-<version>-<loader>-<minecraft>.jar`
-   - `frontiermode-<version>-<loader>-<minecraft>.jar`
+## Feedback
 
-   For example, `frontiermode-0.3.0-neoforge-1.21.1.jar`.
-3. Put them in your `mods` folder.
-4. Start a **new world**.
+Feedback is welcome. Report a bug or share an idea in [Issues](https://github.com/amkeyte/FrontierMode/issues), or leave a comment on [CurseForge](https://www.curseforge.com/minecraft/mc-mods/frontier-mode/comments). For a bug, say which mod loader and mod version you're on, and attach your `latest.log`.
 
+## What's next
 
-## Building
+Frontier Mode is in active development on two paths. First, more features, polish, custom mobs and ongoing maintenance. Second, and the part I'm most excited about, a mod pack for my Satchel ecosystem, built on the mechanics that a progression game loop allows. NetHack players (one of the first roguelikes after Rogue itself) will recognize a lot of it: procedural generation, identification puzzles, fountains and more. There are other ideas down the line.
 
-Each mod has its own Gradle project for each loader (they are deliberately not combined into one
-build). The Forge 1.20.1 projects use JDK 17, and the NeoForge 1.21.1 projects use JDK 21.
+---
 
-```
-cd Satchel/forge-1.20.1 && ./gradlew build
-cd ../../FrontierMode/forge-1.20.1 && ./gradlew build
-```
+# Satchel
 
-For NeoForge, use the `neoforge-1.21.1` folders the same way. Build Satchel first, for the same
-loader; FrontierMode compiles against its jar.
+**@ Your Side.**
 
-## Repository layout
+## One Big Beautiful Bag
 
-| Path | What it is |
-|---|---|
-| `FrontierMode/` | The gameplay mod |
-| `Satchel/` | The framework mod |
-| `<mod>/shared/` | Code that both loaders compile |
-| `<mod>/forge-1.20.1/` | The Forge project, with the code only it uses |
-| `<mod>/neoforge-1.21.1/` | The NeoForge project, with the code only it uses |
-| `CHANGELOG.md` | Release notes |
+Satchel is the library Frontier Mode is built on. It runs your code and keeps your data for each dimension, player or mob, so you don't have to write that plumbing yourself. It works on Forge 1.20.1 and NeoForge 1.21.1, and most of the code you write against it is the same on both.
 
-## License
+**Players:** it adds nothing to play on its own. Install it with the mods that need it.
 
-FrontierMode and Satchel are both released under the [MIT License](LICENSE).
+**Mod authors:** Satchel hasn't reached 1.0, so anything in it can change in any release.
 
-Third-party assets (the sound files) keep their own licenses, listed per file in
-[CREDITS.md](CREDITS.md).
+## What it does for you
 
-## Credits
+- **One object for each thing you track.** Write a class for "what my mod does in a dimension", and Satchel makes one for each dimension. Its fields belong to that dimension alone.
+- **Cleanup.** When the dimension unloads, the player leaves or the mob is gone, so is your object. Nothing carries over into the next world.
+- **Client and server.** You say once which side a piece of code runs on, and it never runs on the other.
+- **Order.** You decide what runs first in a tick, even between different mods.
+- **Saving and syncing.** You say which data should last and which players should see. Satchel writes it to the world and sends it to them.
+- **A look inside.** `/satchel trinkets` lists what's running, and `/satchel monitor` shows how much server time each piece takes.
 
-All visual assets for Frontier Mode are created by Arryn77. Audio assets are created and edited by
-Arryn77, or by an attributed creator. System design and code architecture by Arryn77. Source code by Arryn77 assisted by Claude Code.
+## Documentation
 
-Sounds, art, and the tools and frameworks this project stands on are credited in
-**[CREDITS.md](CREDITS.md)**.
+- **Guide:** [What Satchel is](Satchel/guide/README.md), [Setting up](Satchel/guide/setup.md), [Your first module](Satchel/guide/first-module.md) and [How it fits together](Satchel/guide/how-it-fits.md)
+- **API:** [Javadoc](https://amkeyte.github.io/FrontierMode/satchel/), covering every class
+- **Changes:** [release notes](CHANGELOG.md)
+- **Example:** [DSStalker](https://github.com/amkeyte/DSStalker), a small Forge mod built on Satchel 0.3.x
+
+---
+
+## Credits and license
+
+Design, architecture and art by Arryn77, some of the art adapted from Minecraft's own textures. Sounds by Arryn77 and credited creators. Coded using Claude.
+
+FrontierMode and Satchel are released under the [MIT License](LICENSE). Third-party assets keep their own terms, listed per file in [CREDITS.md](CREDITS.md), which also credits the tools and frameworks this project stands on.
 
 *Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.*
