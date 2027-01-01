@@ -4,7 +4,18 @@
 
 You'll build **Night Bell**, a mod that tells everyone when night falls and counts the nights. It takes two small classes, and both files go in `src/main/java/com/example/nightbell/`.
 
+Satchel calls a piece of your mod that registers with it a **module**. Night Bell is a mod with one module.
+
 Set up your project first: [Setting up](setup.md).
+
+## Clear out the starter's example
+
+A new starter project already holds an example mod. Take it out:
+
+1. Delete the Java files under `src/main/java/`.
+2. In `gradle.properties`, set `mod_id=nightbell`.
+
+Adding Night Bell to a mod of your own instead? Delete nothing, and put the `Satchel.contributeLevelTrinket` call from step 2 in your main class's constructor.
 
 ## 1. Write the Trinket
 
@@ -97,13 +108,11 @@ import net.neoforged.fml.common.Mod;
 
 What the call says, in order:
 
-| Argument | Meaning |
-|---|---|
-| `MOD_ID` | Whose Trinket this is. Debug commands show it. |
-| `SideApplicability.SERVER` | Run on the server only. The other choices are `CLIENT` and `BOTH`. |
-| `Order.NORMAL` | When it runs within the tick. Lower numbers run first. |
-| `NightBell.class` | The Trinket's type, which is also how you look it up later. |
-| `() -> new NightBell()` | How to make one. |
+- `MOD_ID`: whose Trinket this is. Debug commands show it.
+- `SideApplicability.SERVER`: run on the server only. The other choices are `CLIENT` and `BOTH`.
+- `Order.NORMAL`: when it runs within the tick. Lower numbers run first.
+- `NightBell.class`: the Trinket's type, which is also how you look it up later.
+- `() -> new NightBell()`: how to make one.
 
 Two things to get right:
 
@@ -168,3 +177,5 @@ Call `NightBell.of(level)` from server code only. The bell is registered for the
 ## What it can't do yet
 
 The count is lost when the world closes, because **a Trinket is never saved**. Data that has to last goes in a fixture, which is a different piece. [How it fits together](how-it-fits.md) explains the difference.
+
+Next: [How it fits together](how-it-fits.md) · [Javadoc](https://amkeyte.github.io/FrontierMode/satchel/)

@@ -22,7 +22,7 @@ It works on **Forge 1.20.1** and **NeoForge 1.21.1**. Most of the code you write
 
 ## Before you build on it
 
-Satchel hasn't reached 1.0. Anything in it can change in any release, including what this guide shows you. [Setting up](setup.md) shows how to choose which versions of Satchel your mod accepts.
+Satchel hasn't reached 1.0. Anything in it can change in any release, including what this guide shows you. Read the [release notes](https://github.com/amkeyte/FrontierMode/blob/master/CHANGELOG.md) before you update. [Setting up](setup.md) shows how to choose which versions of Satchel your mod accepts.
 
 ## The guide
 
@@ -36,4 +36,4 @@ Satchel hasn't reached 1.0. Anything in it can change in any release, including 
 - [Satchel on CurseForge](https://www.curseforge.com/minecraft/mc-mods/satchel)
 - [Javadoc](https://amkeyte.github.io/FrontierMode/satchel/), covering every class
 - [Source code](https://github.com/amkeyte/FrontierMode/tree/master/Satchel), under the MIT license
-- [DSStalker](https://github.com/amkeyte/DSStalker), a small Forge mod built on Satchel
+- [DSStalker](https://github.com/amkeyte/DSStalker), a small Forge mod built on Satchel 0.3.x

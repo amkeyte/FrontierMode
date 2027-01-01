@@ -4,42 +4,46 @@
 
 Satchel has a handful of pieces. In [Your first module](first-module.md) you used one, the Trinket. This page shows where it sits among the others.
 
+The guide only shows code for Trinkets. For the other pieces, each name below links to its Javadoc page.
+
 ```mermaid
 flowchart TD
     mod["Your mod"] -->|registers| jig["Jig<br/>what you track, and what each one gets"]
     jig -->|one for each dimension, player or mob| scope["Scope<br/>one tracked thing"]
-    scope --> trinket["Trinkets<br/>running code, never saved"]
     scope --> bundle["Bundles<br/>groups of data"]
     bundle --> fixture["Fixtures<br/>the data itself"]
+    scope --> trinket["Trinkets<br/>running code, never saved"]
     game["Something happens in the game"] --> event["Module event"]
     event --> scope
 ```
 
 ## The pieces
 
-**Scope.** One thing being tracked: one dimension, one player or one mob. Your code sees it as a `ScopeInfo`, the `info` in every method of `NightBell`.
+**[Scope](https://amkeyte.github.io/FrontierMode/satchel/com/arryn/satchel/common/jig/guts/ScopeInfo.html).** One thing being tracked: one dimension, one player or one mob. Your code sees it as a `ScopeInfo`, the `info` in every method of `NightBell`.
 
-**Trinket.** Your running code for one scope, along with any fields it needs while it runs. It's never saved.
+**[Trinket](https://amkeyte.github.io/FrontierMode/satchel/com/arryn/satchel/common/trinket/Trinket.html).** Your running code for one scope, along with any fields it needs while it runs. It's never saved.
 
-**Fixture.** Your data for one scope, when that data has to outlast the game session or reach the players' screens.
+**[Fixture](https://amkeyte.github.io/FrontierMode/satchel/com/arryn/satchel/common/fixture/SatchelFixture.html).** Your data for one scope, when that data has to outlast the game session or reach the players' screens.
 
-**Bundle.** A group of fixtures that are saved and sent in the same way.
+**[Bundle](https://amkeyte.github.io/FrontierMode/satchel/com/arryn/satchel/common/bundle/SatchelBundle.html).** A group of fixtures that are saved and sent in the same way.
 
-**Jig.** Your registration. It says what kind of thing you track, and which Trinkets and bundles each one gets. Night Bell didn't write one, because Satchel has its own for dimensions and for players, and `contributeLevelTrinket` adds to that. You write your own jig when you have data to save, or when you track mobs.
+**[Jig](https://amkeyte.github.io/FrontierMode/satchel/com/arryn/satchel/common/jig/config/JigConfig.html).** Your registration. It says what kind of thing you track, and which Trinkets and bundles each one gets. Night Bell didn't write one, because Satchel has its own for dimensions and for players, and `contributeLevelTrinket` adds to that. You write your own jig when you have data to save, or when you track mobs. A mob jig tracks only the mobs on its list: `interest` puts one on by its UUID, and `lostInterest` takes it off.
 
-**Module event.** Your own event class, made from one of the loader's. Your code listens for "a mob died in this dimension" without depending on Forge or NeoForge.
+**[Module event](https://amkeyte.github.io/FrontierMode/satchel/com/arryn/satchel/common/ingress/ModuleEvent.html).** Your own event class for something that happens in the game, such as a mob dying. A small piece written for each loader builds it from Forge's or NeoForge's event. The rest of your mod listens for yours, so it depends on neither.
 
 ## Which one do I need?
 
 | You want to | Use |
 |---|---|
-| Run code every tick in each dimension | A Trinket, with `Satchel.contributeLevelTrinket` |
-| Run code every tick for each player | A Trinket, with `Satchel.contributePlayerTrinket` |
+| Run code every tick in each dimension | A level Trinket |
+| Run code every tick for each player | A player Trinket |
 | Remember something until the world closes | A field in a Trinket |
 | Remember something for good | A fixture |
-| Show the player something only the server knows | A fixture that is synced |
+| Show the player something only the server knows | A synced fixture |
 | Follow one particular mob | A mob jig |
 | React when something happens | A module event |
+
+Register the first two with `Satchel.contributeLevelTrinket` and `Satchel.contributePlayerTrinket`.
 
 ## How long a scope lasts
 
@@ -51,7 +55,12 @@ flowchart TD
 
 `onAttach` runs at the start and `onDetach` at the end.
 
-**A player's scope survives death and changing dimension,** but Minecraft makes a new `Player` object when they respawn. Don't keep a `Player` in a field. Ask for it each time.
+**A player's scope survives death and changing dimension,** but Minecraft makes a new `Player` object when they respawn. Don't keep a `Player` in a field. In a player Trinket, ask for it each time:
+
+```java
+PlayerScope scope = info.scopeAs();
+Player player = scope.player();
+```
 
 **A mob that comes back gets a new scope,** with new Trinkets. It stays on your list until you take it off or the world closes.
 
@@ -78,4 +87,6 @@ Satchel runs separately on the server and on each client. In single-player both 
 
 Both need cheats, or operator rights on a server.
 
-For a complete mod to read, see [DSStalker](https://github.com/amkeyte/DSStalker). It has a Trinket for the Overworld and a jig for its mob.
+For a complete mod to read, see [DSStalker](https://github.com/amkeyte/DSStalker), which is built for Satchel 0.3.x. It has a Trinket for the Overworld and a jig for its mob.
+
+Back to [What Satchel is](README.md) · [Javadoc](https://amkeyte.github.io/FrontierMode/satchel/)
